@@ -7,6 +7,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Opportunities `Domain` filter:** `ListOpportunitiesOptions` gains `Domain`, sent as `domain`, which picks which listing to search. The API defaults to `"sam"` and returns `*ValidationError` (HTTP 400) for a value it doesn't accept. Empty by default, so existing calls send the same request.
+
 ## [0.4.0] - 2026-10-29
 
 ### Added
