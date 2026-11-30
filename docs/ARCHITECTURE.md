@@ -111,7 +111,7 @@ Every typed child implements `Unwrap() error`, so `errors.As(err, &tango.NotFoun
 
 ### Pagination
 
-`PaginatedResponse[T]` is the standard envelope (count, next, previous, page_metadata, meta, results), plus `CountType` from each response's `X-Results-CountType` header. The `Cursor` field is extracted from the `next` URL for keyset-paginated endpoints.
+`PaginatedResponse[T]` is the standard envelope (count, next, previous, page_metadata, meta, upstream_warnings, results), plus `CountType` from each response's `X-Results-CountType` header. The `Cursor` field is extracted from the `next` URL for keyset-paginated endpoints.
 
 `Iterator[T]` walks every page of a paginated endpoint. Its interface is the canonical Go iteration pattern:
 
