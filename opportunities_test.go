@@ -387,3 +387,13 @@ func TestListOpportunitiesForwardsAwardFilters(t *testing.T) {
 	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Search: "radar"})
 	assertQueryContains(t, capturedURL, map[string]string{"search": "radar"}, []string{"awarded", "awardee_uei"})
 }
+
+func TestListOpportunitiesForwardsDomain(t *testing.T) {
+	var capturedURL string
+	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
+	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Domain: "sam"})
+	assertQueryContains(t, capturedURL, map[string]string{"domain": "sam"}, nil)
+
+	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Search: "radar"})
+	assertQueryContains(t, capturedURL, map[string]string{"search": "radar"}, []string{"domain"})
+}
