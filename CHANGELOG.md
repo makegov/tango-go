@@ -7,6 +7,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **eBuy rows on the opportunities list:** `EbuyOpportunity` and `EbuyOpportunityFromRecord(row)` decode a `ListOpportunities` or `IterateOpportunities` row whose `domain` is `"ebuy"` into a typed struct with the eBuy listing's fixed fields (`RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, and `ClosesAt`, every one nullable), keeping unrecognized keys in `Extra`; any other row reports `ok == false`. When `domain` includes `ebuy` the API does not apply `shape` to any row, so a combined `sam,ebuy` listing's SAM rows carry `domain: "sam"` and every field the API sent. `ListOpportunities` still returns every row as a `Record`, so existing rows are unchanged.
+- **`PaginatedResponse.UpstreamWarnings`:** the parts of a combined listing the API couldn't include in this page, such as `ebuy: unavailable`; nil when the response sends none. `Count` handling is unchanged.
+
 ## [0.4.0] - 2026-10-29
 
 ### Added

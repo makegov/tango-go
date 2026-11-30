@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -289,5 +290,31 @@ func TestListResponseCountTypeComesFromItsOwnHeader(t *testing.T) {
 	}
 	if approx.CountType != "approximate" || exact.CountType != "exact" || none.CountType != "" {
 		t.Errorf("CountType: got %q, %q, %q", approx.CountType, exact.CountType, none.CountType)
+	}
+}
+
+func TestDecodePaginatedUpstreamWarnings(t *testing.T) {
+	cases := []struct {
+		name string
+		body string
+		want []string
+	}{
+		{"present", `{"count":0,"results":[],"upstream_warnings":["ebuy: unavailable"]}`, []string{"ebuy: unavailable"}},
+		{"absent", `{"count":0,"results":[]}`, nil},
+		{"null", `{"count":0,"results":[],"upstream_warnings":null}`, nil},
+		{"empty", `{"count":0,"results":[],"upstream_warnings":[]}`, nil},
+		{"non-string entries dropped", `{"count":0,"results":[],"upstream_warnings":["ebuy: unavailable",7,null]}`, []string{"ebuy: unavailable"}},
+		{"not a list", `{"count":0,"results":[],"upstream_warnings":"ebuy: unavailable"}`, nil},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, err := decodePaginated[Record]([]byte(tc.body))
+			if err != nil {
+				t.Fatalf("decodePaginated: %v", err)
+			}
+			if !reflect.DeepEqual(resp.UpstreamWarnings, tc.want) {
+				t.Errorf("UpstreamWarnings: got %#v, want %#v", resp.UpstreamWarnings, tc.want)
+			}
+		})
 	}
 }
