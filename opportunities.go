@@ -111,11 +111,18 @@ type ListNoticesOptions struct {
 	SetAside               string
 	SolicitationNumber     string
 
-	// NoticeID matches the identifier the detail endpoint takes; join several with "|".
+	// NoticeID is not sent: /api/notices/ has no notice_id filter, and the API returns 400 for a query param it doesn't read. Fetch one notice with GetNotice.
+	//
+	// Deprecated: ignored; removed in the next major version.
 	NoticeID string
-	// Department and Office accept a name, abbreviation, CGAC or FPDS code, or organization UUID; join several with "|".
+	// Department is not sent: /api/notices/ has no department filter, and the API returns 400 for a query param it doesn't read. Use Agency, which resolves a department's name, code, or abbreviation.
+	//
+	// Deprecated: ignored; removed in the next major version.
 	Department string
-	Office     string
+	// Office is not sent: /api/notices/ has no office filter, and the API returns 400 for a query param it doesn't read. Use Agency with the office's organization UUID.
+	//
+	// Deprecated: ignored; removed in the next major version.
+	Office string
 
 	Extra map[string]any
 }
@@ -137,9 +144,6 @@ func (o *ListNoticesOptions) toQuery() url.Values {
 	setIfNotEmpty(q, "response_deadline_before", o.ResponseDeadlineBefore)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "set_aside", o.SetAside)
-	setIfNotEmpty(q, "notice_id", o.NoticeID)
-	setIfNotEmpty(q, "department", o.Department)
-	setIfNotEmpty(q, "office", o.Office)
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
 	for k, v := range o.Extra {
 		q.Set(k, valueToString(v))

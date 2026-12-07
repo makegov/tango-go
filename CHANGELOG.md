@@ -7,6 +7,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Deprecated
+
+- **`ListNoticesOptions.NoticeID`, `Department`, and `Office` are no longer sent.** `/api/notices/` never had these filters, so the API ignored them and returned unfiltered results; it now returns 400 for any query param it doesn't read. The fields still compile, are marked `Deprecated:`, and go in the next major version. Use `Agency` to filter by organization and `GetNotice` to fetch one notice.
+
 ## [0.4.0] - 2026-10-29
 
 ### Added
