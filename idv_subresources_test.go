@@ -3,6 +3,7 @@ package tango
 import (
 	"context"
 	"errors"
+	"net/url"
 	"testing"
 )
 
@@ -67,16 +68,19 @@ func TestListIDVTransactionsBuildsPath(t *testing.T) {
 	assertPathContains(t, capturedURL, "/api/idvs/IDV-TX-KEY/transactions/")
 }
 
-func TestListIDVTransactionsWithPagination(t *testing.T) {
+func TestListIDVTransactionsPagesByPageNotCursor(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListIDVTransactions(context.Background(), "KEY1", &ListOptions{
-		Limit: 20, Cursor: "abc123",
+		Page: 3, Limit: 20, Cursor: "abc123",
 	})
-	assertQueryContains(t, capturedURL, map[string]string{
-		"limit":  "20",
-		"cursor": "abc123",
-	}, nil)
+	u, err := url.Parse(capturedURL)
+	if err != nil {
+		t.Fatalf("parse %q: %v", capturedURL, err)
+	}
+	if got := u.RawQuery; got != "limit=20&page=3" {
+		t.Errorf("query: want %q, got %q", "limit=20&page=3", got)
+	}
 }
 
 func TestListIDVLcatsRequiresKey(t *testing.T) {

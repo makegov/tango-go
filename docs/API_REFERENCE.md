@@ -240,7 +240,7 @@ for _, y := range years {
 
 ### `ListContractTransactions(ctx, key string, *ListOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract. The route pages with `Page` and `Limit` and takes no filters.
+`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract. The route pages with `Page` and `Limit` and takes no filters. `Cursor` is not sent, since the route has no cursor and the API returns 400 for a query param it doesn't read.
 
 ---
 
@@ -321,7 +321,7 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 ### `ListIDVTransactions(ctx, key string, *ListOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. Only accepts pagination params (no filters).
+`GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. The route pages with `Page` and `Limit` and takes no filters. `Cursor` is not sent, since the route has no cursor and the API returns 400 for a query param it doesn't read.
 
 ### `ListIDVLcats(ctx, key string, *EntityLcatsOptions) (*PaginatedResponse[Record], error)`
 

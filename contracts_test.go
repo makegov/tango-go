@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"testing"
 )
 
@@ -315,8 +316,14 @@ func TestListContractSubawardsForwardsSubawardFilters(t *testing.T) {
 func TestListContractTransactionsPaginates(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListContractTransactions(context.Background(), "KEY-1", &ListOptions{Page: 2, Limit: 100})
-	assertQueryContains(t, capturedURL, map[string]string{"page": "2", "limit": "100"}, []string{"search", "ordering"})
+	_, _ = c.ListContractTransactions(context.Background(), "KEY-1", &ListOptions{Page: 2, Limit: 100, Cursor: "abc123"})
+	u, err := url.Parse(capturedURL)
+	if err != nil {
+		t.Fatalf("parse %q: %v", capturedURL, err)
+	}
+	if got := u.RawQuery; got != "limit=100&page=2" {
+		t.Errorf("query: want %q, got %q", "limit=100&page=2", got)
+	}
 }
 
 func TestAwardListsForwardKey(t *testing.T) {
