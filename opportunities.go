@@ -2,6 +2,7 @@ package tango
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 )
 
@@ -72,6 +73,13 @@ func (o *ListOpportunitiesOptions) toQuery() url.Values {
 }
 
 // ListOpportunities queries /api/opportunities/.
+//
+// Every row is a Record; the request's domain query parameter decides what the rows hold.
+// With no domain (or "sam") each row is a SAM.gov opportunity shaped by Shape, and no row carries a domain key.
+// domain=ebuy needs eBuy access (a linked GSA Schedule contract): without it the API returns 403, and where eBuy isn't enabled it returns 400.
+// When domain includes "ebuy" the API ignores Shape for every row: eBuy rows carry domain "ebuy" and a fixed set of fields, which EbuyOpportunityFromRecord decodes into an EbuyOpportunity.
+// A combined "sam,ebuy" listing returns its SAM rows first, each carrying domain "sam" and the API's full unshaped fields (a notice with no parent opportunity carries notice_id instead of opportunity_id), followed by its eBuy rows.
+// A combined listing reports the parts it could not include in this page in UpstreamWarnings, and when it cannot know the total it sends a null count, which Count reports as the number of rows on this page.
 func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
@@ -81,6 +89,7 @@ func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesO
 }
 
 // IterateOpportunities walks every opportunity matching opts.
+// Its rows follow the same rules as ListOpportunities, so EbuyOpportunityFromRecord picks out the eBuy rows.
 func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) *Iterator[Record] {
 	if opts == nil {
 		opts = &ListOpportunitiesOptions{}
@@ -94,6 +103,93 @@ func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportuniti
 			return c.ListOpportunities(ctx, &next)
 		},
 	}
+}
+
+// EbuyOpportunity is a row of the opportunities list that came from the eBuy listing, which is any row whose domain is "ebuy".
+//
+// The API does not apply Shape to these rows and always sends every field below; any of them except Domain can be null.
+// Decode one from a ListOpportunities or IterateOpportunities row with EbuyOpportunityFromRecord.
+type EbuyOpportunity struct {
+	// Domain is always "ebuy".
+	Domain          string  `json:"domain"`
+	RequestID       *string `json:"request_id,omitempty"`
+	RequestType     *string `json:"request_type,omitempty"`
+	Title           *string `json:"title,omitempty"`
+	Description     *string `json:"description,omitempty"`
+	SetAsideType    *string `json:"set_aside_type,omitempty"`
+	ContractType    *string `json:"contract_type,omitempty"`
+	AwardMethod     *string `json:"award_method,omitempty"`
+	ReferenceNumber *string `json:"reference_number,omitempty"`
+	BuyerName       *string `json:"buyer_name,omitempty"`
+	BuyerDepartment *string `json:"buyer_department,omitempty"`
+	BuyerAgency     *string `json:"buyer_agency,omitempty"`
+	// PostedAt and ClosesAt are ISO 8601 datetimes, kept as the strings the API sent.
+	PostedAt *string `json:"posted_at,omitempty"`
+	ClosesAt *string `json:"closes_at,omitempty"`
+
+	// Extra holds every key the struct does not name, plus any named key whose value was neither a string nor null, so nothing the API sent is lost.
+	// Not serialized on the way out.
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes one eBuy row, collecting the keys the struct does not name into Extra.
+//
+// It shares EbuyOpportunityFromRecord's decoding, so a named field of an unexpected type lands in Extra rather than failing the decode.
+func (o *EbuyOpportunity) UnmarshalJSON(data []byte) error {
+	var m map[string]any
+	if err := json.Unmarshal(data, &m); err != nil {
+		return err
+	}
+	*o = ebuyOpportunityFromMap(m)
+	return nil
+}
+
+// EbuyOpportunityFromRecord decodes a ListOpportunities or IterateOpportunities row into an EbuyOpportunity.
+//
+// ok is false when the row's domain is not "ebuy", which is every SAM row; use that row as the Record it already is.
+// It never fails on an eBuy row: a field whose value is neither a string nor null is kept in Extra.
+func EbuyOpportunityFromRecord(r Record) (opp EbuyOpportunity, ok bool) {
+	if domain, _ := r["domain"].(string); domain != "ebuy" {
+		return EbuyOpportunity{}, false
+	}
+	return ebuyOpportunityFromMap(r), true
+}
+
+func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
+	out := EbuyOpportunity{}
+	named := map[string]**string{
+		"request_id":       &out.RequestID,
+		"request_type":     &out.RequestType,
+		"title":            &out.Title,
+		"description":      &out.Description,
+		"set_aside_type":   &out.SetAsideType,
+		"contract_type":    &out.ContractType,
+		"award_method":     &out.AwardMethod,
+		"reference_number": &out.ReferenceNumber,
+		"buyer_name":       &out.BuyerName,
+		"buyer_department": &out.BuyerDepartment,
+		"buyer_agency":     &out.BuyerAgency,
+		"posted_at":        &out.PostedAt,
+		"closes_at":        &out.ClosesAt,
+	}
+	for k, v := range m {
+		s, isString := v.(string)
+		if k == "domain" && (isString || v == nil) {
+			out.Domain = s
+			continue
+		}
+		if dst, ok := named[k]; ok && (isString || v == nil) {
+			if isString {
+				*dst = &s
+			}
+			continue
+		}
+		if out.Extra == nil {
+			out.Extra = map[string]any{}
+		}
+		out.Extra[k] = v
+	}
+	return out
 }
 
 // ListNoticesOptions filters /api/notices/. The notices viewset rejects

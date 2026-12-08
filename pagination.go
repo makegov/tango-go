@@ -44,6 +44,11 @@ type PaginatedResponse[T any] struct {
 	// It comes from each response itself, so concurrent calls on one client cannot see each other's value the way LastResponseHeaders can.
 	CountType string `json:"-"`
 
+	// UpstreamWarnings lists the parts of a combined listing the API could not include in this page, such as "ebuy: unavailable"; nil when the response sent none.
+	// Only ListOpportunities with a combined domain (for example "sam,ebuy") sends it today.
+	// A source named here contributed no rows to the page, so their absence is not evidence that it has no matches.
+	UpstreamWarnings []string `json:"upstream_warnings,omitempty"`
+
 	// Cursor is the cursor extracted from Next on keyset-paginated
 	// endpoints. Pass it back via the Cursor option to fetch the next
 	// page. Empty when the endpoint is page-based or no cursor is set.
@@ -62,6 +67,9 @@ type rawListResponse struct {
 	PageMetadata map[string]any  `json:"page_metadata"`
 	Meta         map[string]any  `json:"meta"`
 	Results      json.RawMessage `json:"results"`
+
+	// UpstreamWarnings stays raw so a malformed value is dropped instead of failing the whole page.
+	UpstreamWarnings json.RawMessage `json:"upstream_warnings"`
 }
 
 func decodePaginated[T any](raw []byte) (*PaginatedResponse[T], error) {
@@ -84,6 +92,7 @@ func decodePaginated[T any](raw []byte) (*PaginatedResponse[T], error) {
 	}
 	out.PageMetadata = envelope.PageMetadata
 	out.Meta = envelope.Meta
+	out.UpstreamWarnings = decodeUpstreamWarnings(envelope.UpstreamWarnings)
 
 	if len(envelope.Results) > 0 {
 		if err := json.Unmarshal(envelope.Results, &out.Results); err != nil {
@@ -94,6 +103,21 @@ func decodePaginated[T any](raw []byte) (*PaginatedResponse[T], error) {
 		out.Count = len(out.Results)
 	}
 	return out, nil
+}
+
+// decodeUpstreamWarnings keeps the string entries of upstream_warnings, returning nil when it is absent, empty, or not a list.
+func decodeUpstreamWarnings(raw json.RawMessage) []string {
+	var list []any
+	if len(raw) == 0 || json.Unmarshal(raw, &list) != nil {
+		return nil
+	}
+	var out []string
+	for _, w := range list {
+		if s, ok := w.(string); ok {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // AgencyWarnings returns the warnings the API raised about agency filters on this request, or nil when there were none.

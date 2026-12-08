@@ -145,7 +145,7 @@ page, _ = client.ListContracts(ctx, &tango.ListContractsOptions{
 
 ### Pagination
 
-List endpoints support both page-based (`Page`) and cursor-based (`Cursor`) pagination. `PaginatedResponse[T]` carries both `Next` (the full URL) and `Cursor` (extracted from `Next` for keyset endpoints).
+List endpoints support both page-based (`Page`) and cursor-based (`Cursor`) pagination. `PaginatedResponse[T]` carries both `Next` (the full URL) and `Cursor` (extracted from `Next` for keyset endpoints). On a combined opportunities listing, `UpstreamWarnings` lists the parts the API could not include in that page, such as `ebuy: unavailable`.
 
 ```go
 page, _ := client.ListIDVs(ctx, &tango.ListIDVsOptions{
@@ -237,7 +237,7 @@ The SDK exposes about 140 methods on `*Client` covering the public resources the
 | Vehicles | `ListVehicles` | `GetVehicle` | `IterateVehicles` |
 | OTAs | `ListOTAs` | `GetOTA` | `IterateOTAs` |
 | OTIDVs | `ListOTIDVs` | `GetOTIDV` | `IterateOTIDVs` |
-| Opportunities | `ListOpportunities` | `GetOpportunity` | `IterateOpportunities` |
+| Opportunities | `ListOpportunities` _(eBuy rows decode with `EbuyOpportunityFromRecord`)_ | `GetOpportunity` | `IterateOpportunities` |
 | Notices | `ListNotices` | `GetNotice` | `IterateNotices` |
 | Forecasts | `ListForecasts` | `GetForecast` | `IterateForecasts` |
 | Grants | `ListGrants` | `GetGrant` | `IterateGrants` |

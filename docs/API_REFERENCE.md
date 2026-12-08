@@ -10,10 +10,11 @@ import "github.com/makegov/tango-go"
 client := tango.NewClient(tango.WithAPIKey(os.Getenv("TANGO_API_KEY")))
 ```
 
-**List responses.** Every `*PaginatedResponse[Record]` carries `Count`, `Next`, `Previous`, `Cursor`, `Results` and two fields read from the response itself:
+**List responses.** Every `*PaginatedResponse[Record]` carries `Count`, `Next`, `Previous`, `Cursor`, `Results` and three fields read from the response itself:
 
 - `CountType` is `"exact"` or `"approximate"`, from the `X-Results-CountType` header, and empty when the API does not send it. Past 1,000 matches the contract, IDV, opportunity and notice lists may return a query-planner estimate as `Count`, which can be well off. It is taken from each response, so concurrent calls on one client cannot see each other's value the way `LastResponseHeaders` can.
 - `Meta` is the response-level `meta` block, nil on most responses. It carries agency-filter diagnostics: `meta.resolved_filters` maps each agency filter to what its `|`-separated tokens resolved to, and `meta.warnings` lists notes about tokens that were dropped or matched loosely. Each entry that resolved also says how its token matched in `matched_by` (Tango API 5.9.0+): `key` (an organization UUID), `code` (a 3-digit CGAC or 4-digit FPDS code), `name` (the organization's name, including a department's everyday name, a spelling variant or a rename), `alias` (an abbreviation or the organization's own alias) or `fuzzy` (a looser text match, worth checking against the resolved name). An entry that did not resolve has no `matched_by`.
+- `UpstreamWarnings` lists the parts of a combined listing the API could not include in this page, such as `ebuy: unavailable`, and is nil when the response sends none. Only `ListOpportunities` with a combined `domain` (for example `sam,ebuy`) sends it today; a source named there contributed no rows to the page, so their absence is not evidence that it has no matches.
 
 Three accessors read `Meta` and return empty rather than failing when it is absent or malformed: `AgencyWarnings()` (the API's notes), `UnresolvedAgencyTokens()` (tokens that matched nothing, per filter) and `ResolvedAgencies()` (the organization each token did match, per filter). A token can resolve to an organization you did not intend and quietly scope the query to that subtree, and only `ResolvedAgencies()` can show that, since nothing was dropped.
 
@@ -477,7 +478,30 @@ opp, err := client.GetOpportunity(ctx, opportunityID, &tango.GetEntityOptions{
 })
 ```
 
+**eBuy rows and the combined listing.** The request's `domain` query parameter decides what the rows hold. With no `domain` (or `sam`) every row is a SAM.gov opportunity shaped by `Shape`, and no row carries a `domain` key. `domain=ebuy` needs eBuy access (a linked GSA Schedule contract): without it the API returns 403, and where eBuy isn't enabled it returns 400. When `domain` includes `ebuy`, the API ignores `Shape` for every row:
+
+- An eBuy row carries `domain: "ebuy"` and a fixed set of fields. `tango.EbuyOpportunityFromRecord(row)` decodes it into an `EbuyOpportunity` (`Domain`, `RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, `ClosesAt`) and returns `ok == false` for any row whose `domain` is not `ebuy`. Every field except `Domain` can be null, `PostedAt` and `ClosesAt` are the ISO 8601 strings the API sent, and keys the struct does not name land in `Extra`.
+- A combined `sam,ebuy` listing returns its SAM rows first, each carrying `domain: "sam"` and the API's full unshaped fields (a notice with no parent opportunity carries `notice_id` instead of `opportunity_id`), followed by its eBuy rows. Use a SAM row as the `Record` it already is.
+- A combined listing reports the parts it could not include in this page in `UpstreamWarnings` (for example `ebuy: unavailable`). When it cannot know the total it sends a null `count`, which `Count` reports as the number of rows on the page.
+
+```go
+for _, row := range page.Results {
+    if opp, ok := tango.EbuyOpportunityFromRecord(row); ok {
+        if opp.Title != nil {
+            fmt.Println("eBuy:", *opp.Title)
+        }
+        continue
+    }
+    fmt.Println("SAM:", row["title"])
+}
+if len(page.UpstreamWarnings) > 0 {
+    fmt.Println("not in this page:", page.UpstreamWarnings)
+}
+```
+
 ### `IterateOpportunities(ctx, *ListOpportunitiesOptions) *Iterator[Record]`
+
+Rows follow the same rules as `ListOpportunities`, so `EbuyOpportunityFromRecord` picks out the eBuy rows.
 
 ### `GetOpportunity(ctx, opportunityID string, *GetEntityOptions) (Record, error)`
 
