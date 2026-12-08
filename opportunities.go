@@ -76,6 +76,7 @@ func (o *ListOpportunitiesOptions) toQuery() url.Values {
 //
 // Every row is a Record; the request's domain query parameter decides what the rows hold.
 // With no domain (or "sam") each row is a SAM.gov opportunity shaped by Shape, and no row carries a domain key.
+// domain=ebuy needs eBuy access (a linked GSA Schedule contract): without it the API returns 403, and where eBuy isn't enabled it returns 400.
 // When domain includes "ebuy" the API ignores Shape for every row: eBuy rows carry domain "ebuy" and a fixed set of fields, which EbuyOpportunityFromRecord decodes into an EbuyOpportunity.
 // A combined "sam,ebuy" listing returns its SAM rows first, each carrying domain "sam" and the API's full unshaped fields (a notice with no parent opportunity carries notice_id instead of opportunity_id), followed by its eBuy rows.
 // A combined listing reports the parts it could not include in this page in UpstreamWarnings, and when it cannot know the total it sends a null count, which Count reports as the number of rows on this page.
