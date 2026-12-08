@@ -199,14 +199,12 @@ func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *En
 }
 
 // ListContractTransactions lists the transaction history behind one contract (/api/contracts/{key}/transactions/).
-// The route pages with page and limit and takes no filters.
+// The route pages with page and limit and takes no filters. opts.Cursor is not sent, since the route has no cursor and the API returns 400 for a query param it doesn't read; page with opts.Page.
 func (c *Client) ListContractTransactions(ctx context.Context, key string, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
-	q := url.Values{}
-	opts.applyTo(q)
-	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/transactions/", q)
+	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/transactions/", transactionQuery(opts))
 }
 
 func valueToString(v any) string {

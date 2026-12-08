@@ -33,17 +33,15 @@ func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDV
 }
 
 // ListIDVTransactions lists the raw transaction history backing an IDV
-// (/api/idvs/{key}/transactions/). The endpoint only accepts pagination
-// params; pass a *ListOptions with Limit/Cursor (or Page).
+// (/api/idvs/{key}/transactions/). The endpoint pages with page and limit
+// and takes no filters. opts.Cursor is not sent, since the route has no
+// cursor and the API returns 400 for a query param it doesn't read; page
+// with opts.Page.
 func (c *Client) ListIDVTransactions(ctx context.Context, key string, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q)
-	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/transactions/", q)
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/transactions/", transactionQuery(opts))
 }
 
 // ListIDVLcats lists Labor Categories (LCATs) under an IDV

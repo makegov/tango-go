@@ -68,6 +68,18 @@ func (o *ListOptions) applyTo(q url.Values) {
 	}
 }
 
+// transactionQuery builds the query for a /transactions/ route, which pages by page number only: Cursor is dropped, so Page applies even when both are set.
+func transactionQuery(o *ListOptions) url.Values {
+	q := url.Values{}
+	if o == nil {
+		return q
+	}
+	paged := *o
+	paged.Cursor = ""
+	paged.applyTo(q)
+	return q
+}
+
 // setIfNotEmpty writes key=value only when value isn't empty/zero.
 func setIfNotEmpty(q url.Values, key, value string) {
 	if value != "" {
