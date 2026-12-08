@@ -447,7 +447,9 @@ All return `*PaginatedResponse[Record]`. Empty UEI is rejected client-side as `*
 
 ### `ListOpportunities(ctx, *ListOpportunitiesOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/opportunities/`. SAM.gov opportunities. Filters: `Active *bool`, `Agency`, `FirstNoticeDate[After/Before]`, `LastNoticeDate[After/Before]`, `NAICS`, `NoticeType`, `Ordering`, `PlaceOfPerformance`, `PSC`, `ResponseDeadline[After/Before]`, `Search`, `SetAside`, `SolicitationNumber`, `OpportunityID`, `Awarded *bool`, `AwardeeUEI`.
+`GET /api/opportunities/`. SAM.gov opportunities. Filters: `Active *bool`, `Agency`, `FirstNoticeDate[After/Before]`, `LastNoticeDate[After/Before]`, `NAICS`, `NoticeType`, `Ordering`, `PlaceOfPerformance`, `PSC`, `ResponseDeadline[After/Before]`, `Search`, `SetAside`, `SolicitationNumber`, `OpportunityID`, `Awarded *bool`, `AwardeeUEI`, `Domain`.
+
+`Domain` picks which listing to search; the API defaults to `"sam"` and returns `*ValidationError` (HTTP 400) for a value it doesn't accept.
 
 **Award fields** (Tango API 5.5.0). None is in a `Shape*` preset, so name the fields you want:
 

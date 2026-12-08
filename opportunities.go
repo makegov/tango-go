@@ -33,6 +33,8 @@ type ListOpportunitiesOptions struct {
 	Awarded *bool
 	// AwardeeUEI matches the awardee's UEI, case-insensitive; join several with "|". It searches every opportunity rather than only active ones. Tango API 5.5.0 and later.
 	AwardeeUEI string
+	// Domain picks which listing to search; the API defaults to "sam" and returns *ValidationError (HTTP 400) for a value it doesn't accept.
+	Domain string
 
 	Extra map[string]any
 }
@@ -62,6 +64,7 @@ func (o *ListOpportunitiesOptions) toQuery() url.Values {
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
 	setIfNotNilBool(q, "awarded", o.Awarded)
 	setIfNotEmpty(q, "awardee_uei", o.AwardeeUEI)
+	setIfNotEmpty(q, "domain", o.Domain)
 	for k, v := range o.Extra {
 		q.Set(k, valueToString(v))
 	}
