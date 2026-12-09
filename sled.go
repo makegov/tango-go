@@ -191,10 +191,7 @@ func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 // ListSledOpportunityRevisionsOptions filters the nested /api/sled/opportunities/{opportunity_id}/revisions/ route.
 // The route pages by page number and serves fixed rows, so it reads no cursor or shape.
 type ListSledOpportunityRevisionsOptions struct {
-	// Page is the 1-based page number.
-	Page int
-	// Limit is the page size; 0 sends 25.
-	Limit int
+	PageOptions
 
 	// Kind is a revision kind plus "enrichment" — which the revisions(*) expand
 	// excludes and this route serves. Multi-value: use "|".
@@ -211,15 +208,11 @@ type ListSledOpportunityRevisionsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledOpportunityRevisionsOptions) setPage(page int, _ string) { o.Page = page }
-
 func (o *ListSledOpportunityRevisionsOptions) toQuery() (url.Values, error) {
 	if o == nil {
 		o = &ListSledOpportunityRevisionsOptions{}
 	}
-	q := url.Values{}
-	setIfNonZeroInt(q, "page", o.Page)
-	setLimit(q, "limit", o.Limit, defaultPageSize)
+	q := o.query(defaultPageSize)
 	setIfNotEmpty(q, "kind", o.Kind)
 	setIfNotNilBool(q, "source_declared", o.SourceDeclared)
 	setIfNotEmpty(q, "observed_after", o.ObservedAfter)

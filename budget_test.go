@@ -190,7 +190,7 @@ func TestGetBudgetAccountRecipientsBuildsPath(t *testing.T) {
 func TestGetBudgetAccountQuartersSendsOnlyItsOwnParams(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, err := c.GetBudgetAccountQuarters(context.Background(), "42", &BudgetAccountQuartersOptions{Page: 2, Limit: 50, TAS: "097-2020/2021-0100"})
+	_, err := c.GetBudgetAccountQuarters(context.Background(), "42", &BudgetAccountQuartersOptions{PageOptions: PageOptions{Page: 2, Limit: 50}, TAS: "097-2020/2021-0100"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -201,7 +201,7 @@ func TestGetBudgetAccountQuartersSendsOnlyItsOwnParams(t *testing.T) {
 func TestGetBudgetAccountRecipientsSendsOnlyItsOwnParams(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, err := c.GetBudgetAccountRecipients(context.Background(), "42", &BudgetAccountRecipientsOptions{Limit: 10, FundingOrganizationID: "0b6d3c1e-0000-4000-8000-000000000000"})
+	_, err := c.GetBudgetAccountRecipients(context.Background(), "42", &BudgetAccountRecipientsOptions{PageOptions: PageOptions{Limit: 10}, FundingOrganizationID: "0b6d3c1e-0000-4000-8000-000000000000"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

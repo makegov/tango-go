@@ -36,37 +36,37 @@ func iterCases() []iterCase {
 			return drain(c.IterateAgencyFundingContracts(ctx, "9700", &AgencyContractsOptions{ListOptions: lo}))
 		}},
 		{"IterateAssistanceDirectPaymentListings", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceDirectPaymentListings(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceDirectPaymentListings(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceDirectPaymentTransactions", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceDirectPaymentTransactions(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceDirectPaymentTransactions(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceGrantListings", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceGrantListings(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceGrantListings(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceGrantTransactions", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceGrantTransactions(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceGrantTransactions(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceLoanListings", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceLoanListings(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceLoanListings(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceLoanTransactions", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceLoanTransactions(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceLoanTransactions(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceOtherListings", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceOtherListings(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceOtherListings(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceOtherTransactions", false, func(c *Client) (int, error) {
-			return drain(c.IterateAssistanceOtherTransactions(ctx, "K", &AssistanceSubresourceOptions{Limit: 7}))
+			return drain(c.IterateAssistanceOtherTransactions(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateAssistanceListings", false, func(c *Client) (int, error) {
 			return drain(c.IterateAssistanceListings(ctx, &lo))
 		}},
 		{"IterateBudgetAccountQuarters", false, func(c *Client) (int, error) {
-			return drain(c.IterateBudgetAccountQuarters(ctx, "1", &BudgetAccountQuartersOptions{Limit: 7}))
+			return drain(c.IterateBudgetAccountQuarters(ctx, "1", &BudgetAccountQuartersOptions{PageOptions: PageOptions{Limit: 7}}))
 		}},
 		{"IterateBudgetAccountRecipients", false, func(c *Client) (int, error) {
-			return drain(c.IterateBudgetAccountRecipients(ctx, "1", &BudgetAccountRecipientsOptions{Limit: 7}))
+			return drain(c.IterateBudgetAccountRecipients(ctx, "1", &BudgetAccountRecipientsOptions{PageOptions: PageOptions{Limit: 7}}))
 		}},
 		{"IterateBusinessTypes", false, func(c *Client) (int, error) {
 			return drain(c.IterateBusinessTypes(ctx, &lo))
@@ -75,13 +75,13 @@ func iterCases() []iterCase {
 			return drain(c.IterateContractSubawards(ctx, "K", &EntitySubawardsOptions{ListOptions: lo}))
 		}},
 		{"IterateContractTransactions", false, func(c *Client) (int, error) {
-			return drain(c.IterateContractTransactions(ctx, "K", &TransactionsOptions{Limit: 7}))
+			return drain(c.IterateContractTransactions(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateDepartments", false, func(c *Client) (int, error) {
 			return drain(c.IterateDepartments(ctx, &lo))
 		}},
 		{"IterateEntityBudgetFlows", false, func(c *Client) (int, error) {
-			return drain(c.IterateEntityBudgetFlows(ctx, "UEI1", &EntityBudgetFlowsOptions{Limit: 7}))
+			return drain(c.IterateEntityBudgetFlows(ctx, "UEI1", &EntityBudgetFlowsOptions{PageOptions: PageOptions{Limit: 7}}))
 		}},
 		{"IterateEntityContracts", true, func(c *Client) (int, error) {
 			return drain(c.IterateEntityContracts(ctx, "UEI1", &EntitySubresourceOptions{ListOptions: lo}))
@@ -105,7 +105,7 @@ func iterCases() []iterCase {
 			return drain(c.IterateIDVChildIDVs(ctx, "K", &ListIDVsOptions{ListOptions: lo}))
 		}},
 		{"IterateIDVTransactions", false, func(c *Client) (int, error) {
-			return drain(c.IterateIDVTransactions(ctx, "K", &TransactionsOptions{Limit: 7}))
+			return drain(c.IterateIDVTransactions(ctx, "K", &PageOptions{Limit: 7}))
 		}},
 		{"IterateMasSins", false, func(c *Client) (int, error) {
 			return drain(c.IterateMasSins(ctx, &ListMasSinsOptions{ListOptions: lo}))
@@ -123,7 +123,7 @@ func iterCases() []iterCase {
 			return drain(c.IteratePSC(ctx, &ListPSCOptions{ListOptions: lo}))
 		}},
 		{"IterateSledOpportunityRevisions", false, func(c *Client) (int, error) {
-			return drain(c.IterateSledOpportunityRevisions(ctx, "O", &ListSledOpportunityRevisionsOptions{Limit: 7}))
+			return drain(c.IterateSledOpportunityRevisions(ctx, "O", &ListSledOpportunityRevisionsOptions{PageOptions: PageOptions{Limit: 7}}))
 		}},
 		{"IterateSubawards", false, func(c *Client) (int, error) {
 			return drain(c.IterateSubawards(ctx, &ListSubawardsOptions{ListOptions: lo}))
@@ -153,7 +153,7 @@ func iterCases() []iterCase {
 			return drain(c.IterateVehicleOrders(ctx, "V", &ListVehicleOrdersOptions{ListOptions: lo}))
 		}},
 		{"IterateWebhookEndpoints", false, func(c *Client) (int, error) {
-			return drain(c.IterateWebhookEndpoints(ctx, &ListWebhookEndpointsOptions{Limit: 7}))
+			return drain(c.IterateWebhookEndpoints(ctx, &PageOptions{Limit: 7}))
 		}},
 	}
 }

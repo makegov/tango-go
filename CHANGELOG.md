@@ -19,7 +19,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
   `Get…` returns a typed `*AssistanceAwardRecord` whose fields are the default shape, with nested `AssistanceTypeRef`, `AssistanceListingRef`, `AwardOffice`, `AssistanceRecipient`, `AssistancePlaceOfPerformance` and `AssistancePeriodOfPerformance`; anything a shape adds lands in `Extra`. A shape naming the bare `assistance_type` leaf, which the API returns as a code string rather than an object, fills `AssistanceType.Code`. A retired key resolves to the award that now carries it.
 
-  The sub-routes return typed rows (`AssistanceTransaction`, `AssistanceAwardListing`) and take `AssistanceSubresourceOptions` (`Page`, `Limit`) rather than `ListOptions`, because they reject a shape or filter with a 400.
+  The sub-routes return typed rows (`AssistanceTransaction`, `AssistanceAwardListing`) and take `PageOptions` (`Page`, `Limit`) rather than `ListOptions`, because they reject a shape or filter with a 400.
 
 - **Typed models for every shaped resource:** 35 new models, from `ContractRecord` to `AssistanceListingRecord`, each typing every field and expand its resource's prod shape contract allows as optional fields, with nested expands as shared structs (see `docs/API_REFERENCE.md`).
 - **Models keep what they don't name:** a key outside the model, a `Flat` response's dotted keys, and any value whose JSON type doesn't fit its field land in the model's `Extra` instead of failing the call, and `json.Marshal` on a model writes those keys back out beside its typed fields, a typed field winning when both name a key (see `docs/ARCHITECTURE.md`).
@@ -71,9 +71,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **`ListContractTransactions` and `ListIDVTransactions` no longer send `Cursor`.** Both routes page by page number only, so the API ignored `cursor` and, because `Cursor` wins over `Page` in `ListOptions`, a caller setting both got page 1; the API now returns 400 for it. `Page` is sent instead.
 - **Breaking: `ListAPIKeys` failed on every call.** The API returns a bare array, which the SDK decoded into a map; it now returns `[]APIKey` (`Name`, `Key`, `Created`, `IsActive`).
 - **Breaking: `Validate` failed on a PIID with errors.** `ValidateResult.Errors` is now `[]string`, as the API sends it, and `Result` is documented as `valid`, `not_valid`, or `low_confidence`.
-- **Breaking: the transaction routes take `TransactionsOptions`** (`Page`, `Limit`) instead of `ListOptions`, whose `Shape` the API rejects there with a 400.
-- **Breaking: `ListSledOpportunityRevisionsOptions` carries `Page` and `Limit`** instead of embedding `ListOptions`, so it no longer sends the cursor, shape, flat, and flat_lists the route ignores.
-- **Breaking: `ListWebhookEndpoints` takes `ListWebhookEndpointsOptions` (`Page`, `Limit`) and `ListWebhookAlerts` takes `ListWebhookAlertsOptions` (`Page`, `PageSize`, sent as `page_size`)**, so neither sends the cursor or shaping params its route ignores.
+- **Breaking: the transaction routes take `PageOptions`** (`Page`, `Limit`) instead of `ListOptions`, whose `Shape` the API rejects there with a 400.
+- **Breaking: `BudgetAccountQuartersOptions`, `BudgetAccountRecipientsOptions`, and `EntityBudgetFlowsOptions` embed `PageOptions`**, so a literal sets `PageOptions: tango.PageOptions{Page: 2, Limit: 50}` instead of `Page` and `Limit` directly.
+- **Breaking: `ListSledOpportunityRevisionsOptions` embeds `PageOptions`** (`Page`, `Limit`) instead of `ListOptions`, so it no longer sends the cursor, shape, flat, and flat_lists the route ignores.
+- **Breaking: `ListWebhookEndpoints` takes `PageOptions` (`Page`, `Limit`) and `ListWebhookAlerts` takes `ListWebhookAlertsOptions` (`Page`, `PageSize`, sent as `page_size`)**, so neither sends the cursor or shaping params its route ignores.
 - **Breaking: `ListIDVAwards` takes `ListContractsOptions`.** It took `ListIDVsOptions`, so it sent IDV-only filters the route ignores and couldn't send `award_type`, `obligated_gte`/`lte`, or `pop_end_date_gte`/`lte`.
 - **Breaking: `ListOrganizationsOptions.Type` is `[]string`**, each value sent as its own `type=` key, the only way the API reads several types; a `|`-joined string matched nothing.
 - **`RateLimitError.LimitType` reported a premium endpoint's budget as `daily`**; it now reports `premium_daily`.

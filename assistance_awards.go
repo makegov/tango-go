@@ -148,27 +148,6 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, error) {
 	return q, nil
 }
 
-// AssistanceSubresourceOptions pages the transactions and listings sub-routes of an assistance award.
-// Those routes take page and limit and nothing else: a shape or filter is rejected with a 400, which is why this is not ListOptions.
-type AssistanceSubresourceOptions struct {
-	// Page is 1-based; 0 means the first page.
-	Page int
-	// Limit is the page size; 0 sends 100 for transactions (max 500) and 10 for listings (max 100).
-	Limit int
-}
-
-func (o *AssistanceSubresourceOptions) setPage(page int, _ string) { o.Page = page }
-
-func (o *AssistanceSubresourceOptions) toQuery(defaultLimit int) url.Values {
-	if o == nil {
-		o = &AssistanceSubresourceOptions{}
-	}
-	q := url.Values{}
-	setIfNonZeroInt(q, "page", o.Page)
-	setLimit(q, "limit", o.Limit, defaultLimit)
-	return q
-}
-
 func (c *Client) listAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error) {
 	q, err := opts.toQuery(cursorRoute(ShapeAssistanceAwardsMinimal))
 	if err != nil {
@@ -190,18 +169,18 @@ func (c *Client) getAssistanceAward(ctx context.Context, path, noun, key string,
 	return getGeneric[*AssistanceAwardRecord](ctx, c, path+pathEscape(key)+"/", opts.toQuery(ShapeAssistanceAwardsMinimal))
 }
 
-func (c *Client) listAssistanceTransactions(ctx context.Context, path, noun, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) listAssistanceTransactions(ctx context.Context, path, noun, key string, opts *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: noun + " key is required"}}
 	}
-	return listGeneric[AssistanceTransaction](ctx, c, path+pathEscape(key)+"/transactions/", opts.toQuery(transactionsPageSize))
+	return listGeneric[AssistanceTransaction](ctx, c, path+pathEscape(key)+"/transactions/", opts.query(transactionsPageSize))
 }
 
-func (c *Client) listAssistanceAwardListings(ctx context.Context, path, noun, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) listAssistanceAwardListings(ctx context.Context, path, noun, key string, opts *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: noun + " key is required"}}
 	}
-	return listGeneric[AssistanceAwardListing](ctx, c, path+pathEscape(key)+"/listings/", opts.toQuery(assistanceListingsPageSize))
+	return listGeneric[AssistanceAwardListing](ctx, c, path+pathEscape(key)+"/listings/", opts.query(assistanceListingsPageSize))
 }
 
 // ListAssistanceGrants queries /api/assistance/grants/ — grant and cooperative-agreement awards (F001, F002).
@@ -222,25 +201,25 @@ func (c *Client) GetAssistanceGrant(ctx context.Context, key string, opts *GetEn
 }
 
 // ListAssistanceGrantTransactions lists one grant award's transactions, latest first (/api/assistance/grants/{key}/transactions/).
-func (c *Client) ListAssistanceGrantTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) ListAssistanceGrantTransactions(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 	return c.listAssistanceTransactions(ctx, assistanceGrantsPath, "assistance grant", key, opts)
 }
 
 // ListAssistanceGrantListings lists one grant award's money by assistance listing, primary listing first (/api/assistance/grants/{key}/listings/).
-func (c *Client) ListAssistanceGrantListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) ListAssistanceGrantListings(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	return c.listAssistanceAwardListings(ctx, assistanceGrantsPath, "assistance grant", key, opts)
 }
 
 // IterateAssistanceGrantTransactions walks every transaction behind the award.
-func (c *Client) IterateAssistanceGrantTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) IterateAssistanceGrantTransactions(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 		return c.ListAssistanceGrantTransactions(ctx, key, o)
 	})
 }
 
 // IterateAssistanceGrantListings walks every assistance listing the award carries.
-func (c *Client) IterateAssistanceGrantListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) IterateAssistanceGrantListings(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 		return c.ListAssistanceGrantListings(ctx, key, o)
 	})
 }
@@ -263,25 +242,25 @@ func (c *Client) GetAssistanceLoan(ctx context.Context, key string, opts *GetEnt
 }
 
 // ListAssistanceLoanTransactions lists one loan award's transactions, latest first (/api/assistance/loans/{key}/transactions/).
-func (c *Client) ListAssistanceLoanTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) ListAssistanceLoanTransactions(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 	return c.listAssistanceTransactions(ctx, assistanceLoansPath, "assistance loan", key, opts)
 }
 
 // ListAssistanceLoanListings lists one loan award's money by assistance listing, primary listing first (/api/assistance/loans/{key}/listings/).
-func (c *Client) ListAssistanceLoanListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) ListAssistanceLoanListings(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	return c.listAssistanceAwardListings(ctx, assistanceLoansPath, "assistance loan", key, opts)
 }
 
 // IterateAssistanceLoanTransactions walks every transaction behind the award.
-func (c *Client) IterateAssistanceLoanTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) IterateAssistanceLoanTransactions(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 		return c.ListAssistanceLoanTransactions(ctx, key, o)
 	})
 }
 
 // IterateAssistanceLoanListings walks every assistance listing the award carries.
-func (c *Client) IterateAssistanceLoanListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) IterateAssistanceLoanListings(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 		return c.ListAssistanceLoanListings(ctx, key, o)
 	})
 }
@@ -304,25 +283,25 @@ func (c *Client) GetAssistanceDirectPayment(ctx context.Context, key string, opt
 }
 
 // ListAssistanceDirectPaymentTransactions lists one direct-payment award's transactions, latest first (/api/assistance/direct_payments/{key}/transactions/).
-func (c *Client) ListAssistanceDirectPaymentTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) ListAssistanceDirectPaymentTransactions(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 	return c.listAssistanceTransactions(ctx, assistanceDirectPaymentsPath, "assistance direct payment", key, opts)
 }
 
 // ListAssistanceDirectPaymentListings lists one direct-payment award's money by assistance listing, primary listing first (/api/assistance/direct_payments/{key}/listings/).
-func (c *Client) ListAssistanceDirectPaymentListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) ListAssistanceDirectPaymentListings(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	return c.listAssistanceAwardListings(ctx, assistanceDirectPaymentsPath, "assistance direct payment", key, opts)
 }
 
 // IterateAssistanceDirectPaymentTransactions walks every transaction behind the award.
-func (c *Client) IterateAssistanceDirectPaymentTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) IterateAssistanceDirectPaymentTransactions(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 		return c.ListAssistanceDirectPaymentTransactions(ctx, key, o)
 	})
 }
 
 // IterateAssistanceDirectPaymentListings walks every assistance listing the award carries.
-func (c *Client) IterateAssistanceDirectPaymentListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) IterateAssistanceDirectPaymentListings(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 		return c.ListAssistanceDirectPaymentListings(ctx, key, o)
 	})
 }
@@ -344,25 +323,25 @@ func (c *Client) GetAssistanceOther(ctx context.Context, key string, opts *GetEn
 }
 
 // ListAssistanceOtherTransactions lists one other-assistance award's transactions, latest first (/api/assistance/other/{key}/transactions/).
-func (c *Client) ListAssistanceOtherTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) ListAssistanceOtherTransactions(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 	return c.listAssistanceTransactions(ctx, assistanceOtherPath, "assistance other", key, opts)
 }
 
 // ListAssistanceOtherListings lists one other-assistance award's money by assistance listing, primary listing first (/api/assistance/other/{key}/listings/).
-func (c *Client) ListAssistanceOtherListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) ListAssistanceOtherListings(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	return c.listAssistanceAwardListings(ctx, assistanceOtherPath, "assistance other", key, opts)
 }
 
 // IterateAssistanceOtherTransactions walks every transaction behind the award.
-func (c *Client) IterateAssistanceOtherTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+func (c *Client) IterateAssistanceOtherTransactions(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 		return c.ListAssistanceOtherTransactions(ctx, key, o)
 	})
 }
 
 // IterateAssistanceOtherListings walks every assistance listing the award carries.
-func (c *Client) IterateAssistanceOtherListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+func (c *Client) IterateAssistanceOtherListings(ctx context.Context, key string, opts *PageOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 		return c.ListAssistanceOtherListings(ctx, key, o)
 	})
 }

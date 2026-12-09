@@ -168,7 +168,7 @@ An endpoint is the URL Tango POSTs to, paired with a signing secret.
 
 | Method | Endpoint | Notes |
 | ------ | -------- | ----- |
-| `ListWebhookEndpoints(ctx, *ListWebhookEndpointsOptions)` | `GET /api/webhooks/endpoints/` | Returns `*PaginatedResponse[WebhookEndpoint]`. Pages with `Page` and `Limit`. |
+| `ListWebhookEndpoints(ctx, *PageOptions)` | `GET /api/webhooks/endpoints/` | Returns `*PaginatedResponse[WebhookEndpoint]`. Pages with `Page` and `Limit`. |
 | `GetWebhookEndpoint(ctx, id)` | `GET /api/webhooks/endpoints/{id}/` | |
 | `CreateWebhookEndpoint(ctx, WebhookEndpointCreateInput)` | `POST /api/webhooks/endpoints/` | `Name` + `CallbackURL` required client-side. |
 | `UpdateWebhookEndpoint(ctx, id, WebhookEndpointUpdateInput)` | `PATCH /api/webhooks/endpoints/{id}/` | Pointer fields — nil means "don't change". |
@@ -189,7 +189,7 @@ secret := *created.Secret  // pointer field — present on create
 fmt.Println("secret:", secret)
 
 // List
-list, _ := client.ListWebhookEndpoints(ctx, &tango.ListWebhookEndpointsOptions{Limit: 25})
+list, _ := client.ListWebhookEndpoints(ctx, &tango.PageOptions{Limit: 25})
 for _, ep := range list.Results {
     fmt.Println(*ep.ID, *ep.Name, *ep.CallbackURL, *ep.IsActive)
 }

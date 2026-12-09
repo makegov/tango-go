@@ -13,8 +13,8 @@ type assistanceGroup struct {
 	name         string
 	list         func(context.Context, *tango.ListAssistanceAwardsOptions) (*tango.PaginatedResponse[tango.AssistanceAwardRecord], error)
 	get          func(context.Context, string, *tango.GetEntityOptions) (*tango.AssistanceAwardRecord, error)
-	transactions func(context.Context, string, *tango.AssistanceSubresourceOptions) (*tango.PaginatedResponse[tango.AssistanceTransaction], error)
-	listings     func(context.Context, string, *tango.AssistanceSubresourceOptions) (*tango.PaginatedResponse[tango.AssistanceAwardListing], error)
+	transactions func(context.Context, string, *tango.PageOptions) (*tango.PaginatedResponse[tango.AssistanceTransaction], error)
+	listings     func(context.Context, string, *tango.PageOptions) (*tango.PaginatedResponse[tango.AssistanceAwardListing], error)
 }
 
 func assistanceGroups(c *tango.Client) []assistanceGroup {
@@ -59,7 +59,7 @@ func TestLiveAssistanceAwards(t *testing.T) {
 				t.Errorf("get %s: default shape fields missing from the struct: %v", key, award.Extra)
 			}
 
-			txs, err := g.transactions(ctx(t), key, &tango.AssistanceSubresourceOptions{Limit: 5})
+			txs, err := g.transactions(ctx(t), key, &tango.PageOptions{Limit: 5})
 			if err != nil {
 				t.Fatalf("transactions %s: %v", key, err)
 			}

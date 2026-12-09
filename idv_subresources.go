@@ -46,16 +46,16 @@ func (c *Client) IterateIDVChildIDVs(ctx context.Context, key string, opts *List
 
 // ListIDVTransactions lists the raw transaction history backing an IDV (/api/idvs/{key}/transactions/).
 // The route pages with page and limit and takes no filters or shape.
-func (c *Client) ListIDVTransactions(ctx context.Context, key string, opts *TransactionsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListIDVTransactions(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[Record], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/transactions/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/transactions/", opts.query(transactionsPageSize))
 }
 
 // IterateIDVTransactions walks the IDV's whole transaction history.
-func (c *Client) IterateIDVTransactions(ctx context.Context, key string, opts *TransactionsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *TransactionsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateIDVTransactions(ctx context.Context, key string, opts *PageOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[Record], error) {
 		return c.ListIDVTransactions(ctx, key, o)
 	})
 }

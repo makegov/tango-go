@@ -200,7 +200,7 @@ func TestListEntitySubresourcePathEscape(t *testing.T) {
 func TestGetEntityBudgetFlowsSendsOnlyItsOwnParams(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, err := c.GetEntityBudgetFlows(context.Background(), "UEI12345", &EntityBudgetFlowsOptions{Page: 3, Limit: 25, FiscalYear: 2024})
+	_, err := c.GetEntityBudgetFlows(context.Background(), "UEI12345", &EntityBudgetFlowsOptions{PageOptions: PageOptions{Page: 3, Limit: 25}, FiscalYear: 2024})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}

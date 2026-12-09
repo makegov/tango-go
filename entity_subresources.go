@@ -222,22 +222,17 @@ func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLc
 //
 // The route takes page, limit and one narrowing filter; its rows are fixed rather than shape-driven.
 type EntityBudgetFlowsOptions struct {
-	Page  int
-	Limit int
+	PageOptions
 
 	// FiscalYear narrows the rows to one fiscal year; zero means every year.
 	FiscalYear int
 }
 
-func (o *EntityBudgetFlowsOptions) setPage(page int, _ string) { o.Page = page }
-
 func (o *EntityBudgetFlowsOptions) toQuery() url.Values {
 	if o == nil {
 		o = &EntityBudgetFlowsOptions{}
 	}
-	q := url.Values{}
-	setIfNonZeroInt(q, "page", o.Page)
-	setLimit(q, "limit", o.Limit, defaultPageSize)
+	q := o.query(defaultPageSize)
 	setIfNonZeroInt(q, "fiscal_year", o.FiscalYear)
 	return q
 }

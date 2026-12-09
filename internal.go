@@ -48,7 +48,7 @@ func (o *ListOptions) setPage(page int, cursor string) {
 	o.Cursor = cursor
 }
 
-func (o *TransactionsOptions) setPage(page int, _ string) { o.Page = page }
+func (o *PageOptions) setPage(page int, _ string) { o.Page = page }
 
 // pagingMode is how a list route pages: by page number or by keyset cursor.
 type pagingMode int
@@ -145,21 +145,23 @@ func applyShaping(q url.Values, shape, preset string, flat, flatLists bool, join
 	}
 }
 
-// TransactionsOptions pages a contract or IDV /transactions/ route, which reads only page and limit (the API rejects shape there).
-type TransactionsOptions struct {
-	// Page is the 1-based page number.
+// PageOptions pages a route that reads page and limit and no cursor or shape: the transaction and assistance sub-routes, webhook endpoints, and, embedded beside their own filters, the budget, budget-flow, and SLED revision lists.
+type PageOptions struct {
+	// Page is the 1-based page number; 0 means the first page.
 	Page int
-	// Limit is the page size; 0 sends 100.
+	// Limit is the page size; 0 sends the route's default (100 on the transaction routes, 10 on the assistance listings, 25 elsewhere).
 	Limit int
 }
 
-func (o *TransactionsOptions) toQuery() url.Values {
-	if o == nil {
-		o = &TransactionsOptions{}
+// query writes page and limit, sending defaultLimit for an unset Limit.
+func (o *PageOptions) query(defaultLimit int) url.Values {
+	var p PageOptions
+	if o != nil {
+		p = *o
 	}
 	q := url.Values{}
-	setIfNonZeroInt(q, "page", o.Page)
-	setLimit(q, "limit", o.Limit, transactionsPageSize)
+	setIfNonZeroInt(q, "page", p.Page)
+	setLimit(q, "limit", p.Limit, defaultLimit)
 	return q
 }
 

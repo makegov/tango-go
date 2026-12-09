@@ -325,23 +325,18 @@ func (c *Client) GetBudgetAccount(ctx context.Context, id string, opts *GetEntit
 //
 // The route takes page, limit and one narrowing filter; its rows are fixed rather than shape-driven.
 type BudgetAccountQuartersOptions struct {
-	Page  int
-	Limit int
+	PageOptions
 
 	// TAS narrows the rows to a single Treasury Account Symbol.
 	// Omit it to get every TAS that rolls up under the federal account.
 	TAS string
 }
 
-func (o *BudgetAccountQuartersOptions) setPage(page int, _ string) { o.Page = page }
-
 func (o *BudgetAccountQuartersOptions) toQuery() url.Values {
 	if o == nil {
 		o = &BudgetAccountQuartersOptions{}
 	}
-	q := url.Values{}
-	setIfNonZeroInt(q, "page", o.Page)
-	setLimit(q, "limit", o.Limit, defaultPageSize)
+	q := o.query(defaultPageSize)
 	setIfNotEmpty(q, "tas", o.TAS)
 	return q
 }
@@ -368,22 +363,17 @@ func (c *Client) IterateBudgetAccountQuarters(ctx context.Context, id string, op
 //
 // The route takes page, limit and one narrowing filter; its rows are fixed rather than shape-driven.
 type BudgetAccountRecipientsOptions struct {
-	Page  int
-	Limit int
+	PageOptions
 
 	// FundingOrganizationID narrows the rows to one funding office (an organization UUID, resolvable through GetOrganization).
 	FundingOrganizationID string
 }
 
-func (o *BudgetAccountRecipientsOptions) setPage(page int, _ string) { o.Page = page }
-
 func (o *BudgetAccountRecipientsOptions) toQuery() url.Values {
 	if o == nil {
 		o = &BudgetAccountRecipientsOptions{}
 	}
-	q := url.Values{}
-	setIfNonZeroInt(q, "page", o.Page)
-	setLimit(q, "limit", o.Limit, defaultPageSize)
+	q := o.query(defaultPageSize)
 	setIfNotEmpty(q, "funding_organization_id", o.FundingOrganizationID)
 	return q
 }

@@ -327,7 +327,7 @@ func TestListAssistanceGrantTransactionsDecodesTypedRows(t *testing.T) {
 			"action_date_fiscal_year":2024,"last_modified_date":"2024-09-20T20:44:06Z","initial_report_date":"2024-09-20T20:44:06Z"
 		}]}`))
 	})
-	page, err := c.ListAssistanceGrantTransactions(context.Background(), "ASST_NON_2303OHAIPP_075", &AssistanceSubresourceOptions{Page: 2, Limit: 50})
+	page, err := c.ListAssistanceGrantTransactions(context.Background(), "ASST_NON_2303OHAIPP_075", &PageOptions{Page: 2, Limit: 50})
 	if err != nil {
 		t.Fatalf("ListAssistanceGrantTransactions: %v", err)
 	}

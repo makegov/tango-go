@@ -50,17 +50,17 @@ if page.CountType == "approximate" {
 | --- | --- |
 | `IterateAgencies(ctx, *ListAgenciesOptions)` | `ListAgencies` |
 | `IterateAgencyAwardingContracts` / `IterateAgencyFundingContracts(ctx, code, *AgencyContractsOptions)` | the agency contract lists |
-| `IterateAssistance{Grant,Loan,DirectPayment,Other}Transactions` / `…Listings(ctx, key, *AssistanceSubresourceOptions)` | the assistance award sub-routes (typed `AssistanceTransaction` / `AssistanceAwardListing`) |
+| `IterateAssistance{Grant,Loan,DirectPayment,Other}Transactions` / `…Listings(ctx, key, *PageOptions)` | the assistance award sub-routes (typed `AssistanceTransaction` / `AssistanceAwardListing`) |
 | `IterateAssistanceListings(ctx, *ListOptions)` | `ListAssistanceListings` |
 | `IterateBudgetAccountQuarters` / `IterateBudgetAccountRecipients(ctx, id, opts)` | the budget account sub-routes |
 | `IterateBusinessTypes`, `IterateDepartments(ctx, *ListOptions)` | the reference lists |
-| `IterateContractSubawards(ctx, key, *EntitySubawardsOptions)`, `IterateContractTransactions(ctx, key, *TransactionsOptions)` | the contract sub-routes |
+| `IterateContractSubawards(ctx, key, *EntitySubawardsOptions)`, `IterateContractTransactions(ctx, key, *PageOptions)` | the contract sub-routes |
 | `IterateEntity{Contracts,IDVs,OTAs,OTIDVs}(ctx, uei, *EntitySubresourceOptions)`, `IterateEntitySubawards`, `IterateEntityBudgetFlows` | the entity sub-routes |
 | `IterateIDVAwards(ctx, key, *ListContractsOptions)`, `IterateIDVChildIDVs`, `IterateIDVTransactions` | the IDV sub-routes |
 | `IterateMasSins`, `IterateNAICS`, `IterateOffices`, `IterateOrganizations`, `IteratePSC`, `IterateSubawards` | their lists |
 | `IterateSledOpportunityRevisions(ctx, id, *ListSledOpportunityRevisionsOptions)` | `ListSledOpportunityRevisions` |
 | `IterateVehicleAwardees`, `IterateVehicleOrders(ctx, uuid, opts)` | the vehicle sub-routes |
-| `IterateWebhookEndpoints(ctx, *ListWebhookEndpointsOptions)`, `IterateWebhookAlerts(ctx, *ListWebhookAlertsOptions)` | the webhook lists (`*Iterator[WebhookEndpoint]`, `*Iterator[WebhookAlert]`) |
+| `IterateWebhookEndpoints(ctx, *PageOptions)`, `IterateWebhookAlerts(ctx, *ListWebhookAlertsOptions)` | the webhook lists (`*Iterator[WebhookEndpoint]`, `*Iterator[WebhookAlert]`) |
 | `IterateSubgrants` and the per-award and entity subgrant iterators | see [Subgrants](#subgrants) |
 
 ## Default shapes
@@ -283,9 +283,9 @@ for _, y := range page.Results[0].ObligationsByFiscalYear {
 
 `GET /api/contracts/{key}/subawards/`. Subawards reported against one prime contract. Takes the same subaward filters as `ListEntitySubawards`.
 
-### `ListContractTransactions(ctx, key string, *TransactionsOptions) (*PaginatedResponse[Record], error)`
+### `ListContractTransactions(ctx, key string, *PageOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract. The route reads only `page` and `limit`, so `TransactionsOptions` carries just `Page` and `Limit`: it takes no filters, and the API returns 400 for `shape` or `ordering` there.
+`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract. The route reads only `page` and `limit`, so it takes `PageOptions` (`Page`, `Limit`, default 100): no filters, and the API returns 400 for `shape` or `ordering` there.
 
 ---
 
@@ -328,11 +328,11 @@ Walks every budget-account rollup matching opts.
 
 ### `GetBudgetAccountQuarters(ctx, id string, *BudgetAccountQuartersOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/budget/accounts/{id}/quarters/`. Quarterly TAS-grain obligation and outlay flow for an account-year: one row per (TAS, quarter). Options: `Page`, `Limit`, `TAS`. Coverage starts at FY2021; an earlier account-year returns an empty page.
+`GET /api/budget/accounts/{id}/quarters/`. Quarterly TAS-grain obligation and outlay flow for an account-year: one row per (TAS, quarter). Options: `PageOptions` (`Page`, `Limit`) and `TAS`. Coverage starts at FY2021; an earlier account-year returns an empty page.
 
 ### `GetBudgetAccountRecipients(ctx, id string, *BudgetAccountRecipientsOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first. Options: `Page`, `Limit`, `FundingOrganizationID`. Each row carries resolved `funding_office` and `recipient` objects and a capped `contracts` list.
+`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first. Options: `PageOptions` (`Page`, `Limit`) and `FundingOrganizationID`. Each row carries resolved `funding_office` and `recipient` objects and a capped `contracts` list.
 
 ---
 
@@ -360,9 +360,9 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 `GET /api/idvs/{key}/idvs/`. Child IDVs nested under a parent IDV.
 
-### `ListIDVTransactions(ctx, key string, *TransactionsOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVTransactions(ctx, key string, *PageOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. Takes `TransactionsOptions` (`Page`, `Limit`), like `ListContractTransactions`.
+`GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. Takes `PageOptions` (`Page`, `Limit`), like `ListContractTransactions`.
 
 ### `ListIDVLcats(ctx, key string, *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error)`
 
@@ -464,11 +464,11 @@ To compare dollars across the four groups, order by `pragmatic_obligations`: it 
 - An award lives under **one endpoint** at a time. If its latest action's assistance type moves to another group, the award moves with the same key and the old URL returns `404` (`*NotFoundError`).
 - `Recipient` is nil on aggregate and PII-redacted records (record types `"1"` and `"3"`).
 
-### `ListAssistanceGrantTransactions(ctx, key string, *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error)`
+### `ListAssistanceGrantTransactions(ctx, key string, *PageOptions) (*PaginatedResponse[AssistanceTransaction], error)`
 
-`GET /api/assistance/grants/{key}/transactions/`. The award's transactions, latest first, as typed `AssistanceTransaction` rows. `AssistanceSubresourceOptions` carries only `Page` and `Limit` (default 100, max 500), because the route rejects a shape or filter with a `400`. A key that names no award returns an empty page rather than a `404`.
+`GET /api/assistance/grants/{key}/transactions/`. The award's transactions, latest first, as typed `AssistanceTransaction` rows. `PageOptions` carries only `Page` and `Limit` (default 100, max 500), because the route rejects a shape or filter with a `400`. A key that names no award returns an empty page rather than a `404`.
 
-### `ListAssistanceGrantListings(ctx, key string, *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error)`
+### `ListAssistanceGrantListings(ctx, key string, *PageOptions) (*PaginatedResponse[AssistanceAwardListing], error)`
 
 `GET /api/assistance/grants/{key}/listings/`. The award's money broken out by assistance listing, primary listing first (`IsPrimary`), as typed `AssistanceAwardListing` rows. `Page` and `Limit` (default 10, max 100).
 
@@ -545,7 +545,7 @@ All take a UEI plus `*EntitySubresourceOptions` (embeds `ListOptions` + `Joiner`
 
 They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns `Record` rows. Empty UEI is rejected client-side as `*ValidationError`.
 
-`EntitySubawardsOptions` carries the subaward filters (`AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`) plus `Ordering`. `EntityBudgetFlowsOptions` takes `Page`, `Limit` and `FiscalYear`; budget flows are contract-side only.
+`EntitySubawardsOptions` carries the subaward filters (`AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`) plus `Ordering`. `EntityBudgetFlowsOptions` embeds `PageOptions` (`Page`, `Limit`) beside `FiscalYear`; budget flows are contract-side only.
 
 ### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
 
@@ -863,7 +863,7 @@ row, err := client.GetSledOpportunity(ctx, id, &tango.GetEntityOptions{
 
 ### `ListSledOpportunityRevisions(ctx, opportunityID string, *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: `Page`, `Limit`. Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row carries `observed_at`, `sequence`, `kind`, `changed_fields`, and `source_declared`, plus `changes` on a Small plan or above.
+`GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: the embedded `PageOptions` (`Page`, `Limit`). Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row carries `observed_at`, `sequence`, `kind`, `changed_fields`, and `source_declared`, plus `changes` on a Small plan or above.
 
 > **`observed_at` is the scrape that saw the change, not the date the agency made it.** No state portal emits amendment notices, so `kind` is Tango's inference from the diff on about 95% of revisions, resolution is that state's crawl cadence, and history starts when Tango began reading the jurisdiction rather than when the solicitation was posted.
 
@@ -1187,7 +1187,7 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 | Method | Endpoint |
 | ------ | -------- |
 | `ListWebhookEventTypes(ctx)` → `*WebhookEventTypesResponse` | `GET /api/webhooks/event-types/` |
-| `ListWebhookEndpoints(ctx, *ListWebhookEndpointsOptions)` → `*PaginatedResponse[WebhookEndpoint]` | `GET /api/webhooks/endpoints/` |
+| `ListWebhookEndpoints(ctx, *PageOptions)` → `*PaginatedResponse[WebhookEndpoint]` | `GET /api/webhooks/endpoints/` |
 | `GetWebhookEndpoint(ctx, id)` → `*WebhookEndpoint` | `GET /api/webhooks/endpoints/{id}/` |
 | `CreateWebhookEndpoint(ctx, WebhookEndpointCreateInput)` → `*WebhookEndpoint` | `POST /api/webhooks/endpoints/` |
 | `UpdateWebhookEndpoint(ctx, id, WebhookEndpointUpdateInput)` → `*WebhookEndpoint` | `PATCH /api/webhooks/endpoints/{id}/` |

@@ -81,7 +81,7 @@ func TestListIDVTransactionsBuildsPath(t *testing.T) {
 func TestListIDVTransactionsSendsOnlyPageAndLimit(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListIDVTransactions(context.Background(), "KEY1", &TransactionsOptions{Page: 3, Limit: 20})
+	_, _ = c.ListIDVTransactions(context.Background(), "KEY1", &PageOptions{Page: 3, Limit: 20})
 	u, err := url.Parse(capturedURL)
 	if err != nil {
 		t.Fatalf("parse %q: %v", capturedURL, err)

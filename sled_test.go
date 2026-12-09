@@ -168,8 +168,7 @@ func TestListSledOpportunityRevisions(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListSledOpportunityRevisions(context.Background(), "abc", &ListSledOpportunityRevisionsOptions{
-		Page:           2,
-		Limit:          50,
+		PageOptions:    PageOptions{Page: 2, Limit: 50},
 		Kind:           "deadline_change",
 		SourceDeclared: boolPtr(true),
 		ObservedAfter:  "2026-09-01",

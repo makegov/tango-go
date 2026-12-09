@@ -24,34 +24,14 @@ func (c *Client) ListWebhookEventTypes(ctx context.Context) (*WebhookEventTypesR
 	return getGeneric[*WebhookEventTypesResponse](ctx, c, "/api/webhooks/event-types/", nil)
 }
 
-// ListWebhookEndpointsOptions pages ListWebhookEndpoints; the route takes no filters or shape.
-type ListWebhookEndpointsOptions struct {
-	// Page is the 1-based page number.
-	Page int
-	// Limit is the page size; 0 sends 25.
-	Limit int
-}
-
-func (o *ListWebhookEndpointsOptions) setPage(page int, _ string) { o.Page = page }
-
-func (o *ListWebhookEndpointsOptions) toQuery() url.Values {
-	if o == nil {
-		o = &ListWebhookEndpointsOptions{}
-	}
-	q := url.Values{}
-	setIfNonZeroInt(q, "page", o.Page)
-	setLimit(q, "limit", o.Limit, defaultPageSize)
-	return q
-}
-
 // ListWebhookEndpoints returns the caller's configured webhook endpoints.
 // GET /api/webhooks/endpoints/.
-func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *ListWebhookEndpointsOptions) (*PaginatedResponse[WebhookEndpoint], error) {
-	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", opts.toQuery())
+func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *PageOptions) (*PaginatedResponse[WebhookEndpoint], error) {
+	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", opts.query(defaultPageSize))
 }
 
 // IterateWebhookEndpoints walks every one of the caller's webhook endpoints.
-func (c *Client) IterateWebhookEndpoints(ctx context.Context, opts *ListWebhookEndpointsOptions) *Iterator[WebhookEndpoint] {
+func (c *Client) IterateWebhookEndpoints(ctx context.Context, opts *PageOptions) *Iterator[WebhookEndpoint] {
 	return iterate(ctx, opts, c.ListWebhookEndpoints)
 }
 
