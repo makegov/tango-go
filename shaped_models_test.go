@@ -67,13 +67,13 @@ var shapedModels = map[string]func() any{
 	"VehicleRecord":                 func() any { return &VehicleRecord{} },
 }
 
-// Models without an SDK default shape use their top-level scalars (shape ""); the literals are tango-python's canonical values for constants this SDK lacks.
+// Models without an SDK default shape use their top-level scalars (shape "").
 var shapedModelDefaults = []struct {
 	model string
 	shape string
 }{
 	{"AgencyRecord", ""},
-	{"AssistanceAwardRecord", "key,fain,uri,award_date,fiscal_year,assistance_type(code,description),record_type,cfda_number,assistance_listing(number,title),title,obligated,pragmatic_obligations,face_value_of_loan,loan_subsidy_cost,awarding_office(*),funding_office(*),recipient(*),place_of_performance(*),period_of_performance(start_date,current_end_date)"},
+	{"AssistanceAwardRecord", ShapeAssistanceAwardsMinimal},
 	{"AssistanceListingRecord", ""},
 	{"AwardAnnouncementRecord", ShapeAwardAnnouncementsMinimal},
 	{"AwardAnnouncementRecord", ShapeAwardAnnouncementsComprehensive},
@@ -84,13 +84,14 @@ var shapedModelDefaults = []struct {
 	{"ContractRecord", ShapeContractsMinimal},
 	{"ContractRecord", ShapeVehicleOrdersMinimal},
 	{"DepartmentRecord", ""},
-	{"DibbsAwardRecord", "uuid,award_number,solicitation,nsn,part_number,nomenclature,awardee_cage,award_date,total_contract_price"},
-	{"DibbsRfpRecord", "uuid,solicitation,nsn,part_number,nomenclature,issued_date,closes_date,is_open"},
-	{"DibbsRfqRecord", "uuid,solicitation,nsn,part_number,nomenclature,quantity,issue_date,return_by_date,is_open"},
+	{"DibbsAwardRecord", ShapeDibbsAwardsMinimal},
+	{"DibbsRfpRecord", ShapeDibbsRfpsMinimal},
+	{"DibbsRfqRecord", ShapeDibbsRfqsMinimal},
 	{"EbuyRequestRecord", ShapeEbuyRequestsMinimal},
+	{"EbuyRequestRecord", ShapeEbuyRequestsComprehensive},
 	{"EntityRecord", ShapeEntitiesMinimal},
 	{"EntityRecord", ShapeEntitiesComprehensive},
-	{"ExclusionRecord", "exclusion_key,display_name,entity_name,uei,classification_type,exclusion_type,excluding_agency_name,activate_date,termination_date,is_currently_excluded"},
+	{"ExclusionRecord", ShapeExclusionsMinimal},
 	{"FederalRegisterDocumentRecord", ShapeFederalRegisterMinimal},
 	{"FederalRegisterDocumentRecord", ShapeFederalRegisterComprehensive},
 	{"ForecastRecord", ShapeForecastsMinimal},
@@ -111,14 +112,14 @@ var shapedModelDefaults = []struct {
 	{"OrganizationRecord", ShapeOrganizationsMinimal},
 	{"PSCRecord", ""},
 	{"ProtestRecord", ShapeProtestsMinimal},
-	{"SbirSolicitationRecord", "solicitation_id,solicitation_number,title,program,activity,cycle_name,solicitation_status,year,start_date,end_date"},
-	{"SbirTopicRecord", "topic_id,topic_number,title,agency,activity,year,solicitation_number,open_date,close_date,listed_open"},
+	{"SbirSolicitationRecord", ShapeSbirSolicitationsMinimal},
+	{"SbirTopicRecord", ShapeSbirTopicsMinimal},
 	{"SledForecastRecord", ShapeSledForecastsMinimal},
 	{"SledForecastRecord", ShapeSledForecastsComprehensive},
 	{"SledOpportunityRecord", ShapeSledOpportunitiesMinimal},
 	{"SledOpportunityRecord", ShapeSledOpportunitiesComprehensive},
 	{"SubawardRecord", ShapeSubawardsMinimal},
-	{"SubgrantRecord", "award_key,prime_recipient(uei,display_name),subgrant_recipient(uei,display_name)"},
+	{"SubgrantRecord", ShapeSubgrantsMinimal},
 	{"VehicleAwardeeRecord", ShapeVehicleAwardeesMinimal},
 	{"VehicleRecord", ShapeVehiclesMinimal},
 	{"VehicleRecord", ShapeVehiclesComprehensive},
