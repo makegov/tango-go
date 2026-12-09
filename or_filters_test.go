@@ -165,7 +165,7 @@ var singleByDesign = map[string]string{
 	"ListContractsOptions.Sort": "one sort key that Order prefixes with a direction; Ordering takes the list",
 }
 
-// probe sets field f of the options at v to a sample of its type: two values for a list, one otherwise.
+// probe sets v, one filter field, to a sample of its type: two values for a list, one otherwise.
 func probe(t *testing.T, v reflect.Value) {
 	t.Helper()
 	switch v.Kind() {
