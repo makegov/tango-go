@@ -75,16 +75,16 @@ func (o *ListVehiclesOptions) toQuery() url.Values {
 }
 
 // ListVehicles queries /api/vehicles/.
-func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*PaginatedResponse[VehicleRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/", q)
+	return listGeneric[VehicleRecord](ctx, c, "/api/vehicles/", q)
 }
 
 // GetVehicle fetches a single vehicle by UUID.
-func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetEntityOptions) (*VehicleRecord, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
@@ -98,17 +98,17 @@ func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetEntityOpt
 			q.Set("flat_lists", "true")
 		}
 	}
-	return getGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", q)
+	return getGeneric[*VehicleRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", q)
 }
 
 // IterateVehicles walks every vehicle matching opts.
-func (c *Client) IterateVehicles(ctx context.Context, opts *ListVehiclesOptions) *Iterator[Record] {
+func (c *Client) IterateVehicles(ctx context.Context, opts *ListVehiclesOptions) *Iterator[VehicleRecord] {
 	if opts == nil {
 		opts = &ListVehiclesOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[VehicleRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[VehicleRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor

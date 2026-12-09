@@ -29,7 +29,7 @@ const (
 
 // BudgetSourceAnomaly is one element of a budget account's source_anomalies list: a problem found in the source data behind that account-year.
 //
-// The API serves source_anomalies in the default shape, as [] when the row is clean; decode it from a row with BudgetSourceAnomalies.
+// The API serves source_anomalies in the default shape, as [] when the row is clean; BudgetAccountRecord.SourceAnomalies holds it.
 // Every field is optional, so each is a pointer (or slice) and unknown keys land in Extra.
 type BudgetSourceAnomaly struct {
 	// Code names the problem, such as BudgetAnomalyContractExceedsObligations. It is an open string.
@@ -87,9 +87,11 @@ type BudgetSourceAnomalyRow struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (r *BudgetSourceAnomalyRow) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, r) }
 
-// BudgetSourceAnomalies decodes the source_anomalies list from a budget-account row returned by ListBudgetAccounts, IterateBudgetAccounts or GetBudgetAccount.
+// BudgetSourceAnomalies decodes the source_anomalies list from a raw budget-account Record.
 //
 // It returns nil when the row has no source_anomalies key (a shape that did not name it) or the value is null, and an empty slice when the row is clean.
+//
+// Deprecated: the budget-account methods return BudgetAccountRecord, whose SourceAnomalies field holds this list.
 func BudgetSourceAnomalies(row Record) ([]BudgetSourceAnomaly, error) {
 	v, ok := row["source_anomalies"]
 	if !ok || v == nil {
@@ -106,9 +108,11 @@ func BudgetSourceAnomalies(row Record) ([]BudgetSourceAnomaly, error) {
 	return out, nil
 }
 
-// BudgetDataThroughPeriod reads a budget account row's data_through_period: the File A fiscal period (1-12) the account-year's figures run through.
+// BudgetDataThroughPeriod reads a raw budget-account Record's data_through_period: the File A fiscal period (1-12) the account-year's figures run through.
 // Below 12 the fiscal year is partial.
 // ok is false when the row has no File A data (null), the shape did not name the field, or the value is not a whole number.
+//
+// Deprecated: BudgetAccountRecord.DataThroughPeriod holds this value.
 func BudgetDataThroughPeriod(row Record) (period int, ok bool) {
 	switch v := row["data_through_period"].(type) {
 	case json.Number:
@@ -212,22 +216,22 @@ func (o *ListBudgetAccountsOptions) toQuery() url.Values {
 }
 
 // ListBudgetAccounts queries /api/budget/accounts/.
-func (c *Client) ListBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) (*PaginatedResponse[BudgetAccountRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/budget/accounts/", q)
+	return listGeneric[BudgetAccountRecord](ctx, c, "/api/budget/accounts/", q)
 }
 
 // IterateBudgetAccounts walks every budget-account row matching opts.
-func (c *Client) IterateBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) *Iterator[Record] {
+func (c *Client) IterateBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) *Iterator[BudgetAccountRecord] {
 	if opts == nil {
 		opts = &ListBudgetAccountsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[BudgetAccountRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[BudgetAccountRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -237,11 +241,11 @@ func (c *Client) IterateBudgetAccounts(ctx context.Context, opts *ListBudgetAcco
 }
 
 // GetBudgetAccount fetches one account-year by its numeric id (/api/budget/accounts/{id}/).
-func (c *Client) GetBudgetAccount(ctx context.Context, id string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetBudgetAccount(ctx context.Context, id string, opts *GetEntityOptions) (*BudgetAccountRecord, error) {
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/", opts.toQuery())
+	return getGeneric[*BudgetAccountRecord](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/", opts.toQuery())
 }
 
 // BudgetAccountQuartersOptions controls GetBudgetAccountQuarters.

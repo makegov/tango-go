@@ -122,7 +122,7 @@ func (o *EntityLcatsOptions) toQuery() url.Values {
 // listEntitySubresource implements the shared path/params plumbing for
 // the family of /api/entities/{uei}/<segment>/ endpoints that take
 // EntitySubresourceOptions.
-func (c *Client) listEntitySubresource(ctx context.Context, uei, segment string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+func listEntitySubresource[T any](ctx context.Context, c *Client, uei, segment string, opts *EntitySubresourceOptions) (*PaginatedResponse[T], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
@@ -130,36 +130,36 @@ func (c *Client) listEntitySubresource(ctx context.Context, uei, segment string,
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/"+segment+"/", q)
+	return listGeneric[T](ctx, c, "/api/entities/"+pathEscape(uei)+"/"+segment+"/", q)
 }
 
 // ListEntityContracts lists contracts awarded to an entity
 // (/api/entities/{uei}/contracts/).
-func (c *Client) ListEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "contracts", opts)
+func (c *Client) ListEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[ContractRecord], error) {
+	return listEntitySubresource[ContractRecord](ctx, c, uei, "contracts", opts)
 }
 
 // ListEntityIDVs lists IDVs held by an entity
 // (/api/entities/{uei}/idvs/).
-func (c *Client) ListEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "idvs", opts)
+func (c *Client) ListEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[IDVRecord], error) {
+	return listEntitySubresource[IDVRecord](ctx, c, uei, "idvs", opts)
 }
 
 // ListEntityOTAs lists Other Transaction Awards (OTAs) held by an entity
 // (/api/entities/{uei}/otas/).
-func (c *Client) ListEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "otas", opts)
+func (c *Client) ListEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[OTARecord], error) {
+	return listEntitySubresource[OTARecord](ctx, c, uei, "otas", opts)
 }
 
 // ListEntityOTIDVs lists Other Transaction IDVs (OTIDVs) held by an entity
 // (/api/entities/{uei}/otidvs/).
-func (c *Client) ListEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "otidvs", opts)
+func (c *Client) ListEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[OTIDVRecord], error) {
+	return listEntitySubresource[OTIDVRecord](ctx, c, uei, "otidvs", opts)
 }
 
 // ListEntitySubawards lists subawards reported against contracts held by
 // the given entity (/api/entities/{uei}/subawards/).
-func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *EntitySubawardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *EntitySubawardsOptions) (*PaginatedResponse[SubawardRecord], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
@@ -167,12 +167,12 @@ func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *Enti
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/subawards/", q)
+	return listGeneric[SubawardRecord](ctx, c, "/api/entities/"+pathEscape(uei)+"/subawards/", q)
 }
 
 // ListEntityLcats lists Labor Categories (LCATs) advertised by an entity
 // (/api/entities/{uei}/lcats/).
-func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLcatsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
@@ -180,7 +180,7 @@ func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLc
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/lcats/", q)
+	return listGeneric[LcatRecord](ctx, c, "/api/entities/"+pathEscape(uei)+"/lcats/", q)
 }
 
 // EntityBudgetFlowsOptions controls GetEntityBudgetFlows.

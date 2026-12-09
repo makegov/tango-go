@@ -117,22 +117,22 @@ func (o *ListProtestsOptions) toQuery() url.Values {
 }
 
 // ListProtests queries /api/protests/ — bid protests from GAO, COFC and SBA OHA.
-func (c *Client) ListProtests(ctx context.Context, opts *ListProtestsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListProtests(ctx context.Context, opts *ListProtestsOptions) (*PaginatedResponse[ProtestRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/protests/", q)
+	return listGeneric[ProtestRecord](ctx, c, "/api/protests/", q)
 }
 
 // IterateProtests walks every protest matching opts.
-func (c *Client) IterateProtests(ctx context.Context, opts *ListProtestsOptions) *Iterator[Record] {
+func (c *Client) IterateProtests(ctx context.Context, opts *ListProtestsOptions) *Iterator[ProtestRecord] {
 	if opts == nil {
 		opts = &ListProtestsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[ProtestRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ProtestRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor

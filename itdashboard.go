@@ -72,22 +72,22 @@ func (o *ListItDashboardOptions) toQuery() url.Values {
 }
 
 // ListItDashboard queries /api/itdashboard/ — federal IT investments.
-func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptions) (*PaginatedResponse[ItDashboardInvestmentRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/itdashboard/", q)
+	return listGeneric[ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/", q)
 }
 
 // IterateItDashboard walks every IT Dashboard investment matching opts.
-func (c *Client) IterateItDashboard(ctx context.Context, opts *ListItDashboardOptions) *Iterator[Record] {
+func (c *Client) IterateItDashboard(ctx context.Context, opts *ListItDashboardOptions) *Iterator[ItDashboardInvestmentRecord] {
 	if opts == nil {
 		opts = &ListItDashboardOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[ItDashboardInvestmentRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ItDashboardInvestmentRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -98,7 +98,7 @@ func (c *Client) IterateItDashboard(ctx context.Context, opts *ListItDashboardOp
 
 // GetItDashboard fetches a single IT Dashboard investment by UII (Unique
 // Investment Identifier).
-func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntityOptions) (*ItDashboardInvestmentRecord, error) {
 	if uii == "" {
 		return nil, &ValidationError{&APIError{Message: "IT Dashboard UII is required"}}
 	}
@@ -112,5 +112,5 @@ func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntity
 			q.Set("flat_lists", "true")
 		}
 	}
-	return getGeneric[Record](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", q)
+	return getGeneric[*ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", q)
 }

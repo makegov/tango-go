@@ -8,7 +8,7 @@ import (
 // ListIDVAwards lists task-order awards under a parent IDV
 // (/api/idvs/{key}/awards/). Filtering mirrors ListIDVs; pagination is
 // cursor-based on the server side.
-func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListIDVsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListIDVsOptions) (*PaginatedResponse[ContractRecord], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
@@ -16,12 +16,12 @@ func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListIDVsOp
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", q)
+	return listGeneric[ContractRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", q)
 }
 
 // ListIDVChildIDVs lists child IDVs nested under a parent IDV
 // (/api/idvs/{key}/idvs/). Filtering mirrors ListIDVs.
-func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDVsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDVsOptions) (*PaginatedResponse[IDVRecord], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
@@ -29,7 +29,7 @@ func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDV
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", q)
+	return listGeneric[IDVRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", q)
 }
 
 // ListIDVTransactions lists the raw transaction history backing an IDV
@@ -48,7 +48,7 @@ func (c *Client) ListIDVTransactions(ctx context.Context, key string, opts *List
 // (/api/idvs/{key}/lcats/). Re-uses EntityLcatsOptions because the server
 // accepts the same parameter shape on both /entities/{uei}/lcats/ and
 // /idvs/{key}/lcats/.
-func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcatsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
@@ -56,5 +56,5 @@ func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcats
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", q)
+	return listGeneric[LcatRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", q)
 }

@@ -68,18 +68,18 @@ func (o *ListSbirTopicsOptions) toQuery() url.Values {
 }
 
 // ListSbirTopics queries /api/sbir/topics/.
-func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/topics/", opts.toQuery())
+func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) (*PaginatedResponse[SbirTopicRecord], error) {
+	return listGeneric[SbirTopicRecord](ctx, c, "/api/sbir/topics/", opts.toQuery())
 }
 
 // IterateSbirTopics walks every topic matching opts.
-func (c *Client) IterateSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) *Iterator[Record] {
+func (c *Client) IterateSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) *Iterator[SbirTopicRecord] {
 	if opts == nil {
 		opts = &ListSbirTopicsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[SbirTopicRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SbirTopicRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -89,11 +89,11 @@ func (c *Client) IterateSbirTopics(ctx context.Context, opts *ListSbirTopicsOpti
 }
 
 // GetSbirTopic fetches one topic by its topic id (/api/sbir/topics/{topic_id}/).
-func (c *Client) GetSbirTopic(ctx context.Context, topicID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetSbirTopic(ctx context.Context, topicID string, opts *GetEntityOptions) (*SbirTopicRecord, error) {
 	if topicID == "" {
 		return nil, &ValidationError{&APIError{Message: "SBIR topic id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sbir/topics/"+pathEscape(topicID)+"/", opts.toQuery())
+	return getGeneric[*SbirTopicRecord](ctx, c, "/api/sbir/topics/"+pathEscape(topicID)+"/", opts.toQuery())
 }
 
 // ListSbirSolicitationsOptions filters /api/sbir/solicitations/.
@@ -152,18 +152,18 @@ func (o *ListSbirSolicitationsOptions) toQuery() url.Values {
 }
 
 // ListSbirSolicitations queries /api/sbir/solicitations/.
-func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/solicitations/", opts.toQuery())
+func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) (*PaginatedResponse[SbirSolicitationRecord], error) {
+	return listGeneric[SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/", opts.toQuery())
 }
 
 // IterateSbirSolicitations walks every solicitation matching opts.
-func (c *Client) IterateSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) *Iterator[Record] {
+func (c *Client) IterateSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) *Iterator[SbirSolicitationRecord] {
 	if opts == nil {
 		opts = &ListSbirSolicitationsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[SbirSolicitationRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SbirSolicitationRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -173,9 +173,9 @@ func (c *Client) IterateSbirSolicitations(ctx context.Context, opts *ListSbirSol
 }
 
 // GetSbirSolicitation fetches one solicitation by its solicitation id (/api/sbir/solicitations/{solicitation_id}/).
-func (c *Client) GetSbirSolicitation(ctx context.Context, solicitationID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetSbirSolicitation(ctx context.Context, solicitationID string, opts *GetEntityOptions) (*SbirSolicitationRecord, error) {
 	if solicitationID == "" {
 		return nil, &ValidationError{&APIError{Message: "SBIR solicitation id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sbir/solicitations/"+pathEscape(solicitationID)+"/", opts.toQuery())
+	return getGeneric[*SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/"+pathEscape(solicitationID)+"/", opts.toQuery())
 }

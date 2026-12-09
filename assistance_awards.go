@@ -162,17 +162,17 @@ func (o *AssistanceSubresourceOptions) toQuery() url.Values {
 	return q
 }
 
-func (c *Client) listAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, path, opts.toQuery())
+func (c *Client) listAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error) {
+	return listGeneric[AssistanceAwardRecord](ctx, c, path, opts.toQuery())
 }
 
-func (c *Client) iterateAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) *Iterator[Record] {
+func (c *Client) iterateAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) *Iterator[AssistanceAwardRecord] {
 	if opts == nil {
 		opts = &ListAssistanceAwardsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[AssistanceAwardRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[AssistanceAwardRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -204,12 +204,12 @@ func (c *Client) listAssistanceAwardListings(ctx context.Context, path, noun, ke
 
 // ListAssistanceGrants queries /api/assistance/grants/ — grant and cooperative-agreement awards (F001, F002).
 // These are awards already made; grant opportunities are ListGrants.
-func (c *Client) ListAssistanceGrants(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceGrants(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error) {
 	return c.listAssistanceAwards(ctx, assistanceGrantsPath, opts)
 }
 
 // IterateAssistanceGrants walks every grant award matching opts, following the server's cursor.
-func (c *Client) IterateAssistanceGrants(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceGrants(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[AssistanceAwardRecord] {
 	return c.iterateAssistanceAwards(ctx, assistanceGrantsPath, opts)
 }
 
@@ -231,12 +231,12 @@ func (c *Client) ListAssistanceGrantListings(ctx context.Context, key string, op
 
 // ListAssistanceLoans queries /api/assistance/loans/ — direct loans and loan guarantees (F003, F004).
 // On a loan, face_value_of_loan is the amount lent or guaranteed and pragmatic_obligations holds loan_subsidy_cost, the estimated cost to the government.
-func (c *Client) ListAssistanceLoans(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceLoans(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error) {
 	return c.listAssistanceAwards(ctx, assistanceLoansPath, opts)
 }
 
 // IterateAssistanceLoans walks every loan award matching opts, following the server's cursor.
-func (c *Client) IterateAssistanceLoans(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceLoans(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[AssistanceAwardRecord] {
 	return c.iterateAssistanceAwards(ctx, assistanceLoansPath, opts)
 }
 
@@ -258,12 +258,12 @@ func (c *Client) ListAssistanceLoanListings(ctx context.Context, key string, opt
 
 // ListAssistanceDirectPayments queries /api/assistance/direct_payments/ — direct payments for a specified use or with unrestricted use (F006, F007).
 // Most rows are aggregate (record type "1") or PII-redacted (record type "3") records with a null recipient; RecordType "2" keeps payments to an identified recipient.
-func (c *Client) ListAssistanceDirectPayments(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceDirectPayments(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error) {
 	return c.listAssistanceAwards(ctx, assistanceDirectPaymentsPath, opts)
 }
 
 // IterateAssistanceDirectPayments walks every direct-payment award matching opts, following the server's cursor.
-func (c *Client) IterateAssistanceDirectPayments(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceDirectPayments(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[AssistanceAwardRecord] {
 	return c.iterateAssistanceAwards(ctx, assistanceDirectPaymentsPath, opts)
 }
 
@@ -284,12 +284,12 @@ func (c *Client) ListAssistanceDirectPaymentListings(ctx context.Context, key st
 }
 
 // ListAssistanceOther queries /api/assistance/other/ — insurance, asset forfeiture, property sales and other assistance (F005, F008, F009, F010), plus awards with no assistance type ("-1").
-func (c *Client) ListAssistanceOther(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceOther(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error) {
 	return c.listAssistanceAwards(ctx, assistanceOtherPath, opts)
 }
 
 // IterateAssistanceOther walks every other-assistance award matching opts, following the server's cursor.
-func (c *Client) IterateAssistanceOther(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceOther(ctx context.Context, opts *ListAssistanceAwardsOptions) *Iterator[AssistanceAwardRecord] {
 	return c.iterateAssistanceAwards(ctx, assistanceOtherPath, opts)
 }
 

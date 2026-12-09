@@ -147,22 +147,22 @@ func (o *ListContractAppealsOptions) toQuery() url.Values {
 //
 // An unshaped row carries only a core subset of the columns.
 // Pass ShapeContractAppealsComprehensive (or your own field list) when you need the rest.
-func (c *Client) ListContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) (*PaginatedResponse[ContractAppealRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/contract_appeals/", q)
+	return listGeneric[ContractAppealRecord](ctx, c, "/api/contract_appeals/", q)
 }
 
 // IterateContractAppeals walks every appeal decision matching opts.
-func (c *Client) IterateContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) *Iterator[Record] {
+func (c *Client) IterateContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) *Iterator[ContractAppealRecord] {
 	if opts == nil {
 		opts = &ListContractAppealsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[ContractAppealRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ContractAppealRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor

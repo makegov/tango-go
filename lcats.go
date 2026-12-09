@@ -30,7 +30,7 @@ type ListLcatsOptions struct {
 // parent resource. Use this method as a convenience when you want a
 // single entry point; if you already know which owner type you want,
 // call ListEntityLcats or ListIDVLcats directly.
-func (c *Client) ListLcats(ctx context.Context, opts *ListLcatsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListLcats(ctx context.Context, opts *ListLcatsOptions) (*PaginatedResponse[LcatRecord], error) {
 	if opts == nil || (opts.UEI == "" && opts.IDVKey == "") {
 		return nil, &ValidationError{&APIError{
 			Message: "ListLcats: one of UEI or IDVKey is required",
@@ -44,13 +44,13 @@ func (c *Client) ListLcats(ctx context.Context, opts *ListLcatsOptions) (*Pagina
 
 // IterateLcats walks every LCAT for the owner specified by opts.
 // One of opts.UEI or opts.IDVKey must be set.
-func (c *Client) IterateLcats(ctx context.Context, opts *ListLcatsOptions) *Iterator[Record] {
+func (c *Client) IterateLcats(ctx context.Context, opts *ListLcatsOptions) *Iterator[LcatRecord] {
 	if opts == nil {
 		opts = &ListLcatsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[LcatRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[LcatRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor

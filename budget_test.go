@@ -224,14 +224,11 @@ func TestBudgetSourceAnomaliesDecodesListRows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListBudgetAccounts: %v", err)
 	}
-	if got := page.Results[1]["account_category"]; got != BudgetAccountCategoryCreditFinancing {
+	if got := val(page.Results[1].AccountCategory); got != BudgetAccountCategoryCreditFinancing {
 		t.Errorf("account_category = %v, want credit_financing", got)
 	}
 
-	anomalies, err := BudgetSourceAnomalies(page.Results[0])
-	if err != nil {
-		t.Fatalf("BudgetSourceAnomalies: %v", err)
-	}
+	anomalies := page.Results[0].SourceAnomalies
 	if len(anomalies) != 1 {
 		t.Fatalf("got %d anomalies, want 1", len(anomalies))
 	}
@@ -256,10 +253,7 @@ func TestBudgetSourceAnomaliesDecodesListRows(t *testing.T) {
 		t.Errorf("source row = %+v", row)
 	}
 
-	clean, err := BudgetSourceAnomalies(page.Results[1])
-	if err != nil {
-		t.Fatalf("BudgetSourceAnomalies(clean): %v", err)
-	}
+	clean := page.Results[1].SourceAnomalies
 	if clean == nil || len(clean) != 0 {
 		t.Errorf("clean row = %#v, want empty non-nil slice", clean)
 	}

@@ -11,7 +11,7 @@ import (
 
 type assistanceGroup struct {
 	name         string
-	list         func(context.Context, *tango.ListAssistanceAwardsOptions) (*tango.PaginatedResponse[tango.Record], error)
+	list         func(context.Context, *tango.ListAssistanceAwardsOptions) (*tango.PaginatedResponse[tango.AssistanceAwardRecord], error)
 	get          func(context.Context, string, *tango.GetEntityOptions) (*tango.AssistanceAwardRecord, error)
 	transactions func(context.Context, string, *tango.AssistanceSubresourceOptions) (*tango.PaginatedResponse[tango.AssistanceTransaction], error)
 	listings     func(context.Context, string, *tango.AssistanceSubresourceOptions) (*tango.PaginatedResponse[tango.AssistanceAwardListing], error)
@@ -40,7 +40,10 @@ func TestLiveAssistanceAwards(t *testing.T) {
 			if len(page.Results) == 0 {
 				t.Fatal("expected at least one non-aggregate award")
 			}
-			key, _ := page.Results[0]["key"].(string)
+			key := ""
+			if page.Results[0].Key != nil {
+				key = *page.Results[0].Key
+			}
 
 			award, err := g.get(ctx(t), key, nil)
 			if err != nil {

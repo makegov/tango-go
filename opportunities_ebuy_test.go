@@ -64,7 +64,7 @@ func TestListOpportunitiesEbuyPageDecodesEveryField(t *testing.T) {
 	if len(page.Results) != 1 {
 		t.Fatalf("want 1 row, got %d", len(page.Results))
 	}
-	got, ok := EbuyOpportunityFromRecord(page.Results[0])
+	got, ok := page.Results[0].AsEbuyOpportunity()
 	if !ok {
 		t.Fatal("an eBuy row should decode")
 	}
@@ -95,20 +95,20 @@ func TestListOpportunitiesCombinedPageKeepsSamRowsRawAndOrder(t *testing.T) {
 	}
 
 	notice := page.Results[0]
-	if notice["domain"] != "sam" || notice["notice_id"] != "n-1" || notice["title"] != "Radar sustainment" {
-		t.Errorf("SAM notice row: %v", notice)
+	if notice.Extra["domain"] != "sam" || notice.Extra["notice_id"] != "n-1" || val(notice.Title) != "Radar sustainment" {
+		t.Errorf("SAM notice row: %+v", notice)
 	}
-	if office, _ := notice["office"].(map[string]any); office["office_code"] != "W15P7T" {
-		t.Errorf("SAM notice row office: %v", notice["office"])
+	if notice.Office == nil || val(notice.Office.OfficeCode) != "W15P7T" {
+		t.Errorf("SAM notice row office: %+v", notice.Office)
 	}
-	if _, ok := EbuyOpportunityFromRecord(notice); ok {
+	if _, ok := notice.AsEbuyOpportunity(); ok {
 		t.Error("a SAM row is not an eBuy row")
 	}
-	if page.Results[1]["opportunity_id"] != "o-2" || page.Results[1]["sam_url"] != "https://sam.gov/opp/o-2/view" {
-		t.Errorf("SAM opportunity row: %v", page.Results[1])
+	if val(page.Results[1].OpportunityID) != "o-2" || val(page.Results[1].SAMURL) != "https://sam.gov/opp/o-2/view" {
+		t.Errorf("SAM opportunity row: %+v", page.Results[1])
 	}
 
-	ebuy, ok := EbuyOpportunityFromRecord(page.Results[2])
+	ebuy, ok := page.Results[2].AsEbuyOpportunity()
 	if !ok {
 		t.Fatal("the eBuy row should decode")
 	}
@@ -138,14 +138,13 @@ func TestListOpportunitiesPlainPageIsUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListOpportunities: %v", err)
 	}
-	want := []Record{{"opportunity_id": "o-1", "title": "Radar sustainment"}}
-	if !reflect.DeepEqual(page.Results, want) {
-		t.Errorf("Results: got %v, want %v", page.Results, want)
+	if len(page.Results) != 1 || val(page.Results[0].OpportunityID) != "o-1" || val(page.Results[0].Title) != "Radar sustainment" || page.Results[0].Extra != nil {
+		t.Errorf("Results: got %+v", page.Results)
 	}
 	if page.Count != 42 || page.UpstreamWarnings != nil {
 		t.Errorf("Count=%d UpstreamWarnings=%v", page.Count, page.UpstreamWarnings)
 	}
-	if _, ok := EbuyOpportunityFromRecord(page.Results[0]); ok {
+	if _, ok := page.Results[0].AsEbuyOpportunity(); ok {
 		t.Error("a row with no domain key is not an eBuy row")
 	}
 }
@@ -204,7 +203,7 @@ func TestIterateOpportunitiesYieldsEbuyRows(t *testing.T) {
 		if err != nil {
 			t.Fatalf("iterate: %v", err)
 		}
-		if opp, ok := EbuyOpportunityFromRecord(row); ok {
+		if opp, ok := row.AsEbuyOpportunity(); ok {
 			ebuy = append(ebuy, opp)
 		}
 	}

@@ -70,7 +70,7 @@ func TestGetFederalRegisterDocument(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetFederalRegisterDocument: %v", err)
 	}
-	if rec["id"] != "x" {
+	if rec.Extra["id"] != "x" {
 		t.Errorf("unexpected record %v", rec)
 	}
 	assertPathContains(t, capturedURL, "/api/federal_register/0b6c8f8e-1f4a-4c55-9d6f-2c2a3c2f1a10/")

@@ -1,11 +1,41 @@
 package tango
 
 import (
+	"context"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 )
+
+func val[T any](p *T) T {
+	if p == nil {
+		var zero T
+		return zero
+	}
+	return *p
+}
+
+// extraOf adapts a typed getter so one table can cover getters of different models.
+func extraOf[T any](get func(*Client, context.Context, string, *GetEntityOptions) (*T, error)) func(*Client, context.Context, string, *GetEntityOptions) (map[string]any, error) {
+	return func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (map[string]any, error) {
+		rec, err := get(c, ctx, id, opts)
+		if err != nil {
+			return nil, err
+		}
+		return reflect.ValueOf(rec).Elem().FieldByName("Extra").Interface().(map[string]any), nil
+	}
+}
+
+// drainExtra walks a typed iterator and collects each row's Extra[key].
+func drainExtra[T any](it *Iterator[T], key string) ([]any, error) {
+	var out []any
+	for it.Next() {
+		out = append(out, reflect.ValueOf(it.Item()).FieldByName("Extra").Interface().(map[string]any)[key])
+	}
+	return out, it.Err()
+}
 
 // emptyListHandler returns a minimal valid paginated response with zero results.
 func emptyListHandler(w http.ResponseWriter, r *http.Request) {

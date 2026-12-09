@@ -12,12 +12,12 @@ import (
 //
 // Deprecated: prefer ListOrganizations with Level=1 for new code.
 // The standalone /api/departments/ endpoint is retained for backward compatibility and will be removed in a future API version.
-func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*PaginatedResponse[DepartmentRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		opts.applyTo(q)
 	}
-	return listGeneric[Record](ctx, c, "/api/departments/", q)
+	return listGeneric[DepartmentRecord](ctx, c, "/api/departments/", q)
 }
 
 // DepartmentRecord is one department, as ListDepartments and GetDepartment return it, and the `department` expand of AgencyRecord and OfficeRecord.

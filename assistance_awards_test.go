@@ -409,7 +409,7 @@ func TestIterateAssistanceDirectPaymentsFollowsCursor(t *testing.T) {
 		if err != nil {
 			t.Fatalf("iterate: %v", err)
 		}
-		keys = append(keys, row["key"].(string))
+		keys = append(keys, val(row.Key))
 	}
 	if len(keys) != 2 || keys[0] != "A" || keys[1] != "B" {
 		t.Fatalf("keys: want [A B], got %v", keys)
@@ -427,7 +427,7 @@ func TestIterateAssistanceAwardsNilOpts(t *testing.T) {
 	ctx := context.Background()
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iterators := []*Iterator[Record]{
+	iterators := []*Iterator[AssistanceAwardRecord]{
 		c.IterateAssistanceGrants(ctx, nil),
 		c.IterateAssistanceLoans(ctx, nil),
 		c.IterateAssistanceDirectPayments(ctx, nil),

@@ -120,18 +120,18 @@ func (o *ListAwardAnnouncementsOptions) toQuery() url.Values {
 }
 
 // ListAwardAnnouncements queries /api/news/award_announcements/.
-func (c *Client) ListAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/news/award_announcements/", opts.toQuery())
+func (c *Client) ListAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) (*PaginatedResponse[AwardAnnouncementRecord], error) {
+	return listGeneric[AwardAnnouncementRecord](ctx, c, "/api/news/award_announcements/", opts.toQuery())
 }
 
 // IterateAwardAnnouncements walks every award announcement matching opts.
-func (c *Client) IterateAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) *Iterator[Record] {
+func (c *Client) IterateAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) *Iterator[AwardAnnouncementRecord] {
 	if opts == nil {
 		opts = &ListAwardAnnouncementsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[AwardAnnouncementRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[AwardAnnouncementRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -144,9 +144,9 @@ func (c *Client) IterateAwardAnnouncements(ctx context.Context, opts *ListAwardA
 //
 // A withdrawn announcement stays retrievable here, with is_withdrawn set.
 // The default shape carries the full field set, including text, awardees(*) and organization(*).
-func (c *Client) GetAwardAnnouncement(ctx context.Context, announcementUUID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetAwardAnnouncement(ctx context.Context, announcementUUID string, opts *GetEntityOptions) (*AwardAnnouncementRecord, error) {
 	if announcementUUID == "" {
 		return nil, &ValidationError{&APIError{Message: "award announcement uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/news/award_announcements/"+pathEscape(announcementUUID)+"/", opts.toQuery())
+	return getGeneric[*AwardAnnouncementRecord](ctx, c, "/api/news/award_announcements/"+pathEscape(announcementUUID)+"/", opts.toQuery())
 }

@@ -77,18 +77,18 @@ func (o *ListDibbsRfqsOptions) toQuery() url.Values {
 }
 
 // ListDibbsRfqs queries /api/dibbs/rfqs/.
-func (c *Client) ListDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/dibbs/rfqs/", opts.toQuery())
+func (c *Client) ListDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) (*PaginatedResponse[DibbsRfqRecord], error) {
+	return listGeneric[DibbsRfqRecord](ctx, c, "/api/dibbs/rfqs/", opts.toQuery())
 }
 
 // IterateDibbsRfqs walks every RFQ matching opts.
-func (c *Client) IterateDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) *Iterator[Record] {
+func (c *Client) IterateDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) *Iterator[DibbsRfqRecord] {
 	if opts == nil {
 		opts = &ListDibbsRfqsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[DibbsRfqRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[DibbsRfqRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -98,11 +98,11 @@ func (c *Client) IterateDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOption
 }
 
 // GetDibbsRfq fetches one RFQ by uuid (/api/dibbs/rfqs/{uuid}/).
-func (c *Client) GetDibbsRfq(ctx context.Context, uuid string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetDibbsRfq(ctx context.Context, uuid string, opts *GetEntityOptions) (*DibbsRfqRecord, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS RFQ uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/dibbs/rfqs/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[*DibbsRfqRecord](ctx, c, "/api/dibbs/rfqs/"+pathEscape(uuid)+"/", opts.toQuery())
 }
 
 // ListDibbsRfpsOptions filters /api/dibbs/rfps/ — DLA requests for proposal.
@@ -160,18 +160,18 @@ func (o *ListDibbsRfpsOptions) toQuery() url.Values {
 }
 
 // ListDibbsRfps queries /api/dibbs/rfps/.
-func (c *Client) ListDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/dibbs/rfps/", opts.toQuery())
+func (c *Client) ListDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) (*PaginatedResponse[DibbsRfpRecord], error) {
+	return listGeneric[DibbsRfpRecord](ctx, c, "/api/dibbs/rfps/", opts.toQuery())
 }
 
 // IterateDibbsRfps walks every RFP matching opts.
-func (c *Client) IterateDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) *Iterator[Record] {
+func (c *Client) IterateDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) *Iterator[DibbsRfpRecord] {
 	if opts == nil {
 		opts = &ListDibbsRfpsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[DibbsRfpRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[DibbsRfpRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -181,11 +181,11 @@ func (c *Client) IterateDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOption
 }
 
 // GetDibbsRfp fetches one RFP by uuid (/api/dibbs/rfps/{uuid}/).
-func (c *Client) GetDibbsRfp(ctx context.Context, uuid string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetDibbsRfp(ctx context.Context, uuid string, opts *GetEntityOptions) (*DibbsRfpRecord, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS RFP uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/dibbs/rfps/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[*DibbsRfpRecord](ctx, c, "/api/dibbs/rfps/"+pathEscape(uuid)+"/", opts.toQuery())
 }
 
 // ListDibbsAwardsOptions filters /api/dibbs/awards/ — DLA award line items.
@@ -257,18 +257,18 @@ func (o *ListDibbsAwardsOptions) toQuery() url.Values {
 }
 
 // ListDibbsAwards queries /api/dibbs/awards/.
-func (c *Client) ListDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/dibbs/awards/", opts.toQuery())
+func (c *Client) ListDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) (*PaginatedResponse[DibbsAwardRecord], error) {
+	return listGeneric[DibbsAwardRecord](ctx, c, "/api/dibbs/awards/", opts.toQuery())
 }
 
 // IterateDibbsAwards walks every award line item matching opts.
-func (c *Client) IterateDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) *Iterator[Record] {
+func (c *Client) IterateDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) *Iterator[DibbsAwardRecord] {
 	if opts == nil {
 		opts = &ListDibbsAwardsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[DibbsAwardRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[DibbsAwardRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -278,9 +278,9 @@ func (c *Client) IterateDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOp
 }
 
 // GetDibbsAward fetches one award line item by uuid (/api/dibbs/awards/{uuid}/).
-func (c *Client) GetDibbsAward(ctx context.Context, uuid string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetDibbsAward(ctx context.Context, uuid string, opts *GetEntityOptions) (*DibbsAwardRecord, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS award uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/dibbs/awards/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[*DibbsAwardRecord](ctx, c, "/api/dibbs/awards/"+pathEscape(uuid)+"/", opts.toQuery())
 }

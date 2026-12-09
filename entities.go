@@ -54,19 +54,19 @@ func (o *ListEntitiesOptions) toQuery() url.Values {
 }
 
 // ListEntities queries /api/entities/.
-func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*PaginatedResponse[EntityRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		q = opts.toQuery()
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/", q)
+	return listGeneric[EntityRecord](ctx, c, "/api/entities/", q)
 }
 
 // GetEntity fetches a single entity by UEI or CAGE code.
 //
 // When shape is empty, the API returns its comprehensive default. Pass
 // ShapeEntitiesMinimal (or your own) for a slimmer payload.
-func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptions) (*EntityRecord, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "entity key is required"}}
 	}
@@ -80,7 +80,7 @@ func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptio
 			q.Set("flat_lists", "true")
 		}
 	}
-	return getGeneric[Record](ctx, c, "/api/entities/"+pathEscape(key)+"/", q)
+	return getGeneric[*EntityRecord](ctx, c, "/api/entities/"+pathEscape(key)+"/", q)
 }
 
 // GetEntityOptions controls shaping for GetEntity.
@@ -91,13 +91,13 @@ type GetEntityOptions struct {
 }
 
 // IterateEntities walks every entity matching opts.
-func (c *Client) IterateEntities(ctx context.Context, opts *ListEntitiesOptions) *Iterator[Record] {
+func (c *Client) IterateEntities(ctx context.Context, opts *ListEntitiesOptions) *Iterator[EntityRecord] {
 	if opts == nil {
 		opts = &ListEntitiesOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[EntityRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[EntityRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor

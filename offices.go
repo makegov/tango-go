@@ -18,19 +18,19 @@ type ListOfficesOptions struct {
 // ListOffices queries /api/offices/ — the canonical list of federal
 // contracting offices (FPDS-NG hierarchy). Mirrors Node `listOffices`
 // and Python `list_offices`.
-func (c *Client) ListOffices(ctx context.Context, opts *ListOfficesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListOffices(ctx context.Context, opts *ListOfficesOptions) (*PaginatedResponse[OfficeRecord], error) {
 	q := url.Values{}
 	if opts != nil {
 		opts.ListOptions.applyTo(q)
 		setIfNotEmpty(q, "search", opts.Search)
 	}
-	return listGeneric[Record](ctx, c, "/api/offices/", q)
+	return listGeneric[OfficeRecord](ctx, c, "/api/offices/", q)
 }
 
 // GetOffice fetches a single office by its FPDS-NG office code.
-func (c *Client) GetOffice(ctx context.Context, code string) (Record, error) {
+func (c *Client) GetOffice(ctx context.Context, code string) (*OfficeRecord, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "office code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/offices/"+pathEscape(code)+"/", nil)
+	return getGeneric[*OfficeRecord](ctx, c, "/api/offices/"+pathEscape(code)+"/", nil)
 }

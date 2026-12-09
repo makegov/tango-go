@@ -7,7 +7,7 @@ import (
 
 // ListVehicleAwardees lists the awardees (entities holding child IDVs)
 // under a contracting vehicle (/api/vehicles/{uuid}/awardees/).
-func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *ListOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *ListOptions) (*PaginatedResponse[VehicleAwardeeRecord], error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
@@ -15,7 +15,7 @@ func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *Lis
 	if opts != nil {
 		opts.applyTo(q)
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", q)
+	return listGeneric[VehicleAwardeeRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", q)
 }
 
 // ListVehicleOrders lists task orders placed under a contracting
@@ -23,7 +23,7 @@ func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *Lis
 //
 // This endpoint exists in the Python SDK (list_vehicle_orders) but not
 // the Node SDK; it's included here for full parity.
-func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListOptions) (*PaginatedResponse[ContractRecord], error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
@@ -31,5 +31,5 @@ func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListO
 	if opts != nil {
 		opts.applyTo(q)
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", q)
+	return listGeneric[ContractRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", q)
 }

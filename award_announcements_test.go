@@ -83,7 +83,7 @@ func TestGetAwardAnnouncement(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetAwardAnnouncement: %v", err)
 	}
-	if rec["id"] != "x" {
+	if rec.Extra["id"] != "x" {
 		t.Errorf("unexpected record %v", rec)
 	}
 	assertPathContains(t, capturedURL, "/api/news/award_announcements/7d1e3a5c-2b4f-5a6e-8c0d-9f1b3d5e7a9c/")
