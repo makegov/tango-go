@@ -3,7 +3,7 @@ package tango
 // DefaultBaseURL is the public Tango SaaS endpoint.
 const DefaultBaseURL = "https://tango.makegov.com"
 
-// ShapeServerDefault, passed as Shape, sends no shape at all, so the API applies its own default for the route instead of the SDK's preset.
+// ShapeServerDefault is a Shape value that sends no shape at all, so the API applies its own default for the route instead of the SDK's preset.
 // It does so in either DefaultShapeMode.
 const ShapeServerDefault = "(server-default)"
 
