@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"time"
 )
 
 // ListOpportunitiesOptions filters /api/opportunities/.
@@ -121,11 +122,11 @@ type EbuyOpportunity struct {
 	BuyerName       *string `json:"buyer_name,omitempty"`
 	BuyerDepartment *string `json:"buyer_department,omitempty"`
 	BuyerAgency     *string `json:"buyer_agency,omitempty"`
-	// PostedAt and ClosesAt are ISO 8601 datetimes, kept as the strings the API sent.
-	PostedAt *string `json:"posted_at,omitempty"`
-	ClosesAt *string `json:"closes_at,omitempty"`
+	// PostedAt and ClosesAt read ISO 8601, a value with no offset being UTC.
+	PostedAt *time.Time `json:"posted_at,omitempty"`
+	ClosesAt *time.Time `json:"closes_at,omitempty"`
 
-	// Extra holds every key the struct does not name, plus any named key whose value was neither a string nor null, so nothing the API sent is lost.
+	// Extra holds every key the struct does not name, plus any named key whose value was neither a string nor null, or a datetime that doesn't parse, so nothing the API sent is lost.
 	Extra map[string]any `json:"-"`
 }
 
@@ -175,8 +176,10 @@ func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
 		"buyer_name":       &out.BuyerName,
 		"buyer_department": &out.BuyerDepartment,
 		"buyer_agency":     &out.BuyerAgency,
-		"posted_at":        &out.PostedAt,
-		"closes_at":        &out.ClosesAt,
+	}
+	times := map[string]**time.Time{
+		"posted_at": &out.PostedAt,
+		"closes_at": &out.ClosesAt,
 	}
 	for k, v := range m {
 		s, isString := v.(string)
@@ -189,6 +192,15 @@ func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
 				*dst = &s
 			}
 			continue
+		}
+		if _, ok := times[k]; ok && v == nil {
+			continue
+		}
+		if dst, ok := times[k]; ok && isString {
+			if t, parsed := parseDatetime(s); parsed {
+				*dst = &t
+				continue
+			}
 		}
 		if out.Extra == nil {
 			out.Extra = map[string]any{}

@@ -1,5 +1,7 @@
 package tango
 
+import "time"
+
 // This file holds the webhook and agency models; each keeps the keys it doesn't name in Extra and writes them back out through json.Marshal.
 
 // ---------------------------------------------------------------------------
@@ -31,13 +33,13 @@ func (a AgencyRecord) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 // WebhookEndpoint is a configured outbound webhook destination. Mirrors the
 // `WebhookEndpoint` interface in `tango-node/src/models/Webhooks.ts`.
 type WebhookEndpoint struct {
-	ID          *string `json:"id,omitempty"`
-	Name        *string `json:"name,omitempty"`
-	CallbackURL *string `json:"callback_url,omitempty"`
-	Secret      *string `json:"secret,omitempty"`
-	IsActive    *bool   `json:"is_active,omitempty"`
-	CreatedAt   *string `json:"created_at,omitempty"`
-	UpdatedAt   *string `json:"updated_at,omitempty"`
+	ID          *string    `json:"id,omitempty"`
+	Name        *string    `json:"name,omitempty"`
+	CallbackURL *string    `json:"callback_url,omitempty"`
+	Secret      *string    `json:"secret,omitempty"`
+	IsActive    *bool      `json:"is_active,omitempty"`
+	CreatedAt   *time.Time `json:"created_at,omitempty"`
+	UpdatedAt   *time.Time `json:"updated_at,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -103,7 +105,7 @@ func (w WebhookEventTypesResponse) MarshalJSON() ([]byte, error) { return marsha
 // WebhookSampleDelivery is one element of a sample-payload response body —
 // a timestamped batch of synthetic events the server will deliver.
 type WebhookSampleDelivery struct {
-	Timestamp *string          `json:"timestamp,omitempty"`
+	Timestamp *time.Time       `json:"timestamp,omitempty"`
 	Events    []map[string]any `json:"events,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -182,8 +184,8 @@ type WebhookAlert struct {
 	Frequency      *string        `json:"frequency,omitempty"`
 	CronExpression *string        `json:"cron_expression,omitempty"`
 	Status         *string        `json:"status,omitempty"`
-	CreatedAt      *string        `json:"created_at,omitempty"`
-	LastCheckedAt  *string        `json:"last_checked_at,omitempty"`
+	CreatedAt      *time.Time     `json:"created_at,omitempty"`
+	LastCheckedAt  *time.Time     `json:"last_checked_at,omitempty"`
 	MatchCount     *int           `json:"match_count,omitempty"`
 
 	Extra map[string]any `json:"-"`

@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"sort"
 	"testing"
+	"time"
 )
 
 const ebuyRowJSON = `{
@@ -36,7 +37,16 @@ func jsonListHandler(body string) http.HandlerFunc {
 
 func strPtr(s string) *string { return &s }
 
-func wantFullEbuyOpportunity() EbuyOpportunity {
+func timeAt(t *testing.T, s string) *time.Time {
+	t.Helper()
+	v, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &v
+}
+
+func wantFullEbuyOpportunity(t *testing.T) EbuyOpportunity {
 	return EbuyOpportunity{
 		Domain:          "ebuy",
 		RequestID:       strPtr("RFQ1835158"),
@@ -50,8 +60,8 @@ func wantFullEbuyOpportunity() EbuyOpportunity {
 		BuyerName:       strPtr("Pat Buyer"),
 		BuyerDepartment: strPtr("General Services Administration"),
 		BuyerAgency:     strPtr("Federal Acquisition Service"),
-		PostedAt:        strPtr("2026-11-20T14:30:00Z"),
-		ClosesAt:        strPtr("2026-12-05T21:00:00Z"),
+		PostedAt:        timeAt(t, "2026-11-20T14:30:00Z"),
+		ClosesAt:        timeAt(t, "2026-12-05T21:00:00Z"),
 		Extra:           map[string]any{"new_field": "kept"},
 	}
 }
@@ -69,7 +79,7 @@ func TestListOpportunitiesEbuyPageDecodesEveryField(t *testing.T) {
 	if !ok {
 		t.Fatal("an eBuy row should decode")
 	}
-	if want := wantFullEbuyOpportunity(); !reflect.DeepEqual(got, want) {
+	if want := wantFullEbuyOpportunity(t); !reflect.DeepEqual(got, want) {
 		t.Errorf("EbuyOpportunity:\n got %+v\nwant %+v", got, want)
 	}
 	if page.UpstreamWarnings != nil {
@@ -117,7 +127,7 @@ func TestListOpportunitiesCombinedPageKeepsSamRowsRawAndOrder(t *testing.T) {
 		Domain:    "ebuy",
 		RequestID: strPtr("RFQ1"),
 		Title:     strPtr("Laptops"),
-		PostedAt:  strPtr("2026-11-21T09:00:00Z"),
+		PostedAt:  timeAt(t, "2026-11-21T09:00:00Z"),
 	}
 	if !reflect.DeepEqual(ebuy, want) {
 		t.Errorf("EbuyOpportunity:\n got %+v\nwant %+v", ebuy, want)
@@ -210,7 +220,7 @@ func TestEbuyOpportunityUnmarshalJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(ebuyRowJSON), &got); err != nil {
 		t.Fatalf("Unmarshal: %v", err)
 	}
-	if want := wantFullEbuyOpportunity(); !reflect.DeepEqual(got, want) {
+	if want := wantFullEbuyOpportunity(t); !reflect.DeepEqual(got, want) {
 		t.Errorf("EbuyOpportunity:\n got %+v\nwant %+v", got, want)
 	}
 	if err := json.Unmarshal([]byte(`["not","an","object"]`), &got); err == nil {
@@ -234,5 +244,18 @@ func TestIterateOpportunitiesYieldsEbuyRows(t *testing.T) {
 	}
 	if len(ebuy) != 1 || ebuy[0].RequestID == nil || *ebuy[0].RequestID != "RFQ1835158" {
 		t.Errorf("eBuy rows: %+v", ebuy)
+	}
+}
+
+func TestEbuyOpportunityReadsANaiveDatetimeAsUTCAndKeepsAnUnreadableOneInExtra(t *testing.T) {
+	var o EbuyOpportunity
+	if err := json.Unmarshal([]byte(`{"domain":"ebuy","posted_at":"2026-11-20T14:30:00","closes_at":"next Friday"}`), &o); err != nil {
+		t.Fatal(err)
+	}
+	if o.PostedAt == nil || !o.PostedAt.Equal(time.Date(2026, 11, 20, 14, 30, 0, 0, time.UTC)) {
+		t.Errorf("PostedAt = %v", o.PostedAt)
+	}
+	if o.ClosesAt != nil || o.Extra["closes_at"] != "next Friday" {
+		t.Errorf("ClosesAt = %v, Extra = %v", o.ClosesAt, o.Extra)
 	}
 }

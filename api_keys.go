@@ -1,13 +1,16 @@
 package tango
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 // APIKey is one of the caller's API keys, as GET /api/api-keys/ returns it.
 type APIKey struct {
-	Name     *string `json:"name,omitempty"`
-	Key      *string `json:"key,omitempty"`
-	Created  *string `json:"created,omitempty"`
-	IsActive *bool   `json:"is_active,omitempty"`
+	Name     *string    `json:"name,omitempty"`
+	Key      *string    `json:"key,omitempty"`
+	Created  *time.Time `json:"created,omitempty"`
+	IsActive *bool      `json:"is_active,omitempty"`
 
 	// Extra captures fields the server adds that aren't in the typed surface yet.
 	Extra map[string]any `json:"-"`

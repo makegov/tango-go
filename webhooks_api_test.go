@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 // ---------------------------------------------------------------------------
@@ -511,5 +512,29 @@ func TestWebhookAlertPathEscape(t *testing.T) {
 	_, _ = c.GetWebhookAlert(context.Background(), "al/special")
 	if !strings.Contains(capturedURL, "al%2Fspecial") {
 		t.Errorf("expected path to contain al%%2Fspecial, got %q", capturedURL)
+	}
+}
+
+func TestWebhookTimestampsDecodeAsTimes(t *testing.T) {
+	var ep WebhookEndpoint
+	if err := json.Unmarshal([]byte(`{"id":"ep-1","created_at":"2026-03-14T15:04:05.123456","updated_at":"2026-03-15T09:00:00+00:00"}`), &ep); err != nil {
+		t.Fatal(err)
+	}
+	if ep.CreatedAt == nil || !ep.CreatedAt.Equal(time.Date(2026, 3, 14, 15, 4, 5, 123456000, time.UTC)) || ep.UpdatedAt == nil || !ep.UpdatedAt.Equal(time.Date(2026, 3, 15, 9, 0, 0, 0, time.UTC)) || ep.Extra != nil {
+		t.Errorf("endpoint = %+v", ep)
+	}
+	var alert WebhookAlert
+	if err := json.Unmarshal([]byte(`{"alert_id":"a-1","created_at":"2026-03-14T15:04:05","last_checked_at":null}`), &alert); err != nil {
+		t.Fatal(err)
+	}
+	if alert.CreatedAt == nil || !alert.CreatedAt.Equal(time.Date(2026, 3, 14, 15, 4, 5, 0, time.UTC)) || alert.LastCheckedAt != nil || alert.Extra != nil {
+		t.Errorf("alert = %+v", alert)
+	}
+	var delivery WebhookSampleDelivery
+	if err := json.Unmarshal([]byte(`{"timestamp":"2026-03-14T15:04:05.5-04:00","events":[]}`), &delivery); err != nil {
+		t.Fatal(err)
+	}
+	if delivery.Timestamp == nil || !delivery.Timestamp.Equal(time.Date(2026, 3, 14, 19, 4, 5, 500000000, time.UTC)) || delivery.Extra != nil {
+		t.Errorf("delivery = %+v", delivery)
 	}
 }

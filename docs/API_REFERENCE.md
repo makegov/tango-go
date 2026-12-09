@@ -592,7 +592,7 @@ opp, err := client.GetOpportunity(ctx, opportunityID, &tango.GetEntityOptions{
 
 **eBuy rows and the combined listing.** The request's `domain` query parameter decides what the rows hold. With no `domain` (or `sam`) every row is a SAM.gov opportunity shaped by `Shape`, and no row carries a `domain` key. `domain=ebuy` needs eBuy access (a linked GSA Schedule contract): without it the API returns 403, and where eBuy isn't enabled it returns 400. When `domain` includes `ebuy`, the API ignores `Shape` for every row:
 
-- An eBuy row carries `domain: "ebuy"` and a fixed set of fields. `row.AsEbuyOpportunity()` decodes it into an `EbuyOpportunity` (`Domain`, `RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, `ClosesAt`) and returns `ok == false` for any row whose `domain` is not `ebuy`. Every field except `Domain` can be null, `PostedAt` and `ClosesAt` are the ISO 8601 strings the API sent, and keys the struct does not name land in `Extra`.
+- An eBuy row carries `domain: "ebuy"` and a fixed set of fields. `row.AsEbuyOpportunity()` decodes it into an `EbuyOpportunity` (`Domain`, `RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, `ClosesAt`) and returns `ok == false` for any row whose `domain` is not `ebuy`. Every field except `Domain` can be null, `PostedAt` and `ClosesAt` are `*time.Time` read from ISO 8601 (a value with no offset being UTC), and keys the struct does not name, or a datetime that doesn't parse, land in `Extra`.
 - A combined `sam,ebuy` listing returns its SAM rows first, each carrying `domain: "sam"` and the API's full unshaped fields (a notice with no parent opportunity carries `notice_id` instead of `opportunity_id`), followed by its eBuy rows. Read a SAM row's fields from the `OpportunityRecord`; keys outside the opportunity shape, such as `domain` and `notice_id`, sit in its `Extra`.
 - A combined listing reports the parts it could not include in this page in `UpstreamWarnings` (for example `ebuy: unavailable`). When it cannot know the total it sends a null `count`, which `Count` reports as the number of rows on the page.
 
@@ -1222,7 +1222,7 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 
 ### `ListAPIKeys(ctx) ([]APIKey, error)`
 
-`GET /api/api-keys/`. Returns the authenticated user's API keys. The route doesn't paginate: it returns every key as a bare array, decoded into `APIKey` (`Name`, `Key`, `Created`, `IsActive`, plus `Extra`).
+`GET /api/api-keys/`. Returns the authenticated user's API keys. The route doesn't paginate: it returns every key as a bare array, decoded into `APIKey` (`Name`, `Key`, `Created *time.Time`, `IsActive`, plus `Extra`).
 
 ---
 

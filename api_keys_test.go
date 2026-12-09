@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"testing"
+	"time"
 )
 
 func TestListAPIKeysBuildsCorrectPath(t *testing.T) {
@@ -32,7 +33,9 @@ func TestListAPIKeysDecodesBareArray(t *testing.T) {
 	}
 	assertStrPtr(t, "name", keys[0].Name, "ci")
 	assertStrPtr(t, "key", keys[0].Key, "abc123")
-	assertStrPtr(t, "created", keys[0].Created, "2026-01-02T03:04:05Z")
+	if keys[0].Created == nil || !keys[0].Created.Equal(time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)) {
+		t.Errorf("Created = %v", keys[0].Created)
+	}
 	if keys[0].IsActive == nil || !*keys[0].IsActive || keys[1].IsActive == nil || *keys[1].IsActive {
 		t.Errorf("IsActive = %v, %v; want true, false", keys[0].IsActive, keys[1].IsActive)
 	}
