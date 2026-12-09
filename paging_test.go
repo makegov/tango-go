@@ -3,6 +3,7 @@ package tango
 import (
 	"context"
 	"net/url"
+	"strings"
 	"testing"
 )
 
@@ -250,22 +251,23 @@ func pagedCalls() []pagedCall {
 	}
 }
 
-func TestListRoutesSendOnlyTheirPagingParam(t *testing.T) {
+func TestListRoutesSendTheirPagingParamAndRefuseTheOther(t *testing.T) {
 	for _, pc := range pagedCalls() {
 		t.Run(pc.name, func(t *testing.T) {
-			var captured string
-			c, _ := newTestClient(t, captureURLHandler(&captured))
-			if err := pc.call(c, ListOptions{Page: 3, Cursor: "abc"}); err != nil {
+			var q url.Values
+			c, _ := newTestClient(t, captureQuery(&q))
+			read, unread, want := ListOptions{Page: 3}, ListOptions{Cursor: "abc"}, "Cursor"
+			if pc.cursor {
+				read, unread, want = ListOptions{Cursor: "abc"}, ListOptions{Page: 3}, "Page"
+			}
+			if err := pc.call(c, read); err != nil {
 				t.Fatalf("unexpected: %v", err)
 			}
-			u, _ := url.Parse(captured)
-			q := u.Query()
-			if pc.cursor {
-				if q.Get("cursor") != "abc" || q.Has("page") {
-					t.Errorf("cursor route sent %q, want cursor=abc and no page", u.RawQuery)
-				}
-			} else if q.Get("page") != "3" || q.Has("cursor") {
-				t.Errorf("page route sent %q, want page=3 and no cursor", u.RawQuery)
+			if (pc.cursor && (q.Get("cursor") != "abc" || q.Has("page"))) || (!pc.cursor && (q.Get("page") != "3" || q.Has("cursor"))) {
+				t.Errorf("sent %q", q.Encode())
+			}
+			if err := pc.call(c, unread); !isValidationError(err) || !strings.Contains(err.Error(), "reads no "+want) {
+				t.Errorf("unread paging field returned %v, want *ValidationError naming %s", err, want)
 			}
 		})
 	}

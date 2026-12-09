@@ -36,7 +36,7 @@ if page.CountType == "approximate" {
 
 ## Request defaults and iterators
 
-**Paging.** Each list sends only the paging param its route reads. The award lists (`ListContracts`, `ListIDVs`, `ListOTAs`, `ListOTIDVs`, the four assistance award lists, and the agency, entity, IDV, and OTIDV award sub-lists) page by `Cursor`; every other list pages by `Page`. Set the other one and it isn't sent.
+**Paging.** Each list sends only the paging param its route reads. The award lists (`ListContracts`, `ListIDVs`, `ListOTAs`, `ListOTIDVs`, the four assistance award lists, and the agency, entity, IDV, and OTIDV award sub-lists) page by `Cursor`; every other list pages by `Page`. Setting the other one returns `*ValidationError` without a request.
 
 **Page size.** A list whose `Limit` is 0 sends `limit=25`, except the contract, IDV, and assistance transaction routes (`100`), the assistance award listings (`10`), and `ListWebhookAlerts`, which sends no page size. The server clamps an oversized `Limit`; the SDK never caps it.
 
@@ -444,7 +444,7 @@ The list methods share `ListAssistanceAwardsOptions`, which embeds `ListOptions`
 - Dollars: `ObligatedGte`, `ObligatedLte`.
 - `Search`, `Ordering` (`award_date`, `obligated` or `pragmatic_obligations`, `-` for descending; default `-award_date`), and `Extra` for anything else.
 
-Most identifier, program and place filters take several values joined with `|` for OR. The lists page by cursor only, so leave `Page` unset and use the iterator or the response's `Cursor`. The API rejects an unknown query parameter with a `400`.
+Most identifier, program and place filters take several values joined with `|` for OR. The lists page by cursor only, so use the iterator or the response's `Cursor`; a `Page` returns `*ValidationError`. The API rejects an unknown query parameter with a `400`.
 
 ```go
 page, err := client.ListAssistanceGrants(ctx, &tango.ListAssistanceAwardsOptions{

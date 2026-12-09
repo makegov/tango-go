@@ -17,14 +17,14 @@ const countTypeHeader = "X-Results-CountType"
 // options structs embed this so callers can set pagination + shaping on
 // any list call.
 type ListOptions struct {
-	// Page is the 1-based page number. It is sent only to routes that page by page number; a cursor-paginated route ignores it.
+	// Page is the 1-based page number, for a route that pages by page number; setting it on a cursor-paginated route makes the call return *ValidationError.
 	Page int
 
 	// Limit is the page size. 0 sends the route's default (25 on most lists); the server clamps an oversized value.
 	Limit int
 
 	// Cursor is the keyset cursor for a cursor-paginated route: pass the Cursor field from the previous response.
-	// It is sent only to routes that page by cursor; a page-numbered route ignores it.
+	// Setting it on a page-numbered route makes the call return *ValidationError.
 	Cursor string
 
 	// Shape is the comma-separated field selector: a Shape* preset or your own.
@@ -86,7 +86,7 @@ func cursorRoute(shape string) route {
 	return route{paging: cursorPaging, limit: defaultPageSize, shape: shape}
 }
 
-// applyTo writes the paging and shaping params, sending only the paging param r reads and r's default for an unset Limit.
+// applyTo writes the paging and shaping params and r's default for an unset Limit, refusing the paging field r doesn't read.
 // It returns the default-shape preset for (*Client).do to apply, "" when the caller set a Shape.
 func (o *ListOptions) applyTo(q url.Values, r route) (string, error) {
 	var lo ListOptions
@@ -95,8 +95,14 @@ func (o *ListOptions) applyTo(q url.Values, r route) (string, error) {
 	}
 	switch r.paging {
 	case cursorPaging:
+		if lo.Page != 0 {
+			return "", &ValidationError{&APIError{Message: "this route pages by cursor, so it reads no Page; pass the previous response's Cursor"}}
+		}
 		setIfNotEmpty(q, "cursor", lo.Cursor)
 	default:
+		if lo.Cursor != "" {
+			return "", &ValidationError{&APIError{Message: "this route pages by page number, so it reads no Cursor; pass Page"}}
+		}
 		if lo.Page > 0 {
 			q.Set("page", strconv.Itoa(lo.Page))
 		}

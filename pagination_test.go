@@ -18,19 +18,18 @@ func TestIteratorWalksPageBasedPagination(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			// next URL uses page= (not cursor=) to trigger the page-based path
-			w.Write([]byte(`{"count":3,"next":"http://x/?page=2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":3,"next":"http://x/api/entities/?page=2","results":[{"uei":"a"},{"uei":"b"}]}`))
 		default:
-			w.Write([]byte(`{"count":3,"next":null,"results":[{"k":"c"}]}`))
+			w.Write([]byte(`{"count":3,"next":null,"results":[{"uei":"c"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
 
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iter := c.IterateContracts(context.Background(), nil)
+	iter := c.IterateEntities(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item().Extra["k"].(string))
+		keys = append(keys, val(iter.Item().UEI))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -188,16 +187,13 @@ func TestApplyToListOptionsCursorTakesPrecedence(t *testing.T) {
 }
 
 // TestListOptionsCursorWinsOverPage exercises applyTo cursor precedence.
-func TestListOptionsCursorWinsOverPage(t *testing.T) {
-	var capturedURL string
-	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListContracts(context.Background(), &ListContractsOptions{
-		ListOptions: ListOptions{
-			Cursor: "cursor-abc",
-			Page:   5, // should be ignored
-		},
-	})
-	assertQueryContains(t, capturedURL, map[string]string{"cursor": "cursor-abc"}, []string{"page"})
+func TestListOptionsPageOnACursorRouteIsRefused(t *testing.T) {
+	sent := false
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { sent = true })
+	_, err := c.ListContracts(context.Background(), &ListContractsOptions{ListOptions: ListOptions{Cursor: "cursor-abc", Page: 5}})
+	if !isValidationError(err) || !strings.Contains(err.Error(), "Cursor") || sent {
+		t.Errorf("err = %v (sent: %v), want a *ValidationError naming Cursor before any request", err, sent)
+	}
 }
 
 // TestListOptionsFlatLists exercises the FlatLists branch.
