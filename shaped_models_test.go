@@ -463,3 +463,37 @@ func TestShapedModelsTypeEveryContractKeyAtEveryDepth(t *testing.T) {
 		})
 	}
 }
+
+// nonNullableFields reports every json field reachable from typ, at any depth, that can't be nil.
+func nonNullableFields(typ reflect.Type, path string, seen map[reflect.Type]bool) []string {
+	for typ.Kind() == reflect.Pointer || typ.Kind() == reflect.Slice {
+		typ = typ.Elem()
+	}
+	if typ.Kind() != reflect.Struct || seen[typ] {
+		return nil
+	}
+	seen[typ] = true
+	var bad []string
+	for name, i := range shapedFields(typ) {
+		f := typ.Field(i).Type
+		switch f.Kind() {
+		case reflect.Pointer, reflect.Slice, reflect.Map, reflect.Interface:
+			bad = append(bad, nonNullableFields(f, path+name+".", seen)...)
+		default:
+			bad = append(bad, path+typ.Name()+"."+name)
+		}
+	}
+	return bad
+}
+
+func TestShapedModelFieldsStayNilWhenAbsent(t *testing.T) {
+	seen := map[reflect.Type]bool{}
+	for model, ctor := range shapedModels {
+		if bad := nonNullableFields(reflect.TypeOf(ctor()), "", seen); len(bad) > 0 {
+			t.Errorf("%s: fields that read as a zero value when absent: %v", model, bad)
+		}
+	}
+	if len(seen) < 100 {
+		t.Errorf("walked %d model types, want the generated set", len(seen))
+	}
+}

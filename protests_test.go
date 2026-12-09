@@ -149,8 +149,8 @@ func TestGetProtestDecodesDetailPayload(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetProtest decode failed: %v", err)
 	}
-	if got.Protester != "Example Corp" || got.Agency != "N/A" {
-		t.Fatalf("agency/protester = %q/%q", got.Agency, got.Protester)
+	if val(got.Protester) != "Example Corp" || val(got.Agency) != "N/A" {
+		t.Fatalf("agency/protester = %v/%v", got.Agency, got.Protester)
 	}
 	if len(got.Dockets) != 1 || got.Dockets[0].DocketNumber == nil || *got.Dockets[0].DocketNumber != "1:26-cv-00292" {
 		t.Fatalf("dockets = %#v", got.Dockets)
@@ -158,7 +158,7 @@ func TestGetProtestDecodesDetailPayload(t *testing.T) {
 	if len(got.Decisions) != 1 || got.Decisions[0].Outcome == nil || *got.Decisions[0].Outcome != "Sustained" {
 		t.Fatalf("decisions = %#v", got.Decisions)
 	}
-	if got.DecisionURL == "" || got.Title != "EXAMPLE CORP v. USA" || got.SolicitationNumber != "" {
+	if got.DecisionURL == nil || val(got.Title) != "EXAMPLE CORP v. USA" || got.SolicitationNumber != nil {
 		t.Fatalf("scalar fields = %+v", got)
 	}
 	if got.ResolvedAgency == nil || *got.ResolvedAgency.Name != "Department of Defense" || *got.ResolvedAgency.MatchConfidence != "high" {

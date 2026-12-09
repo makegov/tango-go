@@ -43,6 +43,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Breaking: shaped methods return typed models instead of `Record`.** Every shaped list, iterator, and get returns its model (`*PaginatedResponse[ContractRecord]`, `*ContractRecord`, and so on), so code that read `row["piid"]` reads `*row.PIID`.
+- **Breaking: `ProtestRecord`'s 22 scalar fields are `*string`,** so a field the shape left out or the API sent as null is nil rather than `""`, and `NaicsCode` is `NAICSCode`.
 - **Breaking: `AgencyRecord.Department` is a `*DepartmentRecord`, and `ProtestRecord`'s expands are typed:** `Organization` is an `*AwardOffice`, `Dockets` and `Decisions` are `[]ProtestDocket` and `[]ProtestDecision`, and `ResolvedAgency` and `ResolvedProtester` are structs, not maps.
 - **`AssistanceAwardRecord` and `DepartmentRecord` type every field their shape allows,** so `summary`, `listings`, `transactions`, `obligations_by_fiscal_year`, and the other non-default fields decode into named fields rather than `Extra`.
 - **Behavior change: default shape.** A shaped list or detail call with no `Shape` now sends its route's `Shape*` preset, matching tango-python, so it returns the preset's fields instead of the API's wider default; set `ServerDefaultShape` for the old request (see `docs/SHAPES.md`).

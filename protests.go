@@ -8,36 +8,35 @@ import (
 // ProtestRecord is one protest case, as ListProtests and GetProtest return it.
 // Cases come from GAO, the Court of Federal Claims (COFC), and the SBA Office of Hearings and Appeals (SBA OHA).
 //
-// Every field is optional, because which fields are populated depends on the source system and on the shape requested.
-// A JSON null decodes to the field's zero value.
+// Every field is optional, because which fields are populated depends on the source system and on the shape requested, so each stays nil when the response leaves it out or sends null.
 // Dates are YYYY-MM-DD strings.
 //
-// The SBA OHA fields (ChallengedParty, NaicsCode, SizeStandard, OutcomeReason, Judge) are empty on GAO and COFC cases and are returned only when named in the shape.
+// The SBA OHA fields (ChallengedParty, NAICSCode, SizeStandard, OutcomeReason, Judge) are nil on GAO and COFC cases and are returned only when named in the shape.
 // Digest and DecisionText are also returned only when named; DecisionText needs an Enterprise plan.
 // Dockets, Decisions, ResolvedAgency and ResolvedProtester are expands and are returned only when named in the shape (for example `dockets(*)`); the resolved_* expands need a Pro plan or above.
 type ProtestRecord struct {
-	CaseID             string `json:"case_id,omitempty"`
-	SourceSystem       string `json:"source_system,omitempty"`
-	CaseNumber         string `json:"case_number,omitempty"`
-	Title              string `json:"title,omitempty"`
-	Protester          string `json:"protester,omitempty"`
-	ChallengedParty    string `json:"challenged_party,omitempty"`
-	Agency             string `json:"agency,omitempty"`
-	SolicitationNumber string `json:"solicitation_number,omitempty"`
-	NaicsCode          string `json:"naics_code,omitempty"`
-	SizeStandard       string `json:"size_standard,omitempty"`
-	CaseType           string `json:"case_type,omitempty"`
-	Outcome            string `json:"outcome,omitempty"`
-	OutcomeReason      string `json:"outcome_reason,omitempty"`
-	Judge              string `json:"judge,omitempty"`
-	FiledDate          string `json:"filed_date,omitempty"`
-	PostedDate         string `json:"posted_date,omitempty"`
-	DecisionDate       string `json:"decision_date,omitempty"`
-	DueDate            string `json:"due_date,omitempty"`
-	DocketURL          string `json:"docket_url,omitempty"`
-	DecisionURL        string `json:"decision_url,omitempty"`
-	Digest             string `json:"digest,omitempty"`
-	DecisionText       string `json:"decision_text,omitempty"`
+	CaseID             *string `json:"case_id,omitempty"`
+	SourceSystem       *string `json:"source_system,omitempty"`
+	CaseNumber         *string `json:"case_number,omitempty"`
+	Title              *string `json:"title,omitempty"`
+	Protester          *string `json:"protester,omitempty"`
+	ChallengedParty    *string `json:"challenged_party,omitempty"`
+	Agency             *string `json:"agency,omitempty"`
+	SolicitationNumber *string `json:"solicitation_number,omitempty"`
+	NAICSCode          *string `json:"naics_code,omitempty"`
+	SizeStandard       *string `json:"size_standard,omitempty"`
+	CaseType           *string `json:"case_type,omitempty"`
+	Outcome            *string `json:"outcome,omitempty"`
+	OutcomeReason      *string `json:"outcome_reason,omitempty"`
+	Judge              *string `json:"judge,omitempty"`
+	FiledDate          *string `json:"filed_date,omitempty"`
+	PostedDate         *string `json:"posted_date,omitempty"`
+	DecisionDate       *string `json:"decision_date,omitempty"`
+	DueDate            *string `json:"due_date,omitempty"`
+	DocketURL          *string `json:"docket_url,omitempty"`
+	DecisionURL        *string `json:"decision_url,omitempty"`
+	Digest             *string `json:"digest,omitempty"`
+	DecisionText       *string `json:"decision_text,omitempty"`
 
 	// Organization is the resolved department / agency / office for the protested agency, or nil when it could not be resolved.
 	Organization *AwardOffice `json:"organization,omitempty"`

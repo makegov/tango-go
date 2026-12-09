@@ -672,7 +672,7 @@ Notice shapes accept `attachment_count`, `file_count` and `link_count` (Tango AP
 `caseID` is the UUID returned as `case_id` by `ListProtests`; the route does not accept a case number such as `B-423274` or `26-292`.
 To look a case up by number, call `ListProtests` with `CaseNumber` set and read `case_id` from the result.
 
-> **Typed return.** Returns `*ProtestRecord` with string fields for every scalar the API serves (`CaseID`, `SourceSystem`, `CaseNumber`, `Title`, `Protester`, `Agency`, `SolicitationNumber`, `CaseType`, `Outcome`, the four dates, `DocketURL`, `DecisionURL`, plus the opt-in `ChallengedParty`, `NaicsCode`, `SizeStandard`, `OutcomeReason`, `Judge`, `Digest` and `DecisionText`), `Organization *AwardOffice`, `Dockets []ProtestDocket`, `Decisions []ProtestDecision`, `ResolvedAgency *ProtestResolvedAgency`, and `ResolvedProtester *ProtestResolvedProtester`. `ListProtests` rows are the same model.
+> **Typed return.** Returns `*ProtestRecord` with a `*string` field, nil when absent, for every scalar the API serves (`CaseID`, `SourceSystem`, `CaseNumber`, `Title`, `Protester`, `Agency`, `SolicitationNumber`, `CaseType`, `Outcome`, the four dates, `DocketURL`, `DecisionURL`, plus the opt-in `ChallengedParty`, `NAICSCode`, `SizeStandard`, `OutcomeReason`, `Judge`, `Digest` and `DecisionText`), `Organization *AwardOffice`, `Dockets []ProtestDocket`, `Decisions []ProtestDecision`, `ResolvedAgency *ProtestResolvedAgency`, and `ResolvedProtester *ProtestResolvedProtester`. `ListProtests` rows are the same model.
 
 Use `Shape: "...,dockets(*),decisions(*)"` to include the nested docket and decision entries.
 
