@@ -68,12 +68,14 @@ type ContractAppealRecord struct {
 	DecisionText *string `json:"decision_text,omitempty"`
 
 	// Extra captures any forward-compatible fields the server adds that aren't in the typed surface yet.
-	// Not serialized on the way out.
 	Extra map[string]any `json:"-"`
 }
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *ContractAppealRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a ContractAppealRecord) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // ListContractAppealsOptions filters /api/contract_appeals/.
 type ListContractAppealsOptions struct {

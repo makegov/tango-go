@@ -2,8 +2,10 @@ package tango
 
 import (
 	"encoding/json"
+	"maps"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -197,7 +199,7 @@ func topLevelScalars(row map[string]any) map[string]any {
 	return out
 }
 
-// roundTrip decodes row into a fresh model and re-encodes it; only typed fields survive, since Extra is never serialized.
+// roundTrip decodes row into a fresh model and re-encodes it.
 func roundTrip(t *testing.T, model string, row map[string]any) (any, map[string]any) {
 	t.Helper()
 	raw, err := json.Marshal(row)
@@ -286,10 +288,8 @@ func TestShapedModelsKeepUnknownKeysInExtra(t *testing.T) {
 			if !reflect.DeepEqual(extra["not_in_the_contract"], map[string]any{"nested": true}) || extra["recipient.display_name"] != "flat key" || len(extra) != 2 {
 				t.Errorf("Extra = %v", extra)
 			}
-			delete(row, "not_in_the_contract")
-			delete(row, "recipient.display_name")
 			if !reflect.DeepEqual(got, row) {
-				t.Errorf("typed fields changed: got %v, want %v", got, row)
+				t.Errorf("re-encoded row: got %v, want %v", got, row)
 			}
 		})
 	}
@@ -309,6 +309,69 @@ func TestUnmarshalShapedMovesMistypedValuesToExtra(t *testing.T) {
 	}
 	if rec.AwardingOffice == nil || val(rec.AwardingOffice.OfficeCode) != "W91" || rec.AwardingOffice.Extra["department_code"] != float64(97) {
 		t.Errorf("awarding_office = %+v", rec.AwardingOffice)
+	}
+}
+
+// saltRow adds an unknown key to every object in v and mistypes one scalar in each, returning the key it mistyped in v itself.
+func saltRow(v any) string {
+	switch x := v.(type) {
+	case map[string]any:
+		mistyped := ""
+		for _, k := range slices.Sorted(maps.Keys(x)) {
+			saltRow(x[k])
+			if mistyped != "" {
+				continue
+			}
+			switch val := x[k].(type) {
+			case float64:
+				x[k], mistyped = "not a number", k
+			case string:
+				if val != "any" {
+					x[k], mistyped = float64(-1), k
+				}
+			}
+		}
+		x["zz_unknown"] = map[string]any{"nested": []any{"kept"}}
+		return mistyped
+	case []any:
+		for _, e := range x {
+			saltRow(e)
+		}
+	}
+	return ""
+}
+
+func TestShapedModelsRoundTripExtraAndMistypedKeys(t *testing.T) {
+	fx := shapedModelFixtures(t)
+	for model, row := range fx {
+		t.Run(model, func(t *testing.T) {
+			mistyped := saltRow(row)
+			row["recipient.display_name"] = "flat key"
+			rec, got := roundTrip(t, model, row)
+			extra := extraOfModel(rec)
+			if mistyped == "" || extra[mistyped] != row[mistyped] || extra["zz_unknown"] == nil || extra["recipient.display_name"] != "flat key" {
+				t.Fatalf("mistyped %q; Extra = %v", mistyped, extra)
+			}
+			if !reflect.DeepEqual(got, row) {
+				t.Errorf("re-encoded row: got %v, want %v", got, row)
+			}
+		})
+	}
+}
+
+func TestMarshalShapedTypedFieldWinsOverExtra(t *testing.T) {
+	rec := ContractRecord{
+		Key:            strPtr("typed"),
+		AwardingOffice: &AwardOffice{OfficeCode: strPtr("W91"), Extra: map[string]any{"office_code": "extra", "department_code": float64(97)}},
+		Extra:          map[string]any{"key": "extra", "recipient.display_name": "flat key"},
+	}
+	got, err := json.Marshal(rec)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	want := `{"awarding_office":{"department_code":97,"office_code":"W91"},"key":"typed","recipient.display_name":"flat key"}`
+	if string(got) != want {
+		t.Errorf("got %s, want %s", got, want)
 	}
 }
 

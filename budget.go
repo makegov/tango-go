@@ -59,6 +59,9 @@ type BudgetSourceAnomaly struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *BudgetSourceAnomaly) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a BudgetSourceAnomaly) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // BudgetSourceAnomalySource identifies the dataset behind a BudgetSourceAnomaly and, when available, the rows that produced it.
 type BudgetSourceAnomalySource struct {
 	Dataset    *string                  `json:"dataset,omitempty"`
@@ -70,6 +73,9 @@ type BudgetSourceAnomalySource struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *BudgetSourceAnomalySource) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s BudgetSourceAnomalySource) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // BudgetSourceAnomalyRow is one source row behind a BudgetSourceAnomaly.
 type BudgetSourceAnomalyRow struct {
@@ -86,6 +92,9 @@ type BudgetSourceAnomalyRow struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (r *BudgetSourceAnomalyRow) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, r) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (r BudgetSourceAnomalyRow) MarshalJSON() ([]byte, error) { return marshalShaped(r) }
 
 // BudgetSourceAnomalies decodes the source_anomalies list from a raw budget-account Record.
 //

@@ -15,7 +15,7 @@ github.com/makegov/tango-go            (package tango)
 ├── shapes.go              # Shape* preset constants, DefaultShapeMode, and DefaultBaseURL
 ├── version.go             # const Version
 ├── models.go              # AgencyRecord, the webhook models, and unmarshalWithExtra
-├── shaped_models.go       # unmarshalShaped, CodeDescription, and nested types several families share
+├── shaped_models.go       # unmarshalShaped, marshalShaped, CodeDescription, and nested types several families share
 ├── award_models.go        # Contract, IDV, OTA, OTIDV, vehicle, subaward, subgrant, GSA eLibrary, and LCAT models
 ├── opportunity_models.go  # Opportunity, notice, forecast, grant, SLED, eBuy, SBIR, and DIBBS models
 ├── entity_models.go       # Entity, organization, office, budget, IT Dashboard, exclusion, Federal Register, announcement, and protest models
@@ -75,7 +75,7 @@ The only justified subpackage is `webhooks/` because signature verification has 
 
 Every method on a shaped resource returns that resource's typed model: `ListContracts` returns `*PaginatedResponse[ContractRecord]`, `IterateContracts` an `*Iterator[ContractRecord]`, and `GetContract` a `*ContractRecord`. Each model's fields are exactly the prod API's shape contract for the resource (`runtime.shape` in tango's `contracts/filter_shape_contract.json`), so any field or expand a shape can name has a typed home, and one model serves every route that returns the same payload (the agency, entity, IDV, and vehicle contract lists all return `ContractRecord`). Every field is optional, because a shape can omit anything: scalars are pointers, and lists and maps are nil when absent. Nested expands are their own models, shared where the API reuses a payload (`AwardOffice`, `CodeDescription`, `RecipientRef`).
 
-Shaped models decode through `unmarshalShaped` (`shaped_models.go`), one field at a time. A key the model doesn't name (a field the API adds later, or the dotted keys of a `Flat` response) lands in the model's `Extra map[string]any`, and so does a value whose JSON type doesn't fit its field, so a custom shape or a server-side type change never fails the call. Where a name is both a leaf and an expand, such as `set_aside`, the expand's model also accepts the bare value the leaf returns.
+Shaped models decode through `unmarshalShaped` (`shaped_models.go`), one field at a time. A key the model doesn't name (a field the API adds later, or the dotted keys of a `Flat` response) lands in the model's `Extra map[string]any`, and so does a value whose JSON type doesn't fit its field, so a custom shape or a server-side type change never fails the call. Where a name is both a leaf and an expand, such as `set_aside`, the expand's model also accepts the bare value the leaf returns. Encoding runs the other way through `marshalShaped`: `json.Marshal` on a model, or on any nested model, writes its typed fields plus every `Extra` key, and a typed field wins when both name a key, so a decoded `Flat` row or custom-shape row re-encodes with nothing dropped.
 
 The endpoints that return no shaped resource keep `Record` (`map[string]any`): transactions, metrics, version, SLED coverage and revisions, budget quarters and recipients, entity budget flows, and API keys. Fixed-schema endpoints return their own typed structs: `Resolve` (`*ResolveResult`), `Validate` (`*ValidateResult`), `GetEbuyAccess`, the assistance transaction and listing sub-routes, and the webhook endpoint, alert, event-type, sample-payload, and test-delivery methods.
 

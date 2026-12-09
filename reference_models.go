@@ -14,6 +14,9 @@ type NAICSRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NAICSRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NAICSRecord) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
+
 // PSCRecord is one product or service code, as ListPSC and GetPSC return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type PSCRecord struct {
@@ -32,6 +35,9 @@ type PSCRecord struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (p *PSCRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, p) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (p PSCRecord) MarshalJSON() ([]byte, error) { return marshalShaped(p) }
 
 // MasSinRecord is one GSA MAS special item number, as ListMasSins and GetMasSin return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
@@ -58,6 +64,9 @@ type MasSinRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (m *MasSinRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, m) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (m MasSinRecord) MarshalJSON() ([]byte, error) { return marshalShaped(m) }
+
 // BusinessTypeRecord is one SAM.gov business type, as ListBusinessTypes and GetBusinessType return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type BusinessTypeRecord struct {
@@ -69,6 +78,9 @@ type BusinessTypeRecord struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (b *BusinessTypeRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, b) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (b BusinessTypeRecord) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
 
 // AssistanceListingRecord is one assistance listing (CFDA program), as ListAssistanceListings and GetAssistanceListing return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
@@ -88,6 +100,9 @@ type AssistanceListingRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistanceListingRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceListingRecord) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // NAICSSizeStandards is the `size_standards` expand of NAICSRecord.
 type NAICSSizeStandards struct {
 	EmployeeLimit *int `json:"employee_limit,omitempty"`
@@ -98,6 +113,9 @@ type NAICSSizeStandards struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NAICSSizeStandards) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NAICSSizeStandards) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
 
 // PSCDescription is the `current` and `historical` expands of PSCRecord.
 type PSCDescription struct {
@@ -114,3 +132,6 @@ type PSCDescription struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (p *PSCDescription) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, p) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (p PSCDescription) MarshalJSON() ([]byte, error) { return marshalShaped(p) }

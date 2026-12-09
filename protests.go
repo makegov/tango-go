@@ -61,6 +61,9 @@ type ProtestRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (p *ProtestRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, p) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (p ProtestRecord) MarshalJSON() ([]byte, error) { return marshalShaped(p) }
+
 // ListProtestsOptions filters /api/protests/. Mirrors the Node
 // `ListProtestsOptions` interface and the Python `list_protests` kwargs.
 //

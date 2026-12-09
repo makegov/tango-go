@@ -112,13 +112,15 @@ type AgencyRecord struct {
 	Code         *string           `json:"code,omitempty"`
 	Department   *DepartmentRecord `json:"department,omitempty"`
 
-	// Extra captures any forward-compatible fields the server adds that
-	// aren't in the typed surface yet. Not serialized on the way out.
+	// Extra captures any forward-compatible fields the server adds that aren't in the typed surface yet.
 	Extra map[string]any `json:"-"`
 }
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AgencyRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AgencyRecord) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // ---------------------------------------------------------------------------
 // Webhook endpoints

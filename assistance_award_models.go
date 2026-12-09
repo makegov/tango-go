@@ -81,7 +81,7 @@ type AssistanceAwardRecord struct {
 	TransactionsCount                *int                    `json:"transactions_count,omitempty"`
 	TreasuryAccountsFundingThisAward *string                 `json:"treasury_accounts_funding_this_award,omitempty"`
 
-	// Extra captures any field outside the typed surface. Not serialized on the way out.
+	// Extra captures any field outside the typed surface.
 	Extra map[string]any `json:"-"`
 }
 
@@ -89,6 +89,9 @@ type AssistanceAwardRecord struct {
 func (a *AssistanceAwardRecord) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceAwardRecord) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceTypeRef is an award's GSDM assistance type, such as {"code":"F001","description":"Grant"}.
 type AssistanceTypeRef struct {
@@ -108,6 +111,9 @@ func (a *AssistanceTypeRef) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceTypeRef) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // AssistanceListingRef is an assistance listing (CFDA) number with its title from the catalog ListAssistanceListings serves.
 type AssistanceListingRef struct {
 	Number *string `json:"number,omitempty"`
@@ -120,6 +126,9 @@ type AssistanceListingRef struct {
 func (a *AssistanceListingRef) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceListingRef) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AwardOffice is an award's awarding or funding office, resolved to Tango's organization tree.
 type AwardOffice struct {
@@ -138,6 +147,9 @@ type AwardOffice struct {
 func (a *AwardOffice) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AwardOffice) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceRecipient is an assistance award's recipient: one shared record per recipient, shaped like an entity, whether or not it has a UEI.
 // Its values all come from the recipient's latest filing.
@@ -161,6 +173,9 @@ type AssistanceRecipient struct {
 func (a *AssistanceRecipient) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceAwardRecipientAddress is the `recipient_address` expand of AssistanceAwardRecord.
 type AssistanceAwardRecipientAddress struct {
@@ -187,6 +202,9 @@ func (a *AssistanceAwardRecipientAddress) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceAwardRecipientAddress) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // AssistanceRecipientOwner is a recipient's parent organization.
 type AssistanceRecipientOwner struct {
 	UEI                  *string `json:"uei,omitempty"`
@@ -202,6 +220,9 @@ func (a *AssistanceRecipientOwner) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceRecipientOwner) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // AssistanceRecipientBusinessType is one of a recipient's business types, in USAspending's recipient-type codes rather than SAM.gov's.
 type AssistanceRecipientBusinessType struct {
 	Code        *string `json:"code,omitempty"`
@@ -214,6 +235,9 @@ type AssistanceRecipientBusinessType struct {
 func (a *AssistanceRecipientBusinessType) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceRecipientBusinessType) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistancePlaceOfPerformance is where an assistance award is performed.
 // Code and Scope tell a county-wide place from a state-wide one.
@@ -240,6 +264,9 @@ func (a *AssistancePlaceOfPerformance) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistancePlaceOfPerformance) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // AssistancePeriodOfPerformance is an assistance award's period of performance (YYYY-MM-DD).
 type AssistancePeriodOfPerformance struct {
 	StartDate      *string `json:"start_date,omitempty"`
@@ -252,6 +279,9 @@ type AssistancePeriodOfPerformance struct {
 func (a *AssistancePeriodOfPerformance) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistancePeriodOfPerformance) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceTransaction is one action on an assistance award, as the transactions sub-routes return it.
 type AssistanceTransaction struct {
@@ -284,6 +314,9 @@ func (a *AssistanceTransaction) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceTransaction) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // AssistanceAwardListing is an assistance award's money under one assistance listing, as the listings sub-routes return it.
 // An award funded under several programs has one per program; IsPrimary marks the one the award's cfda_number names.
 type AssistanceAwardListing struct {
@@ -307,3 +340,6 @@ type AssistanceAwardListing struct {
 func (a *AssistanceAwardListing) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceAwardListing) MarshalJSON() ([]byte, error) { return marshalShaped(a) }

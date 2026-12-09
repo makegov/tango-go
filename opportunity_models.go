@@ -49,6 +49,9 @@ type OpportunityRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityRecord) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
 // AsEbuyOpportunity reads a ListOpportunities or IterateOpportunities row from the eBuy listing, whose domain is "ebuy"; ok is false for a SAM row.
 // The API doesn't shape eBuy rows, so most of their keys sit in Extra until this regroups them.
 func (o OpportunityRecord) AsEbuyOpportunity() (opp EbuyOpportunity, ok bool) {
@@ -102,6 +105,9 @@ type NoticeRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NoticeRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NoticeRecord) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
+
 // ForecastRecord is one procurement forecast, as ListForecasts and GetForecast return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type ForecastRecord struct {
@@ -133,6 +139,9 @@ type ForecastRecord struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (f *ForecastRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (f ForecastRecord) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
 
 // GrantRecord is one Grants.gov opportunity, as ListGrants and GetGrant return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
@@ -167,6 +176,9 @@ type GrantRecord struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (g *GrantRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, g) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (g GrantRecord) MarshalJSON() ([]byte, error) { return marshalShaped(g) }
 
 // SledOpportunityRecord is one state or local opportunity, as ListSledOpportunities and GetSledOpportunity return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
@@ -211,6 +223,9 @@ type SledOpportunityRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SledOpportunityRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledOpportunityRecord) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SledForecastRecord is one state or local forecast, as ListSledForecasts and GetSledForecast return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type SledForecastRecord struct {
@@ -244,6 +259,9 @@ type SledForecastRecord struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SledForecastRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledForecastRecord) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // EbuyRequestRecord is one GSA eBuy request, as ListEbuyRequests and GetEbuyRequest return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
@@ -302,6 +320,9 @@ type EbuyRequestRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (e *EbuyRequestRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e EbuyRequestRecord) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
 // SbirTopicRecord is one SBIR/STTR topic, as ListSbirTopics and GetSbirTopic return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type SbirTopicRecord struct {
@@ -336,6 +357,9 @@ type SbirTopicRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SbirTopicRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SbirTopicRecord) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SbirSolicitationRecord is one DoD DSIP solicitation, as ListSbirSolicitations and GetSbirSolicitation return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type SbirSolicitationRecord struct {
@@ -364,6 +388,9 @@ type SbirSolicitationRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SbirSolicitationRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SbirSolicitationRecord) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // DibbsRfqRecord is one DLA DIBBS request for quotation, as ListDibbsRfqs and GetDibbsRfq return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type DibbsRfqRecord struct {
@@ -390,6 +417,9 @@ type DibbsRfqRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (d *DibbsRfqRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsRfqRecord) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
+
 // DibbsRfpRecord is one DLA DIBBS request for proposal, as ListDibbsRfps and GetDibbsRfp return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type DibbsRfpRecord struct {
@@ -411,6 +441,9 @@ type DibbsRfpRecord struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (d *DibbsRfpRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsRfpRecord) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
 
 // DibbsAwardRecord is one DLA DIBBS award, as ListDibbsAwards and GetDibbsAward return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
@@ -439,6 +472,9 @@ type DibbsAwardRecord struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (d *DibbsAwardRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsAwardRecord) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
+
 // Contact is the `contact` and `grantor_contact` expands of GrantRecord, SledOpportunityRecord, and SledForecastRecord.
 type Contact struct {
 	Email *string `json:"email,omitempty"`
@@ -450,6 +486,9 @@ type Contact struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (c *Contact) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, c) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (c Contact) MarshalJSON() ([]byte, error) { return marshalShaped(c) }
 
 // EbuyRequestAttachment is the `attachments` expand of EbuyRequestRecord.
 type EbuyRequestAttachment struct {
@@ -466,6 +505,9 @@ type EbuyRequestAttachment struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (e *EbuyRequestAttachment) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e EbuyRequestAttachment) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
 
 // ForecastDisplay is the `display` expand of ForecastRecord.
 type ForecastDisplay struct {
@@ -488,6 +530,9 @@ type ForecastDisplay struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (f *ForecastDisplay) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (f ForecastDisplay) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
+
 // GrantAdditionalInfo is the `additional_info` expand of GrantRecord.
 type GrantAdditionalInfo struct {
 	Description *string `json:"description,omitempty"`
@@ -498,6 +543,9 @@ type GrantAdditionalInfo struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (g *GrantAdditionalInfo) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, g) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (g GrantAdditionalInfo) MarshalJSON() ([]byte, error) { return marshalShaped(g) }
 
 // GrantAttachment is the `attachments` expand of GrantRecord.
 type GrantAttachment struct {
@@ -514,6 +562,9 @@ type GrantAttachment struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (g *GrantAttachment) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, g) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (g GrantAttachment) MarshalJSON() ([]byte, error) { return marshalShaped(g) }
+
 // GrantCFDANumber is the `cfda_numbers` expand of GrantRecord.
 type GrantCFDANumber struct {
 	Number *string `json:"number,omitempty"`
@@ -524,6 +575,9 @@ type GrantCFDANumber struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (g *GrantCFDANumber) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, g) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (g GrantCFDANumber) MarshalJSON() ([]byte, error) { return marshalShaped(g) }
 
 // GrantFundingDetails is the `funding_details` expand of GrantRecord.
 type GrantFundingDetails struct {
@@ -537,6 +591,9 @@ type GrantFundingDetails struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (g *GrantFundingDetails) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, g) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (g GrantFundingDetails) MarshalJSON() ([]byte, error) { return marshalShaped(g) }
 
 // GrantImportantDates is the `important_dates` expand of GrantRecord.
 type GrantImportantDates struct {
@@ -554,6 +611,9 @@ type GrantImportantDates struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (g *GrantImportantDates) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, g) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (g GrantImportantDates) MarshalJSON() ([]byte, error) { return marshalShaped(g) }
+
 // NoticeAddress is the `address` expand of NoticeRecord.
 type NoticeAddress struct {
 	City    *string `json:"city,omitempty"`
@@ -567,6 +627,9 @@ type NoticeAddress struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NoticeAddress) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NoticeAddress) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
+
 // NoticeArchive is the `archive` expand of NoticeRecord.
 type NoticeArchive struct {
 	Date *string `json:"date,omitempty"`
@@ -577,6 +640,9 @@ type NoticeArchive struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NoticeArchive) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NoticeArchive) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
 
 // NoticeMeta is the `meta` expand of NoticeRecord.
 type NoticeMeta struct {
@@ -591,6 +657,9 @@ type NoticeMeta struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NoticeMeta) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NoticeMeta) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
+
 // NoticeOpportunity is the `opportunity` expand of NoticeRecord.
 type NoticeOpportunity struct {
 	Link          *string `json:"link,omitempty"`
@@ -602,6 +671,9 @@ type NoticeOpportunity struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NoticeOpportunity) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NoticeOpportunity) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
+
 // NoticeType is the `notice_type` expand of OpportunityRecord and NoticeRecord.
 type NoticeType struct {
 	Code *string `json:"code,omitempty"`
@@ -612,6 +684,9 @@ type NoticeType struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (n *NoticeType) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (n NoticeType) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
 
 // OpportunityAttachment is the `attachments` expand of OpportunityRecord and NoticeRecord.
 type OpportunityAttachment struct {
@@ -634,6 +709,9 @@ type OpportunityAttachment struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityAttachment) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityAttachment) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
 // OpportunityAward is the `awards` expand of OpportunityRecord.
 type OpportunityAward struct {
 	AwardAmount   *string `json:"award_amount,omitempty"`
@@ -650,6 +728,9 @@ type OpportunityAward struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityAward) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityAward) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
 // OpportunityContact is the `primary_contact` and `secondary_contact` expands of OpportunityRecord and NoticeRecord.
 type OpportunityContact struct {
 	Email    *string `json:"email,omitempty"`
@@ -663,6 +744,9 @@ type OpportunityContact struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityContact) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityContact) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 
 // OpportunityDepartment is the `department` expand of OpportunityRecord.
 type OpportunityDepartment struct {
@@ -680,6 +764,9 @@ type OpportunityDepartment struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityDepartment) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityDepartment) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
 // OpportunityLatestNotice is the `latest_notice` expand of OpportunityRecord.
 type OpportunityLatestNotice struct {
 	Link     *string `json:"link,omitempty"`
@@ -690,6 +777,9 @@ type OpportunityLatestNotice struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityLatestNotice) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityLatestNotice) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 
 // OpportunityMeta is the `meta` expand of OpportunityRecord.
 type OpportunityMeta struct {
@@ -704,6 +794,9 @@ type OpportunityMeta struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityMeta) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityMeta) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 
 // OpportunityNoticeHistory is the `notice_history` expand of OpportunityRecord.
 type OpportunityNoticeHistory struct {
@@ -724,6 +817,9 @@ type OpportunityNoticeHistory struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (o *OpportunityNoticeHistory) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, o) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityNoticeHistory) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
 // OpportunityPlaceOfPerformance is the `place_of_performance` expand of OpportunityRecord and NoticeRecord.
 type OpportunityPlaceOfPerformance struct {
 	City          *string `json:"city,omitempty"`
@@ -739,6 +835,9 @@ type OpportunityPlaceOfPerformance struct {
 func (o *OpportunityPlaceOfPerformance) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, o)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunityPlaceOfPerformance) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 
 // OpportunitySetAside is the `set_aside` expand of OpportunityRecord and NoticeRecord.
 type OpportunitySetAside struct {
@@ -757,6 +856,9 @@ func (o *OpportunitySetAside) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, o)
 }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OpportunitySetAside) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
 // SbirSolicitationDocument is the `documents` expand of SbirSolicitationRecord.
 type SbirSolicitationDocument struct {
 	CycleName        *string `json:"cycle_name,omitempty"`
@@ -774,6 +876,9 @@ type SbirSolicitationDocument struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SbirSolicitationDocument) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SbirSolicitationDocument) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SbirSolicitationTopic is the `topics` expand of SbirSolicitationRecord.
 type SbirSolicitationTopic struct {
 	Agency      *string `json:"agency,omitempty"`
@@ -789,6 +894,9 @@ type SbirSolicitationTopic struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SbirSolicitationTopic) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SbirSolicitationTopic) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SbirTopicGrant is the `grant` expand of SbirTopicRecord.
 type SbirTopicGrant struct {
 	GrantID           *int    `json:"grant_id,omitempty"`
@@ -802,6 +910,9 @@ type SbirTopicGrant struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SbirTopicGrant) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SbirTopicGrant) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SbirTopicOpportunity is the `opportunity` expand of SbirTopicRecord.
 type SbirTopicOpportunity struct {
 	OpportunityID      *string `json:"opportunity_id,omitempty"`
@@ -814,6 +925,9 @@ type SbirTopicOpportunity struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SbirTopicOpportunity) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SbirTopicOpportunity) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // SbirTopicSolicitation is the `solicitation` expand of SbirTopicRecord.
 type SbirTopicSolicitation struct {
@@ -834,6 +948,9 @@ type SbirTopicSolicitation struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SbirTopicSolicitation) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SbirTopicSolicitation) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SledForecastEstimatedValue is the `estimated_value` expand of SledForecastRecord.
 type SledForecastEstimatedValue struct {
 	Max *float64 `json:"max,omitempty"`
@@ -847,6 +964,9 @@ type SledForecastEstimatedValue struct {
 func (s *SledForecastEstimatedValue) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, s)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledForecastEstimatedValue) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // SledOpportunityAttachment is the `attachments` expand of SledOpportunityRecord.
 type SledOpportunityAttachment struct {
@@ -871,6 +991,9 @@ type SledOpportunityAttachment struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SledOpportunityAttachment) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledOpportunityAttachment) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SledOpportunityMeta is the `meta` expand of SledOpportunityRecord.
 type SledOpportunityMeta struct {
 	AttachmentCount          *int    `json:"attachment_count,omitempty"`
@@ -884,6 +1007,9 @@ type SledOpportunityMeta struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SledOpportunityMeta) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledOpportunityMeta) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // SledOpportunityRevision is the `revisions` expand of SledOpportunityRecord.
 type SledOpportunityRevision struct {
@@ -900,6 +1026,9 @@ type SledOpportunityRevision struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SledOpportunityRevision) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledOpportunityRevision) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SledOrganization is the `organization` expand of SledOpportunityRecord and SledForecastRecord.
 type SledOrganization struct {
 	Agency *string `json:"agency,omitempty"`
@@ -911,3 +1040,6 @@ type SledOrganization struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (s *SledOrganization) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledOrganization) MarshalJSON() ([]byte, error) { return marshalShaped(s) }

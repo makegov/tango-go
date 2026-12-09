@@ -3,6 +3,7 @@ package tango
 import (
 	"encoding/json"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 )
@@ -41,6 +42,48 @@ func unmarshalShaped(data []byte, dst any) error {
 		v.FieldByName("Extra").Set(reflect.ValueOf(extra))
 	}
 	return nil
+}
+
+// marshalShaped encodes the shaped model src as its typed fields plus every Extra key, the typed field winning when both name a key.
+// Models call it from a value-receiver MarshalJSON, so json.Marshal uses it on a record passed by value too.
+func marshalShaped(src any) ([]byte, error) {
+	v := reflect.ValueOf(src)
+	t := v.Type()
+	out := map[string]json.RawMessage{}
+	for name, i := range shapedFields(t) {
+		f := v.Field(i)
+		opts := strings.Split(t.Field(i).Tag.Get("json"), ",")[1:]
+		if slices.Contains(opts, "omitempty") && isEmptyValue(f) {
+			continue
+		}
+		b, err := json.Marshal(f.Interface())
+		if err != nil {
+			return nil, err
+		}
+		out[name] = b
+	}
+	for key, val := range v.FieldByName("Extra").Interface().(map[string]any) {
+		if _, typed := out[key]; typed {
+			continue
+		}
+		b, err := json.Marshal(val)
+		if err != nil {
+			return nil, err
+		}
+		out[key] = b
+	}
+	return json.Marshal(out)
+}
+
+// isEmptyValue is encoding/json's omitempty test.
+func isEmptyValue(v reflect.Value) bool {
+	switch v.Kind() {
+	case reflect.Array, reflect.Map, reflect.Slice, reflect.String:
+		return v.Len() == 0
+	case reflect.Struct:
+		return false
+	}
+	return v.IsZero()
 }
 
 func shapedFields(t reflect.Type) map[string]int {
@@ -87,6 +130,9 @@ func (c *CodeDescription) UnmarshalJSON(data []byte) error {
 	return unmarshalShaped(data, c)
 }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (c CodeDescription) MarshalJSON() ([]byte, error) { return marshalShaped(c) }
+
 // AgencyRef is the `agency` and `department` expands of OpportunityRecord, OrganizationRecord, and OfficeRecord.
 type AgencyRef struct {
 	Abbreviation *string `json:"abbreviation,omitempty"`
@@ -98,6 +144,9 @@ type AgencyRef struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AgencyRef) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AgencyRef) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AwardOfficers is the `officers` expand of ContractRecord, IDVRecord, VehicleAwardeeRecord, and AssistanceAwardRecord.
 type AwardOfficers struct {
@@ -118,6 +167,9 @@ type AwardOfficers struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AwardOfficers) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AwardOfficers) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // EntityRef is the `awardee`, `highest_owner`, and `immediate_owner` expands of DibbsAwardRecord and EntityRecord.
 type EntityRef struct {
 	CAGECode          *string `json:"cage_code,omitempty"`
@@ -130,6 +182,9 @@ type EntityRef struct {
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (e *EntityRef) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
 
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e EntityRef) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
 // FederalObligations is the `federal_obligations` expand of EntityRecord and NAICSRecord.
 type FederalObligations struct {
 	Active map[string]any `json:"active,omitempty"`
@@ -140,3 +195,6 @@ type FederalObligations struct {
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (f *FederalObligations) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (f FederalObligations) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
