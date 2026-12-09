@@ -14,16 +14,13 @@ type ListAgenciesOptions struct {
 }
 
 // ListAgencies queries /api/agencies/.
+// Limit is sent as given; the server clamps an oversized page.
 func (c *Client) ListAgencies(ctx context.Context, opts *ListAgenciesOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
 		setIfNonZeroInt(q, "page", opts.Page)
 		if opts.Limit > 0 {
-			limit := opts.Limit
-			if limit > 100 {
-				limit = 100
-			}
-			q.Set("limit", strconv.Itoa(limit))
+			q.Set("limit", strconv.Itoa(opts.Limit))
 		}
 		setIfNotEmpty(q, "search", opts.Search)
 	}

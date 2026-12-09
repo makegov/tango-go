@@ -32,9 +32,9 @@ func TestListAgenciesFilterMapping(t *testing.T) {
 			notInQS: []string{"page"},
 		},
 		{
-			name:   "limit capped at 100",
+			name:   "limit sent uncapped",
 			opts:   &ListAgenciesOptions{Limit: 9999},
-			wantQS: map[string]string{"limit": "100"},
+			wantQS: map[string]string{"limit": "9999"},
 		},
 	}
 

@@ -80,7 +80,7 @@ page, err := client.ListAgencies(ctx, &tango.ListAgenciesOptions{
 })
 ```
 
-`ListAgenciesOptions` is intentionally minimal: `Page`, `Limit` (max 100; the SDK caps), `Search`.
+`ListAgenciesOptions` is intentionally minimal: `Page`, `Limit` (sent as given; the server clamps an oversized page), `Search`.
 
 ### `GetAgency(ctx, code string) (*AgencyRecord, error)`
 
