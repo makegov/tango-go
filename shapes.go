@@ -10,10 +10,14 @@ const (
 	// ShapeContractsMinimal — default for ListContracts.
 	ShapeContractsMinimal = "key,piid,award_date,recipient(display_name),description,total_contract_value"
 
-	// ShapeBudgetAccountsMinimal — default for ListBudgetAccounts.
-	// It names source_anomalies because that list explains a capped contract_obligated.
-	ShapeBudgetAccountsMinimal = "federal_account_symbol,fiscal_year,data_through_period,agency_name,account_category,enacted_ba," +
-		"obligated_total,contract_obligated,contract_share_of_obligated_capped,source_anomalies"
+	// ShapeBudgetAccountsMinimal — default for ListBudgetAccounts and GetBudgetAccount; equal to the API's own default shape.
+	// It names source_anomalies because that list explains a capped contract_obligated, and attribution_status because it tells "$0 contracts" from "no File C data".
+	ShapeBudgetAccountsMinimal = "id,federal_account_symbol,fiscal_year,data_through_period,agency_code,agency_name," +
+		"bureau_name,account_title,bea_category,on_off_budget,subfunction_code,account_category," +
+		"requested_ba,enacted_ba,apportioned,obligated_total,outlayed_total,unobligated_balance," +
+		"contract_obligated,attribution_status,attribution_confidence,contract_obligated_estimated," +
+		"contract_share_of_obligated_capped,assistance_obligated,obligated_to_apportioned_pct_capped," +
+		"obligated_to_enacted_pct_capped,outlayed_to_obligated_pct_capped,ba_growth_next_year_pct,source_anomalies"
 
 	// ShapeEntitiesMinimal — default for ListEntities.
 	ShapeEntitiesMinimal = "uei,legal_business_name,cage_code,business_types"
@@ -47,11 +51,9 @@ const (
 	// Name it explicitly when you have the plan:
 	//
 	//	opts := &GetEntityOptions{Shape: "uuid,board,decision_date,decision_text"}
-	ShapeContractAppealsComprehensive = "uuid,board,docket_numbers,docket_source,docket_raw," +
-		"decision_date,decision_date_raw,decision_date_repaired," +
-		"appellant,judge,decision_type,decision_type_raw," +
-		"url,document_id,listing_url,listing_year," +
-		"first_listed_at,listed,text_status,text_char_count"
+	ShapeContractAppealsComprehensive = "uuid,board,docket_numbers,decision_date,appellant,judge,decision_type,url," +
+		"docket_raw,docket_source,decision_date_repaired,decision_type_raw," +
+		"listing_year,first_listed_at,listed,text_status,text_char_count"
 
 	// ShapeAwardAnnouncementsMinimal — the API's default list shape for ListAwardAnnouncements.
 	//
@@ -68,6 +70,48 @@ const (
 	// ShapeEbuyRequestsMinimal — the API's default shape for ListEbuyRequests.
 	ShapeEbuyRequestsMinimal = "rfq_id,request_type,title,schedule,sin,status,buyer_name,buyer_agency," +
 		"buyer_agency_code,reference_number,issue_date,close_date,attachment_count,link_count,last_seen"
+
+	// ShapeEbuyRequestsComprehensive — default for GetEbuyRequest.
+	//
+	// Deliberately does not name attachments(extracted_text); name it explicitly when you want the documents' text.
+	ShapeEbuyRequestsComprehensive = "rfq_id,request_type,title,description,schedule,sin,status,buyer_name," +
+		"buyer_agency,buyer_agency_code,buyer_email,buyer_user_id,reference_number," +
+		"award_method,contract_type,commercial_type,follow_on,source_sought,issue_date," +
+		"close_date,cancel_date,last_mod_date,pop_start_date,pop_end_date,oco_name," +
+		"oco_title,oco_agency,oco_phone,oco_aac,ocs_name,ocs_title,ocs_agency,ocs_phone," +
+		"ocs_aac,amendment_count,mod_version,qa_document_count,attachment_count," +
+		"link_count,amendments,line_items,addresses,detail_fetched,first_seen,last_seen," +
+		"organization(*)," +
+		"attachments(doc_seq_num,doc_name,doc_type,doc_path,is_link,doc_session_date)"
+
+	// ShapeAssistanceAwardsMinimal — default for the four assistance award lists and their Get methods.
+	ShapeAssistanceAwardsMinimal = "key,fain,uri,award_date,fiscal_year,assistance_type(code,description)," +
+		"record_type,cfda_number,assistance_listing(number,title),title," +
+		"obligated,pragmatic_obligations,face_value_of_loan,loan_subsidy_cost," +
+		"awarding_office(*),funding_office(*),recipient(*),place_of_performance(*)," +
+		"period_of_performance(start_date,current_end_date)"
+
+	// ShapeDibbsRfqsMinimal — default for ListDibbsRfqs and GetDibbsRfq.
+	ShapeDibbsRfqsMinimal = "uuid,solicitation,nsn,part_number,nomenclature,quantity,issue_date,return_by_date,is_open"
+
+	// ShapeDibbsRfpsMinimal — default for ListDibbsRfps and GetDibbsRfp.
+	ShapeDibbsRfpsMinimal = "uuid,solicitation,nsn,part_number,nomenclature,issued_date,closes_date,is_open"
+
+	// ShapeDibbsAwardsMinimal — default for ListDibbsAwards and GetDibbsAward.
+	ShapeDibbsAwardsMinimal = "uuid,award_number,solicitation,nsn,part_number,nomenclature," +
+		"awardee_cage,award_date,total_contract_price"
+
+	// ShapeExclusionsMinimal — default for ListExclusions and GetExclusion.
+	ShapeExclusionsMinimal = "exclusion_key,display_name,entity_name,uei,classification_type,exclusion_type," +
+		"excluding_agency_name,activate_date,termination_date,is_currently_excluded"
+
+	// ShapeSbirTopicsMinimal — default for ListSbirTopics and GetSbirTopic.
+	ShapeSbirTopicsMinimal = "topic_id,topic_number,title,agency,activity,year," +
+		"solicitation_number,open_date,close_date,listed_open"
+
+	// ShapeSbirSolicitationsMinimal — default for ListSbirSolicitations and GetSbirSolicitation.
+	ShapeSbirSolicitationsMinimal = "solicitation_id,solicitation_number,title,program,activity," +
+		"cycle_name,solicitation_status,year,start_date,end_date"
 
 	// ShapeFederalRegisterMinimal — the API's default list shape for ListFederalRegisterDocuments.
 	ShapeFederalRegisterMinimal = "uuid,document_number,publication_date,type,subtype,title,abstract,action," +
@@ -132,6 +176,9 @@ const (
 	// ShapeSubawardsMinimal — default for ListSubawards. The API rejects "id"
 	// and "amount" in subaward shapes; stick to the canonical fields.
 	ShapeSubawardsMinimal = "award_key,prime_recipient(uei,display_name),subaward_recipient(uei,display_name)"
+
+	// ShapeSubgrantsMinimal — default for the subgrant lists and GetSubgrant; the subgrant twin of ShapeSubawardsMinimal.
+	ShapeSubgrantsMinimal = "award_key,prime_recipient(uei,display_name),subgrant_recipient(uei,display_name)"
 
 	// ShapeGsaElibraryContractsMinimal — default for ListGsaElibraryContracts.
 	ShapeGsaElibraryContractsMinimal = "uuid,contract_number,schedule,recipient(display_name,uei),idv(key,award_date)"
