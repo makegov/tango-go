@@ -297,6 +297,25 @@ func (o *BudgetAccountQuartersOptions) toQuery() url.Values {
 	return q
 }
 
+// BudgetAccountPage is one page of an account-year's quarters or recipients, with the account-year the API names beside the rows.
+type BudgetAccountPage[T any] struct {
+	PaginatedResponse[T]
+	FederalAccountSymbol *string `json:"federal_account_symbol,omitempty"`
+	FiscalYear           *int    `json:"fiscal_year,omitempty"`
+}
+
+func listBudgetAccountPage[T any](ctx context.Context, c *Client, path string, q url.Values) (*BudgetAccountPage[T], error) {
+	page, raw, err := listRaw[T](ctx, c, path, q, "")
+	if err != nil {
+		return nil, err
+	}
+	head, err := decodePageHead(raw)
+	if err != nil {
+		return nil, err
+	}
+	return &BudgetAccountPage[T]{PaginatedResponse: *page, FederalAccountSymbol: head.FederalAccountSymbol, FiscalYear: head.FiscalYear}, nil
+}
+
 // BudgetAccountQuarter is one TAS-quarter of an account-year's obligations and outlays, as GetBudgetAccountQuarters returns it.
 type BudgetAccountQuarter struct {
 	// TAS is the Treasury Account Symbol the row covers; a federal account usually rolls up several.
@@ -365,17 +384,21 @@ func (b BudgetRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(b)
 //
 // It returns one row per (TAS, quarter), because a federal account usually rolls up several TAS.
 // Coverage starts at FY2021; an earlier account-year returns an empty page.
-func (c *Client) GetBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) (*PaginatedResponse[BudgetAccountQuarter], error) {
+func (c *Client) GetBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) (*BudgetAccountPage[BudgetAccountQuarter], error) {
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return listGeneric[BudgetAccountQuarter](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/quarters/", opts.toQuery(), "")
+	return listBudgetAccountPage[BudgetAccountQuarter](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/quarters/", opts.toQuery())
 }
 
 // IterateBudgetAccountQuarters walks every quarter row for the account.
 func (c *Client) IterateBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) *Iterator[BudgetAccountQuarter] {
 	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountQuartersOptions) (*PaginatedResponse[BudgetAccountQuarter], error) {
-		return c.GetBudgetAccountQuarters(ctx, id, o)
+		page, err := c.GetBudgetAccountQuarters(ctx, id, o)
+		if err != nil {
+			return nil, err
+		}
+		return &page.PaginatedResponse, nil
 	})
 }
 
@@ -402,16 +425,20 @@ func (o *BudgetAccountRecipientsOptions) toQuery() url.Values {
 //
 // Contract flows only.
 // Each row carries resolved funding_office and recipient objects and a capped contracts list; a row that hits the cap sets contracts_truncated and carries its full piids array.
-func (c *Client) GetBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) (*PaginatedResponse[BudgetAccountRecipient], error) {
+func (c *Client) GetBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) (*BudgetAccountPage[BudgetAccountRecipient], error) {
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return listGeneric[BudgetAccountRecipient](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/recipients/", opts.toQuery(), "")
+	return listBudgetAccountPage[BudgetAccountRecipient](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/recipients/", opts.toQuery())
 }
 
 // IterateBudgetAccountRecipients walks every recipient row for the account.
 func (c *Client) IterateBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) *Iterator[BudgetAccountRecipient] {
 	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountRecipientsOptions) (*PaginatedResponse[BudgetAccountRecipient], error) {
-		return c.GetBudgetAccountRecipients(ctx, id, o)
+		page, err := c.GetBudgetAccountRecipients(ctx, id, o)
+		if err != nil {
+			return nil, err
+		}
+		return &page.PaginatedResponse, nil
 	})
 }

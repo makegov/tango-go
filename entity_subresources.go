@@ -239,6 +239,14 @@ func (o *EntityBudgetFlowsOptions) toQuery() url.Values {
 	return q
 }
 
+// EntityBudgetFlowsPage is one page of GetEntityBudgetFlows, with the entity and fiscal year the API names beside the rows.
+type EntityBudgetFlowsPage struct {
+	PaginatedResponse[EntityBudgetFlow]
+	UEI *string `json:"uei,omitempty"`
+	// FiscalYear is the year the call filtered to, nil when it filtered to none.
+	FiscalYear *int `json:"fiscal_year,omitempty"`
+}
+
 // EntityBudgetFlow is one federal account-year's contract flow to an entity, as GetEntityBudgetFlows returns it.
 type EntityBudgetFlow struct {
 	FederalAccountSymbol *string `json:"federal_account_symbol,omitempty"`
@@ -290,16 +298,28 @@ func (b BudgetFlowAccount) MarshalJSON() ([]byte, error) { return marshalShaped(
 //
 // Contract flows only; assistance and grant flows are not in this index.
 // Each row carries the account's budget context and a capped contracts list; a row that hits the cap sets contracts_truncated and carries its full piids array.
-func (c *Client) GetEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) (*PaginatedResponse[EntityBudgetFlow], error) {
+func (c *Client) GetEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) (*EntityBudgetFlowsPage, error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "entity UEI is required"}}
 	}
-	return listGeneric[EntityBudgetFlow](ctx, c, "/api/entities/"+pathEscape(uei)+"/budget-flows/", opts.toQuery(), "")
+	page, raw, err := listRaw[EntityBudgetFlow](ctx, c, "/api/entities/"+pathEscape(uei)+"/budget-flows/", opts.toQuery(), "")
+	if err != nil {
+		return nil, err
+	}
+	head, err := decodePageHead(raw)
+	if err != nil {
+		return nil, err
+	}
+	return &EntityBudgetFlowsPage{PaginatedResponse: *page, UEI: head.UEI, FiscalYear: head.FiscalYear}, nil
 }
 
 // IterateEntityBudgetFlows walks every budget-flow row for the entity.
 func (c *Client) IterateEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) *Iterator[EntityBudgetFlow] {
 	return iterate(ctx, opts, func(ctx context.Context, o *EntityBudgetFlowsOptions) (*PaginatedResponse[EntityBudgetFlow], error) {
-		return c.GetEntityBudgetFlows(ctx, uei, o)
+		page, err := c.GetEntityBudgetFlows(ctx, uei, o)
+		if err != nil {
+			return nil, err
+		}
+		return &page.PaginatedResponse, nil
 	})
 }

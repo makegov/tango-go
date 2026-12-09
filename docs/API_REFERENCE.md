@@ -329,13 +329,13 @@ Walks every budget-account rollup matching opts.
 
 `Agency` on `ListBudgetAccountsOptions` (Tango API 5.3.0+) takes a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; several match any of them. Budget-account shapes also accept `organization_id` and the `organization(...)` expand, which carries `agency_code`, `agency_name`, `department_code`, `department_name`, `office_code`, `office_name` and `organization_id`; no `Shape*` preset names them.
 
-### `GetBudgetAccountQuarters(ctx, id string, *BudgetAccountQuartersOptions) (*PaginatedResponse[BudgetAccountQuarter], error)`
+### `GetBudgetAccountQuarters(ctx, id string, *BudgetAccountQuartersOptions) (*BudgetAccountPage[BudgetAccountQuarter], error)`
 
-`GET /api/budget/accounts/{id}/quarters/`. Quarterly TAS-grain obligation and outlay flow for an account-year: one `BudgetAccountQuarter` per (TAS, quarter), with `TAS`, `Quarter`, `Period`, `QuarterlySource`, and the quarterly and cumulative obligations and outlays. Options: `PageOptions` (`Page`, `Limit`) and `TAS`. Coverage starts at FY2021; an earlier account-year returns an empty page.
+`GET /api/budget/accounts/{id}/quarters/`. Quarterly TAS-grain obligation and outlay flow for an account-year: one `BudgetAccountQuarter` per (TAS, quarter), with `TAS`, `Quarter`, `Period`, `QuarterlySource`, and the quarterly and cumulative obligations and outlays. Options: `PageOptions` (`Page`, `Limit`) and `TAS`. Coverage starts at FY2021; an earlier account-year returns an empty page. The page is a `BudgetAccountPage`: the usual `PaginatedResponse` fields plus the account-year the API names beside the rows, `FederalAccountSymbol` and `FiscalYear`.
 
-### `GetBudgetAccountRecipients(ctx, id string, *BudgetAccountRecipientsOptions) (*PaginatedResponse[BudgetAccountRecipient], error)`
+### `GetBudgetAccountRecipients(ctx, id string, *BudgetAccountRecipientsOptions) (*BudgetAccountPage[BudgetAccountRecipient], error)`
 
-`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first. Options: `PageOptions` (`Page`, `Limit`) and `FundingOrganizationID`. Each `BudgetAccountRecipient` carries its resolved `FundingOffice` (`*AwardOffice`) and `Recipient` (`*BudgetRecipient`), and its largest contracts as `[]ContractRecord`, at most 10; a row past the cap sets `ContractsTruncated` and lists every PIID in `PIIDs`.
+`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first, on a `BudgetAccountPage` carrying `FederalAccountSymbol` and `FiscalYear`. Options: `PageOptions` (`Page`, `Limit`) and `FundingOrganizationID`. Each `BudgetAccountRecipient` carries its resolved `FundingOffice` (`*AwardOffice`) and `Recipient` (`*BudgetRecipient`), and its largest contracts as `[]ContractRecord`, at most 10; a row past the cap sets `ContractsTruncated` and lists every PIID in `PIIDs`.
 
 ---
 
@@ -546,7 +546,7 @@ All take a UEI plus `*EntitySubresourceOptions` (embeds `ListOptions` + `Orderin
 | `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` | `GET /api/entities/{uei}/lcats/` |
 | `GetEntityBudgetFlows(ctx, uei, *EntityBudgetFlowsOptions)` | `GET /api/entities/{uei}/budget-flows/` |
 
-They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns `EntityBudgetFlow` rows: an account-year's `FederalAccountSymbol` and `FiscalYear`, its budget context in `Account` (`*BudgetFlowAccount`), the `FundingOffice`, the contract totals, and the row's largest contracts as `[]ContractRecord`, with `ContractsTruncated` and `PIIDs` as on `BudgetAccountRecipient`. Empty UEI is rejected client-side as `*ValidationError`.
+They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns an `*EntityBudgetFlowsPage`, whose `UEI` and `FiscalYear` (nil without a `FiscalYear` filter) are the page-level keys the API sends, of `EntityBudgetFlow` rows: an account-year's `FederalAccountSymbol` and `FiscalYear`, its budget context in `Account` (`*BudgetFlowAccount`), the `FundingOffice`, the contract totals, and the row's largest contracts as `[]ContractRecord`, with `ContractsTruncated` and `PIIDs` as on `BudgetAccountRecipient`. Empty UEI is rejected client-side as `*ValidationError`.
 
 `EntitySubawardsOptions` carries the subaward filters (`AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`) plus `Ordering`. `EntityBudgetFlowsOptions` embeds `PageOptions` (`Page`, `Limit`) beside `FiscalYear`; budget flows are contract-side only.
 

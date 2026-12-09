@@ -265,17 +265,40 @@ func setIfNotNilBool(q url.Values, key string, value *bool) {
 
 // listGeneric runs a GET against a list endpoint and returns a typed PaginatedResponse; preset is the route's default shape, "" for none.
 func listGeneric[T any](ctx context.Context, c *Client, path string, q url.Values, preset string) (*PaginatedResponse[T], error) {
+	out, _, err := listRaw[T](ctx, c, path, q, preset)
+	return out, err
+}
+
+// listRaw is listGeneric that also returns the response body, for a route that sends page-level keys beside results.
+func listRaw[T any](ctx context.Context, c *Client, path string, q url.Values, preset string) (*PaginatedResponse[T], []byte, error) {
 	var header http.Header
 	raw, err := c.do(ctx, requestSpec{method: "GET", path: path, query: q, preset: preset, respHeader: &header})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	out, err := decodePaginated[T](raw)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	out.CountType = strings.ToLower(header.Get(countTypeHeader))
-	return out, nil
+	return out, raw, nil
+}
+
+// pageHead is the keys the budget routes send beside results; unmarshalShaped keeps the envelope's own keys in Extra, which nothing reads.
+type pageHead struct {
+	FederalAccountSymbol *string `json:"federal_account_symbol,omitempty"`
+	FiscalYear           *int    `json:"fiscal_year,omitempty"`
+	UEI                  *string `json:"uei,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+func decodePageHead(raw []byte) (pageHead, error) {
+	var h pageHead
+	if err := unmarshalShaped(raw, &h); err != nil {
+		return pageHead{}, &APIError{Message: "decode list response: " + err.Error()}
+	}
+	return h, nil
 }
 
 // getGeneric runs a GET against a detail endpoint and decodes into T; preset is the route's default shape, "" for none.

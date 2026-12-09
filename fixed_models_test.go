@@ -277,3 +277,46 @@ func TestSledOpportunityRevisionReadsANaiveObservedAtAsUTC(t *testing.T) {
 		t.Errorf("revision = %+v", r)
 	}
 }
+
+func TestBudgetPagesCarryThePageLevelKeys(t *testing.T) {
+	body := map[string]string{
+		"/api/budget/accounts/1/quarters/":         `{"count":1,"next":null,"previous":null,"results":[{"tas":"075-2026-2026-0512","quarter":1}],"federal_account_symbol":"075-0512","fiscal_year":2026}`,
+		"/api/budget/accounts/1/recipients/":       `{"count":1,"next":null,"previous":null,"results":[{"recipient_id":"ZQGGHJH74DW7","n_contracts":2}],"federal_account_symbol":"075-0512","fiscal_year":2026}`,
+		"/api/entities/ZQGGHJH74DW7/budget-flows/": `{"count":1,"next":null,"previous":null,"results":[{"federal_account_symbol":"075-0512","fiscal_year":2026}],"uei":"ZQGGHJH74DW7","fiscal_year":null}`,
+	}
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(body[r.URL.Path]))
+	})
+	quarters, err := c.GetBudgetAccountQuarters(context.Background(), "1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if val(quarters.FederalAccountSymbol) != "075-0512" || val(quarters.FiscalYear) != 2026 || len(quarters.Results) != 1 || val(quarters.Results[0].Quarter) != 1 || quarters.Count != 1 {
+		t.Errorf("quarters page = %+v", quarters)
+	}
+	recipients, err := c.GetBudgetAccountRecipients(context.Background(), "1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if val(recipients.FederalAccountSymbol) != "075-0512" || val(recipients.FiscalYear) != 2026 || len(recipients.Results) != 1 || val(recipients.Results[0].NContracts) != 2 {
+		t.Errorf("recipients page = %+v", recipients)
+	}
+	flows, err := c.GetEntityBudgetFlows(context.Background(), "ZQGGHJH74DW7", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if val(flows.UEI) != "ZQGGHJH74DW7" || flows.FiscalYear != nil || len(flows.Results) != 1 || val(flows.Results[0].FiscalYear) != 2026 {
+		t.Errorf("flows page = %+v", flows)
+	}
+	var rows int
+	for row, err := range c.IterateBudgetAccountQuarters(context.Background(), "1", nil).Seq() {
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows += val(row.Quarter)
+	}
+	if rows != 1 {
+		t.Errorf("iterated quarters summed to %d", rows)
+	}
+}
