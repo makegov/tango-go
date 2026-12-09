@@ -168,16 +168,22 @@ func TestListSledOpportunityRevisions(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListSledOpportunityRevisions(context.Background(), "abc", &ListSledOpportunityRevisionsOptions{
+		Page:           2,
+		Limit:          50,
 		Kind:           "deadline_change",
 		SourceDeclared: boolPtr(true),
 		ObservedAfter:  "2026-09-01",
+		ObservedBefore: "2026-10-01",
 	})
 	assertPathContains(t, capturedURL, "/api/sled/opportunities/abc/revisions/")
 	assertQueryContains(t, capturedURL, map[string]string{
+		"page":            "2",
+		"limit":           "50",
 		"kind":            "deadline_change",
 		"source_declared": "true",
 		"observed_after":  "2026-09-01",
-	}, nil)
+		"observed_before": "2026-10-01",
+	}, []string{"shape", "flat", "flat_lists", "cursor"})
 }
 
 // The revisions(*) expand excludes enrichment rows; this route is how a caller

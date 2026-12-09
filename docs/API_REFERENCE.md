@@ -810,11 +810,11 @@ row, err := client.GetSledOpportunity(ctx, id, &tango.GetEntityOptions{
 
 ### `ListSledOpportunityRevisions(ctx, opportunityID string, *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/sled/opportunities/{opportunityID}/revisions/`. Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`.
+`GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: `Page`, `Limit`. Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row carries `observed_at`, `sequence`, `kind`, `changed_fields`, and `source_declared`, plus `changes` on a Small plan or above.
 
 > **`observed_at` is the scrape that saw the change, not the date the agency made it.** No state portal emits amendment notices, so `kind` is Tango's inference from the diff on about 95% of revisions, resolution is that state's crawl cadence, and history starts when Tango began reading the jurisdiction rather than when the solicitation was posted.
 
-Unlike the `revisions(*)` expand, this route serves `enrichment` rows — Tango's own detail fetch filling in coverage rather than an agency amendment. Pass `Kind: "enrichment"` for only those. `changes` (the per-field before and after) needs a Small plan, which is why `ShapeSledRevisionsMinimal` omits it; `changed_fields` is in that shape and available at every plan.
+Unlike the `revisions(*)` expand, this route serves `enrichment` rows — Tango's own detail fetch filling in coverage rather than an agency amendment. Pass `Kind: "enrichment"` for only those. `changes` (the per-field before and after) needs a Small plan; `changed_fields` names what moved at every plan.
 
 ### `GetSledCoverage(ctx) (Record, error)`
 

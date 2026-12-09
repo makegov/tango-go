@@ -188,10 +188,13 @@ func (o *ListSledOpportunitiesOptions) toQuery(r route) url.Values {
 	return q
 }
 
-// ListSledOpportunityRevisionsOptions filters the nested
-// /api/sled/opportunities/{opportunity_id}/revisions/ route.
+// ListSledOpportunityRevisionsOptions filters the nested /api/sled/opportunities/{opportunity_id}/revisions/ route.
+// The route pages by page number and serves fixed rows, so it reads no cursor or shape.
 type ListSledOpportunityRevisionsOptions struct {
-	ListOptions
+	// Page is the 1-based page number.
+	Page int
+	// Limit is the page size; 0 means "use the server default".
+	Limit int
 
 	// Kind is a revision kind plus "enrichment" — which the revisions(*) expand
 	// excludes and this route serves. Multi-value: use "|".
@@ -208,12 +211,13 @@ type ListSledOpportunityRevisionsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledOpportunityRevisionsOptions) toQuery(r route) url.Values {
+func (o *ListSledOpportunityRevisionsOptions) toQuery() url.Values {
 	if o == nil {
 		o = &ListSledOpportunityRevisionsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	setIfNonZeroInt(q, "page", o.Page)
+	setIfNonZeroInt(q, "limit", o.Limit)
 	setIfNotEmpty(q, "kind", o.Kind)
 	setIfNotNilBool(q, "source_declared", o.SourceDeclared)
 	setIfNotEmpty(q, "observed_after", o.ObservedAfter)
@@ -381,7 +385,7 @@ func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", opts.toQuery(pageRoute))
+	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", opts.toQuery())
 }
 
 // GetSledCoverage fetches the per-state coverage rollup.
