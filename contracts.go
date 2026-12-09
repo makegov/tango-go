@@ -144,7 +144,9 @@ func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) 
 //
 //	it := client.IterateContracts(ctx, &tango.ListContractsOptions{AwardingAgency: "9700"})
 //	for it.Next() {
-//	    fmt.Println(it.Item()["piid"])
+//	    if c := it.Item(); c.PIID != nil {
+//	        fmt.Println(*c.PIID)
+//	    }
 //	}
 //	if err := it.Err(); err != nil { return err }
 //
@@ -152,7 +154,7 @@ func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) 
 //
 //	for c, err := range client.IterateContracts(ctx, opts).Seq() {
 //	    if err != nil { return err }
-//	    fmt.Println(c["piid"])
+//	    if c.PIID != nil { fmt.Println(*c.PIID) }
 //	}
 func (c *Client) IterateContracts(ctx context.Context, opts *ListContractsOptions) *Iterator[ContractRecord] {
 	if opts == nil {
