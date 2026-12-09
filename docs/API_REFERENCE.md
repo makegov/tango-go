@@ -113,7 +113,7 @@ Both methods accept `AgencyContractsOptions`: embeds `ListOptions` plus `Joiner`
 
 `GET /api/organizations/`. The canonical agency/department/office hierarchy. Use this in preference to the deprecated `ListDepartments`.
 
-Filter fields: `Search`, `Type`, `Level` (`"1"` = department, `"2"` = agency, `"3"` = sub-agency, ...), `CGAC`, `Parent`, `IncludeInactive *bool`.
+Filter fields: `Search`, `Type []string` (for example `[]string{"AGENCY", "OFFICE"}`, each sent as its own `type=` key; the API ignores a value it doesn't recognize), `Level` (`"1"` = department, `"2"` = agency, `"3"` = sub-agency, ...), `CGAC`, `Parent`, `IncludeInactive *bool`.
 
 ```go
 orgs, _ := client.ListOrganizations(ctx, &tango.ListOrganizationsOptions{

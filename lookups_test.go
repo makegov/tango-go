@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"testing"
 )
 
@@ -98,7 +99,7 @@ func TestListOrganizationsFilterMapping(t *testing.T) {
 			name: "all filters",
 			opts: &ListOrganizationsOptions{
 				Search:          "army",
-				Type:            "department",
+				Type:            []string{"DEPARTMENT"},
 				Level:           "1",
 				CGAC:            "021",
 				Parent:          "DOD",
@@ -106,7 +107,7 @@ func TestListOrganizationsFilterMapping(t *testing.T) {
 			},
 			wantQS: map[string]string{
 				"search":           "army",
-				"type":             "department",
+				"type":             "DEPARTMENT",
 				"level":            "1",
 				"cgac":             "021",
 				"parent":           "DOD",
@@ -313,4 +314,14 @@ func TestListPSCForwardsHasAwards(t *testing.T) {
 
 	_, _ = c.ListPSC(context.Background(), &ListPSCOptions{ListOptions: ListOptions{Limit: 5}})
 	assertQueryContains(t, capturedURL, map[string]string{"limit": "5"}, []string{"has_awards"})
+}
+
+func TestListOrganizationsSendsEachTypeAsItsOwnKey(t *testing.T) {
+	var capturedURL string
+	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
+	_, _ = c.ListOrganizations(context.Background(), &ListOrganizationsOptions{Type: []string{"AGENCY", "OFFICE"}})
+	u, _ := url.Parse(capturedURL)
+	if got := u.Query()["type"]; len(got) != 2 || got[0] != "AGENCY" || got[1] != "OFFICE" {
+		t.Errorf("type = %q, want [AGENCY OFFICE] as repeated keys", got)
+	}
 }

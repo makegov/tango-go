@@ -43,8 +43,10 @@ func (c *Client) GetAgency(ctx context.Context, code string) (*AgencyRecord, err
 // ListOrganizationsOptions filters /api/organizations/.
 type ListOrganizationsOptions struct {
 	ListOptions
-	Search          string
-	Type            string
+	Search string
+	// Type keeps organizations of any of these types (for example "DEPARTMENT", "AGENCY", "OFFICE"), each sent as its own type= key, which is how the API reads several.
+	// The API ignores a value it doesn't recognize.
+	Type            []string
 	Level           string
 	CGAC            string
 	Parent          string
@@ -57,7 +59,11 @@ func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsO
 	if opts != nil {
 		opts.ListOptions.applyTo(q, pageRoute)
 		setIfNotEmpty(q, "search", opts.Search)
-		setIfNotEmpty(q, "type", opts.Type)
+		for _, t := range opts.Type {
+			if t != "" {
+				q.Add("type", t)
+			}
+		}
 		setIfNotEmpty(q, "level", opts.Level)
 		setIfNotEmpty(q, "cgac", opts.CGAC)
 		setIfNotEmpty(q, "parent", opts.Parent)
