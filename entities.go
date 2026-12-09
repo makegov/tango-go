@@ -74,7 +74,7 @@ func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptio
 
 // GetEntityOptions controls shaping for GetEntity and every other shaped detail GET.
 type GetEntityOptions struct {
-	// Shape is the comma-separated field selector. Empty sends the SDK's default shape for the route; ShapeServerDefault sends none, so the API applies its own default.
+	// Shape is the field selector. Empty sends the route's default preset; ShapeServerDefault sends none, so the API applies its own default.
 	Shape string
 	// Flat collapses nested objects into joined keys.
 	Flat bool

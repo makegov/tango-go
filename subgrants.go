@@ -7,7 +7,7 @@ import (
 
 const subgrantsPath = "/api/assistance/subgrants/"
 
-// ListSubgrantsOptions filters the subgrant lists: /api/assistance/subgrants/, each assistance group's /api/assistance/{group}/{key}/subgrants/, and /api/entities/{uei}/subgrants/.
+// ListSubgrantsOptions filters the subgrant lists: ListSubgrants, the four per-award lists, and ListEntitySubgrants.
 //
 // The routes page by page number and return 400 for any param outside this set, so there is no Extra.
 // Every route answers 404 until the API turns subgrants on for the deployment.
@@ -97,7 +97,7 @@ func (c *Client) iterateAwardSubgrants(ctx context.Context, path, noun, key stri
 	})
 }
 
-// ListAssistanceGrantSubgrants lists the subgrants reported under one grant award (/api/assistance/grants/{key}/subgrants/); a retired award key still resolves.
+// ListAssistanceGrantSubgrants lists the subgrants under one grant award (/api/assistance/grants/{key}/subgrants/); a retired key resolves.
 func (c *Client) ListAssistanceGrantSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
 	return c.listAwardSubgrants(ctx, assistanceGrantsPath, "assistance grant", key, opts)
 }

@@ -10,7 +10,7 @@ import (
 type ListOpportunitiesOptions struct {
 	ListOptions
 
-	// Exact asks the API for an exact Count instead of its estimate past 1,000 matches (see PaginatedResponse.CountType); it costs a full count on every page.
+	// Exact asks for an exact Count rather than the API's estimate past 1,000 matches; every page pays for a full count.
 	Exact bool
 
 	Active                 *bool
@@ -203,7 +203,7 @@ func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
 type ListNoticesOptions struct {
 	ListOptions
 
-	// Exact asks the API for an exact Count instead of its estimate past 1,000 matches (see PaginatedResponse.CountType); it costs a full count on every page.
+	// Exact asks for an exact Count rather than the API's estimate past 1,000 matches; every page pays for a full count.
 	Exact bool
 
 	Active                 *bool

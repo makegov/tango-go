@@ -179,10 +179,9 @@ func (e *TimeoutError) Error() string { return e.APIError.Error() }
 // traverse to the base error type.
 func (e *TimeoutError) Unwrap() error { return e.APIError }
 
-// IsRetryable reports whether the SDK should retry after this error: a timeout, a transport failure after the request was sent, a 408 or 5xx, or a 429 whose RetryAfter is 10 seconds or less.
+// IsRetryable reports whether a GET should be retried after err: a timeout, a transport failure after sending, a 408 or 5xx, or a 429 with RetryAfter ≤ 10s.
 // An error raised before the request was sent (an unbuildable URL or body) is not retryable.
-// The client applies this only to GET and HEAD requests; it never retries a POST, PATCH, or DELETE.
-// Exposed because external callers occasionally want to drive their own retry policies.
+// The client retries only GET and HEAD; IsRetryable is exported for callers that drive their own retry policy.
 func IsRetryable(err error) bool {
 	var rle *RateLimitError
 	if errors.As(err, &rle) {

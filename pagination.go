@@ -336,7 +336,7 @@ type pager[O any] interface {
 	setPage(page int, cursor string)
 }
 
-// iterate builds an Iterator over a list call: each fetch copies opts and points the copy at the next page or cursor, keeping the caller's filters, shape, and limit.
+// iterate builds an Iterator that re-runs list with a copy of opts pointed at each next page, keeping the caller's filters, shape, and limit.
 func iterate[O any, P pager[O], T any](ctx context.Context, opts *O, list func(context.Context, *O) (*PaginatedResponse[T], error)) *Iterator[T] {
 	var base O
 	if opts != nil {

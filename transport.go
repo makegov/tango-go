@@ -119,7 +119,7 @@ type requestSpec struct {
 	respHeader *http.Header
 }
 
-// do executes a single HTTP request, retrying a GET or HEAD whose failure IsRetryable. The returned []byte is the raw response body; callers decode it themselves so we don't need generic type machinery in transport.
+// do executes one HTTP request, retrying a GET or HEAD whose failure IsRetryable, and returns the raw response body.
 func (c *Client) do(ctx context.Context, spec requestSpec) ([]byte, error) {
 	maxAttempts := 1
 	if spec.method == http.MethodGet || spec.method == http.MethodHead {

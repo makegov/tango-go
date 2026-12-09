@@ -27,8 +27,8 @@ type ListOptions struct {
 	// It is sent only to routes that page by cursor; a page-numbered route ignores it.
 	Cursor string
 
-	// Shape is the comma-separated field selector for dynamic response shaping. Use one of the Shape* constants or roll your own.
-	// Empty sends the SDK's default shape for the route (its Shape* preset); ShapeServerDefault sends none, so the API applies its own default.
+	// Shape is the comma-separated field selector: a Shape* preset or your own.
+	// Empty sends the route's default preset; ShapeServerDefault sends none, so the API applies its own default.
 	Shape string
 
 	// Flat collapses nested objects into dot-separated keys in the
@@ -82,7 +82,7 @@ func cursorRoute(shape string) route {
 	return route{paging: cursorPaging, limit: defaultPageSize, shape: shape}
 }
 
-// applyTo writes the paging and shaping fields into q, sending only the paging param r reads and r's defaults for an unset Limit or Shape; a nil o sends just the defaults.
+// applyTo writes the paging and shaping params, sending only the paging param r reads and r's defaults for an unset Limit or Shape.
 func (o *ListOptions) applyTo(q url.Values, r route) {
 	var lo ListOptions
 	if o != nil {
@@ -133,7 +133,7 @@ func applyShaping(q url.Values, shape string, flat, flatLists bool, joiner strin
 	}
 }
 
-// TransactionsOptions pages a contract or IDV /transactions/ route, which reads only page and limit: it takes no filters, and the API rejects shape and ordering there.
+// TransactionsOptions pages a contract or IDV /transactions/ route, which reads only page and limit (the API rejects shape there).
 type TransactionsOptions struct {
 	// Page is the 1-based page number.
 	Page int
@@ -152,7 +152,7 @@ func (o *TransactionsOptions) toQuery() url.Values {
 }
 
 // applyExtra writes each Extra entry into q, replacing a typed param of the same name.
-// A nil or empty value sends nothing, and a []string is joined with "|", the API's OR separator. Any other type is a *ValidationError, since it has no wire form.
+// Nil or empty values send nothing, a []string joins with "|", and any other type is a *ValidationError.
 func applyExtra(q url.Values, extra map[string]any) error {
 	for k, v := range extra {
 		s, err := extraValue(v)

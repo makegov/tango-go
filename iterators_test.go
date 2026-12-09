@@ -158,7 +158,6 @@ func iterCases() []iterCase {
 	}
 }
 
-// twoPageServer serves one row per page and links page 1 to page 2 by cursor or by page number, recording each request's query.
 func twoPageServer(t *testing.T, cursor bool, sizeParam string) (*Client, *[]url.Values) {
 	t.Helper()
 	var mu sync.Mutex

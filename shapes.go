@@ -7,13 +7,13 @@ const DefaultBaseURL = "https://tango.makegov.com"
 const ShapeServerDefault = "(server-default)"
 
 // Shape presets mirror the canonical defaults in tango-node and tango-python.
-// A list or detail call with no Shape sends the preset named "default for" it below; pass another preset, a custom comma-separated field list, or ShapeServerDefault to change that.
+// A call with no Shape sends the preset whose doc names it as the default; pass another preset, your own field list, or ShapeServerDefault instead.
 const (
 	// ShapeContractsMinimal — default for ListContracts, GetContract, ListIDVAwards, ListOTIDVAwards, ListEntityContracts, and the agency contract lists.
 	ShapeContractsMinimal = "key,piid,award_date,recipient(display_name),description,total_contract_value"
 
 	// ShapeBudgetAccountsMinimal — default for ListBudgetAccounts and GetBudgetAccount; equal to the API's own default shape.
-	// It names source_anomalies because that list explains a capped contract_obligated, and attribution_status because it tells "$0 contracts" from "no File C data".
+	// It names source_anomalies, which explains a capped contract_obligated, and attribution_status, which tells "$0 contracts" from "no File C data".
 	ShapeBudgetAccountsMinimal = "id,federal_account_symbol,fiscal_year,data_through_period,agency_code,agency_name," +
 		"bureau_name,account_title,bea_category,on_off_budget,subfunction_code,account_category," +
 		"requested_ba,enacted_ba,apportioned,obligated_total,outlayed_total,unobligated_balance," +
@@ -218,7 +218,7 @@ const (
 
 	// ShapeSledRevisionsMinimal names the fields of a SLED opportunity revision row.
 	//
-	// Deprecated: ListSledOpportunityRevisions is not a shaped route, so it never sends a shape; every row already carries these fields. Removed in the next major version.
+	// Deprecated: ListSledOpportunityRevisions is unshaped and sends no shape; every row carries these fields. Removed in the next major version.
 	ShapeSledRevisionsMinimal = "observed_at,sequence,kind,changed_fields,source_declared"
 
 	// ShapeSledForecastsMinimal — default for ListSledForecasts.

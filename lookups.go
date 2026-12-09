@@ -49,7 +49,7 @@ func (c *Client) GetAgency(ctx context.Context, code string, opts *GetEntityOpti
 type ListOrganizationsOptions struct {
 	ListOptions
 	Search string
-	// Type keeps organizations of any of these types (for example "DEPARTMENT", "AGENCY", "OFFICE"), each sent as its own type= key, which is how the API reads several.
+	// Type keeps organizations of any of these types (for example "AGENCY", "OFFICE"), each sent as its own type= key, as the API reads several.
 	// The API ignores a value it doesn't recognize.
 	Type            []string
 	Level           string

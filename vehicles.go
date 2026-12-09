@@ -91,7 +91,7 @@ func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*
 type GetVehicleOptions struct {
 	GetEntityOptions
 
-	// Search narrows the awardees(...) expand to IDVs whose identifiers, description, or awardee entity match; it has no effect unless Shape names awardees(...).
+	// Search narrows an awardees(...) expand to IDVs whose identifiers, description, or awardee match; it needs Shape to name awardees(...).
 	Search string
 }
 

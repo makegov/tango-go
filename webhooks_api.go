@@ -134,7 +134,7 @@ func (c *Client) GetWebhookSamplePayload(ctx context.Context, eventType string) 
 type ListWebhookAlertsOptions struct {
 	// Page is the 1-based page number.
 	Page int
-	// PageSize is the page size, sent as page_size: this route ignores limit. The server caps it by plan; 0 sends none, so the server's default applies.
+	// PageSize is sent as page_size, which this route reads instead of limit; the server caps it by plan, and 0 sends none.
 	PageSize int
 }
 

@@ -28,7 +28,7 @@ const (
 type ListAssistanceAwardsOptions struct {
 	ListOptions
 
-	// Exact asks the API for an exact Count instead of its estimate past 1,000 matches (see PaginatedResponse.CountType); it costs a full count on every page.
+	// Exact asks for an exact Count rather than the API's estimate past 1,000 matches; every page pays for a full count.
 	Exact bool
 
 	// Joiner is the separator between nested keys when Flat is true (e.g. "." or "__"); it overrides ListOptions.Joiner and is sent only with Flat.
