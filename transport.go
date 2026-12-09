@@ -248,53 +248,93 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 		_ = json.Unmarshal(raw, &decoded)
 	}
 
+	base := newResponseError(resp.StatusCode, decoded)
 	switch resp.StatusCode {
 	case 401:
-		return nil, &AuthError{&APIError{
-			StatusCode:   401,
-			Message:      "invalid API key or authentication required",
-			ResponseData: decoded,
-		}}
+		base.Message = "invalid API key or authentication required"
+		return nil, &AuthError{base}
 	case 404:
-		return nil, &NotFoundError{&APIError{
-			StatusCode:   404,
-			Message:      "resource not found",
-			ResponseData: decoded,
-		}}
+		base.Message = "resource not found"
+		return nil, &NotFoundError{base}
 	case 400:
-		return nil, &ValidationError{&APIError{
-			StatusCode:   400,
-			Message:      extractValidationMessage(decoded),
-			ResponseData: decoded,
-		}}
+		base.Message = extractValidationMessage(decoded)
+		return nil, &ValidationError{base}
 	case 429:
+		base.Message = "rate limit exceeded"
 		limitType := resp.Header.Get(rateLimitTypeHdr)
 		if limitType == "" {
 			limitType = limitTypeFromBody(decoded)
 		}
 		return nil, &RateLimitError{
-			APIError: &APIError{
-				StatusCode:   429,
-				Message:      "rate limit exceeded",
-				ResponseData: decoded,
-			},
+			APIError:   base,
 			RetryAfter: rateLimitWait(decoded, resp.Header),
 			LimitType:  limitType,
 		}
 	default:
-		msg := fmt.Sprintf("API request failed with status %d", resp.StatusCode)
+		base.Message = fmt.Sprintf("API request failed with status %d", resp.StatusCode)
 		if reason := errorReason(decoded); reason != "" {
-			msg += ": " + reason
-		}
-		apiErr := &APIError{
-			StatusCode:   resp.StatusCode,
-			Message:      msg,
-			ResponseData: decoded,
+			base.Message += ": " + reason
 		}
 		if resp.StatusCode >= 500 {
-			apiErr.retryAfter = parseRetryAfter(resp.Header)
+			base.retryAfter = parseRetryAfter(resp.Header)
 		}
-		return nil, apiErr
+		return nil, base
+	}
+}
+
+// newResponseError builds the *APIError for a non-2xx response, reading the body's detail, code, and issues.
+func newResponseError(status int, decoded any) *APIError {
+	e := &APIError{StatusCode: status, ResponseData: decoded, Issues: []Issue{}}
+	obj, ok := decoded.(map[string]any)
+	if !ok {
+		return e
+	}
+	// A tier gate nests its body under detail, so read there when the top level doesn't say.
+	nested, _ := obj["detail"].(map[string]any)
+	if d, ok := obj["detail"].(string); ok {
+		e.Detail = d
+	} else if d, ok := nested["detail"].(string); ok {
+		e.Detail = d
+	}
+	e.Code = errorCode(obj["code"])
+	if e.Code == "" && nested != nil {
+		e.Code = errorCode(nested["code"])
+	}
+	issues, ok := obj["issues"].([]any)
+	if !ok && nested != nil {
+		issues, _ = nested["issues"].([]any)
+	}
+	for _, raw := range issues {
+		if item, ok := raw.(map[string]any); ok {
+			e.Issues = append(e.Issues, issueFromMap(item))
+		}
+	}
+	return e
+}
+
+// errorCode reads a body's code, which most views send as a string and some as the integer HTTP status.
+func errorCode(v any) string {
+	switch c := v.(type) {
+	case string:
+		return c
+	case float64:
+		return strconv.FormatFloat(c, 'f', -1, 64)
+	}
+	return ""
+}
+
+func issueFromMap(m map[string]any) Issue {
+	str := func(k string) string {
+		s, _ := m[k].(string)
+		return s
+	}
+	return Issue{
+		Path:       str("path"),
+		Location:   str("location"),
+		Reason:     str("reason"),
+		Expected:   m["expected"],
+		Received:   m["received"],
+		Suggestion: str("suggestion"),
 	}
 }
 

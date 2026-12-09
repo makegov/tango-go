@@ -25,6 +25,16 @@ type APIError struct {
 	// shapes (object, array, string, null).
 	ResponseData any
 
+	// Detail is the API's own explanation from the body's detail, naming the offending parameter or field; empty when the body has none.
+	Detail string
+
+	// Code is the API's machine-readable error code, such as "unknown_query_param", "invalid_value", or "tier_required".
+	// A few views send the HTTP status as an integer code, which reads as its decimal string ("400"). Empty when the body has none.
+	Code string
+
+	// Issues lists the body's structured issues, one per rejected parameter or shape path; empty (never nil) on a response error that carried none.
+	Issues []Issue
+
 	// Cause is the underlying error, if any (e.g. a *json.SyntaxError
 	// from a malformed response body or a *net.OpError from a network
 	// failure). Preserved so callers can errors.As/Is through it.
@@ -34,6 +44,22 @@ type APIError struct {
 	transport bool
 	// retryAfter is a 5xx response's Retry-After, which the retry loop waits instead of its own backoff.
 	retryAfter time.Duration
+}
+
+// Issue is one structured problem the API found with a request, from an error body's issues list.
+type Issue struct {
+	// Path is the parameter, shape path, or body field the issue is about, as the caller sent it ("$" for the whole shape).
+	Path string
+	// Location is where Path lives: "query", "shape", or "body"; empty when the API didn't say.
+	Location string
+	// Reason is the machine-readable cause, such as "unknown_query_param" or "unknown_field".
+	Reason string
+	// Expected describes what the API would accept, as a string or a list of choices; nil when absent.
+	Expected any
+	// Received is the value the API rejected; nil when absent.
+	Received any
+	// Suggestion is the API's did-you-mean for Path; empty when it has none.
+	Suggestion string
 }
 
 // Error implements the error interface.

@@ -1,7 +1,10 @@
 package tango
 
 import (
+	"context"
 	"errors"
+	"net/http"
+	"reflect"
 	"testing"
 )
 
@@ -131,5 +134,79 @@ func TestAPIErrorUnwrapNilSafe(t *testing.T) {
 	noCause := &APIError{Message: "x"}
 	if got := noCause.Unwrap(); got != nil {
 		t.Errorf("*APIError with no Cause should Unwrap to nil, got %v", got)
+	}
+}
+
+func TestErrorBodyFieldsParsedOnEveryStatus(t *testing.T) {
+	cases := []struct {
+		name       string
+		status     int
+		body       string
+		wantDetail string
+		wantCode   string
+		wantIssues []Issue
+	}{
+		{
+			name:       "unknown query param",
+			status:     400,
+			body:       `{"detail":"Unknown query parameter: awarding_agnecy.","error":"Unknown query parameter: awarding_agnecy.","code":"unknown_query_param","issues":[{"path":"awarding_agnecy","location":"query","reason":"unknown_query_param","suggestion":"awarding_agency"}]}`,
+			wantDetail: "Unknown query parameter: awarding_agnecy.",
+			wantCode:   "unknown_query_param",
+			wantIssues: []Issue{{Path: "awarding_agnecy", Location: "query", Reason: "unknown_query_param", Suggestion: "awarding_agency"}},
+		},
+		{
+			name:       "integer code",
+			status:     404,
+			body:       `{"error":"NotFound","message":"No such award.","details":"The requested resource could not be found.","code":404}`,
+			wantCode:   "404",
+			wantIssues: []Issue{},
+		},
+		{
+			name:       "nested tier gate",
+			status:     403,
+			body:       `{"detail":{"error":"The 'psc' filter requires a Small plan or higher.","code":"tier_required"}}`,
+			wantCode:   "tier_required",
+			wantIssues: []Issue{},
+		},
+		{
+			name:       "expected and received",
+			status:     400,
+			body:       `{"detail":"Invalid value.","code":"invalid_value","issues":[{"path":"fiscal_year","location":"query","reason":"invalid_value","expected":"an integer","received":"FY24"}]}`,
+			wantDetail: "Invalid value.",
+			wantCode:   "invalid_value",
+			wantIssues: []Issue{{Path: "fiscal_year", Location: "query", Reason: "invalid_value", Expected: "an integer", Received: "FY24"}},
+		},
+		{
+			name:       "throttled",
+			status:     429,
+			body:       `{"detail":"Rate limit exceeded for burst. Please try again in 4 seconds.","wait_in_seconds":4}`,
+			wantDetail: "Rate limit exceeded for burst. Please try again in 4 seconds.",
+			wantIssues: []Issue{},
+		},
+		{
+			name:       "non-JSON body",
+			status:     502,
+			body:       `<html>Bad Gateway</html>`,
+			wantIssues: []Issue{},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(tc.status)
+				w.Write([]byte(tc.body))
+			})
+			_, err := c.ListAgencies(context.Background(), nil)
+			var apiErr *APIError
+			if !errors.As(err, &apiErr) {
+				t.Fatalf("expected *APIError, got %T: %v", err, err)
+			}
+			if apiErr.Detail != tc.wantDetail || apiErr.Code != tc.wantCode {
+				t.Errorf("Detail=%q Code=%q, want %q %q", apiErr.Detail, apiErr.Code, tc.wantDetail, tc.wantCode)
+			}
+			if !reflect.DeepEqual(apiErr.Issues, tc.wantIssues) {
+				t.Errorf("Issues = %#v, want %#v", apiErr.Issues, tc.wantIssues)
+			}
+		})
 	}
 }
