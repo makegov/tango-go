@@ -97,7 +97,7 @@ func TestGetAwardAnnouncement(t *testing.T) {
 
 func TestIterateAwardAnnouncementsForwardsFilters(t *testing.T) {
 	var seen []string
-	c, _ := newTestClient(t, twoPageHandler(&seen))
+	c, _ := newTestClient(t, twoPageHandler(&seen, "uuid"))
 	it := c.IterateAwardAnnouncements(context.Background(), &ListAwardAnnouncementsOptions{Agency: "Navy"})
 	n := 0
 	for it.Next() {

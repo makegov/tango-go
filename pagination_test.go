@@ -47,15 +47,15 @@ func TestIteratorPageBasedNextURLInvalidPage(t *testing.T) {
 		calls++
 		w.Header().Set("Content-Type", "application/json")
 		// Return a next URL with invalid page= to trigger done path
-		w.Write([]byte(`{"count":99,"next":"http://x/?page=notanumber","results":[{"k":"a"}]}`))
+		w.Write([]byte(`{"count":99,"next":"http://x/?page=notanumber","results":[{"uei":"a"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iter := c.IterateContracts(context.Background(), nil)
+	iter := c.IterateEntities(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item().Extra["k"].(string))
+		keys = append(keys, val(iter.Item().UEI))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("unexpected iterator error: %v", err)
@@ -74,15 +74,15 @@ func TestIteratorNextURLNoPageNoCursorStops(t *testing.T) {
 		calls++
 		w.Header().Set("Content-Type", "application/json")
 		// No page or cursor in next
-		w.Write([]byte(`{"count":99,"next":"http://x/?something=else","results":[{"k":"a"}]}`))
+		w.Write([]byte(`{"count":99,"next":"http://x/?something=else","results":[{"uei":"a"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iter := c.IterateContracts(context.Background(), nil)
+	iter := c.IterateEntities(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item().Extra["k"].(string))
+		keys = append(keys, val(iter.Item().UEI))
 	}
 	// Should stop after 1 page
 	if len(keys) == 0 {

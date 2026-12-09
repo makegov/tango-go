@@ -275,11 +275,11 @@ func TestIteratorWalksAllPages(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p2","results":[{"key":"a"},{"key":"b"}]}`))
 		case 2:
-			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p3","results":[{"k":"c"}]}`))
+			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p3","results":[{"key":"c"}]}`))
 		default:
-			w.Write([]byte(`{"count":4,"next":null,"results":[{"k":"d"}]}`))
+			w.Write([]byte(`{"count":4,"next":null,"results":[{"key":"d"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -288,7 +288,7 @@ func TestIteratorWalksAllPages(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item().Extra["k"].(string))
+		keys = append(keys, val(iter.Item().Key))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -305,7 +305,7 @@ func TestIteratorWalksAllPages(t *testing.T) {
 func TestIteratorSinglePageMultiItem(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"count":3,"next":null,"results":[{"k":"a"},{"k":"b"},{"k":"c"}]}`))
+		w.Write([]byte(`{"count":3,"next":null,"results":[{"key":"a"},{"key":"b"},{"key":"c"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 
@@ -313,7 +313,7 @@ func TestIteratorSinglePageMultiItem(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item().Extra["k"].(string))
+		keys = append(keys, val(iter.Item().Key))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -332,9 +332,9 @@ func TestIteratorMultiItemLastPage(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			w.Write([]byte(`{"count":5,"next":"http://x/?cursor=p2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":5,"next":"http://x/?cursor=p2","results":[{"key":"a"},{"key":"b"}]}`))
 		default:
-			w.Write([]byte(`{"count":5,"next":null,"results":[{"k":"c"},{"k":"d"},{"k":"e"}]}`))
+			w.Write([]byte(`{"count":5,"next":null,"results":[{"key":"c"},{"key":"d"},{"key":"e"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -343,7 +343,7 @@ func TestIteratorMultiItemLastPage(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item().Extra["k"].(string))
+		keys = append(keys, val(iter.Item().Key))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -360,9 +360,9 @@ func TestIteratorSeqRangeOverFunc(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			w.Write([]byte(`{"count":3,"next":"http://x/?cursor=p2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":3,"next":"http://x/?cursor=p2","results":[{"key":"a"},{"key":"b"}]}`))
 		default:
-			w.Write([]byte(`{"count":3,"next":null,"results":[{"k":"c"}]}`))
+			w.Write([]byte(`{"count":3,"next":null,"results":[{"key":"c"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -373,7 +373,7 @@ func TestIteratorSeqRangeOverFunc(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Seq error: %v", err)
 		}
-		keys = append(keys, rec.Extra["k"].(string))
+		keys = append(keys, val(rec.Key))
 	}
 	if got := strings.Join(keys, ","); got != "a,b,c" {
 		t.Errorf("expected a,b,c; got %s", got)
@@ -385,7 +385,7 @@ func TestIteratorSeqEarlyBreakStopsFetching(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"count":99,"next":"http://x/?cursor=more","results":[{"k":"a"},{"k":"b"}]}`))
+		w.Write([]byte(`{"count":99,"next":"http://x/?cursor=more","results":[{"key":"a"},{"key":"b"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 

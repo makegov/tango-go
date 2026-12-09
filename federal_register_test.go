@@ -84,7 +84,7 @@ func TestGetFederalRegisterDocument(t *testing.T) {
 
 func TestIterateFederalRegisterDocumentsForwardsFilters(t *testing.T) {
 	var seen []string
-	c, _ := newTestClient(t, twoPageHandler(&seen))
+	c, _ := newTestClient(t, twoPageHandler(&seen, "uuid"))
 	it := c.IterateFederalRegisterDocuments(context.Background(), &ListFederalRegisterDocumentsOptions{Agency: "EPA"})
 	n := 0
 	for it.Next() {

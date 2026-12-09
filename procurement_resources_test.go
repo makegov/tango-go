@@ -8,17 +8,26 @@ import (
 	"testing"
 )
 
-// twoPageHandler serves two one-row pages, recording every request URI so a test can check the iterator forwards filters to the second page.
-func twoPageHandler(seen *[]string) http.HandlerFunc {
+// twoPageHandler serves two one-row pages whose rows carry field as "row-1" and "row-2", recording every request URI so a test can check the iterator forwards filters to the second page.
+func twoPageHandler(seen *[]string, field string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		*seen = append(*seen, r.URL.RequestURI())
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Query().Get("page") == "2" {
-			fmt.Fprint(w, `{"count":2,"next":null,"results":[{"n":2}]}`)
+			fmt.Fprintf(w, `{"count":2,"next":null,"results":[{%q:"row-2"}]}`, field)
 			return
 		}
-		fmt.Fprintf(w, `{"count":2,"next":"http://%s%s?page=2","results":[{"n":1}]}`, r.Host, r.URL.Path)
+		fmt.Fprintf(w, `{"count":2,"next":"http://%s%s?page=2","results":[{%q:"row-1"}]}`, r.Host, r.URL.Path, field)
 	}
+}
+
+// drainField walks a typed iterator and collects one field of each row.
+func drainField[T any](it *Iterator[T], get func(T) *string) ([]string, error) {
+	var out []string
+	for it.Next() {
+		out = append(out, val(get(it.Item())))
+	}
+	return out, it.Err()
 }
 
 func TestListExclusionsFilterMapping(t *testing.T) {
@@ -339,36 +348,40 @@ func TestProcurementResourceGetters(t *testing.T) {
 }
 
 func TestProcurementResourceIteratorsWalkEveryPage(t *testing.T) {
-	cases := map[string]func(c *Client) ([]any, error){
-		"exclusions": func(c *Client) ([]any, error) {
-			return drainExtra(c.IterateExclusions(context.Background(), &ListExclusionsOptions{Search: "keep"}), "n")
-		},
-		"dibbs rfqs": func(c *Client) ([]any, error) {
-			return drainExtra(c.IterateDibbsRfqs(context.Background(), &ListDibbsRfqsOptions{Search: "keep"}), "n")
-		},
-		"dibbs rfps": func(c *Client) ([]any, error) {
-			return drainExtra(c.IterateDibbsRfps(context.Background(), &ListDibbsRfpsOptions{Search: "keep"}), "n")
-		},
-		"dibbs awards": func(c *Client) ([]any, error) {
-			return drainExtra(c.IterateDibbsAwards(context.Background(), &ListDibbsAwardsOptions{Search: "keep"}), "n")
-		},
-		"sbir topics": func(c *Client) ([]any, error) {
-			return drainExtra(c.IterateSbirTopics(context.Background(), &ListSbirTopicsOptions{Search: "keep"}), "n")
-		},
-		"sbir solicitations": func(c *Client) ([]any, error) {
-			return drainExtra(c.IterateSbirSolicitations(context.Background(), &ListSbirSolicitationsOptions{Search: "keep"}), "n")
-		},
+	ctx := context.Background()
+	cases := map[string]struct {
+		field string
+		walk  func(c *Client) ([]string, error)
+	}{
+		"exclusions": {"exclusion_key", func(c *Client) ([]string, error) {
+			return drainField(c.IterateExclusions(ctx, &ListExclusionsOptions{Search: "keep"}), func(r ExclusionRecord) *string { return r.ExclusionKey })
+		}},
+		"dibbs rfqs": {"uuid", func(c *Client) ([]string, error) {
+			return drainField(c.IterateDibbsRfqs(ctx, &ListDibbsRfqsOptions{Search: "keep"}), func(r DibbsRfqRecord) *string { return r.UUID })
+		}},
+		"dibbs rfps": {"uuid", func(c *Client) ([]string, error) {
+			return drainField(c.IterateDibbsRfps(ctx, &ListDibbsRfpsOptions{Search: "keep"}), func(r DibbsRfpRecord) *string { return r.UUID })
+		}},
+		"dibbs awards": {"uuid", func(c *Client) ([]string, error) {
+			return drainField(c.IterateDibbsAwards(ctx, &ListDibbsAwardsOptions{Search: "keep"}), func(r DibbsAwardRecord) *string { return r.UUID })
+		}},
+		"sbir topics": {"topic_id", func(c *Client) ([]string, error) {
+			return drainField(c.IterateSbirTopics(ctx, &ListSbirTopicsOptions{Search: "keep"}), func(r SbirTopicRecord) *string { return r.TopicID })
+		}},
+		"sbir solicitations": {"solicitation_id", func(c *Client) ([]string, error) {
+			return drainField(c.IterateSbirSolicitations(ctx, &ListSbirSolicitationsOptions{Search: "keep"}), func(r SbirSolicitationRecord) *string { return r.SolicitationID })
+		}},
 	}
-	for name, start := range cases {
+	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			var seen []string
-			c, _ := newTestClient(t, twoPageHandler(&seen))
-			got, err := start(c)
+			c, _ := newTestClient(t, twoPageHandler(&seen, tc.field))
+			got, err := tc.walk(c)
 			if err != nil {
 				t.Fatalf("iterator error: %v", err)
 			}
-			if len(got) != 2 || got[0] != float64(1) || got[1] != float64(2) {
-				t.Fatalf("want rows 1 and 2, got %#v", got)
+			if len(got) != 2 || got[0] != "row-1" || got[1] != "row-2" {
+				t.Fatalf("want rows row-1 and row-2, got %#v", got)
 			}
 			if len(seen) != 2 {
 				t.Fatalf("want 2 requests, got %d: %v", len(seen), seen)
@@ -379,14 +392,27 @@ func TestProcurementResourceIteratorsWalkEveryPage(t *testing.T) {
 }
 
 func TestIterateProcurementResourcesNilOpts(t *testing.T) {
+	ctx := context.Background()
 	c, _ := newTestClient(t, emptyListHandler)
-	drains := []func() ([]any, error){
-		func() ([]any, error) { return drainExtra(c.IterateExclusions(context.Background(), nil), "n") },
-		func() ([]any, error) { return drainExtra(c.IterateDibbsRfqs(context.Background(), nil), "n") },
-		func() ([]any, error) { return drainExtra(c.IterateDibbsRfps(context.Background(), nil), "n") },
-		func() ([]any, error) { return drainExtra(c.IterateDibbsAwards(context.Background(), nil), "n") },
-		func() ([]any, error) { return drainExtra(c.IterateSbirTopics(context.Background(), nil), "n") },
-		func() ([]any, error) { return drainExtra(c.IterateSbirSolicitations(context.Background(), nil), "n") },
+	drains := []func() ([]string, error){
+		func() ([]string, error) {
+			return drainField(c.IterateExclusions(ctx, nil), func(r ExclusionRecord) *string { return r.ExclusionKey })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateDibbsRfqs(ctx, nil), func(r DibbsRfqRecord) *string { return r.UUID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateDibbsRfps(ctx, nil), func(r DibbsRfpRecord) *string { return r.UUID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateDibbsAwards(ctx, nil), func(r DibbsAwardRecord) *string { return r.UUID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateSbirTopics(ctx, nil), func(r SbirTopicRecord) *string { return r.TopicID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateSbirSolicitations(ctx, nil), func(r SbirSolicitationRecord) *string { return r.SolicitationID })
+		},
 	}
 	for i, drain := range drains {
 		got, err := drain()

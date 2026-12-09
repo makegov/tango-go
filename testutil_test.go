@@ -29,15 +29,6 @@ func extraOf[T any](get func(*Client, context.Context, string, *GetEntityOptions
 	}
 }
 
-// drainExtra walks a typed iterator and collects each row's Extra[key].
-func drainExtra[T any](it *Iterator[T], key string) ([]any, error) {
-	var out []any
-	for it.Next() {
-		out = append(out, reflect.ValueOf(it.Item()).FieldByName("Extra").Interface().(map[string]any)[key])
-	}
-	return out, it.Err()
-}
-
 // emptyListHandler returns a minimal valid paginated response with zero results.
 func emptyListHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
