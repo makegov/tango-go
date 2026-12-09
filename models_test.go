@@ -8,7 +8,7 @@ import (
 // TestAgencyRecordUnmarshalKnownFields verifies that known fields decode
 // into named struct fields.
 func TestAgencyRecordUnmarshalKnownFields(t *testing.T) {
-	raw := []byte(`{"agency_id":"A001","name":"Test Agency","abbreviation":"TA","code":"9700","department":{"name":"DoD"}}`)
+	raw := []byte(`{"agency_id":"A001","name":"Test Agency","abbreviation":"TA","code":"9700","department":{"name":"DoD","code":97}}`)
 	var rec AgencyRecord
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
@@ -17,8 +17,8 @@ func TestAgencyRecordUnmarshalKnownFields(t *testing.T) {
 	assertStrPtr(t, "name", rec.Name, "Test Agency")
 	assertStrPtr(t, "abbreviation", rec.Abbreviation, "TA")
 	assertStrPtr(t, "code", rec.Code, "9700")
-	if rec.Department["name"] != "DoD" {
-		t.Errorf("department name: want DoD, got %v", rec.Department["name"])
+	if rec.Department == nil || rec.Department.Name == nil || *rec.Department.Name != "DoD" || rec.Department.Code == nil || *rec.Department.Code != 97 {
+		t.Errorf("department: want DoD/97, got %+v", rec.Department)
 	}
 }
 

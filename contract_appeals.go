@@ -14,7 +14,7 @@ import (
 // Two boards publish the decisions: the Civilian Board of Contract Appeals ("cbca") for civilian agencies, and the Armed Services Board of Contract Appeals ("asbca") for defense.
 // Board is the only reliable split between them, because docket numbering, decision-type vocabulary and listing practice all differ by board.
 
-// ContractAppealRecord is the typed return model for GetContractAppeal.
+// ContractAppealRecord is one appeal decision, as ListContractAppeals and GetContractAppeal return it.
 //
 // Every field is a pointer (or a slice/map) so the zero value means "absent" rather than "the server sent an empty string".
 // That distinction is load-bearing here: an unshaped list response carries only a core subset of the columns, so most of this struct is legitimately missing from a row the caller did not shape, and DecisionText is absent entirely below the Enterprise plan.
@@ -72,12 +72,8 @@ type ContractAppealRecord struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (a *ContractAppealRecord) UnmarshalJSON(data []byte) error {
-	type alias ContractAppealRecord
-	out := (*alias)(a)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *ContractAppealRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
 
 // ListContractAppealsOptions filters /api/contract_appeals/.
 type ListContractAppealsOptions struct {

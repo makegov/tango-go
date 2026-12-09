@@ -5,7 +5,8 @@ import (
 	"net/url"
 )
 
-// ProtestRecord is the typed return model for GetProtest: one protest case from GAO, the Court of Federal Claims (COFC) or the SBA Office of Hearings and Appeals (SBA OHA).
+// ProtestRecord is one protest case, as ListProtests and GetProtest return it.
+// Cases come from GAO, the Court of Federal Claims (COFC), and the SBA Office of Hearings and Appeals (SBA OHA).
 //
 // Every field is optional, because which fields are populated depends on the source system and on the shape requested.
 // A JSON null decodes to the field's zero value.
@@ -39,23 +40,26 @@ type ProtestRecord struct {
 	DecisionText       string `json:"decision_text,omitempty"`
 
 	// Organization is the resolved department / agency / office for the protested agency, or nil when it could not be resolved.
-	Organization map[string]any `json:"organization,omitempty"`
+	Organization *AwardOffice `json:"organization,omitempty"`
 
-	// Dockets holds one entry per docket filed under the case (keys such as docket_number, filed_date, outcome).
-	Dockets []map[string]any `json:"dockets,omitempty"`
+	// Dockets holds one entry per docket filed under the case.
+	Dockets []ProtestDocket `json:"dockets,omitempty"`
 
-	// Decisions holds the opinions and orders issued on the case (keys such as title, decision_date, outcome, judges, document_url).
-	Decisions []map[string]any `json:"decisions,omitempty"`
+	// Decisions holds the opinions and orders issued on the case; the bare `decisions` leaf is always empty, so name it as decisions(...).
+	Decisions []ProtestDecision `json:"decisions,omitempty"`
 
-	// ResolvedAgency is the best-guess organization match (key, name, match_confidence, rationale).
-	ResolvedAgency map[string]any `json:"resolved_agency,omitempty"`
+	// ResolvedAgency is the best-guess organization match.
+	ResolvedAgency *ProtestResolvedAgency `json:"resolved_agency,omitempty"`
 
-	// ResolvedProtester is the best-guess entity match (uei, name, match_confidence, rationale).
-	ResolvedProtester map[string]any `json:"resolved_protester,omitempty"`
+	// ResolvedProtester is the best-guess entity match.
+	ResolvedProtester *ProtestResolvedProtester `json:"resolved_protester,omitempty"`
 
-	// Extra is never populated from JSON; callers may use it to carry additional fields when re-marshaling.
+	// Extra keeps every key the struct doesn't name, and any whose value doesn't fit its field's type.
 	Extra map[string]any `json:"-"`
 }
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (p *ProtestRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, p) }
 
 // ListProtestsOptions filters /api/protests/. Mirrors the Node
 // `ListProtestsOptions` interface and the Python `list_protests` kwargs.

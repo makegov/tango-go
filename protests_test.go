@@ -139,7 +139,7 @@ func TestGetProtestDecodesDetailPayload(t *testing.T) {
 		"organization": null,
 		"dockets": [{"docket_number": "1:26-cv-00292", "filed_date": "2026-03-02"}],
 		"decisions": [{"title": "Opinion", "decision_date": "2026-06-15", "outcome": "Sustained", "judges": "e_roumel", "document_url": "https://example.test/doc", "courtlistener_url": null, "document_type": null}],
-		"resolved_agency": {"key": "9700", "name": "Department of Defense", "match_confidence": 0.9, "rationale": "exact"}
+		"resolved_agency": {"key": "9700", "name": "Department of Defense", "match_confidence": "high", "rationale": "exact"}
 	}`
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -152,16 +152,16 @@ func TestGetProtestDecodesDetailPayload(t *testing.T) {
 	if got.Protester != "Example Corp" || got.Agency != "N/A" {
 		t.Fatalf("agency/protester = %q/%q", got.Agency, got.Protester)
 	}
-	if len(got.Dockets) != 1 || got.Dockets[0]["docket_number"] != "1:26-cv-00292" {
+	if len(got.Dockets) != 1 || got.Dockets[0].DocketNumber == nil || *got.Dockets[0].DocketNumber != "1:26-cv-00292" {
 		t.Fatalf("dockets = %#v", got.Dockets)
 	}
-	if len(got.Decisions) != 1 || got.Decisions[0]["outcome"] != "Sustained" {
+	if len(got.Decisions) != 1 || got.Decisions[0].Outcome == nil || *got.Decisions[0].Outcome != "Sustained" {
 		t.Fatalf("decisions = %#v", got.Decisions)
 	}
 	if got.DecisionURL == "" || got.Title != "EXAMPLE CORP v. USA" || got.SolicitationNumber != "" {
 		t.Fatalf("scalar fields = %+v", got)
 	}
-	if got.ResolvedAgency["name"] != "Department of Defense" {
+	if got.ResolvedAgency == nil || *got.ResolvedAgency.Name != "Department of Defense" || *got.ResolvedAgency.MatchConfidence != "high" {
 		t.Fatalf("resolved_agency = %#v", got.ResolvedAgency)
 	}
 }
