@@ -1227,13 +1227,19 @@
      "base_and_exercised_options_value": 1234567.89,
      "closed_by": "Engineering support services",
      "closed_date": "2025-03-14",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": true,
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "2025-03-14",
      "current_completion_date": "2025-03-14",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "2025-03-14",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05Z",
@@ -1246,7 +1252,10 @@
      "transaction_date": "2025-03-14",
      "transaction_number": "A21",
      "ultimate_completion_date": "2025-03-14",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_set_aside_source": "SBA",
@@ -1257,7 +1266,10 @@
    "vehicle": {
     "agency_id": "A21",
     "award_date": "2025-03-14",
-    "contract_type": "active",
+    "contract_type": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "description": [
      "Base year of IT modernization support services for the program office.",
      "Base year of IT modernization support services for the program office.-2"
@@ -1266,15 +1278,27 @@
     "last_date_to_order": "2025-03-14",
     "naics_code": "541512",
     "psc_code": "D302",
-    "set_aside": "SBA",
+    "set_aside": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "solicitation_date": "2025-03-14",
     "solicitation_description": "Base year of IT modernization support services for the program office.",
     "solicitation_identifier": "A21",
     "solicitation_title": "Department of the Army",
-    "type_of_idc": "A21",
+    "type_of_idc": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-    "vehicle_type": "active",
-    "who_can_use": "Engineering support services"
+    "vehicle_type": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "who_can_use": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    }
    }
   },
   "sent": {
@@ -1526,13 +1550,19 @@
      "base_and_exercised_options_value": "1234567.89",
      "closed_by": "Engineering support services",
      "closed_date": "20250314",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": "Y",
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "20250314",
      "current_completion_date": "20250314",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "20250314",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05",
@@ -1545,7 +1575,10 @@
      "transaction_date": "20250314",
      "transaction_number": "A21",
      "ultimate_completion_date": "20250314",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_set_aside_source": "SBA",
@@ -1556,7 +1589,10 @@
    "vehicle": {
     "agency_id": "A21",
     "award_date": "20250314",
-    "contract_type": "active",
+    "contract_type": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "description": [
      "Base year of IT modernization support services for the program office.",
      "Base year of IT modernization support services for the program office.-2"
@@ -1565,15 +1601,27 @@
     "last_date_to_order": "20250314",
     "naics_code": 541512,
     "psc_code": "D302",
-    "set_aside": "SBA",
+    "set_aside": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "solicitation_date": "20250314",
     "solicitation_description": "Base year of IT modernization support services for the program office.",
     "solicitation_identifier": "A21",
     "solicitation_title": "Department of the Army",
-    "type_of_idc": "A21",
+    "type_of_idc": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-    "vehicle_type": "active",
-    "who_can_use": "Engineering support services"
+    "vehicle_type": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "who_can_use": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    }
    }
   }
  },
@@ -3053,7 +3101,10 @@
      "total_contract_value": 1234567.89
     }
    ],
-   "commercial_item_acquisition_procedures": "active",
+   "commercial_item_acquisition_procedures": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "competition": {
     "contract_type": {
      "code": "J",
@@ -3075,26 +3126,59 @@
      "description": "Firm Fixed Price"
     }
    },
-   "consolidated_contract": "2025-03-14",
-   "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
-   "contract_bundling": "Engineering support services",
+   "consolidated_contract": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contingency_humanitarian_or_peacekeeping_operation": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contract_bundling": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "contract_financing": "Engineering support services",
-   "cost_accounting_standards_clause": "Engineering support services",
-   "cost_or_pricing_data": "Engineering support services",
+   "cost_accounting_standards_clause": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "cost_or_pricing_data": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
    "dod_transaction_number": "A21",
-   "domestic_or_foreign_entity": "Engineering support services",
+   "domestic_or_foreign_entity": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "email_address": "contracting.officer@army.mil",
-   "epa_designated_product": "Engineering support services",
-   "evaluated_preference": "Engineering support services",
-   "fair_opportunity_limited_sources": "active",
-   "fed_biz_opps": "Engineering support services",
+   "epa_designated_product": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "evaluated_preference": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fair_opportunity_limited_sources": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fed_biz_opps": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "fee_range_lower_value": 1234567.89,
    "fee_range_upper_value": 1234567.89,
    "fiscal_year": 2025,
    "fixed_fee_value": 1234567.89,
-   "foreign_funding": "Engineering support services",
+   "foreign_funding": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "funding_office": {
     "agency_code": "2100",
     "agency_name": "Department of the Army",
@@ -3131,7 +3215,10 @@
     "description": "Base year of IT modernization support services for the program office."
    },
    "idv_website": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
-   "inherently_governmental_functions": "Engineering support services",
+   "inherently_governmental_functions": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
    "legislative_mandates": {
     "clinger_cohen_act_planning": {
@@ -3198,7 +3285,10 @@
     "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
     "piid": "W91CRB25C0012"
    },
-   "performance_based_service_acquisition": "Engineering support services",
+   "performance_based_service_acquisition": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "period_of_performance": {
     "last_date_to_order": "2025-03-14",
     "start_date": "2025-03-14"
@@ -3225,9 +3315,18 @@
     "legal_business_name": "Department of the Army",
     "uei": "ZQGGHJH74DW7"
    },
-   "recovered_materials_sustainability": "Engineering support services",
-   "research": "Engineering support services",
-   "sam_exception": "Engineering support services",
+   "recovered_materials_sustainability": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "research": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "sam_exception": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "set_aside": {
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
@@ -3239,10 +3338,16 @@
     "count": 37,
     "total_amount": 1234567.89
    },
-   "subcontracting_plan": "Engineering support services",
+   "subcontracting_plan": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "total_contract_value": 1234567.89,
    "total_estimated_order_value": 1234567.89,
-   "tradeoff_process": "Engineering support services",
+   "tradeoff_process": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "transactions": [
     {
      "action_type": {
@@ -3255,13 +3360,19 @@
      "base_and_exercised_options_value": 1234567.89,
      "closed_by": "Engineering support services",
      "closed_date": "2025-03-14",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": true,
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "2025-03-14",
      "current_completion_date": "2025-03-14",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "2025-03-14",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05Z",
@@ -3274,7 +3385,10 @@
      "transaction_date": "2025-03-14",
      "transaction_number": "A21",
      "ultimate_completion_date": "2025-03-14",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_fee_for_use_of_service": "active",
@@ -3282,9 +3396,15 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "undefinitized_action": "Engineering support services",
+   "undefinitized_action": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "vehicle_uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-   "who_can_use": "Engineering support services"
+   "who_can_use": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   }
   },
   "sent": {
    "award_date": "20250314",
@@ -3311,7 +3431,10 @@
      "total_contract_value": "1234567.89"
     }
    ],
-   "commercial_item_acquisition_procedures": "active",
+   "commercial_item_acquisition_procedures": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "competition": {
     "contract_type": {
      "code": "J",
@@ -3333,26 +3456,59 @@
      "description": "Firm Fixed Price"
     }
    },
-   "consolidated_contract": "2025-03-14",
-   "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
-   "contract_bundling": "Engineering support services",
+   "consolidated_contract": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contingency_humanitarian_or_peacekeeping_operation": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contract_bundling": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "contract_financing": "Engineering support services",
-   "cost_accounting_standards_clause": "Engineering support services",
-   "cost_or_pricing_data": "Engineering support services",
+   "cost_accounting_standards_clause": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "cost_or_pricing_data": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
    "dod_transaction_number": "A21",
-   "domestic_or_foreign_entity": "Engineering support services",
+   "domestic_or_foreign_entity": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "email_address": "contracting.officer@army.mil",
-   "epa_designated_product": "Engineering support services",
-   "evaluated_preference": "Engineering support services",
-   "fair_opportunity_limited_sources": "active",
-   "fed_biz_opps": "Engineering support services",
+   "epa_designated_product": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "evaluated_preference": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fair_opportunity_limited_sources": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fed_biz_opps": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "fee_range_lower_value": "1234567.89",
    "fee_range_upper_value": "1234567.89",
    "fiscal_year": "2025",
    "fixed_fee_value": "1234567.89",
-   "foreign_funding": "Engineering support services",
+   "foreign_funding": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "funding_office": {
     "agency_code": 2100,
     "agency_name": "Department of the Army",
@@ -3389,7 +3545,10 @@
     "description": "Base year of IT modernization support services for the program office."
    },
    "idv_website": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
-   "inherently_governmental_functions": "Engineering support services",
+   "inherently_governmental_functions": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
    "legislative_mandates": {
     "clinger_cohen_act_planning": {
@@ -3456,7 +3615,10 @@
     "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
     "piid": "W91CRB25C0012"
    },
-   "performance_based_service_acquisition": "Engineering support services",
+   "performance_based_service_acquisition": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "period_of_performance": {
     "last_date_to_order": "20250314",
     "start_date": "20250314"
@@ -3483,9 +3645,18 @@
     "legal_business_name": "Department of the Army",
     "uei": "ZQGGHJH74DW7"
    },
-   "recovered_materials_sustainability": "Engineering support services",
-   "research": "Engineering support services",
-   "sam_exception": "Engineering support services",
+   "recovered_materials_sustainability": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "research": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "sam_exception": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "set_aside": {
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
@@ -3497,10 +3668,16 @@
     "count": "37",
     "total_amount": "1234567.89"
    },
-   "subcontracting_plan": "Engineering support services",
+   "subcontracting_plan": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "total_contract_value": "1234567.89",
    "total_estimated_order_value": "1234567.89",
-   "tradeoff_process": "Engineering support services",
+   "tradeoff_process": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "transactions": [
     {
      "action_type": {
@@ -3513,13 +3690,19 @@
      "base_and_exercised_options_value": "1234567.89",
      "closed_by": "Engineering support services",
      "closed_date": "20250314",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": "Y",
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "20250314",
      "current_completion_date": "20250314",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "20250314",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05",
@@ -3532,7 +3715,10 @@
      "transaction_date": "20250314",
      "transaction_number": "A21",
      "ultimate_completion_date": "20250314",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_fee_for_use_of_service": "active",
@@ -3540,9 +3726,15 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "undefinitized_action": "Engineering support services",
+   "undefinitized_action": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "vehicle_uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-   "who_can_use": "Engineering support services"
+   "who_can_use": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   }
   }
  },
  "ItDashboardInvestmentRecord": {
@@ -4132,13 +4324,19 @@
      "base_and_exercised_options_value": 1234567.89,
      "closed_by": "Engineering support services",
      "closed_date": "2025-03-14",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": true,
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "2025-03-14",
      "current_completion_date": "2025-03-14",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "2025-03-14",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05Z",
@@ -4151,7 +4349,10 @@
      "transaction_date": "2025-03-14",
      "transaction_number": "A21",
      "ultimate_completion_date": "2025-03-14",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_ot_agreement": {
@@ -4247,13 +4448,19 @@
      "base_and_exercised_options_value": "1234567.89",
      "closed_by": "Engineering support services",
      "closed_date": "20250314",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": "Y",
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "20250314",
      "current_completion_date": "20250314",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "20250314",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05",
@@ -4266,7 +4473,10 @@
      "transaction_date": "20250314",
      "transaction_number": "A21",
      "ultimate_completion_date": "20250314",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_ot_agreement": {
@@ -4306,7 +4516,10 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "idv_type": "active",
+   "idv_type": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
    "non_governmental_dollars": 1234567.89,
    "non_traditional_government_contractor_participation": "Engineering support services",
@@ -4356,13 +4569,19 @@
      "base_and_exercised_options_value": 1234567.89,
      "closed_by": "Engineering support services",
      "closed_date": "2025-03-14",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": true,
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "2025-03-14",
      "current_completion_date": "2025-03-14",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "2025-03-14",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05Z",
@@ -4375,7 +4594,10 @@
      "transaction_date": "2025-03-14",
      "transaction_number": "A21",
      "ultimate_completion_date": "2025-03-14",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_ot_agreement": {
@@ -4413,7 +4635,10 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "idv_type": "active",
+   "idv_type": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
    "non_governmental_dollars": "1234567.89",
    "non_traditional_government_contractor_participation": "Engineering support services",
@@ -4463,13 +4688,19 @@
      "base_and_exercised_options_value": "1234567.89",
      "closed_by": "Engineering support services",
      "closed_date": "20250314",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": "Y",
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "20250314",
      "current_completion_date": "20250314",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "20250314",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05",
@@ -4482,7 +4713,10 @@
      "transaction_date": "20250314",
      "transaction_number": "A21",
      "ultimate_completion_date": "20250314",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_ot_agreement": {
@@ -6093,7 +6327,10 @@
      "total_contract_value": 1234567.89
     }
    ],
-   "commercial_item_acquisition_procedures": "active",
+   "commercial_item_acquisition_procedures": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "competition": {
     "contract_type": {
      "code": "J",
@@ -6115,26 +6352,59 @@
      "description": "Firm Fixed Price"
     }
    },
-   "consolidated_contract": "2025-03-14",
-   "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
-   "contract_bundling": "Engineering support services",
+   "consolidated_contract": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contingency_humanitarian_or_peacekeeping_operation": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contract_bundling": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "contract_financing": "Engineering support services",
-   "cost_accounting_standards_clause": "Engineering support services",
-   "cost_or_pricing_data": "Engineering support services",
+   "cost_accounting_standards_clause": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "cost_or_pricing_data": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
    "dod_transaction_number": "A21",
-   "domestic_or_foreign_entity": "Engineering support services",
+   "domestic_or_foreign_entity": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "email_address": "contracting.officer@army.mil",
-   "epa_designated_product": "Engineering support services",
-   "evaluated_preference": "Engineering support services",
-   "fair_opportunity_limited_sources": "active",
-   "fed_biz_opps": "Engineering support services",
+   "epa_designated_product": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "evaluated_preference": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fair_opportunity_limited_sources": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fed_biz_opps": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "fee_range_lower_value": 1234567.89,
    "fee_range_upper_value": 1234567.89,
    "fiscal_year": 2025,
    "fixed_fee_value": 1234567.89,
-   "foreign_funding": "Engineering support services",
+   "foreign_funding": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "funding_office": {
     "agency_code": "2100",
     "agency_name": "Department of the Army",
@@ -6173,7 +6443,10 @@
     "description": "Base year of IT modernization support services for the program office."
    },
    "idv_website": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
-   "inherently_governmental_functions": "Engineering support services",
+   "inherently_governmental_functions": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
    "legislative_mandates": {
     "clinger_cohen_act_planning": {
@@ -6487,13 +6760,19 @@
        "base_and_exercised_options_value": 1234567.89,
        "closed_by": "Engineering support services",
        "closed_date": "2025-03-14",
-       "closed_status": "active",
-       "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+       "closed_status": true,
+       "contingency_humanitarian_or_peacekeeping_operation": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "created_by": "Engineering support services",
        "created_date": "2025-03-14",
        "current_completion_date": "2025-03-14",
        "description": "Base year of IT modernization support services for the program office.",
-       "domestic_or_foreign_entity": "Engineering support services",
+       "domestic_or_foreign_entity": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "last_date_to_order": "2025-03-14",
        "last_modified_by": "2025-03-14T15:04:05Z",
        "last_modified_date": "2025-03-14T15:04:05Z",
@@ -6506,7 +6785,10 @@
        "transaction_date": "2025-03-14",
        "transaction_number": "A21",
        "ultimate_completion_date": "2025-03-14",
-       "undefinitized_action": "Engineering support services"
+       "undefinitized_action": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       }
       }
      ],
      "type_of_set_aside_source": "SBA",
@@ -6517,7 +6799,10 @@
      "vehicle": {
       "agency_id": "A21",
       "award_date": "2025-03-14",
-      "contract_type": "active",
+      "contract_type": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
       "description": [
        "Base year of IT modernization support services for the program office.",
        "Base year of IT modernization support services for the program office.-2"
@@ -6526,15 +6811,27 @@
       "last_date_to_order": "2025-03-14",
       "naics_code": "541512",
       "psc_code": "D302",
-      "set_aside": "SBA",
+      "set_aside": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
       "solicitation_date": "2025-03-14",
       "solicitation_description": "Base year of IT modernization support services for the program office.",
       "solicitation_identifier": "A21",
       "solicitation_title": "Department of the Army",
-      "type_of_idc": "A21",
+      "type_of_idc": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
       "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-      "vehicle_type": "active",
-      "who_can_use": "Engineering support services"
+      "vehicle_type": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
+      "who_can_use": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      }
      }
     }
    ],
@@ -6542,7 +6839,10 @@
     "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
     "piid": "W91CRB25C0012"
    },
-   "performance_based_service_acquisition": "Engineering support services",
+   "performance_based_service_acquisition": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "period_of_performance": {
     "last_date_to_order": "2025-03-14",
     "start_date": "2025-03-14"
@@ -6569,9 +6869,18 @@
     "legal_business_name": "Department of the Army",
     "uei": "ZQGGHJH74DW7"
    },
-   "recovered_materials_sustainability": "Engineering support services",
-   "research": "Engineering support services",
-   "sam_exception": "Engineering support services",
+   "recovered_materials_sustainability": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "research": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "sam_exception": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "set_aside": {
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
@@ -6583,11 +6892,17 @@
     "count": 37,
     "total_amount": 1234567.89
    },
-   "subcontracting_plan": "Engineering support services",
+   "subcontracting_plan": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "title": "Department of the Army",
    "total_contract_value": 1234567.89,
    "total_estimated_order_value": 1234567.89,
-   "tradeoff_process": "Engineering support services",
+   "tradeoff_process": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "transactions": [
     {
      "action_type": {
@@ -6600,13 +6915,19 @@
      "base_and_exercised_options_value": 1234567.89,
      "closed_by": "Engineering support services",
      "closed_date": "2025-03-14",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": true,
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "2025-03-14",
      "current_completion_date": "2025-03-14",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "2025-03-14",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05Z",
@@ -6619,7 +6940,10 @@
      "transaction_date": "2025-03-14",
      "transaction_number": "A21",
      "ultimate_completion_date": "2025-03-14",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_fee_for_use_of_service": "active",
@@ -6627,10 +6951,16 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "undefinitized_action": "Engineering support services",
+   "undefinitized_action": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
    "vehicle_uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-   "who_can_use": "Engineering support services"
+   "who_can_use": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   }
   },
   "sent": {
    "award_date": "20250314",
@@ -6657,7 +6987,10 @@
      "total_contract_value": "1234567.89"
     }
    ],
-   "commercial_item_acquisition_procedures": "active",
+   "commercial_item_acquisition_procedures": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "competition": {
     "contract_type": {
      "code": "J",
@@ -6679,26 +7012,59 @@
      "description": "Firm Fixed Price"
     }
    },
-   "consolidated_contract": "2025-03-14",
-   "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
-   "contract_bundling": "Engineering support services",
+   "consolidated_contract": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contingency_humanitarian_or_peacekeeping_operation": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "contract_bundling": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "contract_financing": "Engineering support services",
-   "cost_accounting_standards_clause": "Engineering support services",
-   "cost_or_pricing_data": "Engineering support services",
+   "cost_accounting_standards_clause": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "cost_or_pricing_data": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
    "dod_transaction_number": "A21",
-   "domestic_or_foreign_entity": "Engineering support services",
+   "domestic_or_foreign_entity": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "email_address": "contracting.officer@army.mil",
-   "epa_designated_product": "Engineering support services",
-   "evaluated_preference": "Engineering support services",
-   "fair_opportunity_limited_sources": "active",
-   "fed_biz_opps": "Engineering support services",
+   "epa_designated_product": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "evaluated_preference": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fair_opportunity_limited_sources": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "fed_biz_opps": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "fee_range_lower_value": "1234567.89",
    "fee_range_upper_value": "1234567.89",
    "fiscal_year": "2025",
    "fixed_fee_value": "1234567.89",
-   "foreign_funding": "Engineering support services",
+   "foreign_funding": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "funding_office": {
     "agency_code": 2100,
     "agency_name": "Department of the Army",
@@ -6737,7 +7103,10 @@
     "description": "Base year of IT modernization support services for the program office."
    },
    "idv_website": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
-   "inherently_governmental_functions": "Engineering support services",
+   "inherently_governmental_functions": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
    "legislative_mandates": {
     "clinger_cohen_act_planning": {
@@ -7051,13 +7420,19 @@
        "base_and_exercised_options_value": "1234567.89",
        "closed_by": "Engineering support services",
        "closed_date": "20250314",
-       "closed_status": "active",
-       "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+       "closed_status": "Y",
+       "contingency_humanitarian_or_peacekeeping_operation": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "created_by": "Engineering support services",
        "created_date": "20250314",
        "current_completion_date": "20250314",
        "description": "Base year of IT modernization support services for the program office.",
-       "domestic_or_foreign_entity": "Engineering support services",
+       "domestic_or_foreign_entity": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "last_date_to_order": "20250314",
        "last_modified_by": "2025-03-14T15:04:05Z",
        "last_modified_date": "2025-03-14T15:04:05",
@@ -7070,7 +7445,10 @@
        "transaction_date": "20250314",
        "transaction_number": "A21",
        "ultimate_completion_date": "20250314",
-       "undefinitized_action": "Engineering support services"
+       "undefinitized_action": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       }
       }
      ],
      "type_of_set_aside_source": "SBA",
@@ -7081,7 +7459,10 @@
      "vehicle": {
       "agency_id": "A21",
       "award_date": "20250314",
-      "contract_type": "active",
+      "contract_type": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
       "description": [
        "Base year of IT modernization support services for the program office.",
        "Base year of IT modernization support services for the program office.-2"
@@ -7090,15 +7471,27 @@
       "last_date_to_order": "20250314",
       "naics_code": 541512,
       "psc_code": "D302",
-      "set_aside": "SBA",
+      "set_aside": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
       "solicitation_date": "20250314",
       "solicitation_description": "Base year of IT modernization support services for the program office.",
       "solicitation_identifier": "A21",
       "solicitation_title": "Department of the Army",
-      "type_of_idc": "A21",
+      "type_of_idc": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
       "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-      "vehicle_type": "active",
-      "who_can_use": "Engineering support services"
+      "vehicle_type": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      },
+      "who_can_use": {
+       "code": "J",
+       "description": "Firm Fixed Price"
+      }
      }
     }
    ],
@@ -7106,7 +7499,10 @@
     "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
     "piid": "W91CRB25C0012"
    },
-   "performance_based_service_acquisition": "Engineering support services",
+   "performance_based_service_acquisition": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "period_of_performance": {
     "last_date_to_order": "20250314",
     "start_date": "20250314"
@@ -7133,9 +7529,18 @@
     "legal_business_name": "Department of the Army",
     "uei": "ZQGGHJH74DW7"
    },
-   "recovered_materials_sustainability": "Engineering support services",
-   "research": "Engineering support services",
-   "sam_exception": "Engineering support services",
+   "recovered_materials_sustainability": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "research": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
+   "sam_exception": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "set_aside": {
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
@@ -7147,11 +7552,17 @@
     "count": "37",
     "total_amount": "1234567.89"
    },
-   "subcontracting_plan": "Engineering support services",
+   "subcontracting_plan": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "title": "Department of the Army",
    "total_contract_value": "1234567.89",
    "total_estimated_order_value": "1234567.89",
-   "tradeoff_process": "Engineering support services",
+   "tradeoff_process": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "transactions": [
     {
      "action_type": {
@@ -7164,13 +7575,19 @@
      "base_and_exercised_options_value": "1234567.89",
      "closed_by": "Engineering support services",
      "closed_date": "20250314",
-     "closed_status": "active",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+     "closed_status": "Y",
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "created_by": "Engineering support services",
      "created_date": "20250314",
      "current_completion_date": "20250314",
      "description": "Base year of IT modernization support services for the program office.",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "last_date_to_order": "20250314",
      "last_modified_by": "2025-03-14T15:04:05Z",
      "last_modified_date": "2025-03-14T15:04:05",
@@ -7183,7 +7600,10 @@
      "transaction_date": "20250314",
      "transaction_number": "A21",
      "ultimate_completion_date": "20250314",
-     "undefinitized_action": "Engineering support services"
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "type_of_fee_for_use_of_service": "active",
@@ -7191,10 +7611,16 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "undefinitized_action": "Engineering support services",
+   "undefinitized_action": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
    "vehicle_uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-   "who_can_use": "Engineering support services"
+   "who_can_use": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   }
   }
  },
  "VehicleRecord": {
@@ -7248,7 +7674,10 @@
        "total_contract_value": 1234567.89
       }
      ],
-     "commercial_item_acquisition_procedures": "active",
+     "commercial_item_acquisition_procedures": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "competition": {
       "contract_type": {
        "code": "J",
@@ -7270,26 +7699,59 @@
        "description": "Firm Fixed Price"
       }
      },
-     "consolidated_contract": "2025-03-14",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
-     "contract_bundling": "Engineering support services",
+     "consolidated_contract": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "contract_bundling": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "contract_financing": "Engineering support services",
-     "cost_accounting_standards_clause": "Engineering support services",
-     "cost_or_pricing_data": "Engineering support services",
+     "cost_accounting_standards_clause": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "cost_or_pricing_data": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "dod_acquisition_program": "Engineering support services",
      "dod_transaction_number": "A21",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "email_address": "contracting.officer@army.mil",
-     "epa_designated_product": "Engineering support services",
-     "evaluated_preference": "Engineering support services",
-     "fair_opportunity_limited_sources": "active",
-     "fed_biz_opps": "Engineering support services",
+     "epa_designated_product": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "evaluated_preference": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "fair_opportunity_limited_sources": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "fed_biz_opps": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "fee_range_lower_value": 1234567.89,
      "fee_range_upper_value": 1234567.89,
      "fiscal_year": 2025,
      "fixed_fee_value": 1234567.89,
-     "foreign_funding": "Engineering support services",
+     "foreign_funding": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "funding_office": {
       "agency_code": "2100",
       "agency_name": "Department of the Army",
@@ -7328,7 +7790,10 @@
       "description": "Base year of IT modernization support services for the program office."
      },
      "idv_website": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
-     "inherently_governmental_functions": "Engineering support services",
+     "inherently_governmental_functions": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
      "legislative_mandates": {
       "clinger_cohen_act_planning": {
@@ -7642,13 +8107,19 @@
          "base_and_exercised_options_value": 1234567.89,
          "closed_by": "Engineering support services",
          "closed_date": "2025-03-14",
-         "closed_status": "active",
-         "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+         "closed_status": true,
+         "contingency_humanitarian_or_peacekeeping_operation": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         },
          "created_by": "Engineering support services",
          "created_date": "2025-03-14",
          "current_completion_date": "2025-03-14",
          "description": "Base year of IT modernization support services for the program office.",
-         "domestic_or_foreign_entity": "Engineering support services",
+         "domestic_or_foreign_entity": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         },
          "last_date_to_order": "2025-03-14",
          "last_modified_by": "2025-03-14T15:04:05Z",
          "last_modified_date": "2025-03-14T15:04:05Z",
@@ -7661,7 +8132,10 @@
          "transaction_date": "2025-03-14",
          "transaction_number": "A21",
          "ultimate_completion_date": "2025-03-14",
-         "undefinitized_action": "Engineering support services"
+         "undefinitized_action": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         }
         }
        ],
        "type_of_set_aside_source": "SBA",
@@ -7672,7 +8146,10 @@
        "vehicle": {
         "agency_id": "A21",
         "award_date": "2025-03-14",
-        "contract_type": "active",
+        "contract_type": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
         "description": [
          "Base year of IT modernization support services for the program office.",
          "Base year of IT modernization support services for the program office.-2"
@@ -7681,15 +8158,27 @@
         "last_date_to_order": "2025-03-14",
         "naics_code": "541512",
         "psc_code": "D302",
-        "set_aside": "SBA",
+        "set_aside": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
         "solicitation_date": "2025-03-14",
         "solicitation_description": "Base year of IT modernization support services for the program office.",
         "solicitation_identifier": "A21",
         "solicitation_title": "Department of the Army",
-        "type_of_idc": "A21",
+        "type_of_idc": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
         "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-        "vehicle_type": "active",
-        "who_can_use": "Engineering support services"
+        "vehicle_type": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
+        "who_can_use": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        }
        }
       }
      ],
@@ -7697,7 +8186,10 @@
       "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
       "piid": "W91CRB25C0012"
      },
-     "performance_based_service_acquisition": "Engineering support services",
+     "performance_based_service_acquisition": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "period_of_performance": {
       "last_date_to_order": "2025-03-14",
       "start_date": "2025-03-14"
@@ -7724,9 +8216,18 @@
       "legal_business_name": "Department of the Army",
       "uei": "ZQGGHJH74DW7"
      },
-     "recovered_materials_sustainability": "Engineering support services",
-     "research": "Engineering support services",
-     "sam_exception": "Engineering support services",
+     "recovered_materials_sustainability": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "research": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "sam_exception": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "set_aside": {
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
@@ -7738,11 +8239,17 @@
       "count": 37,
       "total_amount": 1234567.89
      },
-     "subcontracting_plan": "Engineering support services",
+     "subcontracting_plan": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "title": "Department of the Army",
      "total_contract_value": 1234567.89,
      "total_estimated_order_value": 1234567.89,
-     "tradeoff_process": "Engineering support services",
+     "tradeoff_process": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "transactions": [
       {
        "action_type": {
@@ -7755,13 +8262,19 @@
        "base_and_exercised_options_value": 1234567.89,
        "closed_by": "Engineering support services",
        "closed_date": "2025-03-14",
-       "closed_status": "active",
-       "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+       "closed_status": true,
+       "contingency_humanitarian_or_peacekeeping_operation": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "created_by": "Engineering support services",
        "created_date": "2025-03-14",
        "current_completion_date": "2025-03-14",
        "description": "Base year of IT modernization support services for the program office.",
-       "domestic_or_foreign_entity": "Engineering support services",
+       "domestic_or_foreign_entity": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "last_date_to_order": "2025-03-14",
        "last_modified_by": "2025-03-14T15:04:05Z",
        "last_modified_date": "2025-03-14T15:04:05Z",
@@ -7774,7 +8287,10 @@
        "transaction_date": "2025-03-14",
        "transaction_number": "A21",
        "ultimate_completion_date": "2025-03-14",
-       "undefinitized_action": "Engineering support services"
+       "undefinitized_action": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       }
       }
      ],
      "type_of_fee_for_use_of_service": "active",
@@ -7782,25 +8298,49 @@
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
      },
-     "undefinitized_action": "Engineering support services",
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
      "vehicle_uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-     "who_can_use": "Engineering support services"
+     "who_can_use": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "competition_details": {
-    "commercial_item_acquisition_procedures": "active",
-    "evaluated_preference": "Engineering support services",
-    "extent_competed": "Engineering support services",
+    "commercial_item_acquisition_procedures": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "evaluated_preference": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "extent_competed": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "most_recent_solicitation_date": "2025-03-14",
     "number_of_offers_received": 37,
     "original_solicitation_date": "2025-03-14",
-    "other_than_full_and_open_competition": "Engineering support services",
-    "set_aside": "SBA",
+    "other_than_full_and_open_competition": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "set_aside": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "simplified_procedures_for_certain_commercial_items": true,
     "small_business_competitiveness_demonstration_program": "Engineering support services",
     "solicitation_identifier": "A21",
-    "solicitation_procedures": "active"
+    "solicitation_procedures": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    }
    },
    "contract_type": {
     "code": "J",
@@ -7978,7 +8518,10 @@
    "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
    "program_acronym": "Engineering support services",
    "psc_code": "D302",
-   "set_aside": "SBA",
+   "set_aside": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "solicitation_date": "2025-03-14",
    "solicitation_description": "Base year of IT modernization support services for the program office.",
    "solicitation_identifier": "A21",
@@ -8050,7 +8593,10 @@
        "total_contract_value": "1234567.89"
       }
      ],
-     "commercial_item_acquisition_procedures": "active",
+     "commercial_item_acquisition_procedures": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "competition": {
       "contract_type": {
        "code": "J",
@@ -8072,26 +8618,59 @@
        "description": "Firm Fixed Price"
       }
      },
-     "consolidated_contract": "2025-03-14",
-     "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
-     "contract_bundling": "Engineering support services",
+     "consolidated_contract": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "contingency_humanitarian_or_peacekeeping_operation": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "contract_bundling": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "contract_financing": "Engineering support services",
-     "cost_accounting_standards_clause": "Engineering support services",
-     "cost_or_pricing_data": "Engineering support services",
+     "cost_accounting_standards_clause": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "cost_or_pricing_data": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "dod_acquisition_program": "Engineering support services",
      "dod_transaction_number": "A21",
-     "domestic_or_foreign_entity": "Engineering support services",
+     "domestic_or_foreign_entity": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "email_address": "contracting.officer@army.mil",
-     "epa_designated_product": "Engineering support services",
-     "evaluated_preference": "Engineering support services",
-     "fair_opportunity_limited_sources": "active",
-     "fed_biz_opps": "Engineering support services",
+     "epa_designated_product": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "evaluated_preference": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "fair_opportunity_limited_sources": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "fed_biz_opps": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "fee_range_lower_value": "1234567.89",
      "fee_range_upper_value": "1234567.89",
      "fiscal_year": "2025",
      "fixed_fee_value": "1234567.89",
-     "foreign_funding": "Engineering support services",
+     "foreign_funding": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "funding_office": {
       "agency_code": 2100,
       "agency_name": "Department of the Army",
@@ -8130,7 +8709,10 @@
       "description": "Base year of IT modernization support services for the program office."
      },
      "idv_website": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
-     "inherently_governmental_functions": "Engineering support services",
+     "inherently_governmental_functions": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
      "legislative_mandates": {
       "clinger_cohen_act_planning": {
@@ -8444,13 +9026,19 @@
          "base_and_exercised_options_value": "1234567.89",
          "closed_by": "Engineering support services",
          "closed_date": "20250314",
-         "closed_status": "active",
-         "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+         "closed_status": "Y",
+         "contingency_humanitarian_or_peacekeeping_operation": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         },
          "created_by": "Engineering support services",
          "created_date": "20250314",
          "current_completion_date": "20250314",
          "description": "Base year of IT modernization support services for the program office.",
-         "domestic_or_foreign_entity": "Engineering support services",
+         "domestic_or_foreign_entity": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         },
          "last_date_to_order": "20250314",
          "last_modified_by": "2025-03-14T15:04:05Z",
          "last_modified_date": "2025-03-14T15:04:05",
@@ -8463,7 +9051,10 @@
          "transaction_date": "20250314",
          "transaction_number": "A21",
          "ultimate_completion_date": "20250314",
-         "undefinitized_action": "Engineering support services"
+         "undefinitized_action": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         }
         }
        ],
        "type_of_set_aside_source": "SBA",
@@ -8474,7 +9065,10 @@
        "vehicle": {
         "agency_id": "A21",
         "award_date": "20250314",
-        "contract_type": "active",
+        "contract_type": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
         "description": [
          "Base year of IT modernization support services for the program office.",
          "Base year of IT modernization support services for the program office.-2"
@@ -8483,15 +9077,27 @@
         "last_date_to_order": "20250314",
         "naics_code": 541512,
         "psc_code": "D302",
-        "set_aside": "SBA",
+        "set_aside": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
         "solicitation_date": "20250314",
         "solicitation_description": "Base year of IT modernization support services for the program office.",
         "solicitation_identifier": "A21",
         "solicitation_title": "Department of the Army",
-        "type_of_idc": "A21",
+        "type_of_idc": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
         "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-        "vehicle_type": "active",
-        "who_can_use": "Engineering support services"
+        "vehicle_type": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        },
+        "who_can_use": {
+         "code": "J",
+         "description": "Firm Fixed Price"
+        }
        }
       }
      ],
@@ -8499,7 +9105,10 @@
       "key": "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-",
       "piid": "W91CRB25C0012"
      },
-     "performance_based_service_acquisition": "Engineering support services",
+     "performance_based_service_acquisition": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "period_of_performance": {
       "last_date_to_order": "20250314",
       "start_date": "20250314"
@@ -8526,9 +9135,18 @@
       "legal_business_name": "Department of the Army",
       "uei": "ZQGGHJH74DW7"
      },
-     "recovered_materials_sustainability": "Engineering support services",
-     "research": "Engineering support services",
-     "sam_exception": "Engineering support services",
+     "recovered_materials_sustainability": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "research": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
+     "sam_exception": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "set_aside": {
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
@@ -8540,11 +9158,17 @@
       "count": "37",
       "total_amount": "1234567.89"
      },
-     "subcontracting_plan": "Engineering support services",
+     "subcontracting_plan": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "title": "Department of the Army",
      "total_contract_value": "1234567.89",
      "total_estimated_order_value": "1234567.89",
-     "tradeoff_process": "Engineering support services",
+     "tradeoff_process": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "transactions": [
       {
        "action_type": {
@@ -8557,13 +9181,19 @@
        "base_and_exercised_options_value": "1234567.89",
        "closed_by": "Engineering support services",
        "closed_date": "20250314",
-       "closed_status": "active",
-       "contingency_humanitarian_or_peacekeeping_operation": "Engineering support services",
+       "closed_status": "Y",
+       "contingency_humanitarian_or_peacekeeping_operation": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "created_by": "Engineering support services",
        "created_date": "20250314",
        "current_completion_date": "20250314",
        "description": "Base year of IT modernization support services for the program office.",
-       "domestic_or_foreign_entity": "Engineering support services",
+       "domestic_or_foreign_entity": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "last_date_to_order": "20250314",
        "last_modified_by": "2025-03-14T15:04:05Z",
        "last_modified_date": "2025-03-14T15:04:05",
@@ -8576,7 +9206,10 @@
        "transaction_date": "20250314",
        "transaction_number": "A21",
        "ultimate_completion_date": "20250314",
-       "undefinitized_action": "Engineering support services"
+       "undefinitized_action": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       }
       }
      ],
      "type_of_fee_for_use_of_service": "active",
@@ -8584,25 +9217,49 @@
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
      },
-     "undefinitized_action": "Engineering support services",
+     "undefinitized_action": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
      "vehicle_uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
-     "who_can_use": "Engineering support services"
+     "who_can_use": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     }
     }
    ],
    "competition_details": {
-    "commercial_item_acquisition_procedures": "active",
-    "evaluated_preference": "Engineering support services",
-    "extent_competed": "Engineering support services",
+    "commercial_item_acquisition_procedures": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "evaluated_preference": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "extent_competed": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "most_recent_solicitation_date": "20250314",
     "number_of_offers_received": "37",
     "original_solicitation_date": "20250314",
-    "other_than_full_and_open_competition": "Engineering support services",
-    "set_aside": "SBA",
+    "other_than_full_and_open_competition": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
+    "set_aside": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    },
     "simplified_procedures_for_certain_commercial_items": "Y",
     "small_business_competitiveness_demonstration_program": "Engineering support services",
     "solicitation_identifier": "A21",
-    "solicitation_procedures": "active"
+    "solicitation_procedures": {
+     "code": "J",
+     "description": "Firm Fixed Price"
+    }
    },
    "contract_type": {
     "code": "J",
@@ -8780,7 +9437,10 @@
    "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e",
    "program_acronym": "Engineering support services",
    "psc_code": "D302",
-   "set_aside": "SBA",
+   "set_aside": {
+    "code": "J",
+    "description": "Firm Fixed Price"
+   },
    "solicitation_date": "20250314",
    "solicitation_description": "Base year of IT modernization support services for the program office.",
    "solicitation_identifier": "A21",

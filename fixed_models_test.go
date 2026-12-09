@@ -350,9 +350,9 @@ func TestListIDVsDecodesChildAwardTransactionSnapshots(t *testing.T) {
 	}
 	if val(tx.Status) != "F" || tx.ClosedBy != nil || val(tx.Obligated) != 125000.5 || val(tx.CreatedBy) != "buyer.one@example.gov" ||
 		tx.ActionType == nil || val(tx.ActionType.Code) != "C" || tx.CreatedDate.String() != "2025-03-14" || tx.ClosedDate.String() != "2025-09-30" ||
-		val(tx.ClosedStatus) != "N" || !val(tx.LastModifiedDate).Equal(time.Date(2025, 3, 15, 10, 20, 30, 0, time.UTC)) || val(tx.TransactionNumber) != "0" ||
-		val(tx.UndefinitizedAction) != "X" || tx.UltimateCompletionDate.String() != "2029-03-13" || val(tx.BaseAndAllOptionsValue) != 250000 ||
-		tx.PurchaseCardAsPaymentMethod == nil || val(tx.PurchaseCardAsPaymentMethod) || val(tx.ContingencyHumanitarianOrPeacekeepingOperation) != "X" {
+		tx.ClosedStatus == nil || val(tx.ClosedStatus) || !val(tx.LastModifiedDate).Equal(time.Date(2025, 3, 15, 10, 20, 30, 0, time.UTC)) || val(tx.TransactionNumber) != "0" ||
+		tx.UndefinitizedAction == nil || val(tx.UndefinitizedAction.Code) != "X" || tx.UndefinitizedAction.Description != nil || tx.UltimateCompletionDate.String() != "2029-03-13" || val(tx.BaseAndAllOptionsValue) != 250000 ||
+		tx.PurchaseCardAsPaymentMethod == nil || val(tx.PurchaseCardAsPaymentMethod) || tx.ContingencyHumanitarianOrPeacekeepingOperation == nil || val(tx.ContingencyHumanitarianOrPeacekeepingOperation.Code) != "X" {
 		t.Errorf("transaction = %+v", tx)
 	}
 }

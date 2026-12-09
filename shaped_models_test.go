@@ -407,6 +407,14 @@ func TestBareChoiceLeavesDecodeIntoTheirExpand(t *testing.T) {
 		t.Errorf("award_type = %+v", contract.AwardType)
 	}
 
+	var idv IDVRecord
+	if err := json.Unmarshal([]byte(`{"cost_or_pricing_data":"N","who_can_use":"ONLY MY AGENCY","idv_type":{"code":"B","description":"IDC"}}`), &idv); err != nil {
+		t.Fatalf("decode idv: %v", err)
+	}
+	if idv.CostOrPricingData == nil || val(idv.CostOrPricingData.Code) != "N" || idv.WhoCanUse == nil || val(idv.WhoCanUse.Code) != "ONLY MY AGENCY" || val(idv.IDVType.Description) != "IDC" || idv.Extra != nil {
+		t.Errorf("idv choice codes = %+v %+v %+v", idv.CostOrPricingData, idv.WhoCanUse, idv.IDVType)
+	}
+
 	var opp OpportunityRecord
 	if err := json.Unmarshal([]byte(`{"set_aside":"Total Small Business Set-Aside (FAR 19.5)"}`), &opp); err != nil {
 		t.Fatalf("decode opportunity: %v", err)

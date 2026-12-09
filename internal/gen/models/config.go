@@ -373,7 +373,11 @@ var flagFields = map[[2]string]bool{
 	{"otidvs", "consortia"}:                                                                true,
 	{"dibbs/rfqs", "set_aside"}:                                                            true,
 	{"contracts", "transactions.purchase_card_as_payment_method"}:                          true,
+	{"contracts", "transactions.closed_status"}:                                            true,
 }
+
+// choiceCodeRecords are the FPDS award records whose choice fields share one type: a field any of them sends as a {code, description} object, such as a contract's undefinitized_action, is a CodeDescription wherever it appears in them, and the bare code another sends (an IDV's, a stored transaction's) reads into its Code.
+var choiceCodeRecords = []string{"contracts", "idvs", "otas", "otidvs", "vehicles", "vehicle_awardees"}
 
 // bareLeaf names the field a bare leaf's string decodes into, for an expand whose leaf, named without parentheses, returns a string instead of the object.
 // An expand prod sent both ways decodes the bare string into code without being listed here; the entries are the expands whose leaf sends the label, and the ones tango's shaping lists as both a leaf and an expand that no recorded response sent bare.

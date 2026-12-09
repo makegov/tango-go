@@ -28,7 +28,6 @@
   "transactions.base_and_exercised_options_value": "float tango-etl:jobs/awards/lakehouse/shared/typed_columns.py:283",
   "transactions.closed_by": "string tango-etl:jobs/awards/lakehouse/shared/typed_columns.py:294",
   "transactions.closed_date": "date tango-etl:jobs/awards/lakehouse/shared/typed_columns.py:295",
-  "transactions.closed_status": "string tango-etl:jobs/awards/lakehouse/shared/typed_columns.py:293",
   "transactions.contingency_humanitarian_or_peacekeeping_operation": "string tango-etl:jobs/awards/lakehouse/shared/typed_columns.py:287",
   "transactions.created_by": "string tango-etl:jobs/awards/lakehouse/shared/typed_columns.py:276",
   "transactions.created_date": "date tango-etl:jobs/awards/lakehouse/shared/typed_columns.py:277",

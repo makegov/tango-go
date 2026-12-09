@@ -76,9 +76,46 @@ func deriveTypes(con contract, obs observedTypes, fallback map[string]map[string
 			d.errs = append(d.errs, fmt.Sprintf("%s:%s: flagFields names a field the derivation never reads", k[0], k[1]))
 		}
 	}
+	unifyChoiceCodes(out)
 	d.errs = append(d.errs, d.checkLeafStructs(out)...)
 	sort.Strings(d.errs)
 	return out, d.errs
+}
+
+// unifyChoiceCodes types as codedesc every string field of a choiceCodeRecords record whose name is a {code, description} object on any of them.
+func unifyChoiceCodes(types map[string]*node) {
+	names := map[string]bool{}
+	var collect func(n *node)
+	collect = func(n *node) {
+		for f, t := range n.Fields {
+			if t == "codedesc" {
+				names[f] = true
+			}
+		}
+		for e, c := range n.Expands {
+			if len(c.Expands) == 0 && len(c.Fields) > 0 && !slices.ContainsFunc(sortedKeys(c.Fields), func(f string) bool { return f != "code" && f != "description" }) {
+				names[e] = true
+			}
+			collect(c)
+		}
+	}
+	var retype func(n *node)
+	retype = func(n *node) {
+		for f, t := range n.Fields {
+			if t == "string" && names[f] {
+				n.Fields[f] = "codedesc"
+			}
+		}
+		for _, c := range n.Expands {
+			retype(c)
+		}
+	}
+	for _, k := range choiceCodeRecords {
+		collect(types[k])
+	}
+	for _, k := range choiceCodeRecords {
+		retype(types[k])
+	}
 }
 
 // locations lists every observed resource and path that carries key's opath: the record's own sources, and, inside an expand listed in payloads, every other expand and route that returns the same payload.

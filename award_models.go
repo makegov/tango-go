@@ -86,34 +86,34 @@ type IDVRecord struct {
 	AwardDate                                        *Date                     `json:"award_date,omitempty"`
 	AwardingOffice                                   *AwardOffice              `json:"awarding_office,omitempty"`
 	Awards                                           []ContractRecord          `json:"awards,omitempty"`
-	CommercialItemAcquisitionProcedures              *string                   `json:"commercial_item_acquisition_procedures,omitempty"`
+	CommercialItemAcquisitionProcedures              *CodeDescription          `json:"commercial_item_acquisition_procedures,omitempty"`
 	Competition                                      *AwardCompetition         `json:"competition,omitempty"`
-	ConsolidatedContract                             *string                   `json:"consolidated_contract,omitempty"`
-	ContingencyHumanitarianOrPeacekeepingOperation   *string                   `json:"contingency_humanitarian_or_peacekeeping_operation,omitempty"`
-	ContractBundling                                 *string                   `json:"contract_bundling,omitempty"`
+	ConsolidatedContract                             *CodeDescription          `json:"consolidated_contract,omitempty"`
+	ContingencyHumanitarianOrPeacekeepingOperation   *CodeDescription          `json:"contingency_humanitarian_or_peacekeeping_operation,omitempty"`
+	ContractBundling                                 *CodeDescription          `json:"contract_bundling,omitempty"`
 	ContractFinancing                                *string                   `json:"contract_financing,omitempty"`
-	CostAccountingStandardsClause                    *string                   `json:"cost_accounting_standards_clause,omitempty"`
-	CostOrPricingData                                *string                   `json:"cost_or_pricing_data,omitempty"`
+	CostAccountingStandardsClause                    *CodeDescription          `json:"cost_accounting_standards_clause,omitempty"`
+	CostOrPricingData                                *CodeDescription          `json:"cost_or_pricing_data,omitempty"`
 	Description                                      *string                   `json:"description,omitempty"`
 	DoDAcquisitionProgram                            *string                   `json:"dod_acquisition_program,omitempty"`
 	DoDTransactionNumber                             *string                   `json:"dod_transaction_number,omitempty"`
-	DomesticOrForeignEntity                          *string                   `json:"domestic_or_foreign_entity,omitempty"`
+	DomesticOrForeignEntity                          *CodeDescription          `json:"domestic_or_foreign_entity,omitempty"`
 	EmailAddress                                     *string                   `json:"email_address,omitempty"`
-	EPADesignatedProduct                             *string                   `json:"epa_designated_product,omitempty"`
-	EvaluatedPreference                              *string                   `json:"evaluated_preference,omitempty"`
-	FairOpportunityLimitedSources                    *string                   `json:"fair_opportunity_limited_sources,omitempty"`
-	FedBizOpps                                       *string                   `json:"fed_biz_opps,omitempty"`
+	EPADesignatedProduct                             *CodeDescription          `json:"epa_designated_product,omitempty"`
+	EvaluatedPreference                              *CodeDescription          `json:"evaluated_preference,omitempty"`
+	FairOpportunityLimitedSources                    *CodeDescription          `json:"fair_opportunity_limited_sources,omitempty"`
+	FedBizOpps                                       *CodeDescription          `json:"fed_biz_opps,omitempty"`
 	FeeRangeLowerValue                               *float64                  `json:"fee_range_lower_value,omitempty"`
 	FeeRangeUpperValue                               *float64                  `json:"fee_range_upper_value,omitempty"`
 	FiscalYear                                       *int                      `json:"fiscal_year,omitempty"`
 	FixedFeeValue                                    *float64                  `json:"fixed_fee_value,omitempty"`
-	ForeignFunding                                   *string                   `json:"foreign_funding,omitempty"`
+	ForeignFunding                                   *CodeDescription          `json:"foreign_funding,omitempty"`
 	FundingOffice                                    *AwardOffice              `json:"funding_office,omitempty"`
 	GovernmentFurnishedProperty                      *bool                     `json:"government_furnished_property,omitempty"`
 	GSAElibrary                                      *IDVGsaElibrary           `json:"gsa_elibrary,omitempty"`
 	IDVType                                          *CodeDescription          `json:"idv_type,omitempty"`
 	IDVWebsite                                       *string                   `json:"idv_website,omitempty"`
-	InherentlyGovernmentalFunctions                  *string                   `json:"inherently_governmental_functions,omitempty"`
+	InherentlyGovernmentalFunctions                  *CodeDescription          `json:"inherently_governmental_functions,omitempty"`
 	Key                                              *string                   `json:"key,omitempty"`
 	LegislativeMandates                              *AwardLegislativeMandates `json:"legislative_mandates,omitempty"`
 	LocalAreaSetAside                                *bool                     `json:"local_area_set_aside,omitempty"`
@@ -128,7 +128,7 @@ type IDVRecord struct {
 	Officers                                         *AwardOfficers            `json:"officers,omitempty"`
 	OrderingProcedure                                *string                   `json:"ordering_procedure,omitempty"`
 	ParentAward                                      *ParentAward              `json:"parent_award,omitempty"`
-	PerformanceBasedServiceAcquisition               *string                   `json:"performance_based_service_acquisition,omitempty"`
+	PerformanceBasedServiceAcquisition               *CodeDescription          `json:"performance_based_service_acquisition,omitempty"`
 	PeriodOfPerformance                              *IDVPeriodOfPerformance   `json:"period_of_performance,omitempty"`
 	PIID                                             *string                   `json:"piid,omitempty"`
 	PlaceOfPerformance                               *AwardPlaceOfPerformance  `json:"place_of_performance,omitempty"`
@@ -136,24 +136,24 @@ type IDVRecord struct {
 	PSC                                              *CodeDescription          `json:"psc,omitempty"`
 	PSCCode                                          *string                   `json:"psc_code,omitempty"`
 	Recipient                                        *AwardRecipient           `json:"recipient,omitempty"`
-	RecoveredMaterialsSustainability                 *string                   `json:"recovered_materials_sustainability,omitempty"`
-	Research                                         *string                   `json:"research,omitempty"`
-	SAMException                                     *string                   `json:"sam_exception,omitempty"`
+	RecoveredMaterialsSustainability                 *CodeDescription          `json:"recovered_materials_sustainability,omitempty"`
+	Research                                         *CodeDescription          `json:"research,omitempty"`
+	SAMException                                     *CodeDescription          `json:"sam_exception,omitempty"`
 	SetAside                                         *CodeDescription          `json:"set_aside,omitempty"`
 	SimplifiedProceduresForCertainCommercialItems    *bool                     `json:"simplified_procedures_for_certain_commercial_items,omitempty"`
 	SmallBusinessCompetitivenessDemonstrationProgram *string                   `json:"small_business_competitiveness_demonstration_program,omitempty"`
 	SolicitationIdentifier                           *string                   `json:"solicitation_identifier,omitempty"`
 	SubawardsSummary                                 *SubawardsSummary         `json:"subawards_summary,omitempty"`
-	SubcontractingPlan                               *string                   `json:"subcontracting_plan,omitempty"`
+	SubcontractingPlan                               *CodeDescription          `json:"subcontracting_plan,omitempty"`
 	TotalContractValue                               *float64                  `json:"total_contract_value,omitempty"`
 	TotalEstimatedOrderValue                         *float64                  `json:"total_estimated_order_value,omitempty"`
-	TradeoffProcess                                  *string                   `json:"tradeoff_process,omitempty"`
+	TradeoffProcess                                  *CodeDescription          `json:"tradeoff_process,omitempty"`
 	Transactions                                     []AwardTransaction        `json:"transactions,omitempty"`
 	TypeOfFeeForUseOfService                         *string                   `json:"type_of_fee_for_use_of_service,omitempty"`
 	TypeOfIdc                                        *CodeDescription          `json:"type_of_idc,omitempty"`
-	UndefinitizedAction                              *string                   `json:"undefinitized_action,omitempty"`
+	UndefinitizedAction                              *CodeDescription          `json:"undefinitized_action,omitempty"`
 	VehicleUUID                                      *string                   `json:"vehicle_uuid,omitempty"`
-	WhoCanUse                                        *string                   `json:"who_can_use,omitempty"`
+	WhoCanUse                                        *CodeDescription          `json:"who_can_use,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -217,7 +217,7 @@ type OTIDVRecord struct {
 	ExtentCompeted                                  *CodeDescription          `json:"extent_competed,omitempty"`
 	FiscalYear                                      *int                      `json:"fiscal_year,omitempty"`
 	FundingOffice                                   *AwardOffice              `json:"funding_office,omitempty"`
-	IDVType                                         *string                   `json:"idv_type,omitempty"`
+	IDVType                                         *CodeDescription          `json:"idv_type,omitempty"`
 	Key                                             *string                   `json:"key,omitempty"`
 	NonGovernmentalDollars                          *float64                  `json:"non_governmental_dollars,omitempty"`
 	NonTraditionalGovernmentContractorParticipation *string                   `json:"non_traditional_government_contractor_participation,omitempty"`
@@ -271,7 +271,7 @@ type VehicleRecord struct {
 	OrganizationID          *string                    `json:"organization_id,omitempty"`
 	ProgramAcronym          *string                    `json:"program_acronym,omitempty"`
 	PSCCode                 *string                    `json:"psc_code,omitempty"`
-	SetAside                *string                    `json:"set_aside,omitempty"`
+	SetAside                *CodeDescription           `json:"set_aside,omitempty"`
 	SolicitationDate        *Date                      `json:"solicitation_date,omitempty"`
 	SolicitationDescription *string                    `json:"solicitation_description,omitempty"`
 	SolicitationIdentifier  *string                    `json:"solicitation_identifier,omitempty"`
@@ -299,28 +299,28 @@ type VehicleAwardeeRecord struct {
 	AwardDate                                        *Date                     `json:"award_date,omitempty"`
 	AwardingOffice                                   *AwardOffice              `json:"awarding_office,omitempty"`
 	Awards                                           []ContractRecord          `json:"awards,omitempty"`
-	CommercialItemAcquisitionProcedures              *string                   `json:"commercial_item_acquisition_procedures,omitempty"`
+	CommercialItemAcquisitionProcedures              *CodeDescription          `json:"commercial_item_acquisition_procedures,omitempty"`
 	Competition                                      *AwardCompetition         `json:"competition,omitempty"`
-	ConsolidatedContract                             *string                   `json:"consolidated_contract,omitempty"`
-	ContingencyHumanitarianOrPeacekeepingOperation   *string                   `json:"contingency_humanitarian_or_peacekeeping_operation,omitempty"`
-	ContractBundling                                 *string                   `json:"contract_bundling,omitempty"`
+	ConsolidatedContract                             *CodeDescription          `json:"consolidated_contract,omitempty"`
+	ContingencyHumanitarianOrPeacekeepingOperation   *CodeDescription          `json:"contingency_humanitarian_or_peacekeeping_operation,omitempty"`
+	ContractBundling                                 *CodeDescription          `json:"contract_bundling,omitempty"`
 	ContractFinancing                                *string                   `json:"contract_financing,omitempty"`
-	CostAccountingStandardsClause                    *string                   `json:"cost_accounting_standards_clause,omitempty"`
-	CostOrPricingData                                *string                   `json:"cost_or_pricing_data,omitempty"`
+	CostAccountingStandardsClause                    *CodeDescription          `json:"cost_accounting_standards_clause,omitempty"`
+	CostOrPricingData                                *CodeDescription          `json:"cost_or_pricing_data,omitempty"`
 	Description                                      *string                   `json:"description,omitempty"`
 	DoDAcquisitionProgram                            *string                   `json:"dod_acquisition_program,omitempty"`
 	DoDTransactionNumber                             *string                   `json:"dod_transaction_number,omitempty"`
-	DomesticOrForeignEntity                          *string                   `json:"domestic_or_foreign_entity,omitempty"`
+	DomesticOrForeignEntity                          *CodeDescription          `json:"domestic_or_foreign_entity,omitempty"`
 	EmailAddress                                     *string                   `json:"email_address,omitempty"`
-	EPADesignatedProduct                             *string                   `json:"epa_designated_product,omitempty"`
-	EvaluatedPreference                              *string                   `json:"evaluated_preference,omitempty"`
-	FairOpportunityLimitedSources                    *string                   `json:"fair_opportunity_limited_sources,omitempty"`
-	FedBizOpps                                       *string                   `json:"fed_biz_opps,omitempty"`
+	EPADesignatedProduct                             *CodeDescription          `json:"epa_designated_product,omitempty"`
+	EvaluatedPreference                              *CodeDescription          `json:"evaluated_preference,omitempty"`
+	FairOpportunityLimitedSources                    *CodeDescription          `json:"fair_opportunity_limited_sources,omitempty"`
+	FedBizOpps                                       *CodeDescription          `json:"fed_biz_opps,omitempty"`
 	FeeRangeLowerValue                               *float64                  `json:"fee_range_lower_value,omitempty"`
 	FeeRangeUpperValue                               *float64                  `json:"fee_range_upper_value,omitempty"`
 	FiscalYear                                       *int                      `json:"fiscal_year,omitempty"`
 	FixedFeeValue                                    *float64                  `json:"fixed_fee_value,omitempty"`
-	ForeignFunding                                   *string                   `json:"foreign_funding,omitempty"`
+	ForeignFunding                                   *CodeDescription          `json:"foreign_funding,omitempty"`
 	FundingOffice                                    *AwardOffice              `json:"funding_office,omitempty"`
 	GovernmentFurnishedProperty                      *bool                     `json:"government_furnished_property,omitempty"`
 	GSAElibrary                                      *IDVGsaElibrary           `json:"gsa_elibrary,omitempty"`
@@ -328,7 +328,7 @@ type VehicleAwardeeRecord struct {
 	IDVObligations                                   *float64                  `json:"idv_obligations,omitempty"`
 	IDVType                                          *CodeDescription          `json:"idv_type,omitempty"`
 	IDVWebsite                                       *string                   `json:"idv_website,omitempty"`
-	InherentlyGovernmentalFunctions                  *string                   `json:"inherently_governmental_functions,omitempty"`
+	InherentlyGovernmentalFunctions                  *CodeDescription          `json:"inherently_governmental_functions,omitempty"`
 	Key                                              *string                   `json:"key,omitempty"`
 	LegislativeMandates                              *AwardLegislativeMandates `json:"legislative_mandates,omitempty"`
 	LocalAreaSetAside                                *bool                     `json:"local_area_set_aside,omitempty"`
@@ -345,7 +345,7 @@ type VehicleAwardeeRecord struct {
 	OrderingProcedure                                *string                   `json:"ordering_procedure,omitempty"`
 	Orders                                           []ContractRecord          `json:"orders,omitempty"`
 	ParentAward                                      *ParentAward              `json:"parent_award,omitempty"`
-	PerformanceBasedServiceAcquisition               *string                   `json:"performance_based_service_acquisition,omitempty"`
+	PerformanceBasedServiceAcquisition               *CodeDescription          `json:"performance_based_service_acquisition,omitempty"`
 	PeriodOfPerformance                              *IDVPeriodOfPerformance   `json:"period_of_performance,omitempty"`
 	PIID                                             *string                   `json:"piid,omitempty"`
 	PlaceOfPerformance                               *AwardPlaceOfPerformance  `json:"place_of_performance,omitempty"`
@@ -353,26 +353,26 @@ type VehicleAwardeeRecord struct {
 	PSC                                              *CodeDescription          `json:"psc,omitempty"`
 	PSCCode                                          *string                   `json:"psc_code,omitempty"`
 	Recipient                                        *AwardRecipient           `json:"recipient,omitempty"`
-	RecoveredMaterialsSustainability                 *string                   `json:"recovered_materials_sustainability,omitempty"`
-	Research                                         *string                   `json:"research,omitempty"`
-	SAMException                                     *string                   `json:"sam_exception,omitempty"`
+	RecoveredMaterialsSustainability                 *CodeDescription          `json:"recovered_materials_sustainability,omitempty"`
+	Research                                         *CodeDescription          `json:"research,omitempty"`
+	SAMException                                     *CodeDescription          `json:"sam_exception,omitempty"`
 	SetAside                                         *CodeDescription          `json:"set_aside,omitempty"`
 	SimplifiedProceduresForCertainCommercialItems    *bool                     `json:"simplified_procedures_for_certain_commercial_items,omitempty"`
 	SmallBusinessCompetitivenessDemonstrationProgram *string                   `json:"small_business_competitiveness_demonstration_program,omitempty"`
 	SolicitationIdentifier                           *string                   `json:"solicitation_identifier,omitempty"`
 	SubawardsSummary                                 *SubawardsSummary         `json:"subawards_summary,omitempty"`
-	SubcontractingPlan                               *string                   `json:"subcontracting_plan,omitempty"`
+	SubcontractingPlan                               *CodeDescription          `json:"subcontracting_plan,omitempty"`
 	Title                                            *string                   `json:"title,omitempty"`
 	TotalContractValue                               *float64                  `json:"total_contract_value,omitempty"`
 	TotalEstimatedOrderValue                         *float64                  `json:"total_estimated_order_value,omitempty"`
-	TradeoffProcess                                  *string                   `json:"tradeoff_process,omitempty"`
+	TradeoffProcess                                  *CodeDescription          `json:"tradeoff_process,omitempty"`
 	Transactions                                     []AwardTransaction        `json:"transactions,omitempty"`
 	TypeOfFeeForUseOfService                         *string                   `json:"type_of_fee_for_use_of_service,omitempty"`
 	TypeOfIdc                                        *CodeDescription          `json:"type_of_idc,omitempty"`
-	UndefinitizedAction                              *string                   `json:"undefinitized_action,omitempty"`
+	UndefinitizedAction                              *CodeDescription          `json:"undefinitized_action,omitempty"`
 	UUID                                             *string                   `json:"uuid,omitempty"`
 	VehicleUUID                                      *string                   `json:"vehicle_uuid,omitempty"`
-	WhoCanUse                                        *string                   `json:"who_can_use,omitempty"`
+	WhoCanUse                                        *CodeDescription          `json:"who_can_use,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -611,13 +611,13 @@ type AwardTransaction struct {
 	BaseAndExercisedOptionsValue                   *float64         `json:"base_and_exercised_options_value,omitempty"`
 	ClosedBy                                       *string          `json:"closed_by,omitempty"`
 	ClosedDate                                     *Date            `json:"closed_date,omitempty"`
-	ClosedStatus                                   *string          `json:"closed_status,omitempty"`
-	ContingencyHumanitarianOrPeacekeepingOperation *string          `json:"contingency_humanitarian_or_peacekeeping_operation,omitempty"`
+	ClosedStatus                                   *bool            `json:"closed_status,omitempty"`
+	ContingencyHumanitarianOrPeacekeepingOperation *CodeDescription `json:"contingency_humanitarian_or_peacekeeping_operation,omitempty"`
 	CreatedBy                                      *string          `json:"created_by,omitempty"`
 	CreatedDate                                    *Date            `json:"created_date,omitempty"`
 	CurrentCompletionDate                          *Date            `json:"current_completion_date,omitempty"`
 	Description                                    *string          `json:"description,omitempty"`
-	DomesticOrForeignEntity                        *string          `json:"domestic_or_foreign_entity,omitempty"`
+	DomesticOrForeignEntity                        *CodeDescription `json:"domestic_or_foreign_entity,omitempty"`
 	LastDateToOrder                                *Date            `json:"last_date_to_order,omitempty"`
 	LastModifiedBy                                 *string          `json:"last_modified_by,omitempty"`
 	LastModifiedDate                               *time.Time       `json:"last_modified_date,omitempty"`
@@ -630,7 +630,7 @@ type AwardTransaction struct {
 	TransactionDate                                *Date            `json:"transaction_date,omitempty"`
 	TransactionNumber                              *string          `json:"transaction_number,omitempty"`
 	UltimateCompletionDate                         *Date            `json:"ultimate_completion_date,omitempty"`
-	UndefinitizedAction                            *string          `json:"undefinitized_action,omitempty"`
+	UndefinitizedAction                            *CodeDescription `json:"undefinitized_action,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -657,23 +657,23 @@ func (c CompensatedOfficer) MarshalJSON() ([]byte, error) { return marshalShaped
 
 // ContractVehicle is the `vehicle` expand of ContractRecord.
 type ContractVehicle struct {
-	AgencyID                *string  `json:"agency_id,omitempty"`
-	AwardDate               *Date    `json:"award_date,omitempty"`
-	ContractType            *string  `json:"contract_type,omitempty"`
-	Description             []string `json:"description,omitempty"`
-	FiscalYear              *int     `json:"fiscal_year,omitempty"`
-	LastDateToOrder         *Date    `json:"last_date_to_order,omitempty"`
-	NAICSCode               *string  `json:"naics_code,omitempty"`
-	PSCCode                 *string  `json:"psc_code,omitempty"`
-	SetAside                *string  `json:"set_aside,omitempty"`
-	SolicitationDate        *Date    `json:"solicitation_date,omitempty"`
-	SolicitationDescription *string  `json:"solicitation_description,omitempty"`
-	SolicitationIdentifier  *string  `json:"solicitation_identifier,omitempty"`
-	SolicitationTitle       *string  `json:"solicitation_title,omitempty"`
-	TypeOfIdc               *string  `json:"type_of_idc,omitempty"`
-	UUID                    *string  `json:"uuid,omitempty"`
-	VehicleType             *string  `json:"vehicle_type,omitempty"`
-	WhoCanUse               *string  `json:"who_can_use,omitempty"`
+	AgencyID                *string          `json:"agency_id,omitempty"`
+	AwardDate               *Date            `json:"award_date,omitempty"`
+	ContractType            *CodeDescription `json:"contract_type,omitempty"`
+	Description             []string         `json:"description,omitempty"`
+	FiscalYear              *int             `json:"fiscal_year,omitempty"`
+	LastDateToOrder         *Date            `json:"last_date_to_order,omitempty"`
+	NAICSCode               *string          `json:"naics_code,omitempty"`
+	PSCCode                 *string          `json:"psc_code,omitempty"`
+	SetAside                *CodeDescription `json:"set_aside,omitempty"`
+	SolicitationDate        *Date            `json:"solicitation_date,omitempty"`
+	SolicitationDescription *string          `json:"solicitation_description,omitempty"`
+	SolicitationIdentifier  *string          `json:"solicitation_identifier,omitempty"`
+	SolicitationTitle       *string          `json:"solicitation_title,omitempty"`
+	TypeOfIdc               *CodeDescription `json:"type_of_idc,omitempty"`
+	UUID                    *string          `json:"uuid,omitempty"`
+	VehicleType             *CodeDescription `json:"vehicle_type,omitempty"`
+	WhoCanUse               *CodeDescription `json:"who_can_use,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -874,18 +874,18 @@ func (v VehicleAgencyDetails) MarshalJSON() ([]byte, error) { return marshalShap
 
 // VehicleCompetitionDetails is the `competition_details` expand of VehicleRecord.
 type VehicleCompetitionDetails struct {
-	CommercialItemAcquisitionProcedures              *string `json:"commercial_item_acquisition_procedures,omitempty"`
-	EvaluatedPreference                              *string `json:"evaluated_preference,omitempty"`
-	ExtentCompeted                                   *string `json:"extent_competed,omitempty"`
-	MostRecentSolicitationDate                       *Date   `json:"most_recent_solicitation_date,omitempty"`
-	NumberOfOffersReceived                           *int    `json:"number_of_offers_received,omitempty"`
-	OriginalSolicitationDate                         *Date   `json:"original_solicitation_date,omitempty"`
-	OtherThanFullAndOpenCompetition                  *string `json:"other_than_full_and_open_competition,omitempty"`
-	SetAside                                         *string `json:"set_aside,omitempty"`
-	SimplifiedProceduresForCertainCommercialItems    *bool   `json:"simplified_procedures_for_certain_commercial_items,omitempty"`
-	SmallBusinessCompetitivenessDemonstrationProgram *string `json:"small_business_competitiveness_demonstration_program,omitempty"`
-	SolicitationIdentifier                           *string `json:"solicitation_identifier,omitempty"`
-	SolicitationProcedures                           *string `json:"solicitation_procedures,omitempty"`
+	CommercialItemAcquisitionProcedures              *CodeDescription `json:"commercial_item_acquisition_procedures,omitempty"`
+	EvaluatedPreference                              *CodeDescription `json:"evaluated_preference,omitempty"`
+	ExtentCompeted                                   *CodeDescription `json:"extent_competed,omitempty"`
+	MostRecentSolicitationDate                       *Date            `json:"most_recent_solicitation_date,omitempty"`
+	NumberOfOffersReceived                           *int             `json:"number_of_offers_received,omitempty"`
+	OriginalSolicitationDate                         *Date            `json:"original_solicitation_date,omitempty"`
+	OtherThanFullAndOpenCompetition                  *CodeDescription `json:"other_than_full_and_open_competition,omitempty"`
+	SetAside                                         *CodeDescription `json:"set_aside,omitempty"`
+	SimplifiedProceduresForCertainCommercialItems    *bool            `json:"simplified_procedures_for_certain_commercial_items,omitempty"`
+	SmallBusinessCompetitivenessDemonstrationProgram *string          `json:"small_business_competitiveness_demonstration_program,omitempty"`
+	SolicitationIdentifier                           *string          `json:"solicitation_identifier,omitempty"`
+	SolicitationProcedures                           *CodeDescription `json:"solicitation_procedures,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
