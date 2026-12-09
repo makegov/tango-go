@@ -16,6 +16,8 @@ type clientConfig struct {
 	retryBackoff time.Duration
 	httpClient   *http.Client
 	userAgent    string
+
+	defaultShapeMode DefaultShapeMode
 }
 
 // WithAPIKey sets the Tango API key. When omitted, the client reads the
@@ -84,6 +86,18 @@ func WithUserAgent(ua string) Option {
 	return func(c *clientConfig) {
 		if ua != "" {
 			c.userAgent = ua
+		}
+	}
+}
+
+// WithDefaultShapeMode sets what a shaped list, get, or iterator sends when the caller leaves Shape empty.
+// DefaultShapeModeMinimal, the default, sends the route's Shape* preset; DefaultShapeModeAPIDefault sends no shape, so the API applies its own default.
+// A Shape the caller sets, ShapeServerDefault included, always wins over the mode. Any other value is ignored.
+func WithDefaultShapeMode(mode DefaultShapeMode) Option {
+	return func(c *clientConfig) {
+		switch mode {
+		case DefaultShapeModeMinimal, DefaultShapeModeAPIDefault:
+			c.defaultShapeMode = mode
 		}
 	}
 }

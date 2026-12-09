@@ -38,6 +38,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **`Exact`** on `ListContractsOptions`, `ListIDVsOptions`, `ListAssistanceAwardsOptions`, `ListNoticesOptions`, and `ListOpportunitiesOptions` asks the API for an exact `Count` instead of its estimate past 1,000 matches.
 - **Budget account filters:** a typed exact-match filter for each of the 26 dollar and ratio metrics, plus `AgencyCodeIn`, `BEACategoryIn`, `BureauNameIn`, `FederalAccountSymbolIn`, `FiscalYearIn`, and `SubfunctionCodeIn` (sent comma-joined) and `BureauNameContains`.
 - **`ShapeServerDefault`**, which sends no shape, so the API applies its own default for the route.
+- **`WithDefaultShapeMode(mode DefaultShapeMode) Option`** picks what a shaped list, get, or iterator sends when the caller leaves `Shape` empty: `DefaultShapeModeMinimal`, the default, sends the route's `Shape*` preset, and `DefaultShapeModeAPIDefault` sends no shape, so the API applies its own default (the request this SDK sent before presets became the default). A call's own `Shape`, `ShapeServerDefault` included, always wins over the mode (see `docs/SHAPES.md`).
 - **Shape presets** `ShapeAssistanceAwardsMinimal`, `ShapeDibbsAwardsMinimal`, `ShapeDibbsRfpsMinimal`, `ShapeDibbsRfqsMinimal`, `ShapeExclusionsMinimal`, `ShapeSbirSolicitationsMinimal`, `ShapeSbirTopicsMinimal`, and `ShapeEbuyRequestsComprehensive`, matching tango-python.
 
 ### Changed

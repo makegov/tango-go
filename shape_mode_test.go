@@ -1,0 +1,151 @@
+package tango
+
+import (
+	"context"
+	"net/http"
+	"net/url"
+	"strings"
+	"testing"
+)
+
+func TestDefaultShapeModeDefaultsToMinimal(t *testing.T) {
+	if got := NewClient().cfg.defaultShapeMode; got != DefaultShapeModeMinimal {
+		t.Errorf("default mode = %q, want %q", got, DefaultShapeModeMinimal)
+	}
+	if got := NewClient(WithDefaultShapeMode("everything")).cfg.defaultShapeMode; got != DefaultShapeModeMinimal {
+		t.Errorf("unknown mode set %q, want it ignored", got)
+	}
+	if got := NewClient(WithDefaultShapeMode(DefaultShapeModeAPIDefault)).cfg.defaultShapeMode; got != DefaultShapeModeAPIDefault {
+		t.Errorf("mode = %q, want %q", got, DefaultShapeModeAPIDefault)
+	}
+}
+
+func TestDefaultShapeModeOnListGetAndIterator(t *testing.T) {
+	ctx := context.Background()
+	routes := []struct {
+		name   string
+		preset string
+		call   func(c *Client, shape string) error
+	}{
+		{"ListContracts", ShapeContractsMinimal, func(c *Client, shape string) error {
+			_, err := c.ListContracts(ctx, &ListContractsOptions{ListOptions: ListOptions{Shape: shape}})
+			return err
+		}},
+		{"IterateContracts", ShapeContractsMinimal, func(c *Client, shape string) error {
+			it := c.IterateContracts(ctx, &ListContractsOptions{ListOptions: ListOptions{Shape: shape}})
+			for it.Next() {
+				_ = it.Item()
+			}
+			return it.Err()
+		}},
+		{"GetContract", ShapeContractsMinimal, func(c *Client, shape string) error {
+			_, err := c.GetContract(ctx, "K", &GetEntityOptions{Shape: shape})
+			return err
+		}},
+		{"GetEntity", ShapeEntitiesComprehensive, func(c *Client, shape string) error {
+			_, err := c.GetEntity(ctx, "UEI1", &GetEntityOptions{Shape: shape})
+			return err
+		}},
+	}
+	cases := []struct {
+		mode      DefaultShapeMode
+		shape     string
+		wantShape string
+		wantSent  bool
+	}{
+		{DefaultShapeModeMinimal, "", "<preset>", true},
+		{DefaultShapeModeMinimal, "key,piid", "key,piid", true},
+		{DefaultShapeModeMinimal, ShapeServerDefault, "", false},
+		{DefaultShapeModeAPIDefault, "", "", false},
+		{DefaultShapeModeAPIDefault, "key,piid", "key,piid", true},
+		{DefaultShapeModeAPIDefault, ShapeServerDefault, "", false},
+	}
+	for _, r := range routes {
+		for _, tc := range cases {
+			t.Run(r.name+"/"+string(tc.mode)+"/"+tc.shape, func(t *testing.T) {
+				var q url.Values
+				c, _ := newTestClient(t, captureQuery(&q), WithDefaultShapeMode(tc.mode))
+				if err := r.call(c, tc.shape); err != nil {
+					t.Fatal(err)
+				}
+				want := tc.wantShape
+				if want == "<preset>" {
+					want = r.preset
+				}
+				if q.Has("shape") != tc.wantSent || q.Get("shape") != want {
+					t.Errorf("sent %q, want shape %q (sent: %v)", q.Encode(), want, tc.wantSent)
+				}
+			})
+		}
+	}
+}
+
+func TestAPIDefaultModeSendsNoShapeOnEveryRoute(t *testing.T) {
+	for _, pc := range pagedCalls() {
+		t.Run(pc.name, func(t *testing.T) {
+			var raw string
+			c, _ := newTestClient(t, captureURLHandler(&raw), WithDefaultShapeMode(DefaultShapeModeAPIDefault))
+			_ = pc.call(c, ListOptions{})
+			assertNoShapeSent(t, raw)
+			_ = pc.call(c, ListOptions{Shape: "a,b"})
+			assertQueryContains(t, raw, map[string]string{"shape": "a,b"}, nil)
+		})
+	}
+	for _, g := range shapedGets() {
+		t.Run(g.name, func(t *testing.T) {
+			var raw string
+			c, _ := newTestClient(t, captureURLRecordHandler(&raw), WithDefaultShapeMode(DefaultShapeModeAPIDefault))
+			_ = g.call(c, nil)
+			assertNoShapeSent(t, raw)
+			_ = g.call(c, &GetEntityOptions{Shape: "a,b"})
+			assertQueryContains(t, raw, map[string]string{"shape": "a,b"}, nil)
+		})
+	}
+}
+
+func assertNoShapeSent(t *testing.T, rawURI string) {
+	t.Helper()
+	u, err := url.Parse(rawURI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Query().Has("shape") || strings.Contains(u.RawQuery, "preset_shape") {
+		t.Errorf("sent %q, want no shape", u.RawQuery)
+	}
+}
+
+func TestPresetShapeNeverReachesTheWire(t *testing.T) {
+	for _, mode := range []DefaultShapeMode{DefaultShapeModeMinimal, DefaultShapeModeAPIDefault} {
+		var raw string
+		c, _ := newTestClient(t, captureURLHandler(&raw), WithDefaultShapeMode(mode))
+		_, _ = c.ListContracts(context.Background(), nil)
+		if strings.Contains(raw, "preset_shape") || strings.Contains(raw, "%00") {
+			t.Errorf("%s: preset marker sent in %q", mode, raw)
+		}
+	}
+}
+
+func TestExtraShapeWinsOverDefaultShapeMode(t *testing.T) {
+	for _, mode := range []DefaultShapeMode{DefaultShapeModeMinimal, DefaultShapeModeAPIDefault} {
+		var q url.Values
+		c, _ := newTestClient(t, captureQuery(&q), WithDefaultShapeMode(mode))
+		_, _ = c.ListContracts(context.Background(), &ListContractsOptions{Extra: map[string]any{"shape": "key"}})
+		if q.Get("shape") != "key" {
+			t.Errorf("%s: sent %q, want Extra's shape", mode, q.Encode())
+		}
+	}
+}
+
+func TestAPIDefaultModeDecodesTheWiderPayload(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"key":"K","piid":"P1","obligated":"12.50","naics_code":{"code":"541512"},"brand_new_field":[1,2]}`))
+	}, WithDefaultShapeMode(DefaultShapeModeAPIDefault))
+	rec, err := c.GetContract(context.Background(), "K", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if val(rec.Key) != "K" || val(rec.PIID) != "P1" || rec.Extra["brand_new_field"] == nil {
+		t.Errorf("decoded %+v", rec)
+	}
+}

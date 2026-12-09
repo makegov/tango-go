@@ -45,6 +45,8 @@ func NewClient(opts ...Option) *Client {
 		retries:      3,
 		retryBackoff: 250 * time.Millisecond,
 		userAgent:    "tango-go/" + Version,
+
+		defaultShapeMode: DefaultShapeModeMinimal,
 	}
 	for _, o := range opts {
 		o(&cfg)

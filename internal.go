@@ -28,7 +28,7 @@ type ListOptions struct {
 	Cursor string
 
 	// Shape is the comma-separated field selector: a Shape* preset or your own.
-	// Empty sends the route's default preset; ShapeServerDefault sends none, so the API applies its own default.
+	// Empty sends what the client's DefaultShapeMode picks, the route's preset unless set otherwise; ShapeServerDefault sends none, so the API applies its own default.
 	Shape string
 
 	// Flat collapses nested objects into dot-separated keys in the
@@ -97,18 +97,23 @@ func (o *ListOptions) applyTo(q url.Values, r route) {
 		}
 	}
 	setLimit(q, "limit", lo.Limit, r.limit)
-	applyShaping(q, resolveShape(lo.Shape, r.shape), lo.Flat, lo.FlatLists, lo.Joiner)
+	applyShaping(q, lo.Shape, r.shape, lo.Flat, lo.FlatLists, lo.Joiner)
 }
 
-// resolveShape picks the shape to send: the caller's, else the route's default, and none for ShapeServerDefault.
-func resolveShape(shape, defaultShape string) string {
-	switch shape {
-	case "":
-		return defaultShape
-	case ShapeServerDefault:
-		return ""
+// presetShapeKey holds a route's preset in the query until (*Client).resolvePresetShape sends or drops it; it never reaches the wire.
+const presetShapeKey = "\x00preset_shape"
+
+// resolvePresetShape turns a parked route preset into the shape the client's DefaultShapeMode picks: the preset, or none under DefaultShapeModeAPIDefault.
+// A shape already in q, set through Extra, wins over the preset.
+func (c *Client) resolvePresetShape(q url.Values) {
+	preset, ok := q[presetShapeKey]
+	if !ok {
+		return
 	}
-	return shape
+	q.Del(presetShapeKey)
+	if c.cfg.defaultShapeMode != DefaultShapeModeAPIDefault && !q.Has("shape") {
+		q.Set("shape", preset[0])
+	}
 }
 
 // setLimit writes the caller's page size, or the route's default when the caller set none.
@@ -122,8 +127,15 @@ func setLimit(q url.Values, key string, limit, defaultLimit int) {
 }
 
 // applyShaping writes the shape, flat, flat_lists, and joiner params; joiner goes only with flat, since the API reads it only there.
-func applyShaping(q url.Values, shape string, flat, flatLists bool, joiner string) {
-	setIfNotEmpty(q, "shape", shape)
+// An empty shape parks preset for the client's DefaultShapeMode to resolve, and ShapeServerDefault sends none.
+func applyShaping(q url.Values, shape, preset string, flat, flatLists bool, joiner string) {
+	switch shape {
+	case "":
+		setIfNotEmpty(q, presetShapeKey, preset)
+	case ShapeServerDefault:
+	default:
+		q.Set("shape", shape)
+	}
 	if flat {
 		q.Set("flat", "true")
 		setIfNotEmpty(q, "joiner", joiner)

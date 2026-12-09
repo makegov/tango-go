@@ -46,7 +46,7 @@ identifier  := [a-zA-Z_][a-zA-Z0-9_]*
 
 ## Using a shape
 
-Every shaped list and get options struct has a `Shape` field (either directly, or via embedded `ListOptions` or `GetEntityOptions`). Leave it empty and the SDK sends the route's default preset (the table below), so a call with no shape gets the same fields in every Tango SDK. Pass `tango.ShapeServerDefault` to send no shape at all and take the API's own default for the route, which is usually wider. A few routes have no preset (the reference lists such as NAICS, PSC, and business types); with an empty `Shape` they send none.
+Every shaped list and get options struct has a `Shape` field (either directly, or via embedded `ListOptions` or `GetEntityOptions`). Leave it empty and the SDK sends the route's default preset (the table below), unless the client is set to the API's default (see [Default shapes](#default-shapes)). Pass `tango.ShapeServerDefault` to send no shape at all and take the API's own default for the route, which is usually wider. A few routes have no preset (the reference lists such as NAICS, PSC, and business types); with an empty `Shape` they send none.
 
 ```go
 page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
@@ -65,6 +65,29 @@ page, _ := client.ListContracts(ctx, &tango.ListContractsOptions{
     ListOptions: tango.ListOptions{Shape: tango.ShapeContractsMinimal},
 })
 ```
+
+## Default shapes
+
+The client's default shape mode decides what a list, get, or iterator sends when its `Shape` is empty.
+
+- **`tango.DefaultShapeModeMinimal`, the default.** The call sends the route's `Shape*` preset from the table below: `Shape*Minimal` on lists and most gets, and `Shape*Comprehensive` on the gets that have one. This is the SDK's minimal default, so a call with no shape gets the same fields in every Tango SDK.
+- **`tango.DefaultShapeModeAPIDefault`.** The call sends no shape, so the API applies its own default for the route, which is usually wider.
+
+Switch the whole client with `tango.WithDefaultShapeMode`:
+
+```go
+client := tango.NewClient(tango.WithDefaultShapeMode(tango.DefaultShapeModeAPIDefault))
+```
+
+Per call, the `Shape` you pass always wins over the mode:
+
+| `Shape` on the call | `DefaultShapeModeMinimal` | `DefaultShapeModeAPIDefault` |
+| --- | --- | --- |
+| empty | the route's preset | no shape |
+| a preset or your own field list | that shape | that shape |
+| `tango.ShapeServerDefault` | no shape | no shape |
+
+Both modes decode into the same typed models. The API's default can name fields a model doesn't, and those land in the model's `Extra` rather than failing the call.
 
 ## Shape preset constants
 
@@ -206,6 +229,6 @@ Shape errors surface as `*tango.ValidationError` (HTTP 400) with the server's pa
 - **Field doesn't exist on the resource.** Misspelled `recipiient` → 400. The server lists valid fields in the error body.
 - **Nested syntax on a non-nested field.** `award_date(year)` → 400; `award_date` isn't a parent.
 - **Listing a server-rejected field.** `ListSubawards` rejects `id` and `amount` in shapes (see `ShapeSubawardsMinimal`'s godoc). The server returns 400 with an explanation.
-- **Empty shape string.** Empty sends the route's `Shape*` preset (or nothing on a route without one); `tango.ShapeServerDefault` sends no shape, so the server applies its own default. Only an explicit malformed value is rejected.
+- **Empty shape string.** Empty sends the route's `Shape*` preset (or nothing on a route without one, or under `tango.DefaultShapeModeAPIDefault`); `tango.ShapeServerDefault` sends no shape, so the server applies its own default. Only an explicit malformed value is rejected.
 
 When in doubt, drop down to the wildcard once to see what the server returns, then trim from there.

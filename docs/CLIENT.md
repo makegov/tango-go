@@ -36,6 +36,7 @@ client := tango.NewClient(
 | `WithRetryBackoff` | `WithRetryBackoff(d time.Duration) Option` | `250 * time.Millisecond` | Initial backoff between retries. Doubles each retry, capped at 10s. |
 | `WithHTTPClient` | `WithHTTPClient(hc *http.Client) Option` | `&http.Client{}` | Custom `*http.Client`. Useful for injecting custom transports (proxies, tracing, instrumentation). The client's `Timeout` field is **ignored** — timeouts are managed via context. |
 | `WithUserAgent` | `WithUserAgent(ua string) Option` | `tango-go/<version>` | Custom `User-Agent` header. |
+| `WithDefaultShapeMode` | `WithDefaultShapeMode(mode DefaultShapeMode) Option` | `DefaultShapeModeMinimal` | What a shaped call sends when its `Shape` is empty: the route's `Shape*` preset (`DefaultShapeModeMinimal`) or no shape, so the API applies its own default (`DefaultShapeModeAPIDefault`). A call's own `Shape`, `ShapeServerDefault` included, always wins. Any other value is ignored. See [`SHAPES.md`](SHAPES.md#default-shapes). |
 
 ### Environment variables
 
@@ -58,7 +59,7 @@ Precedence: explicit option > env var > default. `WithAPIKey("")` is a no-op (do
 | Retried requests | `GET` and `HEAD` only | `transport.go` (`do`) |
 | Retryable failures | `5xx`, `408`, a `429` whose wait is 10 s or less, timeouts, transport errors after the request was sent | `errors.go` (`IsRetryable`) |
 | List page size | `25` when `Limit` is unset (`100` on transaction routes, `10` on assistance award listings, none on webhook alerts) | `internal.go` |
-| Shape | the route's `Shape*` preset when `Shape` is unset | each list and detail method |
+| Shape | the route's `Shape*` preset when `Shape` is unset (`DefaultShapeModeMinimal`) | `client.go`, presets on each list and detail method |
 | User-Agent | `tango-go/<Version>` | `client.go` |
 
 These match the Node and Python SDKs.

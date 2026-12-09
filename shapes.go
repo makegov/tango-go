@@ -4,10 +4,22 @@ package tango
 const DefaultBaseURL = "https://tango.makegov.com"
 
 // ShapeServerDefault, passed as Shape, sends no shape at all, so the API applies its own default for the route instead of the SDK's preset.
+// It does so in either DefaultShapeMode.
 const ShapeServerDefault = "(server-default)"
 
+// DefaultShapeMode picks what a shaped list, get, or iterator sends when the caller leaves Shape empty; set it with WithDefaultShapeMode.
+type DefaultShapeMode string
+
+const (
+	// DefaultShapeModeMinimal sends the route's Shape* preset, so a call with no shape gets the same fields in every Tango SDK. It is the client's default.
+	DefaultShapeModeMinimal DefaultShapeMode = "minimal"
+
+	// DefaultShapeModeAPIDefault sends no shape, so the API applies its own default for the route, as if every call with no Shape passed ShapeServerDefault.
+	DefaultShapeModeAPIDefault DefaultShapeMode = "api_default"
+)
+
 // Shape presets mirror the canonical defaults in tango-node and tango-python.
-// A call with no Shape sends the preset whose doc names it as the default; pass another preset, your own field list, or ShapeServerDefault instead.
+// Under DefaultShapeModeMinimal a call with no Shape sends the preset whose doc names it as the default; pass another preset, your own field list, or ShapeServerDefault instead.
 const (
 	// ShapeContractsMinimal — default for ListContracts, GetContract, ListIDVAwards, ListOTIDVAwards, ListEntityContracts, and the agency contract lists.
 	ShapeContractsMinimal = "key,piid,award_date,recipient(display_name),description,total_contract_value"

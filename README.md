@@ -147,6 +147,16 @@ page, _ = client.ListContracts(ctx, &tango.ListContractsOptions{
 })
 ```
 
+### Default shapes
+
+A call that leaves `Shape` empty sends the route's `Shape*` preset: the SDK's minimal default, so a call with no shape gets the same fields in every Tango SDK. That is `tango.DefaultShapeModeMinimal`, and it is the default. To take the API's own default for the route instead, which is usually wider, switch the whole client:
+
+```go
+client := tango.NewClient(tango.WithDefaultShapeMode(tango.DefaultShapeModeAPIDefault))
+```
+
+A call's own `Shape` always wins over the mode: a field list or preset is sent as given, and `tango.ShapeServerDefault` sends no shape in either mode. See [`docs/SHAPES.md`](docs/SHAPES.md#default-shapes).
+
 ### Pagination
 
 Each list route pages one way, and the SDK sends only that route's paging param. The award lists (contracts, IDVs, OTAs, OTIDVs, their entity, agency, and IDV sub-lists, and the four assistance award lists) page by `Cursor`; every other list pages by `Page`. `PaginatedResponse[T]` carries both `Next` (the full URL) and `Cursor` (extracted from `Next` for keyset endpoints). On a combined opportunities listing, `UpstreamWarnings` lists the parts the API could not include in that page, such as `ebuy: unavailable`.

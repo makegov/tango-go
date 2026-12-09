@@ -64,7 +64,7 @@ func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*
 
 // GetEntity fetches a single entity by UEI or CAGE code.
 //
-// With no Shape it sends ShapeEntitiesComprehensive; pass ShapeEntitiesMinimal (or your own) for a slimmer payload.
+// With no Shape it sends ShapeEntitiesComprehensive (under the default DefaultShapeModeMinimal); pass ShapeEntitiesMinimal (or your own) for a slimmer payload.
 func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptions) (*EntityRecord, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "entity key is required"}}
@@ -74,7 +74,7 @@ func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptio
 
 // GetEntityOptions controls shaping for GetEntity and every other shaped detail GET.
 type GetEntityOptions struct {
-	// Shape is the field selector. Empty sends the route's default preset; ShapeServerDefault sends none, so the API applies its own default.
+	// Shape is the field selector. Empty sends what the client's DefaultShapeMode picks, the route's preset unless set otherwise; ShapeServerDefault sends none, so the API applies its own default.
 	Shape string
 	// Flat collapses nested objects into joined keys.
 	Flat bool
@@ -100,12 +100,12 @@ func (c *Client) IterateEntities(ctx context.Context, opts *ListEntitiesOptions)
 	}
 }
 
-// toQuery writes the shaping fields a detail GET accepts, sending defaultShape when the caller set no Shape.
+// toQuery writes the shaping fields a detail GET accepts, with defaultShape as the route's preset for a caller who set no Shape.
 func (o *GetEntityOptions) toQuery(defaultShape string) url.Values {
 	if o == nil {
 		o = &GetEntityOptions{}
 	}
 	q := url.Values{}
-	applyShaping(q, resolveShape(o.Shape, defaultShape), o.Flat, o.FlatLists, o.Joiner)
+	applyShaping(q, o.Shape, defaultShape, o.Flat, o.FlatLists, o.Joiner)
 	return q
 }

@@ -12,7 +12,7 @@ github.com/makegov/tango-go            (package tango)
 ├── errors.go              # Typed error tree + IsRetryable
 ├── pagination.go          # PaginatedResponse[T] + Iterator[T] (+ Seq)
 ├── internal.go            # ListOptions + listGeneric/getGeneric/postGeneric/patchGeneric
-├── shapes.go              # Shape* preset constants + DefaultBaseURL
+├── shapes.go              # Shape* preset constants, DefaultShapeMode, and DefaultBaseURL
 ├── version.go             # const Version
 ├── models.go              # AgencyRecord, the webhook models, and unmarshalWithExtra
 ├── shaped_models.go       # unmarshalShaped, CodeDescription, and nested types several families share

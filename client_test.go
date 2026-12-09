@@ -10,16 +10,16 @@ import (
 	"time"
 )
 
-func newTestClient(t *testing.T, h http.HandlerFunc) (*Client, *httptest.Server) {
+func newTestClient(t *testing.T, h http.HandlerFunc, opts ...Option) (*Client, *httptest.Server) {
 	t.Helper()
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	c := NewClient(
+	c := NewClient(append([]Option{
 		WithAPIKey("test-key"),
 		WithBaseURL(srv.URL),
 		WithRetries(0), // keep tests deterministic
-		WithTimeout(2*time.Second),
-	)
+		WithTimeout(2 * time.Second),
+	}, opts...)...)
 	return c, srv
 }
 
