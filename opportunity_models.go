@@ -821,16 +821,16 @@ func (o OpportunityMeta) MarshalJSON() ([]byte, error) { return marshalShaped(o)
 
 // OpportunityNoticeHistory is the `notice_history` expand of OpportunityRecord.
 type OpportunityNoticeHistory struct {
-	Deleted            *bool   `json:"deleted,omitempty"`
-	Index              *int    `json:"index,omitempty"`
-	Latest             *bool   `json:"latest,omitempty"`
-	NoticeID           *string `json:"notice_id,omitempty"`
-	NoticeTypeCode     *string `json:"notice_type_code,omitempty"`
-	ParentNoticeID     *string `json:"parent_notice_id,omitempty"`
-	PostedDate         *string `json:"posted_date,omitempty"`
-	RelatedNoticeID    *string `json:"related_notice_id,omitempty"`
-	SolicitationNumber *string `json:"solicitation_number,omitempty"`
-	Title              *string `json:"title,omitempty"`
+	Deleted            *bool      `json:"deleted,omitempty"`
+	Index              *int       `json:"index,omitempty"`
+	Latest             *bool      `json:"latest,omitempty"`
+	NoticeID           *string    `json:"notice_id,omitempty"`
+	NoticeTypeCode     *string    `json:"notice_type_code,omitempty"`
+	ParentNoticeID     *string    `json:"parent_notice_id,omitempty"`
+	PostedDate         *time.Time `json:"posted_date,omitempty"`
+	RelatedNoticeID    *string    `json:"related_notice_id,omitempty"`
+	SolicitationNumber *string    `json:"solicitation_number,omitempty"`
+	Title              *string    `json:"title,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

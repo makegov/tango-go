@@ -15,7 +15,7 @@ import (
 //   - an integer field (a count, rank, year, or index) takes a string of digits;
 //   - a float field (an amount, ratio, or fee range) takes a decimal string such as "0", "0.00", or "699912.00";
 //   - a bool field (a flag) takes "Y", "N", "true", or "false", in any case;
-//   - a time.Time field (a datetime) takes ISO 8601 with or without a UTC offset, reading one without as UTC;
+//   - a time.Time field (a datetime) takes ISO 8601 with an offset as Z, +HH:MM, +HHMM, or +HH, or with none, reading one without as UTC;
 //   - a list of any of these takes its elements in the same forms.
 //
 // A Date field reads YYYY-MM-DD and YYYYMMDD itself.
@@ -123,8 +123,8 @@ func coerceScalar(msg json.RawMessage, dst reflect.Value) bool {
 
 var timeType = reflect.TypeOf(time.Time{})
 
-// datetimeLayouts are the ISO 8601 forms the API's datetimes take: RFC 3339, an offset without its colon, and no offset at all, which is UTC.
-var datetimeLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999Z0700", "2006-01-02T15:04:05.999999999", "2006-01-02T15:04"}
+// datetimeLayouts are the ISO 8601 forms the API's datetimes take: RFC 3339 (Z or +HH:MM), an offset as +HHMM or +HH, and no offset at all, which is UTC.
+var datetimeLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999Z0700", "2006-01-02T15:04:05.999999999Z07", "2006-01-02T15:04:05.999999999", "2006-01-02T15:04"}
 
 func parseDatetime(s string) (time.Time, bool) {
 	for _, layout := range datetimeLayouts {

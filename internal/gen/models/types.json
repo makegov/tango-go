@@ -2516,7 +2516,7 @@
      "notice_id": "string",
      "notice_type_code": "string",
      "parent_notice_id": "string",
-     "posted_date": "string",
+     "posted_date": "datetime",
      "related_notice_id": "string",
      "solicitation_number": "string",
      "title": "string"

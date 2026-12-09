@@ -4446,7 +4446,7 @@
      "notice_id": "A21",
      "notice_type_code": "A21",
      "parent_notice_id": "A21",
-     "posted_date": "2025-03-14",
+     "posted_date": "2025-03-14T15:04:05Z",
      "related_notice_id": "A21",
      "solicitation_number": "A21",
      "title": "Department of the Army"
@@ -4576,7 +4576,7 @@
      "notice_id": "A21",
      "notice_type_code": "A21",
      "parent_notice_id": "A21",
-     "posted_date": "2025-03-14",
+     "posted_date": "2025-03-14T15:04:05",
      "related_notice_id": "A21",
      "solicitation_number": "A21",
      "title": "Department of the Army"
@@ -7605,7 +7605,7 @@
       "notice_id": "A21",
       "notice_type_code": "A21",
       "parent_notice_id": "A21",
-      "posted_date": "2025-03-14",
+      "posted_date": "2025-03-14T15:04:05Z",
       "related_notice_id": "A21",
       "solicitation_number": "A21",
       "title": "Department of the Army"
@@ -8363,7 +8363,7 @@
       "notice_id": "A21",
       "notice_type_code": "A21",
       "parent_notice_id": "A21",
-      "posted_date": "2025-03-14",
+      "posted_date": "2025-03-14T15:04:05",
       "related_notice_id": "A21",
       "solicitation_number": "A21",
       "title": "Department of the Army"

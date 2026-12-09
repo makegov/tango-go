@@ -328,12 +328,6 @@ var flagFields = map[[2]string]bool{
 	{"dibbs/rfqs", "set_aside"}:                                                            true,
 }
 
-// jsonText lists objects a source sends as JSON text on some rows; the field is typed as the object and its model parses the text.
-var jsonText = map[[2]string]bool{
-	{"vehicles", "agency_details.awarding_office"}: true,
-	{"vehicles", "agency_details.funding_office"}:  true,
-}
-
 // bareLeaf names the field a bare leaf's string decodes into, for an expand whose leaf, named without parentheses, returns a string instead of the object.
 // An expand prod sent both ways decodes the bare string into code without being listed here; the entries are the expands whose leaf sends the label, and the ones tango's shaping lists as both a leaf and an expand that no recorded response sent bare.
 var bareLeaf = map[[2]string]string{

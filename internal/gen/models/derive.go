@@ -119,28 +119,61 @@ func locations(key, opath string) []source {
 func (d *deriver) look(key, opath string) seen {
 	s := seen{types: map[string]bool{}, kinds: map[string]bool{}}
 	for _, loc := range locations(key, opath) {
-		p, ok := d.obs.Resources[loc.resource][loc.prefix]
-		if !ok {
-			continue
-		}
-		for _, t := range p.Types {
-			if t != "null" {
-				s.types[t] = true
-			}
-		}
-		switch k := p.StringKind.(type) {
-		case string:
-			s.kinds[k] = true
-		case []any:
-			for _, x := range k {
-				s.kinds[x.(string)] = true
-			}
-		}
-		if slices.Contains(p.TypesByShape["default"], "string") && slices.Contains(p.TypesByShape["full"], "object") {
-			s.bareOrObject = true
+		for _, p := range d.observedAt(loc.resource, loc.prefix) {
+			s.add(p)
 		}
 	}
 	return s
+}
+
+func (s *seen) add(p observedPath) {
+	if slices.Contains(p.TypesByShape["default"], "string") && slices.Contains(p.TypesByShape["full"], "object") {
+		s.bareOrObject = true
+	}
+	for _, t := range p.Types {
+		if t != "null" {
+			s.types[t] = true
+		}
+	}
+	switch k := p.StringKind.(type) {
+	case string:
+		s.kinds[k] = true
+	case []any:
+		for _, x := range k {
+			s.kinds[x.(string)] = true
+		}
+	}
+}
+
+// observedAt returns what a resource sent at path, or, when the path sits inside a map observed-types.json collapses to `*` because its keys are data, what the map's values held.
+func (d *deriver) observedAt(resource, path string) []observedPath {
+	res := d.obs.Resources[resource]
+	if p, ok := res[path]; ok {
+		return []observedPath{p}
+	}
+	segs := strings.Split(path, ".")
+	var out []observedPath
+	for _, wild := range sortedKeys(res) {
+		if !strings.Contains(wild, "*") {
+			continue
+		}
+		w := strings.Split(wild, ".")
+		if len(w) != len(segs) {
+			continue
+		}
+		match := true
+		for i := range w {
+			list := strings.HasSuffix(segs[i], "[]")
+			if w[i] != segs[i] && !(w[i] == "*" && !list) && !(w[i] == "*[]" && list) {
+				match = false
+				break
+			}
+		}
+		if match {
+			out = append(out, res[wild])
+		}
+	}
+	return out
 }
 
 var segmentEnd = regexp.MustCompile(`[.\[]`)
@@ -226,11 +259,9 @@ func (d *deriver) leaf(key, cpath, opath, name string) string {
 		return d.concept(key, cpath, name, d.fromModel(key, cpath))
 	}
 	switch {
-	case jsonText[[2]string{key, cpath}]:
-		return "map"
 	case at.types["array"]:
 		return d.list(key, cpath, opath, name)
-	case at.types["object"]:
+	case at.types["object"] || at.kinds["json_object"]:
 		if ch := d.children(key, opath); len(ch) > 0 && !slices.ContainsFunc(sortedKeys(ch), func(c string) bool { return c != "code" && c != "description" }) {
 			return "codedesc"
 		}

@@ -48,6 +48,8 @@ func TestDecodeFieldReadsEveryFormIntoOneType(t *testing.T) {
 		{"datetime with a zero offset", `{"updated":"2026-12-09T11:58:28+00:00"}`, `{"updated":"2026-12-09T11:58:28Z"}`},
 		{"datetime with an offset", `{"updated":"2024-11-14T10:01:50-05:00"}`, `{"updated":"2024-11-14T10:01:50-05:00"}`},
 		{"datetime with a colonless offset", `{"updated":"2024-11-14T10:01:50-0500"}`, `{"updated":"2024-11-14T10:01:50-05:00"}`},
+		{"datetime with an hours-only offset", `{"updated":"2026-12-09T02:31:09.085+00"}`, `{"updated":"2026-12-09T02:31:09.085Z"}`},
+		{"datetime with a nonzero hours-only offset", `{"updated":"2026-12-09T02:31:09-05"}`, `{"updated":"2026-12-09T02:31:09-05:00"}`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
