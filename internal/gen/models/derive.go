@@ -11,13 +11,11 @@ import (
 // observedPath is one path's entry in observed-types.json: the JSON types prod sent there and, for strings, what they looked like.
 type observedPath struct {
 	Types        []string            `json:"types"`
-	NonNull      int                 `json:"non_null"`
 	StringKind   any                 `json:"string_kind"`
 	TypesByShape map[string][]string `json:"types_by_shape"`
 }
 
 type observedTypes struct {
-	Source    string                             `json:"source"`
 	Resources map[string]map[string]observedPath `json:"resources"`
 }
 
@@ -30,12 +28,11 @@ type deriver struct {
 	errs     []string
 }
 
-// seen is what every source of a record sent at one path.
+// seen is what every location of a path sent: its JSON types, its string kinds, and whether the default shape sent a bare string where the full shape sent an object.
 type seen struct {
 	types        map[string]bool
 	kinds        map[string]bool
 	bareOrObject bool
-	present      bool
 }
 
 func (s seen) only(types ...string) bool {
@@ -121,7 +118,6 @@ func (d *deriver) look(key, opath string) seen {
 		if !ok {
 			continue
 		}
-		s.present = true
 		for _, t := range p.Types {
 			if t != "null" {
 				s.types[t] = true
@@ -193,7 +189,7 @@ func (d *deriver) expand(key string, s *shape, cpath, opath string) *node {
 		}
 	}
 	var c *node
-	if rec, ok := reuseRecord[reuse[[2]string{key, cpath}]]; ok && rec != key {
+	if _, ok := reuseRecord[reuse[[2]string{key, cpath}]]; ok {
 		c = &node{Fields: map[string]string{}, Expands: map[string]*node{}}
 	} else {
 		sub := opath
@@ -374,7 +370,7 @@ func (d *deriver) compareLeaf(key, cpath, opath string, ls leafStruct) []string 
 		before := len(d.errs)
 		got := d.leaf(key, cpath+"."+f, opath+"."+f, f)
 		d.errs = d.errs[:before]
-		if got != t && !(t == "any") {
+		if t != "any" && got != t {
 			errs = append(errs, fmt.Sprintf("%s:%s.%s: leafStruct %s types it %s, but prod's values make it %s", key, cpath, f, ls.name, t, got))
 		}
 	}
