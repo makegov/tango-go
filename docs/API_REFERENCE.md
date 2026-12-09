@@ -477,7 +477,7 @@ To compare dollars across the four groups, order by `pragmatic_obligations`: it 
 
 ### Subgrants
 
-Subgrant reports filed under financial-assistance awards, the assistance twin of subawards. The lists and iterators return `SubgrantRecord` rows and `GetSubgrant` a `*SubgrantRecord`. Every route answers `404` (`*NotFoundError`) until the API turns subgrants on for the deployment.
+Subgrant reports filed under financial-assistance awards, the assistance twin of subawards. The lists and iterators return `SubgrantRecord` rows and `GetSubgrant` a `*SubgrantRecord`.
 
 | Method | Route |
 | --- | --- |

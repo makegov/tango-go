@@ -10,7 +10,6 @@ const subgrantsPath = "/api/assistance/subgrants/"
 // ListSubgrantsOptions filters the subgrant lists: ListSubgrants, the four per-award lists, and ListEntitySubgrants.
 //
 // The routes page by page number and return 400 for any param outside this set, so there is no Extra.
-// Every route answers 404 until the API turns subgrants on for the deployment.
 type ListSubgrantsOptions struct {
 	ListOptions
 

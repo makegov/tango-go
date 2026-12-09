@@ -263,7 +263,7 @@ Every list, iterator, and get on a shaped resource returns a typed model (`Contr
 | Forecasts | `ListForecasts` | `GetForecast` | `IterateForecasts` |
 | Grants | `ListGrants` | `GetGrant` | `IterateGrants` |
 | Financial-assistance awards _(grants, loans, direct payments, other)_ | `ListAssistanceGrants` / `Loans` / `DirectPayments` / `Other` | `GetAssistanceGrant` / `Loan` / `DirectPayment` / `Other` | `IterateAssistance…` |
-| Subgrants _(assistance subawards; 404 until the API turns them on)_ | `ListSubgrants`, `ListAssistance{Grant,Loan,DirectPayment,Other}Subgrants`, `ListEntitySubgrants` | `GetSubgrant` | `IterateSubgrants` and siblings |
+| Subgrants _(assistance subawards)_ | `ListSubgrants`, `ListAssistance{Grant,Loan,DirectPayment,Other}Subgrants`, `ListEntitySubgrants` | `GetSubgrant` | `IterateSubgrants` and siblings |
 | Budget accounts | `ListBudgetAccounts` | `GetBudgetAccount` | `IterateBudgetAccounts` |
 | Protests | `ListProtests` | `GetProtest` | `IterateProtests` |
 | Contract appeals | `ListContractAppeals` | `GetContractAppeal` | `IterateContractAppeals` |
