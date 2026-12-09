@@ -245,7 +245,8 @@ func TestIsRetryableStatuses(t *testing.T) {
 		err  error
 		want bool
 	}{
-		{&APIError{StatusCode: 0}, true}, // network error
+		{&APIError{StatusCode: 0}, false},
+		{&APIError{StatusCode: 0, transport: true}, true},
 		{&APIError{StatusCode: 408}, true},
 		{&APIError{StatusCode: 429}, true},
 		{&APIError{StatusCode: 500}, true},
@@ -257,6 +258,8 @@ func TestIsRetryableStatuses(t *testing.T) {
 		{&ValidationError{&APIError{StatusCode: 400}}, false},
 		{&NotFoundError{&APIError{StatusCode: 404}}, false},
 		{&RateLimitError{APIError: &APIError{StatusCode: 429}}, true},
+		{&RateLimitError{APIError: &APIError{StatusCode: 429}, RetryAfter: 10}, true},
+		{&RateLimitError{APIError: &APIError{StatusCode: 429}, RetryAfter: 11}, false},
 		{&TimeoutError{&APIError{StatusCode: 0}}, true},
 	}
 	for _, tc := range cases {
@@ -318,13 +321,12 @@ func TestParseRetryAfterHTTPDate(t *testing.T) {
 	}
 }
 
-func TestParseRetryAfterCapAtMaxBackoff(t *testing.T) {
-	// Very large delta-seconds should be capped at maxBackoff (10s).
+func TestParseRetryAfterIsNotCapped(t *testing.T) {
 	d := parseRetryAfter(http.Header{
 		"Retry-After": []string{"999"},
 	})
-	if d != maxBackoff {
-		t.Errorf("expected %v (maxBackoff), got %v", maxBackoff, d)
+	if d != 999*time.Second {
+		t.Errorf("expected 999s, got %v", d)
 	}
 }
 
@@ -394,5 +396,104 @@ func TestUnmappedStatusErrorCarriesServerReason(t *testing.T) {
 				t.Errorf("ResponseData = %#v, want nil for a non-JSON body", apiErr.ResponseData)
 			}
 		})
+	}
+}
+
+func TestRetriesOnlyGET(t *testing.T) {
+	for _, method := range []string{http.MethodPost, http.MethodPatch, http.MethodDelete} {
+		t.Run(method, func(t *testing.T) {
+			calls := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				calls++
+				w.WriteHeader(503)
+			}))
+			t.Cleanup(srv.Close)
+			c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(3), WithRetryBackoff(time.Millisecond))
+			_, err := c.do(context.Background(), requestSpec{method: method, path: "/api/webhooks/endpoints/x/", body: map[string]any{}})
+			if err == nil {
+				t.Fatal("expected an error")
+			}
+			if calls != 1 {
+				t.Errorf("%s made %d calls, want 1", method, calls)
+			}
+		})
+	}
+}
+
+func TestLongRateLimitWaitIsNotRetried(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Header().Set("Retry-After", "61080")
+		w.WriteHeader(429)
+		w.Write([]byte(`{"detail":"Rate limit exceeded for daily. Please try again in 16 hours, 58 minutes.","wait_in_seconds":61080}`))
+	}))
+	t.Cleanup(srv.Close)
+	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(3), WithRetryBackoff(time.Millisecond))
+	_, err := c.ListAgencies(context.Background(), nil)
+	var rle *RateLimitError
+	if !errors.As(err, &rle) {
+		t.Fatalf("expected *RateLimitError, got %T: %v", err, err)
+	}
+	if calls != 1 {
+		t.Errorf("made %d calls, want 1", calls)
+	}
+	if rle.RetryAfter != 61080 || rle.LimitType != "daily" {
+		t.Errorf("RetryAfter=%d LimitType=%q, want 61080 daily", rle.RetryAfter, rle.LimitType)
+	}
+}
+
+func TestRateLimitWaitPrefersBodyOverHeader(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Retry-After", "5")
+		w.WriteHeader(429)
+		w.Write([]byte(`{"detail":"Rate limit exceeded for burst. Please try again in 42 seconds.","wait_in_seconds":42}`))
+	})
+	_, err := c.ListAgencies(context.Background(), nil)
+	var rle *RateLimitError
+	if !errors.As(err, &rle) {
+		t.Fatalf("expected *RateLimitError, got %T: %v", err, err)
+	}
+	if rle.RetryAfter != 42 {
+		t.Errorf("RetryAfter = %d, want 42", rle.RetryAfter)
+	}
+}
+
+func TestLocalBuildFailureIsNotRetried(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { calls++ }))
+	t.Cleanup(srv.Close)
+	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(3), WithRetryBackoff(time.Millisecond))
+	_, err := c.do(context.Background(), requestSpec{method: "BAD METHOD", path: "/api/agencies/"})
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	if IsRetryable(err) {
+		t.Errorf("IsRetryable(%v) = true, want false for a request never sent", err)
+	}
+	if calls != 0 {
+		t.Errorf("server saw %d calls, want 0", calls)
+	}
+}
+
+func TestServiceUnavailableHonorsRetryAfter(t *testing.T) {
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		if calls == 1 {
+			w.Header().Set("Retry-After", "1")
+			w.WriteHeader(503)
+			return
+		}
+		w.Write([]byte(`{"results":[]}`))
+	}))
+	t.Cleanup(srv.Close)
+	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(1), WithRetryBackoff(time.Millisecond))
+	start := time.Now()
+	if _, err := c.ListAgencies(context.Background(), nil); err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if elapsed := time.Since(start); elapsed < 900*time.Millisecond {
+		t.Errorf("retried after %v, want about the 1s Retry-After", elapsed)
 	}
 }

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"net/http"
 	"net/url"
 	"sort"
@@ -78,31 +79,31 @@ func parseRateLimit(h http.Header) *RateLimitInfo {
 	}
 }
 
-// parseRetryAfter returns the Retry-After delay as a duration. Accepts
-// both delta-seconds and HTTP-date forms. Returns 0 on parse failure.
+// parseRetryAfter returns the Retry-After delay, from either delta-seconds or an HTTP date; 0 when the header is absent, unparseable, or in the past.
 func parseRetryAfter(h http.Header) time.Duration {
-	raw := h.Get(retryAfterHdr)
+	raw := strings.TrimSpace(h.Get(retryAfterHdr))
 	if raw == "" {
 		return 0
 	}
-	if n, err := strconv.Atoi(strings.TrimSpace(raw)); err == nil && n >= 0 {
-		d := time.Duration(n) * time.Second
-		if d > maxBackoff {
-			d = maxBackoff
-		}
-		return d
+	if n, err := strconv.Atoi(raw); err == nil && n >= 0 {
+		return time.Duration(n) * time.Second
 	}
 	if t, err := http.ParseTime(raw); err == nil {
-		d := time.Until(t)
-		if d < 0 {
-			return 0
+		if d := time.Until(t); d > 0 {
+			return d
 		}
-		if d > maxBackoff {
-			d = maxBackoff
-		}
-		return d
 	}
 	return 0
+}
+
+// rateLimitWait returns a 429's wait in whole seconds: the body's wait_in_seconds, else Retry-After, rounded up; 0 when neither says.
+func rateLimitWait(data any, h http.Header) int {
+	if obj, ok := data.(map[string]any); ok {
+		if n, ok := obj["wait_in_seconds"].(float64); ok && n >= 0 {
+			return int(math.Ceil(n))
+		}
+	}
+	return int(math.Ceil(parseRetryAfter(h).Seconds()))
 }
 
 // requestSpec is the input to (*Client).do.
@@ -118,51 +119,39 @@ type requestSpec struct {
 	respHeader *http.Header
 }
 
-// do executes a single HTTP request with retries. The returned []byte is
-// the raw response body; callers decode it themselves so we don't need
-// generic type machinery in transport.
+// do executes a single HTTP request, retrying a GET or HEAD whose failure IsRetryable. The returned []byte is the raw response body; callers decode it themselves so we don't need generic type machinery in transport.
 func (c *Client) do(ctx context.Context, spec requestSpec) ([]byte, error) {
-	maxAttempts := c.cfg.retries + 1
-	var lastErr error
-
-	for attempt := 0; attempt < maxAttempts; attempt++ {
+	maxAttempts := 1
+	if spec.method == http.MethodGet || spec.method == http.MethodHead {
+		maxAttempts += c.cfg.retries
+	}
+	for attempt := 0; ; attempt++ {
 		body, err := c.attempt(ctx, spec)
 		if err == nil {
 			return body, nil
 		}
-
-		lastErr = err
-		if !IsRetryable(err) {
+		if attempt+1 >= maxAttempts || !IsRetryable(err) {
 			return nil, err
 		}
-
-		// Pick wait time: Retry-After hint > exponential backoff.
-		var wait time.Duration
-		if rle, ok := err.(*RateLimitError); ok && rle.RetryAfter > 0 {
-			wait = time.Duration(rle.RetryAfter) * time.Second
-			if wait > maxBackoff {
-				wait = maxBackoff
-			}
-		} else {
-			exp := c.cfg.retryBackoff * (1 << attempt) // doubles each retry
-			if exp > maxBackoff {
-				exp = maxBackoff
-			}
-			wait = exp
-		}
-
-		if attempt+1 >= maxAttempts {
-			return nil, err
-		}
-
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-time.After(wait):
+		case <-time.After(c.retryWait(err, attempt)):
 		}
 	}
+}
 
-	return nil, lastErr
+// retryWait picks the pause before the next attempt: the server's own wait when it sent one, else exponential backoff, never past maxBackoff.
+func (c *Client) retryWait(err error, attempt int) time.Duration {
+	var rle *RateLimitError
+	if errors.As(err, &rle) && rle.RetryAfter > 0 {
+		return min(time.Duration(rle.RetryAfter)*time.Second, maxBackoff)
+	}
+	var apiErr *APIError
+	if errors.As(err, &apiErr) && apiErr.retryAfter > 0 {
+		return min(apiErr.retryAfter, maxBackoff)
+	}
+	return min(c.cfg.retryBackoff*(1<<attempt), maxBackoff)
 }
 
 func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) {
@@ -215,19 +204,20 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 		// Timeout vs other transport failure.
 		if errors.Is(err, context.DeadlineExceeded) || errors.Is(reqCtx.Err(), context.DeadlineExceeded) {
 			return nil, &TimeoutError{&APIError{
-				Message: fmt.Sprintf("request timed out after %s", c.cfg.timeout),
+				Message:   fmt.Sprintf("request timed out after %s", c.cfg.timeout),
+				transport: true,
 			}}
 		}
 		if errors.Is(err, context.Canceled) {
 			return nil, ctx.Err()
 		}
-		return nil, &APIError{Message: "request failed", Cause: err}
+		return nil, &APIError{Message: "request failed", Cause: err, transport: true}
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	raw, readErr := io.ReadAll(resp.Body)
 	if readErr != nil {
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: "read body", Cause: readErr}
+		return nil, &APIError{StatusCode: resp.StatusCode, Message: "read body", Cause: readErr, transport: true}
 	}
 
 	// Snapshot rate-limit / response headers for observability.
@@ -278,7 +268,6 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 			ResponseData: decoded,
 		}}
 	case 429:
-		retryAfter := parseRetryAfter(resp.Header)
 		limitType := resp.Header.Get(rateLimitTypeHdr)
 		if limitType == "" {
 			limitType = limitTypeFromBody(decoded)
@@ -289,7 +278,7 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 				Message:      "rate limit exceeded",
 				ResponseData: decoded,
 			},
-			RetryAfter: int(retryAfter.Seconds()),
+			RetryAfter: rateLimitWait(decoded, resp.Header),
 			LimitType:  limitType,
 		}
 	default:
@@ -297,11 +286,15 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 		if reason := errorReason(decoded); reason != "" {
 			msg += ": " + reason
 		}
-		return nil, &APIError{
+		apiErr := &APIError{
 			StatusCode:   resp.StatusCode,
 			Message:      msg,
 			ResponseData: decoded,
 		}
+		if resp.StatusCode >= 500 {
+			apiErr.retryAfter = parseRetryAfter(resp.Header)
+		}
+		return nil, apiErr
 	}
 }
 

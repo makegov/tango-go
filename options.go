@@ -45,9 +45,8 @@ func WithTimeout(d time.Duration) Option {
 	return func(c *clientConfig) { c.timeout = d }
 }
 
-// WithRetries sets the number of retry attempts on retryable failures
-// (5xx, 408, 429, transport errors). The initial attempt is not counted
-// as a retry, so the total attempt count is retries + 1. Defaults to 3.
+// WithRetries sets the number of retry attempts for a GET that fails with a retryable error (a timeout, a transport failure, a 408 or 5xx, or a 429 whose wait is 10 seconds or less; see IsRetryable).
+// POST, PATCH, and DELETE requests are never retried. The initial attempt is not counted as a retry, so a GET makes at most retries + 1 attempts. Defaults to 3.
 func WithRetries(n int) Option {
 	return func(c *clientConfig) {
 		if n < 0 {
@@ -57,9 +56,8 @@ func WithRetries(n int) Option {
 	}
 }
 
-// WithRetryBackoff sets the initial backoff for retries. The actual wait
-// doubles each retry, capped at 10s. The server's Retry-After header
-// (when present on 429/503) overrides this. Defaults to 250ms.
+// WithRetryBackoff sets the initial backoff for retries. The actual wait doubles each retry, capped at 10s.
+// The server's own wait on a 429 (wait_in_seconds or Retry-After) or a 5xx's Retry-After overrides this, also capped at 10s. Defaults to 250ms.
 func WithRetryBackoff(d time.Duration) Option {
 	return func(c *clientConfig) {
 		if d < 0 {

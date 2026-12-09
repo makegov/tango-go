@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"strings"
+	"time"
 )
 
 // APIError is the base error type returned by the SDK for any HTTP-layer
@@ -28,6 +29,11 @@ type APIError struct {
 	// from a malformed response body or a *net.OpError from a network
 	// failure). Preserved so callers can errors.As/Is through it.
 	Cause error
+
+	// transport marks a failure in transit, after the request left the client, which IsRetryable retries even without a status.
+	transport bool
+	// retryAfter is a 5xx response's Retry-After, which the retry loop waits instead of its own backoff.
+	retryAfter time.Duration
 }
 
 // Error implements the error interface.
@@ -81,26 +87,27 @@ func (e *ValidationError) Error() string { return e.APIError.Error() }
 // traverse to the base error type.
 func (e *ValidationError) Unwrap() error { return e.APIError }
 
-// RateLimitError is raised on HTTP 429. RetryAfter is populated from the
-// Retry-After header when present (in seconds).
+// RateLimitError is raised on HTTP 429.
 type RateLimitError struct {
 	*APIError
-	// RetryAfter is the server-suggested wait before retrying, in seconds.
-	// 0 when the Retry-After header is absent or unparseable.
+	// RetryAfter is the server's wait before the request can succeed, in seconds: the body's wait_in_seconds, else the Retry-After header.
+	// It is never capped, so a daily lockout reports hours; the client retries a 429 itself only when this is 10 seconds or less.
+	// 0 when the server sent neither.
 	RetryAfter int
-	// LimitType is which limit was hit: "daily" or "burst".
+	// LimitType is which limit was hit: "daily" or "burst" for the account's own caps, or "premium_daily" for a premium endpoint's per-scope daily budget.
 	// It comes from the X-RateLimit-Type header when the server sends one, otherwise from the rate named in the 429 body's detail ("Rate limit exceeded for daily. ...").
-	// A premium endpoint's per-scope daily budget reports "daily". Empty when neither names a limit.
+	// Empty when neither names a limit the SDK recognizes.
 	LimitType string
 }
 
 // The API names the tripped rate in its 429 detail: "Rate limit exceeded for daily. Please try again in 16 hours, 58 minutes."
 var (
-	rateNamePattern = regexp.MustCompile(`(?i)exceeded for ([\w-]+)`)
-	dayWordPattern  = regexp.MustCompile(`\bday\b`)
+	rateNamePattern  = regexp.MustCompile(`(?i)exceeded for ([\w-]+)`)
+	dailyWordPattern = regexp.MustCompile(`\bdaily\b`)
+	burstWordPattern = regexp.MustCompile(`\bburst\b`)
 )
 
-// limitTypeFromBody returns "daily" or "burst" from a decoded 429 body's detail, or "" when it names neither.
+// limitTypeFromBody returns "daily", "burst", or "premium_daily" from a decoded 429 body's detail, or "" when it names none of them.
 func limitTypeFromBody(data any) string {
 	obj, ok := data.(map[string]any)
 	if !ok {
@@ -110,15 +117,19 @@ func limitTypeFromBody(data any) string {
 	if !ok || detail == "" {
 		return ""
 	}
-	// Read the rate's name, not the whole sentence: a daily lockout's wait reads "16 hours, 58 minutes", which a match on "minute" would take for burst.
-	text := strings.ToLower(detail)
 	if m := rateNamePattern.FindStringSubmatch(detail); m != nil {
-		text = strings.ToLower(m[1])
+		switch name := strings.ToLower(m[1]); name {
+		case "daily", "burst", "premium_daily":
+			return name
+		}
+		return ""
 	}
+	// Whole words only: "minute" and "day" also appear in the wait text ("9 hours, 14 minutes"), so they can't name the limit.
+	lower := strings.ToLower(detail)
 	switch {
-	case strings.Contains(text, "daily") || dayWordPattern.MatchString(text):
+	case dailyWordPattern.MatchString(lower):
 		return "daily"
-	case strings.Contains(text, "burst") || strings.Contains(text, "minute"):
+	case burstWordPattern.MatchString(lower):
 		return "burst"
 	}
 	return ""
@@ -142,23 +153,25 @@ func (e *TimeoutError) Error() string { return e.APIError.Error() }
 // traverse to the base error type.
 func (e *TimeoutError) Unwrap() error { return e.APIError }
 
-// IsRetryable reports whether the SDK should retry after this error. Used
-// internally by the transport's retry loop; exposed because external callers
-// occasionally want to drive their own retry policies.
+// IsRetryable reports whether the SDK should retry after this error: a timeout, a transport failure after the request was sent, a 408 or 5xx, or a 429 whose RetryAfter is 10 seconds or less.
+// An error raised before the request was sent (an unbuildable URL or body) is not retryable.
+// The client applies this only to GET and HEAD requests; it never retries a POST, PATCH, or DELETE.
+// Exposed because external callers occasionally want to drive their own retry policies.
 func IsRetryable(err error) bool {
+	var rle *RateLimitError
+	if errors.As(err, &rle) {
+		return time.Duration(rle.RetryAfter)*time.Second <= maxBackoff
+	}
+	var te *TimeoutError
+	if errors.As(err, &te) {
+		return true
+	}
 	var apiErr *APIError
 	if !errors.As(err, &apiErr) {
 		return false
 	}
-	if apiErr.StatusCode == 0 {
-		// Network / timeout — retryable.
+	if apiErr.transport {
 		return true
 	}
-	if apiErr.StatusCode == 408 || apiErr.StatusCode == 429 {
-		return true
-	}
-	if apiErr.StatusCode >= 500 && apiErr.StatusCode < 600 {
-		return true
-	}
-	return false
+	return apiErr.StatusCode == 408 || apiErr.StatusCode == 429 || (apiErr.StatusCode >= 500 && apiErr.StatusCode < 600)
 }
