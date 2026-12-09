@@ -11,8 +11,8 @@ import (
 // shapedFieldIndex caches, per struct type, the json name of each named field and its index.
 var shapedFieldIndex sync.Map
 
-// unmarshalShaped decodes a JSON object into the shaped model dst points at, one field at a time.
-// A key no field names, or whose value doesn't fit its field's type, lands in Extra rather than failing the decode: a custom shape can return any payload.
+// unmarshalShaped decodes a JSON object into the shaped model dst points at, one field at a time, accepting the other forms decodeField lists.
+// A key no field names, or whose value doesn't fit its field's type in any of those forms, lands in Extra rather than failing the decode: a custom shape can return any payload.
 func unmarshalShaped(data []byte, dst any) error {
 	var raw map[string]json.RawMessage
 	if err := json.Unmarshal(data, &raw); err != nil {
@@ -23,9 +23,8 @@ func unmarshalShaped(data []byte, dst any) error {
 	var extra map[string]any
 	for key, msg := range raw {
 		if i, ok := fields[key]; ok {
-			target := reflect.New(v.Field(i).Type())
-			if json.Unmarshal(msg, target.Interface()) == nil {
-				v.Field(i).Set(target.Elem())
+			if val, ok := decodeField(msg, v.Type().Field(i)); ok {
+				v.Field(i).Set(val)
 				continue
 			}
 		}

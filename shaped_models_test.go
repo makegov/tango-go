@@ -298,22 +298,23 @@ func TestShapedModelsKeepUnknownKeysInExtra(t *testing.T) {
 
 func TestUnmarshalShapedMovesMistypedValuesToExtra(t *testing.T) {
 	var rec ContractRecord
-	raw := `{"key":"CONT_AWD_1","fiscal_year":"2024","recipient":["not","an","object"],"awarding_office":{"office_code":"W91","department_code":97}}`
+	raw := `{"key":"CONT_AWD_1","fiscal_year":"FY2024","recipient":["not","an","object"],"awarding_office":{"office_code":"W91","department_code":{"code":"097"}}}`
 	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
 		t.Fatalf("decode: %v", err)
 	}
 	if val(rec.Key) != "CONT_AWD_1" || rec.FiscalYear != nil || rec.Recipient != nil {
 		t.Errorf("typed fields: key=%v fiscal_year=%v recipient=%v", rec.Key, rec.FiscalYear, rec.Recipient)
 	}
-	if rec.Extra["fiscal_year"] != "2024" || rec.Extra["recipient"] == nil {
+	if rec.Extra["fiscal_year"] != "FY2024" || rec.Extra["recipient"] == nil {
 		t.Errorf("Extra = %v", rec.Extra)
 	}
-	if rec.AwardingOffice == nil || val(rec.AwardingOffice.OfficeCode) != "W91" || rec.AwardingOffice.Extra["department_code"] != float64(97) {
+	if rec.AwardingOffice == nil || val(rec.AwardingOffice.OfficeCode) != "W91" || !reflect.DeepEqual(rec.AwardingOffice.Extra["department_code"], map[string]any{"code": "097"}) {
 		t.Errorf("awarding_office = %+v", rec.AwardingOffice)
 	}
 }
 
 // saltRow adds an unknown key to every object in v and mistypes one scalar in each, returning the key it mistyped in v itself.
+// A mistyped value is one no field reads in any form: text where a number belongs, a list where text belongs.
 func saltRow(v any) string {
 	switch x := v.(type) {
 	case map[string]any:
@@ -328,7 +329,7 @@ func saltRow(v any) string {
 				x[k], mistyped = "not a number", k
 			case string:
 				if val != "any" {
-					x[k], mistyped = float64(-1), k
+					x[k], mistyped = []any{val}, k
 				}
 			}
 		}
@@ -350,7 +351,7 @@ func TestShapedModelsRoundTripExtraAndMistypedKeys(t *testing.T) {
 			row["recipient.display_name"] = "flat key"
 			rec, got := roundTrip(t, model, row)
 			extra := extraOfModel(rec)
-			if mistyped == "" || extra[mistyped] != row[mistyped] || extra["zz_unknown"] == nil || extra["recipient.display_name"] != "flat key" {
+			if mistyped == "" || !reflect.DeepEqual(extra[mistyped], row[mistyped]) || extra["zz_unknown"] == nil || extra["recipient.display_name"] != "flat key" {
 				t.Fatalf("mistyped %q; Extra = %v", mistyped, extra)
 			}
 			if !reflect.DeepEqual(got, row) {

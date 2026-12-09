@@ -286,26 +286,7 @@ type AssistanceTransaction struct {
 }
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
-// action_date_fiscal_year also reads as a digit string, the form an award's bare `transactions` leaf sends it in.
-func (a *AssistanceTransaction) UnmarshalJSON(data []byte) error {
-	if err := unmarshalShaped(data, a); err != nil {
-		return err
-	}
-	s, ok := a.Extra["action_date_fiscal_year"].(string)
-	if !ok {
-		return nil
-	}
-	year, err := parseIntStrict(s)
-	if err != nil {
-		return nil
-	}
-	a.ActionDateFiscalYear = &year
-	delete(a.Extra, "action_date_fiscal_year")
-	if len(a.Extra) == 0 {
-		a.Extra = nil
-	}
-	return nil
-}
+func (a *AssistanceTransaction) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (a AssistanceTransaction) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
