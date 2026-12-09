@@ -70,7 +70,7 @@ func TestGetGenericDecodeError(t *testing.T) {
 		// Return invalid JSON to trigger decode error in getGeneric
 		w.Write([]byte(`{not valid json`))
 	})
-	_, err := c.GetAgency(context.Background(), "9700")
+	_, err := c.GetAgency(context.Background(), "9700", nil)
 	if err == nil {
 		t.Fatal("expected error for malformed JSON response")
 	}

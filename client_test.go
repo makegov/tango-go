@@ -111,7 +111,7 @@ func Test404IsNotFound(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	})
-	_, err := c.GetAgency(context.Background(), "1234")
+	_, err := c.GetAgency(context.Background(), "1234", nil)
 	var nf *NotFoundError
 	if !errors.As(err, &nf) {
 		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)

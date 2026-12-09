@@ -82,14 +82,14 @@ page, err := client.ListAgencies(ctx, &tango.ListAgenciesOptions{
 
 `ListAgenciesOptions` is intentionally minimal: `Page`, `Limit` (sent as given; the server clamps an oversized page), `Search`.
 
-### `GetAgency(ctx, code string) (*AgencyRecord, error)`
+### `GetAgency(ctx, code string, *GetEntityOptions) (*AgencyRecord, error)`
 
 `GET /api/agencies/{code}/`. Fetch a single agency by its CGAC code (e.g. `"9700"` for Defense, `"2000"` for Treasury).
 
 > **Typed return.** Returns `*AgencyRecord`, not `Record`. Pointer fields (`AgencyID`, `Name`, `Abbreviation`, `Code`) distinguish "absent" from "empty"; `Extra map[string]any` preserves forward-compatible fields.
 
 ```go
-agency, err := client.GetAgency(ctx, "9700")
+agency, err := client.GetAgency(ctx, "9700", nil)
 if agency.Name != nil {
     fmt.Println(*agency.Name)
 }
@@ -122,7 +122,7 @@ orgs, _ := client.ListOrganizations(ctx, &tango.ListOrganizationsOptions{
 })
 ```
 
-### `GetOrganization(ctx, key string) (Record, error)`
+### `GetOrganization(ctx, key string, *GetEntityOptions) (Record, error)`
 
 `GET /api/organizations/{key}/`.
 
@@ -151,7 +151,7 @@ The department code is an integer on the wire (the Department of Defense is `97`
 
 `GET /api/business_types/`. SBA / SAM.gov socioeconomic and structural designations (8(a), woman-owned, veteran-owned, non-profit, etc.).
 
-### `GetBusinessType(ctx, code string) (Record, error)`
+### `GetBusinessType(ctx, code string, *GetEntityOptions) (Record, error)`
 
 `GET /api/business_types/{code}/`. Returns `*NotFoundError` when the code is unknown.
 
@@ -1056,7 +1056,7 @@ Empty `OwnerID`, non-positive `Months`, empty `PeriodGrouping`, or unknown `Owne
 
 `GET /api/naics/`. Filters: `Search`, `RevenueLimit[Gte/Lte]`, `EmployeeLimit[Gte/Lte]`.
 
-### `GetNAICS(ctx, code string) (Record, error)`
+### `GetNAICS(ctx, code string, *GetEntityOptions) (Record, error)`
 
 `GET /api/naics/{code}/`.
 
@@ -1064,7 +1064,7 @@ Empty `OwnerID`, non-positive `Months`, empty `PeriodGrouping`, or unknown `Owne
 
 `GET /api/psc/`. `HasAwards *bool`: true keeps only codes with contract award history.
 
-### `GetPSC(ctx, code string) (Record, error)`
+### `GetPSC(ctx, code string, *GetEntityOptions) (Record, error)`
 
 `GET /api/psc/{code}/`.
 
@@ -1072,7 +1072,7 @@ Empty `OwnerID`, non-positive `Months`, empty `PeriodGrouping`, or unknown `Owne
 
 `GET /api/mas_sins/`. MAS (Multiple Award Schedule) Special Item Numbers.
 
-### `GetMasSin(ctx, sin string) (Record, error)`
+### `GetMasSin(ctx, sin string, *GetEntityOptions) (Record, error)`
 
 `GET /api/mas_sins/{sin}/`.
 
@@ -1080,7 +1080,7 @@ Empty `OwnerID`, non-positive `Months`, empty `PeriodGrouping`, or unknown `Owne
 
 `GET /api/assistance_listings/`. The CFDA (Catalog of Federal Domestic Assistance) program catalog.
 
-### `GetAssistanceListing(ctx, number string) (Record, error)`
+### `GetAssistanceListing(ctx, number string, *GetEntityOptions) (Record, error)`
 
 `GET /api/assistance_listings/{number}/`. Number is the CFDA number (e.g. `"10.001"`).
 

@@ -49,7 +49,7 @@ func TestListMasSinsFilterMapping(t *testing.T) {
 
 func TestGetMasSinRequiresSin(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetMasSin(context.Background(), "")
+	_, err := c.GetMasSin(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -59,6 +59,6 @@ func TestGetMasSinRequiresSin(t *testing.T) {
 func TestGetMasSinBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetMasSin(context.Background(), "54151S")
+	_, _ = c.GetMasSin(context.Background(), "54151S", nil)
 	assertPathContains(t, capturedURL, "/api/mas_sins/54151S/")
 }

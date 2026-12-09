@@ -62,7 +62,7 @@ for _, agency := range page.Results {
 `GetAgency` returns a typed `*AgencyRecord` — use the named fields, or `agency.Extra` for anything the server adds that isn't first-classed yet.
 
 ```go
-agency, err := client.GetAgency(ctx, "9700")
+agency, err := client.GetAgency(ctx, "9700", nil)
 if err != nil {
     log.Fatal(err)
 }
@@ -204,7 +204,7 @@ ok := webhooks.Verify(rawBody, r.Header.Get(webhooks.SignatureHeader), secret)
 Every error returned by the SDK can be unwrapped to one of the typed error types:
 
 ```go
-_, err := client.GetAgency(ctx, "bogus")
+_, err := client.GetAgency(ctx, "bogus", nil)
 var nf *tango.NotFoundError
 if errors.As(err, &nf) {
     // handle 404 specifically

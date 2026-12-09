@@ -28,9 +28,9 @@ func (c *Client) ListMasSins(ctx context.Context, opts *ListMasSinsOptions) (*Pa
 }
 
 // GetMasSin fetches a single MAS SIN by its identifier (e.g. "54151S").
-func (c *Client) GetMasSin(ctx context.Context, sin string) (Record, error) {
+func (c *Client) GetMasSin(ctx context.Context, sin string, opts *GetEntityOptions) (Record, error) {
 	if sin == "" {
 		return nil, &ValidationError{&APIError{Message: "MAS SIN is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", nil)
+	return getGeneric[Record](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", opts.toQuery())
 }

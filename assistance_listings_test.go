@@ -33,7 +33,7 @@ func TestListAssistanceListingsBuildsCorrectPath(t *testing.T) {
 
 func TestGetAssistanceListingRequiresNumber(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetAssistanceListing(context.Background(), "")
+	_, err := c.GetAssistanceListing(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -43,6 +43,6 @@ func TestGetAssistanceListingRequiresNumber(t *testing.T) {
 func TestGetAssistanceListingBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetAssistanceListing(context.Background(), "10.001")
+	_, _ = c.GetAssistanceListing(context.Background(), "10.001", nil)
 	assertPathContains(t, capturedURL, "/api/assistance_listings/10.001/")
 }

@@ -20,9 +20,9 @@ func (c *Client) ListAssistanceListings(ctx context.Context, opts *ListOptions) 
 
 // GetAssistanceListing fetches a single Assistance Listing (CFDA
 // program) by its CFDA number (e.g. "10.001").
-func (c *Client) GetAssistanceListing(ctx context.Context, number string) (Record, error) {
+func (c *Client) GetAssistanceListing(ctx context.Context, number string, opts *GetEntityOptions) (Record, error) {
 	if number == "" {
 		return nil, &ValidationError{&APIError{Message: "assistance listing number is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/assistance_listings/"+pathEscape(number)+"/", nil)
+	return getGeneric[Record](ctx, c, "/api/assistance_listings/"+pathEscape(number)+"/", opts.toQuery())
 }

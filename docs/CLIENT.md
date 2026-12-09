@@ -133,7 +133,7 @@ Every typed child embeds `*APIError` and implements `Unwrap() error`, so `errors
 ```go
 import "errors"
 
-agency, err := client.GetAgency(ctx, "BOGUS")
+agency, err := client.GetAgency(ctx, "BOGUS", nil)
 if err != nil {
     var nf *tango.NotFoundError
     if errors.As(err, &nf) {
@@ -196,7 +196,7 @@ These also unwrap to `*APIError` (StatusCode `0`), so the same `errors.As` chain
 `GetAgency` now returns `*AgencyRecord` instead of `Record`. Callers that previously did `agency["name"]` should switch to the named fields:
 
 ```go
-agency, err := client.GetAgency(ctx, "9700")
+agency, err := client.GetAgency(ctx, "9700", nil)
 if err != nil {
     var nf *tango.NotFoundError
     if errors.As(err, &nf) { /* ... */ }

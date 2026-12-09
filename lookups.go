@@ -33,11 +33,11 @@ func (c *Client) ListAgencies(ctx context.Context, opts *ListAgenciesOptions) (*
 // returned Record). Use the named fields when present, or AgencyRecord.Extra
 // for forward-compatible fields the server adds that aren't in the typed
 // surface yet.
-func (c *Client) GetAgency(ctx context.Context, code string) (*AgencyRecord, error) {
+func (c *Client) GetAgency(ctx context.Context, code string, opts *GetEntityOptions) (*AgencyRecord, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
-	return getGeneric[*AgencyRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/", nil)
+	return getGeneric[*AgencyRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/", opts.toQuery())
 }
 
 // ListOrganizationsOptions filters /api/organizations/.
@@ -73,11 +73,11 @@ func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsO
 }
 
 // GetOrganization fetches a single organization by key.
-func (c *Client) GetOrganization(ctx context.Context, key string) (Record, error) {
+func (c *Client) GetOrganization(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "organization key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/organizations/"+pathEscape(key)+"/", nil)
+	return getGeneric[Record](ctx, c, "/api/organizations/"+pathEscape(key)+"/", opts.toQuery())
 }
 
 // ListNAICSOptions filters /api/naics/.
@@ -109,11 +109,11 @@ func (c *Client) ListNAICS(ctx context.Context, opts *ListNAICSOptions) (*Pagina
 }
 
 // GetNAICS fetches a single NAICS by code.
-func (c *Client) GetNAICS(ctx context.Context, code string) (Record, error) {
+func (c *Client) GetNAICS(ctx context.Context, code string, opts *GetEntityOptions) (Record, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "NAICS code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/naics/"+pathEscape(code)+"/", nil)
+	return getGeneric[Record](ctx, c, "/api/naics/"+pathEscape(code)+"/", opts.toQuery())
 }
 
 // ListPSCOptions filters /api/psc/.
@@ -135,11 +135,11 @@ func (c *Client) ListPSC(ctx context.Context, opts *ListPSCOptions) (*PaginatedR
 }
 
 // GetPSC fetches a single PSC by code.
-func (c *Client) GetPSC(ctx context.Context, code string) (Record, error) {
+func (c *Client) GetPSC(ctx context.Context, code string, opts *GetEntityOptions) (Record, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "PSC code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/psc/"+pathEscape(code)+"/", nil)
+	return getGeneric[Record](ctx, c, "/api/psc/"+pathEscape(code)+"/", opts.toQuery())
 }
 
 // ListSubawardsOptions filters /api/subawards/.

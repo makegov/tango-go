@@ -21,9 +21,9 @@ func (c *Client) ListBusinessTypes(ctx context.Context, opts *ListOptions) (*Pag
 
 // GetBusinessType fetches a single business-type reference record by its
 // short code. Returns *NotFoundError when the code is unknown.
-func (c *Client) GetBusinessType(ctx context.Context, code string) (Record, error) {
+func (c *Client) GetBusinessType(ctx context.Context, code string, opts *GetEntityOptions) (Record, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "business type code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/business_types/"+pathEscape(code)+"/", nil)
+	return getGeneric[Record](ctx, c, "/api/business_types/"+pathEscape(code)+"/", opts.toQuery())
 }

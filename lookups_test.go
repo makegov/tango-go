@@ -51,7 +51,7 @@ func TestListAgenciesFilterMapping(t *testing.T) {
 
 func TestGetAgencyRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetAgency(context.Background(), "")
+	_, err := c.GetAgency(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -61,7 +61,7 @@ func TestGetAgencyRequiresCode(t *testing.T) {
 func TestGetAgencyBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetAgency(context.Background(), "9700")
+	_, _ = c.GetAgency(context.Background(), "9700", nil)
 	assertPathContains(t, capturedURL, "/api/agencies/9700/")
 }
 
@@ -70,7 +70,7 @@ func TestGetAgencyDecodesTypedRecord(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"agency_id":"DOD001","name":"Department of Defense","abbreviation":"DoD","code":"9700"}`))
 	})
-	rec, err := c.GetAgency(context.Background(), "9700")
+	rec, err := c.GetAgency(context.Background(), "9700", nil)
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
@@ -133,7 +133,7 @@ func TestListOrganizationsFilterMapping(t *testing.T) {
 
 func TestGetOrganizationRequiresKey(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetOrganization(context.Background(), "")
+	_, err := c.GetOrganization(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -143,7 +143,7 @@ func TestGetOrganizationRequiresKey(t *testing.T) {
 func TestGetOrganizationBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetOrganization(context.Background(), "DoD")
+	_, _ = c.GetOrganization(context.Background(), "DoD", nil)
 	assertPathContains(t, capturedURL, "/api/organizations/DoD/")
 }
 
@@ -188,7 +188,7 @@ func TestListNAICSFilterMapping(t *testing.T) {
 
 func TestGetNAICSRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetNAICS(context.Background(), "")
+	_, err := c.GetNAICS(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -198,13 +198,13 @@ func TestGetNAICSRequiresCode(t *testing.T) {
 func TestGetNAICSBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetNAICS(context.Background(), "541512")
+	_, _ = c.GetNAICS(context.Background(), "541512", nil)
 	assertPathContains(t, capturedURL, "/api/naics/541512/")
 }
 
 func TestGetPSCRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetPSC(context.Background(), "")
+	_, err := c.GetPSC(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -214,7 +214,7 @@ func TestGetPSCRequiresCode(t *testing.T) {
 func TestGetPSCBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetPSC(context.Background(), "D302")
+	_, _ = c.GetPSC(context.Background(), "D302", nil)
 	assertPathContains(t, capturedURL, "/api/psc/D302/")
 }
 

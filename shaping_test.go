@@ -15,6 +15,16 @@ type shapedGet struct {
 func shapedGets() []shapedGet {
 	ctx := context.Background()
 	return []shapedGet{
+		{"GetAgency", func(c *Client, o *GetEntityOptions) error { _, err := c.GetAgency(ctx, "9700", o); return err }},
+		{"GetAssistanceListing", func(c *Client, o *GetEntityOptions) error {
+			_, err := c.GetAssistanceListing(ctx, "10.001", o)
+			return err
+		}},
+		{"GetBusinessType", func(c *Client, o *GetEntityOptions) error { _, err := c.GetBusinessType(ctx, "8A", o); return err }},
+		{"GetMasSin", func(c *Client, o *GetEntityOptions) error { _, err := c.GetMasSin(ctx, "54151S", o); return err }},
+		{"GetNAICS", func(c *Client, o *GetEntityOptions) error { _, err := c.GetNAICS(ctx, "541512", o); return err }},
+		{"GetOrganization", func(c *Client, o *GetEntityOptions) error { _, err := c.GetOrganization(ctx, "K", o); return err }},
+		{"GetPSC", func(c *Client, o *GetEntityOptions) error { _, err := c.GetPSC(ctx, "D302", o); return err }},
 		{"GetAssistanceGrant", func(c *Client, o *GetEntityOptions) error { _, err := c.GetAssistanceGrant(ctx, "K", o); return err }},
 		{"GetAssistanceLoan", func(c *Client, o *GetEntityOptions) error { _, err := c.GetAssistanceLoan(ctx, "K", o); return err }},
 		{"GetAssistanceDirectPayment", func(c *Client, o *GetEntityOptions) error {

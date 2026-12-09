@@ -21,7 +21,7 @@ func TestLiveListAgencies(t *testing.T) {
 
 func TestLiveGetAgency(t *testing.T) {
 	c := newLiveClient(t)
-	agency, err := c.GetAgency(ctx(t), "9700")
+	agency, err := c.GetAgency(ctx(t), "9700", nil)
 	if err != nil {
 		t.Fatalf("GetAgency(9700): %v", err)
 	}
@@ -48,7 +48,7 @@ func TestLiveListNAICS(t *testing.T) {
 
 func TestLiveGetNAICS(t *testing.T) {
 	c := newLiveClient(t)
-	rec, err := c.GetNAICS(ctx(t), "541512")
+	rec, err := c.GetNAICS(ctx(t), "541512", nil)
 	if err != nil {
 		t.Fatalf("GetNAICS(541512): %v", err)
 	}
