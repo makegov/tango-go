@@ -472,3 +472,26 @@ func TestAssistanceTypeRefUnmarshal(t *testing.T) {
 		})
 	}
 }
+
+func TestAssistanceTransactionReadsTheBareLeafsStringFiscalYear(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"key":"ASST_NON_2303OHAIPP_075","transactions":[
+			{"key":"ASST_NON_2303OHAIPP_075_0","modification_number":"0","transaction_date":"2024-09-20","action_type":"A","obligated":250000.0,"action_date_fiscal_year":"2024"},
+			{"key":"ASST_NON_2303OHAIPP_075_1","modification_number":"1","transaction_date":"2025-01-10","action_type":"C","obligated":-1200.5,"action_date_fiscal_year":"FY25"}
+		]}`))
+	})
+	rec, err := c.GetAssistanceGrant(context.Background(), "ASST_NON_2303OHAIPP_075", &GetEntityOptions{Shape: "key,transactions"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rec.Transactions) != 2 {
+		t.Fatalf("transactions = %+v", rec.Transactions)
+	}
+	if first := rec.Transactions[0]; val(first.ActionDateFiscalYear) != 2024 || first.Extra != nil {
+		t.Errorf("digit string: ActionDateFiscalYear=%v Extra=%v", first.ActionDateFiscalYear, first.Extra)
+	}
+	if second := rec.Transactions[1]; second.ActionDateFiscalYear != nil || second.Extra["action_date_fiscal_year"] != "FY25" {
+		t.Errorf("non-digit string: ActionDateFiscalYear=%v Extra=%v", second.ActionDateFiscalYear, second.Extra)
+	}
+}

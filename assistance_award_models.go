@@ -76,7 +76,7 @@ type AssistanceAwardRecord struct {
 	RecipientAddress                  *AssistanceAwardRecipientAddress `json:"recipient_address,omitempty"`
 	SAINumber                         *string                          `json:"sai_number,omitempty"`
 	Summary                           *string                          `json:"summary,omitempty"`
-	// Transactions also decodes the bare `transactions` leaf, whose rows carry action_date_fiscal_year as a string; such a value lands in that row's Extra.
+	// Transactions also decodes the bare `transactions` leaf, whose rows carry action_date_fiscal_year as a digit string.
 	Transactions                     []AssistanceTransaction `json:"transactions,omitempty"`
 	TransactionsCount                *int                    `json:"transactions_count,omitempty"`
 	TreasuryAccountsFundingThisAward *string                 `json:"treasury_accounts_funding_this_award,omitempty"`
@@ -282,8 +282,25 @@ type AssistanceTransaction struct {
 }
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+// action_date_fiscal_year also reads as a digit string, the form an award's bare `transactions` leaf sends it in.
 func (a *AssistanceTransaction) UnmarshalJSON(data []byte) error {
-	return unmarshalShaped(data, a)
+	if err := unmarshalShaped(data, a); err != nil {
+		return err
+	}
+	s, ok := a.Extra["action_date_fiscal_year"].(string)
+	if !ok {
+		return nil
+	}
+	year, err := parseIntStrict(s)
+	if err != nil {
+		return nil
+	}
+	a.ActionDateFiscalYear = &year
+	delete(a.Extra, "action_date_fiscal_year")
+	if len(a.Extra) == 0 {
+		a.Extra = nil
+	}
+	return nil
 }
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
