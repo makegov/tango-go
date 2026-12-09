@@ -10,7 +10,7 @@ import (
 
 func TestLiveListAgencies(t *testing.T) {
 	c := newLiveClient(t)
-	page, err := c.ListAgencies(ctx(t), &tango.ListAgenciesOptions{Limit: 5})
+	page, err := c.ListAgencies(ctx(t), &tango.ListAgenciesOptions{ListOptions: tango.ListOptions{Limit: 5}})
 	if err != nil {
 		t.Fatalf("ListAgencies: %v", err)
 	}

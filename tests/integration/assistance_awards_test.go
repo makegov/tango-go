@@ -32,7 +32,7 @@ func TestLiveAssistanceAwards(t *testing.T) {
 		t.Run(g.name, func(t *testing.T) {
 			page, err := g.list(ctx(t), &tango.ListAssistanceAwardsOptions{
 				ListOptions: tango.ListOptions{Limit: 1},
-				RecordType:  "2",
+				RecordType:  []string{"2"},
 			})
 			if err != nil {
 				t.Fatalf("list: %v", err)
@@ -82,7 +82,7 @@ func TestLiveIterateAssistanceGrantsCursorFlow(t *testing.T) {
 	c := newLiveClient(t)
 	it := c.IterateAssistanceGrants(ctx(t), &tango.ListAssistanceAwardsOptions{
 		ListOptions: tango.ListOptions{Limit: 2},
-		CFDANumber:  "93.778",
+		CFDANumber:  []string{"93.778"},
 	})
 	var count int
 	for it.Next() {
