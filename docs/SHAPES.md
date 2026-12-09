@@ -46,7 +46,7 @@ identifier  := [a-zA-Z_][a-zA-Z0-9_]*
 
 ## Using a shape
 
-Every list and get options struct has a `Shape` field (either directly, or via embedded `ListOptions`):
+Every shaped list and get options struct has a `Shape` field (either directly, or via embedded `ListOptions` or `GetEntityOptions`). Leave it empty and the SDK sends the route's default preset (the table below), so a call with no shape gets the same fields in every Tango SDK. Pass `tango.ShapeServerDefault` to send no shape at all and take the API's own default for the route, which is usually wider. A few routes have no preset (the reference lists such as NAICS, PSC, and business types); with an empty `Shape` they send none.
 
 ```go
 page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
@@ -68,35 +68,42 @@ page, _ := client.ListContracts(ctx, &tango.ListContractsOptions{
 
 ## Shape preset constants
 
-All the constants live in `shapes.go`. They mirror the `ShapeConfig.*` enums in `tango-node` and `tango-python` exactly — same names, same field selectors, same intent.
+All the constants live in `shapes.go`. They mirror the `ShapeConfig.*` enums in `tango-node` and `tango-python` — same names, same field selectors — and each is the default for the methods listed beside it.
 
-| Constant | Intended use | Notes |
-| -------- | ------------ | ----- |
-| `ShapeContractsMinimal` | `ListContracts` | key, piid, award_date, recipient (name), description, total_contract_value |
+| Constant | Default for | Notes |
+| -------- | ----------- | ----- |
+| `ShapeContractsMinimal` | `ListContracts`, `GetContract`, `ListIDVAwards`, `ListOTIDVAwards`, `ListEntityContracts`, the agency contract lists | key, piid, award_date, recipient (name), description, total_contract_value |
+| `ShapeIDVsMinimal` | `ListIDVs`, `ListIDVChildIDVs`, `ListEntityIDVs` | key, piid, award_date, recipient (name+UEI), value, obligated, idv_type |
+| `ShapeIDVsComprehensive` | `GetIDV` | full IDV envelope incl. competition, legislative_mandates, transactions, subawards summary |
+| `ShapeOTAsMinimal` | `ListOTAs`, `GetOTA`, `ListEntityOTAs` | key, piid, award_date, recipient, description, value, obligated |
+| `ShapeOTIDVsMinimal` | `ListOTIDVs`, `GetOTIDV`, `ListEntityOTIDVs` | key, piid, award_date, recipient, description, value, obligated, idv_type |
+| `ShapeSubawardsMinimal` | `ListSubawards`, `GetSubaward`, `ListContractSubawards`, `ListEntitySubawards` | award_key, prime_recipient (uei+name), subaward_recipient (uei+name) — server rejects `id` / `amount` here |
+| `ShapeSubgrantsMinimal` | `ListSubgrants`, `GetSubgrant`, the per-award and entity subgrant lists | award_key, prime_recipient (uei+name), subgrant_recipient (uei+name) |
+| `ShapeAssistanceAwardsMinimal` | the four assistance award lists and `Get` methods | key, FAIN, URI, dates, assistance type and listing, title, obligations, offices, recipient, place and period of performance |
+| `ShapeBudgetAccountsMinimal` | `ListBudgetAccounts`, `GetBudgetAccount` | the API's own default shape: identity, lifecycle amounts, attribution, capped ratios, source_anomalies |
 | `ShapeEntitiesMinimal` | `ListEntities` | uei, legal_business_name, cage_code, business_types |
 | `ShapeEntitiesComprehensive` | `GetEntity` | UEI + names + NAICS/PSC + addresses + federal_obligations + congressional district |
-| `ShapeForecastsMinimal` | `ListForecasts` | id, title, anticipated_award_date, fiscal_year, naics_code, status |
-| `ShapeOpportunitiesMinimal` | `ListOpportunities` | opportunity_id, title, solicitation_number, response_deadline, active |
-| `ShapeNoticesMinimal` | `ListNotices` | notice_id, title, solicitation_number, posted_date |
-| `ShapeProtestsMinimal` | `ListProtests` | case_id, case_number, title, source_system, outcome, filed_date |
-| `ShapeFederalRegisterMinimal` | `ListFederalRegisterDocuments` | uuid, document_number, publication_date, type, title, abstract, agencies, CFR references, comment and effective dates, URLs |
-| `ShapeFederalRegisterComprehensive` | `GetFederalRegisterDocument` | adds dates, pages, dockets, RINs, topics, corrections and presidential-document numbers; never `full_text` |
-| `ShapeAwardAnnouncementsMinimal` | `ListAwardAnnouncements` | uuid, source, source_name, source URL, dates, title, amount, value_kind, action and announcement types, awardee_count, piids, modification, multiple-award and withdrawn flags, `awardees(*)`; never `text` |
-| `ShapeAwardAnnouncementsComprehensive` | `GetAwardAnnouncement` | adds source_record_id, `text`, obligated_at_award, award_kind, award_uuids, civilian, component, contracting_activity, corrections, and `organization(*)` |
-| `ShapeGrantsMinimal` | `ListGrants` | grant_id, opportunity_number, title, status, agency_code |
-| `ShapeIDVsMinimal` | `ListIDVs` | key, piid, award_date, recipient (name+UEI), value, obligated, idv_type |
-| `ShapeIDVsComprehensive` | `GetIDV` | full IDV envelope incl. competition, legislative_mandates, transactions, subawards summary |
-| `ShapeVehiclesMinimal` | `ListVehicles` | uuid, solicitation_identifier, program_acronym, organization, vehicle_type, counts (IDVs, holders, order winners, orders), totals |
-| `ShapeVehiclesComprehensive` | `GetVehicle` | full vehicle envelope incl. metrics |
+| `ShapeOpportunitiesMinimal` | `ListOpportunities`, `GetOpportunity` | opportunity_id, title, solicitation_number, response_deadline, active |
+| `ShapeNoticesMinimal` | `ListNotices`, `GetNotice` | notice_id, title, solicitation_number, posted_date |
+| `ShapeForecastsMinimal` | `ListForecasts`, `GetForecast` | id, title, anticipated_award_date, fiscal_year, naics_code, status |
+| `ShapeGrantsMinimal` | `ListGrants`, `GetGrant` | grant_id, opportunity_number, title, status, agency_code |
+| `ShapeProtestsMinimal` | `ListProtests`, `GetProtest` | case_id, case_number, title, source_system, outcome, filed_date |
+| `ShapeContractAppealsMinimal` / `Comprehensive` | `ListContractAppeals` / `GetContractAppeal` | the API's list and detail defaults; neither names the Enterprise-only `decision_text` |
+| `ShapeFederalRegisterMinimal` / `Comprehensive` | `ListFederalRegisterDocuments` / `GetFederalRegisterDocument` | the API's list and detail defaults; never `full_text` |
+| `ShapeAwardAnnouncementsMinimal` / `Comprehensive` | `ListAwardAnnouncements` / `GetAwardAnnouncement` | the API's list and detail defaults; only the detail carries `text` |
+| `ShapeEbuyRequestsMinimal` / `Comprehensive` | `ListEbuyRequests` / `GetEbuyRequest` | neither names `attachments(extracted_text)` |
+| `ShapeDibbsRfqsMinimal`, `ShapeDibbsRfpsMinimal`, `ShapeDibbsAwardsMinimal` | each DIBBS list and its `Get` | uuid, solicitation, NSN, part number, nomenclature, dates, open flag or award fields |
+| `ShapeExclusionsMinimal` | `ListExclusions`, `GetExclusion` | exclusion_key, names, UEI, classification and exclusion type, agency, dates, is_currently_excluded |
+| `ShapeSbirTopicsMinimal`, `ShapeSbirSolicitationsMinimal` | each SBIR list and its `Get` | identifiers, title, agency or program, cycle, year, dates, status |
+| `ShapeSledOpportunitiesMinimal` / `Comprehensive` | `ListSledOpportunities` / `GetSledOpportunity` | the detail never names `attachments(extracted_text)` |
+| `ShapeSledForecastsMinimal` / `Comprehensive` | `ListSledForecasts` / `GetSledForecast` | |
+| `ShapeVehiclesMinimal` / `Comprehensive` | `ListVehicles` / `GetVehicle` | counts (IDVs, holders, order winners, orders), totals; the detail adds metrics |
 | `ShapeVehicleAwardeesMinimal` | `ListVehicleAwardees` | uuid, key, piid, award_date, order_count, obligations, recipient (name+UEI) |
 | `ShapeVehicleOrdersMinimal` | `ListVehicleOrders` | key, piid, award_date, obligated, value, description, recipient (name+UEI) |
-| `ShapeOrganizationsMinimal` | `ListOrganizations` | key, fh_key, name, level, type, short_name |
-| `ShapeOTAsMinimal` | `ListOTAs` | key, piid, award_date, recipient, description, value, obligated |
-| `ShapeOTIDVsMinimal` | `ListOTIDVs` | key, piid, award_date, recipient, description, value, obligated, idv_type |
-| `ShapeSubawardsMinimal` | `ListSubawards` | award_key, prime_recipient (uei+name), subaward_recipient (uei+name) — server rejects `id` / `amount` here |
-| `ShapeGsaElibraryContractsMinimal` | `ListGsaElibraryContracts` | uuid, contract_number, schedule, recipient, idv |
-| `ShapeItdashboardInvestmentsMinimal` | `ListItDashboard` | uii, agency_name, bureau_name, investment_title, type_of_investment, part_of_it_portfolio, updated_time, url |
-| `ShapeItdashboardInvestmentsComprehensive` | `GetItDashboard` | adds agency_code + bureau_code |
+| `ShapeOrganizationsMinimal` | `ListOrganizations`, `GetOrganization` | key, fh_key, name, level, type, short_name |
+| `ShapeGsaElibraryContractsMinimal` | `ListGsaElibraryContracts`, `GetGsaElibraryContract` | uuid, contract_number, schedule, recipient, idv |
+| `ShapeItdashboardInvestmentsMinimal` / `Comprehensive` | `ListItDashboard` / `GetItDashboard` | the detail adds agency_code + bureau_code |
+| `ShapeSledRevisionsMinimal` | — | Deprecated: `ListSledOpportunityRevisions` isn't a shaped route |
 
 The literal field selectors are in `shapes.go` if you want to copy-modify one — that's a fine pattern for building a custom shape that starts from a preset.
 
@@ -162,7 +169,7 @@ c := page.Results[0]
 fmt.Println(c["recipient.display_name"])
 ```
 
-The default separator is `.`. The Tango API accepts a `joiner` parameter to override it — exposed on the SDK as the `Joiner` field on certain options structs (e.g. `ListVehiclesOptions`, `AgencyContractsOptions`, `EntitySubresourceOptions`, the OTA/OTIDV options):
+The default separator is `.`. The Tango API accepts a `joiner` parameter to override it — exposed on the SDK as `Joiner` on `ListOptions` and `GetEntityOptions`, so every shaped route takes it. It is sent only with `Flat: true`, the one case the API reads it. A few options structs (`ListVehiclesOptions`, `AgencyContractsOptions`, `EntitySubresourceOptions`, the OTA/OTIDV and assistance options) also carry their own `Joiner`, which wins over `ListOptions.Joiner`:
 
 ```go
 client.ListAgencyAwardingContracts(ctx, "9700", &tango.AgencyContractsOptions{
@@ -200,6 +207,6 @@ Shape errors surface as `*tango.ValidationError` (HTTP 400) with the server's pa
 - **Field doesn't exist on the resource.** Misspelled `recipiient` → 400. The server lists valid fields in the error body.
 - **Nested syntax on a non-nested field.** `award_date(year)` → 400; `award_date` isn't a parent.
 - **Listing a server-rejected field.** `ListSubawards` rejects `id` and `amount` in shapes (see `ShapeSubawardsMinimal`'s godoc). The server returns 400 with an explanation.
-- **Empty shape string.** Empty means "server default" — that's fine and the SDK passes it through. Only an explicit malformed value is rejected.
+- **Empty shape string.** Empty sends the route's `Shape*` preset (or nothing on a route without one); `tango.ShapeServerDefault` sends no shape, so the server applies its own default. Only an explicit malformed value is rejected.
 
 When in doubt, drop down to the wildcard once to see what the server returns, then trim from there.

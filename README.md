@@ -12,10 +12,10 @@ This Go SDK ships the full transport, error model, retry/rate-limit handling and
 
 ## Features
 
-- **Dynamic response shaping** — request exactly the fields you need via 29 built-in shape presets or a custom comma-separated field selector.
+- **Dynamic response shaping** — every shaped route sends its built-in preset by default; pass another of the 43 presets or a custom comma-separated field selector to request exactly the fields you need.
 - **Typed errors** — `*AuthError`, `*NotFoundError`, `*ValidationError`, `*RateLimitError`, `*TimeoutError`, `*APIError`, all composable via `errors.As` / `errors.Is`.
-- **Smart retries** — automatic backoff on 5xx / 408 / 429 / transport errors, honoring the server's `Retry-After` header.
-- **Generic pagination** — `PaginatedResponse[T]` envelope + `Iterator[T]` that walks every page for you.
+- **Smart retries** — `GET` requests back off and retry on 5xx, 408, short 429 waits, timeouts, and transport errors, honoring the server's own wait; writes are never retried.
+- **Generic pagination** — `PaginatedResponse[T]` envelope + an `Iterator[T]` beside every paged list that walks every page for you.
 - **Webhook signing** — drop-in HMAC-SHA256 verification, `http.Handler` middleware included.
 - **Standard-library only** — no transitive dependencies.
 
@@ -175,7 +175,7 @@ info := client.RateLimitInfo()
 fmt.Printf("%d/%d remaining; resets in %ds\n", info.Remaining, info.Limit, info.ResetIn)
 ```
 
-The client also automatically retries 429s, honoring `Retry-After`.
+The client retries a `GET` that hits a 429 when the server's wait is 10 seconds or less. A longer wait, such as a daily-limit lockout, comes back at once as `*RateLimitError` with the full wait in `RetryAfter`.
 
 ### Webhook verification
 
@@ -218,7 +218,10 @@ if errors.As(err, &rle) {
 // Catch-all
 var apiErr *tango.APIError
 if errors.As(err, &apiErr) {
-    log.Printf("status=%d data=%v", apiErr.StatusCode, apiErr.ResponseData)
+    log.Printf("status=%d code=%s detail=%s", apiErr.StatusCode, apiErr.Code, apiErr.Detail)
+    for _, issue := range apiErr.Issues {
+        log.Printf("%s %s: %s (did you mean %q?)", issue.Location, issue.Path, issue.Reason, issue.Suggestion)
+    }
 }
 ```
 
@@ -226,7 +229,7 @@ if errors.As(err, &apiErr) {
 
 ## API Methods
 
-The SDK exposes about 140 methods on `*Client` covering the public resources the sibling Node/Python SDKs cover. The most-used 15 are listed here; the **full method-by-method reference lives in [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)**.
+The SDK exposes about 220 methods on `*Client` covering the public resources the sibling Node/Python SDKs cover. The most-used 15 are listed here; the **full method-by-method reference lives in [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)**.
 
 | Resource | List | Get | Iterate |
 | ---- | ---- | ---- | ---- |
@@ -309,7 +312,7 @@ In-repo guides under [`docs/`](docs/):
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — package layout, request lifecycle, design rationale
 - [`docs/CLIENT.md`](docs/CLIENT.md) — `NewClient` options, env vars, retry semantics, error model, rate-limit observability, iterator surface
-- [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) — method-by-method reference for every public method (~94)
+- [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) — method-by-method reference for every public method (about 220)
 - [`docs/SHAPES.md`](docs/SHAPES.md) — shape grammar, the 21 `Shape*` presets, `Flat` / `FlatLists`, trade-offs
 - [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) — receiving deliveries, CRUD methods, troubleshooting
 

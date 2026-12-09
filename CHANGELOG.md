@@ -27,17 +27,49 @@ This project follows [Semantic Versioning](https://semver.org/).
 
   `GetAwardAnnouncement` takes the announcement's `uuid`, and its default shape carries `text` and the `awardees` and `organization` expands. `text` is left out of the list default, since it can run past 16,000 characters. Announcements DoD later withdrew are hidden from lists unless `IncludeWithdrawn` is true, and stay retrievable by `uuid`. `Ordering: "rank"` requires a non-empty `Search`, matching the API. Alerts use query type `award_announcement` and deliver `alerts.award_announcement.match`.
 
+- **Subgrants:** `ListSubgrants`, `GetSubgrant`, `ListAssistance{Grant,Loan,DirectPayment,Other}Subgrants`, and `ListEntitySubgrants`, each list with an iterator, take `ListSubgrantsOptions` and default to the new `ShapeSubgrantsMinimal`. The routes answer 404 until the API turns subgrants on.
+- **38 iterators** beside the paged lists that had none, among them agencies, the agency and entity award sub-lists, assistance transactions and listings, budget quarters and recipients, contract and IDV transactions, the reference lists, SLED revisions, and both webhook lists (see `docs/API_REFERENCE.md`).
+- **`APIError.Detail`, `Code`, and `Issues`**, read from every error response; each `Issue` carries `Path`, `Location`, `Reason`, `Expected`, `Received`, and `Suggestion`, and an integer `code` reads as its decimal string.
+- **`Joiner` on `ListOptions` and `GetEntityOptions`**, so every shaped route takes it; it is sent only with `Flat`.
+- **`Exact`** on `ListContractsOptions`, `ListIDVsOptions`, `ListAssistanceAwardsOptions`, `ListNoticesOptions`, and `ListOpportunitiesOptions` asks the API for an exact `Count` instead of its estimate past 1,000 matches.
+- **Budget account filters:** a typed exact-match filter for each of the 26 dollar and ratio metrics, plus `AgencyCodeIn`, `BEACategoryIn`, `BureauNameIn`, `FederalAccountSymbolIn`, `FiscalYearIn`, and `SubfunctionCodeIn` (sent comma-joined) and `BureauNameContains`.
+- **`ShapeServerDefault`**, which sends no shape, so the API applies its own default for the route.
+- **Shape presets** `ShapeAssistanceAwardsMinimal`, `ShapeDibbsAwardsMinimal`, `ShapeDibbsRfpsMinimal`, `ShapeDibbsRfqsMinimal`, `ShapeExclusionsMinimal`, `ShapeSbirSolicitationsMinimal`, `ShapeSbirTopicsMinimal`, and `ShapeEbuyRequestsComprehensive`, matching tango-python.
+
 ### Changed
 
 - `ObligationsByFiscalYear` documents that it also decodes the `obligations_by_fiscal_year(...)` expand on an assistance award row or `AssistanceAwardRecord.Extra`.
+- **Behavior change: default shape.** A shaped list or detail call with no `Shape` now sends its route's `Shape*` preset, matching tango-python, so it returns the preset's fields instead of the API's wider default; pass `ShapeServerDefault` for the old request (see `docs/SHAPES.md`).
+- **Behavior change: default page size.** A list with no `Limit` now sends 25, or 100 on the transaction routes and 10 on the assistance award listings, where the API's own default was 10 on cached lists and 1,000 on reference lists; `ListWebhookAlerts` still sends none.
+- **Behavior change: retries.** Only `GET` and `HEAD` requests are retried, so a write never runs twice, and a 429 is retried only when the server's wait is 10 seconds or less; a 5xx's `Retry-After` is now honored too.
+- **Behavior change: `RateLimitError.RetryAfter`** is the server's full wait (`wait_in_seconds`, else `Retry-After`), so a daily-limit 429 reports hours instead of 10 seconds and comes back at once instead of being retried three times.
+- **Behavior change: paging params.** Each list sends only the paging param its route reads, `Page` on page-numbered routes and `Cursor` on cursor routes, and `ListAgencies` no longer caps `Limit` at 100.
+- **Breaking: `GetAgency`, `GetAssistanceListing`, `GetBusinessType`, `GetMasSin`, `GetNAICS`, `GetOrganization`, and `GetPSC` take `*GetEntityOptions`**, since their routes are shaped; pass `nil` for the old request.
+- **Breaking: `GetNAICSMetrics`, `GetPSCMetrics`, and `GetEntityMetrics` take `*MetricsOptions`** (`FiscalYear`, `GroupBy`, `Rolling`), and `ListMetricsOptions` gains the same fields; pass `nil` for the old request.
+- **Breaking: `GetVehicle` takes `*GetVehicleOptions` and `ListVehicleAwardees` `*ListVehicleAwardeesOptions`**, each adding `Search`, **and `ListVehicleOrders` takes `*ListVehicleOrdersOptions`**, adding `Ordering`; each embeds the options type it replaces.
+- `ShapeBudgetAccountsMinimal` now equals the API's default shape, adding 19 fields, and `ShapeContractAppealsComprehensive` drops `decision_date_raw`, `document_id`, and `listing_url` to match the API's detail default.
+- An `Extra` entry replaces a typed param of the same name, a nil or empty value sends nothing, and a `[]string` is joined with `|`.
 
 ### Deprecated
 
 - **`ListNoticesOptions.NoticeID`, `Department`, and `Office` are no longer sent.** `/api/notices/` never had these filters, so the API ignored them and returned unfiltered results; it now returns 400 for any query param it doesn't read. The fields still compile, are marked `Deprecated:`, and go in the next major version. Use `Agency` to filter by organization and `GetNotice` to fetch one notice.
+- **`ShapeSledRevisionsMinimal`:** `ListSledOpportunityRevisions` isn't a shaped route, so it sends no shape. Removed in the next major version.
+- **`WebhookEndpointCreateInput.EventTypes` and `WebhookEndpointUpdateInput.EventTypes` are no longer sent**, because the API drops them; the fields still compile and go in the next major version.
+- **`AgencyRecord.AgencyID`** is never populated, since the API's agency payload has no `agency_id`; use `Code`. Removed in the next major version.
 
 ### Fixed
 
 - **`ListContractTransactions` and `ListIDVTransactions` no longer send `Cursor`.** Both routes page by page number only, so the API ignored `cursor` and, because `Cursor` wins over `Page` in `ListOptions`, a caller setting both got page 1; the API now returns 400 for it. `Page` is sent instead.
+- **Breaking: `ListAPIKeys` failed on every call.** The API returns a bare array, which the SDK decoded into a map; it now returns `[]APIKey` (`Name`, `Key`, `Created`, `IsActive`).
+- **Breaking: `Validate` failed on a PIID with errors.** `ValidateResult.Errors` is now `[]string`, as the API sends it, and `Result` is documented as `valid`, `not_valid`, or `low_confidence`.
+- **Breaking: the transaction routes take `TransactionsOptions`** (`Page`, `Limit`) instead of `ListOptions`, whose `Shape` the API rejects there with a 400.
+- **Breaking: `ListSledOpportunityRevisionsOptions` carries `Page` and `Limit`** instead of embedding `ListOptions`, so it no longer sends the cursor, shape, flat, and flat_lists the route ignores.
+- **Breaking: `ListWebhookEndpoints` takes `ListWebhookEndpointsOptions` (`Page`, `Limit`) and `ListWebhookAlerts` takes `ListWebhookAlertsOptions` (`Page`, `PageSize`, sent as `page_size`)**, so neither sends the cursor or shaping params its route ignores.
+- **Breaking: `ListIDVAwards` takes `ListContractsOptions`.** It took `ListIDVsOptions`, so it sent IDV-only filters the route ignores and couldn't send `award_type`, `obligated_gte`/`lte`, or `pop_end_date_gte`/`lte`.
+- **Breaking: `ListOrganizationsOptions.Type` is `[]string`**, each value sent as its own `type=` key, the only way the API reads several types; a `|`-joined string matched nothing.
+- **`RateLimitError.LimitType` reported a premium endpoint's budget as `daily`**; it now reports `premium_daily`.
+- **`IsRetryable` treated failures raised before a request was sent**, such as an unbuildable URL or body, as retryable; it now retries only errors from a sent request.
+- **`Extra` sent an empty string** for a value of any type but string, int, int64, float64, or bool; every integer and float width now encodes, and any other type returns `*ValidationError` without a request.
 
 ## [0.4.0] - 2026-10-29
 

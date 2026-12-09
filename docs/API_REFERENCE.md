@@ -1,6 +1,6 @@
 # API Reference
 
-Method-by-method reference for every public function and method on `*tango.Client` plus the supporting types. About 140 methods in total. For client construction options, see [`CLIENT.md`](CLIENT.md); for response shaping, see [`SHAPES.md`](SHAPES.md); for webhook signing + receiving, see [`WEBHOOKS.md`](WEBHOOKS.md).
+Method-by-method reference for every public function and method on `*tango.Client` plus the supporting types. About 220 methods in total. For client construction options, see [`CLIENT.md`](CLIENT.md); for response shaping, see [`SHAPES.md`](SHAPES.md); for webhook signing + receiving, see [`WEBHOOKS.md`](WEBHOOKS.md).
 
 All methods take `context.Context` first. Options structs are always passed by pointer; `nil` is valid and means "use SDK / server defaults". List methods return `*PaginatedResponse[Record]` (where `Record = map[string]any`); a handful of typed-return methods are flagged inline. Detail methods return `Record` or a typed `*<Resource>Record` struct (also flagged).
 
@@ -34,8 +34,38 @@ if page.CountType == "approximate" {
 }
 ```
 
+## Request defaults and iterators
+
+**Paging.** Each list sends only the paging param its route reads. The award lists (`ListContracts`, `ListIDVs`, `ListOTAs`, `ListOTIDVs`, the four assistance award lists, and the agency, entity, IDV, and OTIDV award sub-lists) page by `Cursor`; every other list pages by `Page`. Set the other one and it isn't sent.
+
+**Page size.** A list whose `Limit` is 0 sends `limit=25`, except the contract, IDV, and assistance transaction routes (`100`), the assistance award listings (`10`), and `ListWebhookAlerts`, which sends no page size. The server clamps an oversized `Limit`; the SDK never caps it.
+
+**Shape.** A shaped list or detail call whose `Shape` is empty sends the route's `Shape*` preset (the table in [`SHAPES.md`](SHAPES.md)); a route without a preset sends none. `tango.ShapeServerDefault` sends no shape, so the API applies its own default. `Joiner`, on `ListOptions` and `GetEntityOptions`, is sent only with `Flat: true`.
+
+**Errors before sending.** An `Extra` value that isn't a string, number, bool, or `[]string` returns `*ValidationError` without a request; a `[]string` is joined with `|`.
+
+**Iterators.** Every paged list has an `Iterate…` twin that returns `*Iterator[T]`, follows `next` by cursor or page, and keeps the caller's filters, shape, and limit on every page. The ones not shown beside their list below:
+
+| Iterator | Walks |
+| --- | --- |
+| `IterateAgencies(ctx, *ListAgenciesOptions)` | `ListAgencies` |
+| `IterateAgencyAwardingContracts` / `IterateAgencyFundingContracts(ctx, code, *AgencyContractsOptions)` | the agency contract lists |
+| `IterateAssistance{Grant,Loan,DirectPayment,Other}Transactions` / `…Listings(ctx, key, *AssistanceSubresourceOptions)` | the assistance award sub-routes (typed `AssistanceTransaction` / `AssistanceAwardListing`) |
+| `IterateAssistanceListings(ctx, *ListOptions)` | `ListAssistanceListings` |
+| `IterateBudgetAccountQuarters` / `IterateBudgetAccountRecipients(ctx, id, opts)` | the budget account sub-routes |
+| `IterateBusinessTypes`, `IterateDepartments(ctx, *ListOptions)` | the reference lists |
+| `IterateContractSubawards(ctx, key, *EntitySubawardsOptions)`, `IterateContractTransactions(ctx, key, *TransactionsOptions)` | the contract sub-routes |
+| `IterateEntity{Contracts,IDVs,OTAs,OTIDVs}(ctx, uei, *EntitySubresourceOptions)`, `IterateEntitySubawards`, `IterateEntityBudgetFlows` | the entity sub-routes |
+| `IterateIDVAwards(ctx, key, *ListContractsOptions)`, `IterateIDVChildIDVs`, `IterateIDVTransactions` | the IDV sub-routes |
+| `IterateMasSins`, `IterateNAICS`, `IterateOffices`, `IterateOrganizations`, `IteratePSC`, `IterateSubawards` | their lists |
+| `IterateSledOpportunityRevisions(ctx, id, *ListSledOpportunityRevisionsOptions)` | `ListSledOpportunityRevisions` |
+| `IterateVehicleAwardees`, `IterateVehicleOrders(ctx, uuid, opts)` | the vehicle sub-routes |
+| `IterateWebhookEndpoints(ctx, *ListWebhookEndpointsOptions)`, `IterateWebhookAlerts(ctx, *ListWebhookAlertsOptions)` | the webhook lists (`*Iterator[WebhookEndpoint]`, `*Iterator[WebhookAlert]`) |
+| `IterateSubgrants` and the per-award and entity subgrant iterators | see [Subgrants](#subgrants) |
+
 ## Contents
 
+- [Request defaults and iterators](#request-defaults-and-iterators)
 - [Agencies](#agencies)
 - [Organizations / Offices / Departments](#organizations--offices--departments)
 - [Business types](#business-types)
@@ -1200,4 +1230,4 @@ These aren't resource methods but are part of the public surface — useful when
 - **Required path segments are validated client-side.** Empty `uei`, `key`, `code`, `id`, etc. return `*ValidationError` with `StatusCode: 0` before any network call.
 - **Date fields are strings.** Wire format is `YYYY-MM-DD` for dates, ISO 8601 with timezone for timestamps, integer-as-string for fiscal years (e.g. `"2024"`). No `time.Time` parsing layer in the SDK.
 - **`Record` is `map[string]any`.** Use it as you would any `map`; serialize with `encoding/json`; cast to your own struct via `json.Marshal` → `json.Unmarshal` when you want field safety.
-- **The full method count is ~94.** This page lists every one. If you find a sibling-SDK method that isn't here, file an issue.
+- **The full method count is about 220.** This page lists every one, the iterators in one table under [Request defaults and iterators](#request-defaults-and-iterators). If you find a sibling-SDK method that isn't here, file an issue.

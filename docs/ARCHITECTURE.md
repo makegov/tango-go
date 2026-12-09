@@ -57,12 +57,12 @@ github.com/makegov/tango-go            (package tango)
 
 There are exactly two packages:
 
-- **`tango`** (everything at root) — the API client. About 140 exported methods on `*Client`, plus typed errors, options, paginated responses, and the shape preset constants.
+- **`tango`** (everything at root) — the API client. About 220 exported methods on `*Client`, plus typed errors, options, paginated responses, and the shape preset constants.
 - **`tango/webhooks`** (one subdirectory) — HMAC-SHA256 signing + verification helpers, with no dependency on the API client. A webhook receiver that only needs to verify deliveries can import this package alone.
 
 ### Why flat-at-root?
 
-Idiomatic Go (think `slack-go/slack`, `google/go-github`, the `net/http` standard library) puts all of the package surface at one level. The alternative — Stripe-style sub-packages per resource (`tango/contracts`, `tango/entities`, ...) — would force callers to write `contracts.New(...)`, fragment the documentation, and make discoverability worse for a single-product SDK with about 140 methods. Flat scales fine well past that.
+Idiomatic Go (think `slack-go/slack`, `google/go-github`, the `net/http` standard library) puts all of the package surface at one level. The alternative — Stripe-style sub-packages per resource (`tango/contracts`, `tango/entities`, ...) — would force callers to write `contracts.New(...)`, fragment the documentation, and make discoverability worse for a single-product SDK with about 220 methods. Flat scales fine well past that.
 
 The only justified subpackage is `webhooks/` because signature verification has a fundamentally different consumer profile: a webhook receiver service shouldn't pull the HTTP client, the retry loop, the rate-limit state machine, or any of the resource methods just to compute an HMAC.
 
@@ -103,7 +103,7 @@ There is no notion of per-request configuration that lives on the client (timeou
 
 `transport.go` owns the request loop: build URL → marshal body → set headers (`X-API-KEY`, `User-Agent`, `Accept`/`Content-Type`) → execute → read body → snapshot rate-limit headers → map status to the correct error type.
 
-Retries are baked in (`(*Client).do` runs `attempt` up to `retries+1` times). A request is retried when the response is `5xx`, `408`, or `429`, or when the transport itself errors (network, timeout). Backoff is exponential (250ms × 2^attempt) capped at 10s; if the server sets `Retry-After`, that wins (still capped at 10s).
+Retries are baked in (`(*Client).do` runs `attempt` up to `retries+1` times for a `GET` or `HEAD`, and once for anything else). A `GET` is retried when the response is `5xx`, `408`, or a `429` whose wait is 10 s or less, or when the request times out or fails in transit; a failure raised before the request is sent is not retried. Backoff is exponential (250ms × 2^attempt) capped at 10s; if the server says how long to wait (a `429`'s `wait_in_seconds` or `Retry-After`, a `5xx`'s `Retry-After`), that wins (still capped at 10s).
 
 `do` returns the raw body bytes. Callers decode it themselves through the generic helpers in `internal.go` (so the transport stays free of generic type machinery).
 
@@ -210,9 +210,9 @@ A few details worth knowing:
 
 If you're adding a new resource method, the pattern is:
 
-1. **Define `List<Resource>Options` and a `toQuery() url.Values` method** that maps your typed fields to the canonical wire keys. Embed `ListOptions` for pagination + shape control unless the endpoint doesn't support it.
-2. **Define the public `Client.List<Resource>` (and `Get<Resource>` if applicable)** as thin wrappers over `listGeneric[Record]` / `getGeneric[Record]` in `internal.go`. Validation of required path segments goes here, before the network call.
-3. **Add `Iterate<Resource>`** if the endpoint paginates and walking it is useful. Re-use the existing pattern (closure that re-runs the list call with `Page` / `Cursor` swapped in).
+1. **Define `List<Resource>Options` and a `toQuery(r route) (url.Values, error)` method** that maps your typed fields to the canonical wire keys. Embed `ListOptions` for pagination + shape control unless the endpoint doesn't support it, and finish with `applyExtra` if the struct has `Extra`. A route that reads only `page` and `limit` gets its own small options struct instead of `ListOptions`.
+2. **Define the public `Client.List<Resource>` (and `Get<Resource>` if applicable)** as thin wrappers over `listGeneric[Record]` / `getGeneric[Record]` in `internal.go`. Pass the route's paging mode and defaults as `pageRoute(ShapeX)` or `cursorRoute(ShapeX)` (`""` for an unshaped default), and a retrieve's default shape to `GetEntityOptions.toQuery`. Validation of required path segments goes here, before the network call.
+3. **Add `Iterate<Resource>`** beside every paged list with `iterate(ctx, opts, list)` in `pagination.go`; an options struct that doesn't embed `ListOptions` needs a `setPage` method.
 4. **Don't add a new file unless the resource is large.** Sub-resources of an existing resource live next to it (e.g. `idv_subresources.go` next to `idvs.go`). Aim for files to stay under ~400 lines.
 5. **Godoc every export.** Start the comment with the symbol name; mention the endpoint path in parens for `*Client` methods.
 
