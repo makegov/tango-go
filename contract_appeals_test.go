@@ -100,8 +100,8 @@ func TestListContractAppealsDecodesResults(t *testing.T) {
 	if len(page.Results) != 1 {
 		t.Fatalf("want 1 result, got %d", len(page.Results))
 	}
-	if page.Results[0]["board"] != "asbca" {
-		t.Errorf("board: want asbca, got %#v", page.Results[0]["board"])
+	if val(page.Results[0].Board) != "asbca" {
+		t.Errorf("board: want asbca, got %#v", page.Results[0].Board)
 	}
 }
 

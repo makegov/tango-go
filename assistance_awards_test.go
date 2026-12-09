@@ -270,12 +270,12 @@ func TestGetAssistanceLoanDecodesDefaultShape(t *testing.T) {
 	}
 }
 
-func TestGetAssistanceGrantPassesShapeAndKeepsExtra(t *testing.T) {
+func TestGetAssistanceGrantPassesShapeAndDecodesExpands(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		capturedURL = r.URL.RequestURI()
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"key":"ASST_NON_2303OHAIPP_075","assistance_type":"F001","summary":"Adoption incentives","listings":[{"cfda_number":"93.603","is_primary":true}]}`))
+		w.Write([]byte(`{"key":"ASST_NON_2303OHAIPP_075","assistance_type":"F001","summary":"Adoption incentives","listings":[{"cfda_number":"93.603","is_primary":true}],"future_field":1}`))
 	})
 	got, err := c.GetAssistanceGrant(context.Background(), "ASST_NON_2303OHAIPP_075", &GetEntityOptions{
 		Shape: "key,assistance_type,summary,listings(cfda_number,is_primary)",
@@ -292,24 +292,23 @@ func TestGetAssistanceGrantPassesShapeAndKeepsExtra(t *testing.T) {
 	if got.AssistanceType.Description != nil {
 		t.Errorf("assistance_type.description: want nil from a bare code, got %q", *got.AssistanceType.Description)
 	}
-	if got.Extra["summary"] != "Adoption incentives" {
-		t.Errorf("Extra[summary]: got %#v", got.Extra["summary"])
+	assertStrPtr(t, "summary", got.Summary, "Adoption incentives")
+	if len(got.Listings) != 1 || got.Listings[0].IsPrimary == nil || !*got.Listings[0].IsPrimary {
+		t.Errorf("listings: got %+v", got.Listings)
 	}
-	if _, ok := got.Extra["listings"]; !ok {
-		t.Errorf("Extra[listings]: missing from %v", got.Extra)
+	assertStrPtr(t, "listings[0].cfda_number", got.Listings[0].CFDANumber, "93.603")
+	if len(got.Extra) != 1 || got.Extra["future_field"] != float64(1) {
+		t.Errorf("Extra: want only future_field, got %v", got.Extra)
 	}
 }
 
-func TestAssistanceAwardRecordObligationsByFiscalYearFromExtra(t *testing.T) {
+func TestAssistanceAwardRecordDecodesObligationsByFiscalYear(t *testing.T) {
 	var rec AssistanceAwardRecord
 	raw := `{"key":"ASST_NON_2303OHAIPP_075","obligations_by_fiscal_year":[{"fiscal_year":2023,"obligated":1500.25},{"fiscal_year":2024,"obligated":40000.0}]}`
 	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	years, err := ObligationsByFiscalYear(rec.Extra)
-	if err != nil {
-		t.Fatalf("ObligationsByFiscalYear: %v", err)
-	}
+	years := rec.ObligationsByFiscalYear
 	if len(years) != 2 || years[1].FiscalYear == nil || *years[1].FiscalYear != 2024 || years[0].Obligated == nil || *years[0].Obligated != 1500.25 {
 		t.Errorf("years: want 2023=1500.25 and 2024, got %+v", years)
 	}
@@ -410,7 +409,7 @@ func TestIterateAssistanceDirectPaymentsFollowsCursor(t *testing.T) {
 		if err != nil {
 			t.Fatalf("iterate: %v", err)
 		}
-		keys = append(keys, row["key"].(string))
+		keys = append(keys, val(row.Key))
 	}
 	if len(keys) != 2 || keys[0] != "A" || keys[1] != "B" {
 		t.Fatalf("keys: want [A B], got %v", keys)
@@ -428,7 +427,7 @@ func TestIterateAssistanceAwardsNilOpts(t *testing.T) {
 	ctx := context.Background()
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iterators := []*Iterator[Record]{
+	iterators := []*Iterator[AssistanceAwardRecord]{
 		c.IterateAssistanceGrants(ctx, nil),
 		c.IterateAssistanceLoans(ctx, nil),
 		c.IterateAssistanceDirectPayments(ctx, nil),

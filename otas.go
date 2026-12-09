@@ -94,22 +94,22 @@ func (o *ListOTAsOptions) toQuery(r route) (url.Values, error) {
 
 // ListOTAs queries /api/otas/ — OTA (Other Transaction Authority) award
 // actions.
-func (c *Client) ListOTAs(ctx context.Context, opts *ListOTAsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListOTAs(ctx context.Context, opts *ListOTAsOptions) (*PaginatedResponse[OTARecord], error) {
 	q, err := opts.toQuery(cursorRoute(ShapeOTAsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/otas/", q)
+	return listGeneric[OTARecord](ctx, c, "/api/otas/", q)
 }
 
 // IterateOTAs walks every OTA matching opts.
-func (c *Client) IterateOTAs(ctx context.Context, opts *ListOTAsOptions) *Iterator[Record] {
+func (c *Client) IterateOTAs(ctx context.Context, opts *ListOTAsOptions) *Iterator[OTARecord] {
 	if opts == nil {
 		opts = &ListOTAsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[OTARecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OTARecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -119,11 +119,11 @@ func (c *Client) IterateOTAs(ctx context.Context, opts *ListOTAsOptions) *Iterat
 }
 
 // GetOTA fetches a single OTA by key.
-func (c *Client) GetOTA(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetOTA(ctx context.Context, key string, opts *GetEntityOptions) (*OTARecord, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTA key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/otas/"+pathEscape(key)+"/", opts.toQuery(ShapeOTAsMinimal))
+	return getGeneric[*OTARecord](ctx, c, "/api/otas/"+pathEscape(key)+"/", opts.toQuery(ShapeOTAsMinimal))
 }
 
 // ListOTIDVsOptions filters /api/otidvs/ (Other Transaction IDV parents).
@@ -203,22 +203,22 @@ func (o *ListOTIDVsOptions) toQuery(r route) (url.Values, error) {
 }
 
 // ListOTIDVs queries /api/otidvs/ — OTIDV parent records.
-func (c *Client) ListOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) (*PaginatedResponse[OTIDVRecord], error) {
 	q, err := opts.toQuery(cursorRoute(ShapeOTIDVsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/otidvs/", q)
+	return listGeneric[OTIDVRecord](ctx, c, "/api/otidvs/", q)
 }
 
 // IterateOTIDVs walks every OTIDV matching opts.
-func (c *Client) IterateOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) *Iterator[Record] {
+func (c *Client) IterateOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) *Iterator[OTIDVRecord] {
 	if opts == nil {
 		opts = &ListOTIDVsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[OTIDVRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OTIDVRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -228,11 +228,11 @@ func (c *Client) IterateOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) *It
 }
 
 // GetOTIDV fetches a single OTIDV by key.
-func (c *Client) GetOTIDV(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetOTIDV(ctx context.Context, key string, opts *GetEntityOptions) (*OTIDVRecord, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTIDV key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/", opts.toQuery(ShapeOTIDVsMinimal))
+	return getGeneric[*OTIDVRecord](ctx, c, "/api/otidvs/"+pathEscape(key)+"/", opts.toQuery(ShapeOTIDVsMinimal))
 }
 
 // ListOTIDVAwardsOptions filters /api/otidvs/{key}/awards/. Same filter
@@ -312,7 +312,7 @@ func (o *ListOTIDVAwardsOptions) toQuery(r route) (url.Values, error) {
 
 // ListOTIDVAwards queries /api/otidvs/{key}/awards/ — the child awards
 // under a given OTIDV parent.
-func (c *Client) ListOTIDVAwards(ctx context.Context, key string, opts *ListOTIDVAwardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListOTIDVAwards(ctx context.Context, key string, opts *ListOTIDVAwardsOptions) (*PaginatedResponse[OTARecord], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTIDV key is required"}}
 	}
@@ -320,17 +320,17 @@ func (c *Client) ListOTIDVAwards(ctx context.Context, key string, opts *ListOTID
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/awards/", q)
+	return listGeneric[OTARecord](ctx, c, "/api/otidvs/"+pathEscape(key)+"/awards/", q)
 }
 
 // IterateOTIDVAwards walks every child award under the given OTIDV.
-func (c *Client) IterateOTIDVAwards(ctx context.Context, key string, opts *ListOTIDVAwardsOptions) *Iterator[Record] {
+func (c *Client) IterateOTIDVAwards(ctx context.Context, key string, opts *ListOTIDVAwardsOptions) *Iterator[OTARecord] {
 	if opts == nil {
 		opts = &ListOTIDVAwardsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[OTARecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OTARecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor

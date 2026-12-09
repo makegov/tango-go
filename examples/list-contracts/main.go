@@ -44,11 +44,26 @@ func main() {
 
 	fmt.Printf("got %d / %d contracts\n", len(page.Results), page.Count)
 	for _, c := range page.Results {
-		fmt.Printf("  %s  %v  %v\n", c["award_date"], c["piid"], c["total_contract_value"])
+		fmt.Printf("  %s  %s  %.2f\n", str(c.AwardDate), str(c.PIID), num(c.TotalContractValue))
 	}
 
 	if info := client.RateLimitInfo(); info != nil {
 		fmt.Printf("\nrate-limit: %d/%d remaining (resets in %ds)\n",
 			info.Remaining, info.Limit, info.ResetIn)
 	}
+}
+
+// str and num read optional fields; a shape that leaves a field out leaves it nil.
+func str(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func num(f *float64) float64 {
+	if f == nil {
+		return 0
+	}
+	return *f
 }

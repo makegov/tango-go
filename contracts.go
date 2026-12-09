@@ -128,12 +128,12 @@ func (o *ListContractsOptions) toQuery(r route) (url.Values, error) {
 }
 
 // ListContracts queries /api/contracts/.
-func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 	q, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/contracts/", q)
+	return listGeneric[ContractRecord](ctx, c, "/api/contracts/", q)
 }
 
 // IterateContracts returns an Iterator that walks every contract matching
@@ -154,13 +154,13 @@ func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) 
 //	    if err != nil { return err }
 //	    fmt.Println(c["piid"])
 //	}
-func (c *Client) IterateContracts(ctx context.Context, opts *ListContractsOptions) *Iterator[Record] {
+func (c *Client) IterateContracts(ctx context.Context, opts *ListContractsOptions) *Iterator[ContractRecord] {
 	if opts == nil {
 		opts = &ListContractsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[ContractRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ContractRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -170,15 +170,15 @@ func (c *Client) IterateContracts(ctx context.Context, opts *ListContractsOption
 }
 
 // GetContract fetches one contract by its award key (/api/contracts/{key}/).
-func (c *Client) GetContract(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetContract(ctx context.Context, key string, opts *GetEntityOptions) (*ContractRecord, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/", opts.toQuery(ShapeContractsMinimal))
+	return getGeneric[*ContractRecord](ctx, c, "/api/contracts/"+pathEscape(key)+"/", opts.toQuery(ShapeContractsMinimal))
 }
 
 // ListContractSubawards lists the subawards reported against one prime contract (/api/contracts/{key}/subawards/).
-func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *EntitySubawardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *EntitySubawardsOptions) (*PaginatedResponse[SubawardRecord], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
@@ -186,12 +186,12 @@ func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *En
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/subawards/", q)
+	return listGeneric[SubawardRecord](ctx, c, "/api/contracts/"+pathEscape(key)+"/subawards/", q)
 }
 
 // IterateContractSubawards walks every subaward reported against the contract.
-func (c *Client) IterateContractSubawards(ctx context.Context, key string, opts *EntitySubawardsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubawardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateContractSubawards(ctx context.Context, key string, opts *EntitySubawardsOptions) *Iterator[SubawardRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubawardsOptions) (*PaginatedResponse[SubawardRecord], error) {
 		return c.ListContractSubawards(ctx, key, o)
 	})
 }
@@ -225,17 +225,16 @@ type FiscalYearObligation struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (f *FiscalYearObligation) UnmarshalJSON(data []byte) error {
-	type alias FiscalYearObligation
-	return unmarshalWithExtra(data, (*alias)(f))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (f *FiscalYearObligation) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
 
-// ObligationsByFiscalYear decodes the obligations_by_fiscal_year expand (Tango API 5.11.0) from a contract, IDV, OTA or OTIDV row, or from a financial-assistance award row (an assistance list Record, or AssistanceAwardRecord.Extra).
+// ObligationsByFiscalYear decodes the obligations_by_fiscal_year expand (Tango API 5.11.0) from a raw contract, IDV, OTA, OTIDV, or financial-assistance award Record.
 // Request it with a shape such as "key,piid,obligations_by_fiscal_year(fiscal_year,obligated)"; years run oldest first.
 //
 // It returns nil when the row has no obligations_by_fiscal_year key (a shape that did not name it) or the value is null.
 // The value is always null on IDVs and OTIDVs, whose transactions report a running lifetime total rather than each action's obligation, and null on a contract or OTA with no dated transaction.
+//
+// Deprecated: ContractRecord, IDVRecord, OTARecord, OTIDVRecord, and AssistanceAwardRecord carry this list in their ObligationsByFiscalYear field.
 func ObligationsByFiscalYear(row Record) ([]FiscalYearObligation, error) {
 	v, ok := row["obligations_by_fiscal_year"]
 	if !ok || v == nil {

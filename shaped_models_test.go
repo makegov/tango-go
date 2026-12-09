@@ -1,0 +1,341 @@
+package tango
+
+import (
+	"encoding/json"
+	"os"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+// shapedModelFixtures holds one row per model with every field and expand of the prod shape contract filled.
+func shapedModelFixtures(t *testing.T) map[string]map[string]any {
+	t.Helper()
+	raw, err := os.ReadFile("testdata/shaped_models.json")
+	if err != nil {
+		t.Fatalf("read fixtures: %v", err)
+	}
+	var fx map[string]map[string]any
+	if err := json.Unmarshal(raw, &fx); err != nil {
+		t.Fatalf("parse fixtures: %v", err)
+	}
+	return fx
+}
+
+var shapedModels = map[string]func() any{
+	"AgencyRecord":                  func() any { return &AgencyRecord{} },
+	"AssistanceAwardRecord":         func() any { return &AssistanceAwardRecord{} },
+	"AssistanceListingRecord":       func() any { return &AssistanceListingRecord{} },
+	"AwardAnnouncementRecord":       func() any { return &AwardAnnouncementRecord{} },
+	"BudgetAccountRecord":           func() any { return &BudgetAccountRecord{} },
+	"BusinessTypeRecord":            func() any { return &BusinessTypeRecord{} },
+	"ContractAppealRecord":          func() any { return &ContractAppealRecord{} },
+	"ContractRecord":                func() any { return &ContractRecord{} },
+	"DepartmentRecord":              func() any { return &DepartmentRecord{} },
+	"DibbsAwardRecord":              func() any { return &DibbsAwardRecord{} },
+	"DibbsRfpRecord":                func() any { return &DibbsRfpRecord{} },
+	"DibbsRfqRecord":                func() any { return &DibbsRfqRecord{} },
+	"EbuyRequestRecord":             func() any { return &EbuyRequestRecord{} },
+	"EntityRecord":                  func() any { return &EntityRecord{} },
+	"ExclusionRecord":               func() any { return &ExclusionRecord{} },
+	"FederalRegisterDocumentRecord": func() any { return &FederalRegisterDocumentRecord{} },
+	"ForecastRecord":                func() any { return &ForecastRecord{} },
+	"GrantRecord":                   func() any { return &GrantRecord{} },
+	"GsaElibraryContractRecord":     func() any { return &GsaElibraryContractRecord{} },
+	"IDVRecord":                     func() any { return &IDVRecord{} },
+	"ItDashboardInvestmentRecord":   func() any { return &ItDashboardInvestmentRecord{} },
+	"LcatRecord":                    func() any { return &LcatRecord{} },
+	"MasSinRecord":                  func() any { return &MasSinRecord{} },
+	"NAICSRecord":                   func() any { return &NAICSRecord{} },
+	"NoticeRecord":                  func() any { return &NoticeRecord{} },
+	"OTARecord":                     func() any { return &OTARecord{} },
+	"OTIDVRecord":                   func() any { return &OTIDVRecord{} },
+	"OfficeRecord":                  func() any { return &OfficeRecord{} },
+	"OpportunityRecord":             func() any { return &OpportunityRecord{} },
+	"OrganizationRecord":            func() any { return &OrganizationRecord{} },
+	"PSCRecord":                     func() any { return &PSCRecord{} },
+	"ProtestRecord":                 func() any { return &ProtestRecord{} },
+	"SbirSolicitationRecord":        func() any { return &SbirSolicitationRecord{} },
+	"SbirTopicRecord":               func() any { return &SbirTopicRecord{} },
+	"SledForecastRecord":            func() any { return &SledForecastRecord{} },
+	"SledOpportunityRecord":         func() any { return &SledOpportunityRecord{} },
+	"SubawardRecord":                func() any { return &SubawardRecord{} },
+	"SubgrantRecord":                func() any { return &SubgrantRecord{} },
+	"VehicleAwardeeRecord":          func() any { return &VehicleAwardeeRecord{} },
+	"VehicleRecord":                 func() any { return &VehicleRecord{} },
+}
+
+// Models without an SDK default shape use their top-level scalars (shape ""); the literals are tango-python's canonical values for constants this SDK lacks.
+var shapedModelDefaults = []struct {
+	model string
+	shape string
+}{
+	{"AgencyRecord", ""},
+	{"AssistanceAwardRecord", "key,fain,uri,award_date,fiscal_year,assistance_type(code,description),record_type,cfda_number,assistance_listing(number,title),title,obligated,pragmatic_obligations,face_value_of_loan,loan_subsidy_cost,awarding_office(*),funding_office(*),recipient(*),place_of_performance(*),period_of_performance(start_date,current_end_date)"},
+	{"AssistanceListingRecord", ""},
+	{"AwardAnnouncementRecord", ShapeAwardAnnouncementsMinimal},
+	{"AwardAnnouncementRecord", ShapeAwardAnnouncementsComprehensive},
+	{"BudgetAccountRecord", ShapeBudgetAccountsMinimal},
+	{"BusinessTypeRecord", ""},
+	{"ContractAppealRecord", ShapeContractAppealsMinimal},
+	{"ContractAppealRecord", ShapeContractAppealsComprehensive},
+	{"ContractRecord", ShapeContractsMinimal},
+	{"ContractRecord", ShapeVehicleOrdersMinimal},
+	{"DepartmentRecord", ""},
+	{"DibbsAwardRecord", "uuid,award_number,solicitation,nsn,part_number,nomenclature,awardee_cage,award_date,total_contract_price"},
+	{"DibbsRfpRecord", "uuid,solicitation,nsn,part_number,nomenclature,issued_date,closes_date,is_open"},
+	{"DibbsRfqRecord", "uuid,solicitation,nsn,part_number,nomenclature,quantity,issue_date,return_by_date,is_open"},
+	{"EbuyRequestRecord", ShapeEbuyRequestsMinimal},
+	{"EntityRecord", ShapeEntitiesMinimal},
+	{"EntityRecord", ShapeEntitiesComprehensive},
+	{"ExclusionRecord", "exclusion_key,display_name,entity_name,uei,classification_type,exclusion_type,excluding_agency_name,activate_date,termination_date,is_currently_excluded"},
+	{"FederalRegisterDocumentRecord", ShapeFederalRegisterMinimal},
+	{"FederalRegisterDocumentRecord", ShapeFederalRegisterComprehensive},
+	{"ForecastRecord", ShapeForecastsMinimal},
+	{"GrantRecord", ShapeGrantsMinimal},
+	{"GsaElibraryContractRecord", ShapeGsaElibraryContractsMinimal},
+	{"IDVRecord", ShapeIDVsMinimal},
+	{"IDVRecord", ShapeIDVsComprehensive},
+	{"ItDashboardInvestmentRecord", ShapeItdashboardInvestmentsMinimal},
+	{"ItDashboardInvestmentRecord", ShapeItdashboardInvestmentsComprehensive},
+	{"LcatRecord", ""},
+	{"MasSinRecord", ""},
+	{"NAICSRecord", ""},
+	{"NoticeRecord", ShapeNoticesMinimal},
+	{"OTARecord", ShapeOTAsMinimal},
+	{"OTIDVRecord", ShapeOTIDVsMinimal},
+	{"OfficeRecord", ""},
+	{"OpportunityRecord", ShapeOpportunitiesMinimal},
+	{"OrganizationRecord", ShapeOrganizationsMinimal},
+	{"PSCRecord", ""},
+	{"ProtestRecord", ShapeProtestsMinimal},
+	{"SbirSolicitationRecord", "solicitation_id,solicitation_number,title,program,activity,cycle_name,solicitation_status,year,start_date,end_date"},
+	{"SbirTopicRecord", "topic_id,topic_number,title,agency,activity,year,solicitation_number,open_date,close_date,listed_open"},
+	{"SledForecastRecord", ShapeSledForecastsMinimal},
+	{"SledForecastRecord", ShapeSledForecastsComprehensive},
+	{"SledOpportunityRecord", ShapeSledOpportunitiesMinimal},
+	{"SledOpportunityRecord", ShapeSledOpportunitiesComprehensive},
+	{"SubawardRecord", ShapeSubawardsMinimal},
+	{"SubgrantRecord", "award_key,prime_recipient(uei,display_name),subgrant_recipient(uei,display_name)"},
+	{"VehicleAwardeeRecord", ShapeVehicleAwardeesMinimal},
+	{"VehicleRecord", ShapeVehiclesMinimal},
+	{"VehicleRecord", ShapeVehiclesComprehensive},
+}
+
+type shapeNode map[string]shapeNode
+
+// parseShape reads a shape string such as "key,recipient(uei,display_name),office(*)"; a nil child means the leaf, and a child holding only "*" means everything under it.
+func parseShape(t *testing.T, s string) shapeNode {
+	t.Helper()
+	node, rest := parseShapeList(s)
+	if rest != "" {
+		t.Fatalf("shape %q: unparsed tail %q", s, rest)
+	}
+	return node
+}
+
+func parseShapeList(s string) (shapeNode, string) {
+	node := shapeNode{}
+	for s != "" && s[0] != ')' {
+		end := strings.IndexAny(s, ",()")
+		if end < 0 {
+			end = len(s)
+		}
+		name := strings.TrimSpace(s[:end])
+		s = s[end:]
+		var child shapeNode
+		if strings.HasPrefix(s, "(") {
+			child, s = parseShapeList(s[1:])
+			s = strings.TrimPrefix(s, ")")
+		}
+		node[name] = child
+		s = strings.TrimPrefix(s, ",")
+	}
+	return node, s
+}
+
+// pruneToShape keeps the parts of row the shape names and reports each name the row lacks.
+func pruneToShape(row map[string]any, shape shapeNode, path string, missing *[]string) map[string]any {
+	out := map[string]any{}
+	for name, child := range shape {
+		v, ok := row[name]
+		if !ok {
+			*missing = append(*missing, path+name)
+			continue
+		}
+		if _, all := child["*"]; child == nil || all {
+			out[name] = v
+			continue
+		}
+		switch x := v.(type) {
+		case map[string]any:
+			out[name] = pruneToShape(x, child, path+name+".", missing)
+		case []any:
+			var items []any
+			for _, el := range x {
+				if m, ok := el.(map[string]any); ok {
+					items = append(items, pruneToShape(m, child, path+name+".", missing))
+				}
+			}
+			out[name] = items
+		default:
+			out[name] = v
+		}
+	}
+	return out
+}
+
+func topLevelScalars(row map[string]any) map[string]any {
+	out := map[string]any{}
+	for k, v := range row {
+		switch v.(type) {
+		case map[string]any, []any:
+		default:
+			out[k] = v
+		}
+	}
+	return out
+}
+
+// roundTrip decodes row into a fresh model and re-encodes it; only typed fields survive, since Extra is never serialized.
+func roundTrip(t *testing.T, model string, row map[string]any) (any, map[string]any) {
+	t.Helper()
+	raw, err := json.Marshal(row)
+	if err != nil {
+		t.Fatalf("%s: marshal row: %v", model, err)
+	}
+	rec := shapedModels[model]()
+	if err := json.Unmarshal(raw, rec); err != nil {
+		t.Fatalf("%s: decode: %v", model, err)
+	}
+	back, err := json.Marshal(rec)
+	if err != nil {
+		t.Fatalf("%s: re-encode: %v", model, err)
+	}
+	var got map[string]any
+	if err := json.Unmarshal(back, &got); err != nil {
+		t.Fatalf("%s: parse re-encoded: %v", model, err)
+	}
+	return rec, got
+}
+
+func extraOfModel(rec any) map[string]any {
+	return reflect.ValueOf(rec).Elem().FieldByName("Extra").Interface().(map[string]any)
+}
+
+func TestShapedModelFixturesCoverEveryModel(t *testing.T) {
+	fx := shapedModelFixtures(t)
+	if len(shapedModels) != 40 || len(fx) != len(shapedModels) {
+		t.Fatalf("want 40 models with a fixture each, got %d models and %d fixtures", len(shapedModels), len(fx))
+	}
+	for name := range shapedModels {
+		if _, ok := fx[name]; !ok {
+			t.Errorf("no fixture for %s", name)
+		}
+	}
+}
+
+func TestShapedModelsDecodeEveryContractField(t *testing.T) {
+	fx := shapedModelFixtures(t)
+	for model, row := range fx {
+		t.Run(model, func(t *testing.T) {
+			rec, got := roundTrip(t, model, row)
+			if !reflect.DeepEqual(got, row) {
+				t.Errorf("fields lost in decode; Extra = %v", extraOfModel(rec))
+			}
+			if extra := extraOfModel(rec); extra != nil {
+				t.Errorf("Extra: want nil for a contract-only row, got %v", extra)
+			}
+		})
+	}
+}
+
+func TestShapedModelsDecodeDefaultShapeRows(t *testing.T) {
+	fx := shapedModelFixtures(t)
+	for _, tc := range shapedModelDefaults {
+		t.Run(tc.model+"/"+tc.shape, func(t *testing.T) {
+			full, ok := fx[tc.model]
+			if !ok {
+				t.Fatalf("no fixture for %s", tc.model)
+			}
+			row := topLevelScalars(full)
+			if tc.shape != "" {
+				var missing []string
+				row = pruneToShape(full, parseShape(t, tc.shape), "", &missing)
+				if len(missing) > 0 {
+					t.Fatalf("the shape names fields the model doesn't type: %v", missing)
+				}
+			}
+			rec, got := roundTrip(t, tc.model, row)
+			if !reflect.DeepEqual(got, row) || extraOfModel(rec) != nil {
+				t.Errorf("default-shape row lost fields; Extra = %v", extraOfModel(rec))
+			}
+		})
+	}
+}
+
+func TestShapedModelsKeepUnknownKeysInExtra(t *testing.T) {
+	fx := shapedModelFixtures(t)
+	for model, full := range fx {
+		t.Run(model, func(t *testing.T) {
+			row := topLevelScalars(full)
+			row["not_in_the_contract"] = map[string]any{"nested": true}
+			row["recipient.display_name"] = "flat key"
+			rec, got := roundTrip(t, model, row)
+			extra := extraOfModel(rec)
+			if !reflect.DeepEqual(extra["not_in_the_contract"], map[string]any{"nested": true}) || extra["recipient.display_name"] != "flat key" || len(extra) != 2 {
+				t.Errorf("Extra = %v", extra)
+			}
+			delete(row, "not_in_the_contract")
+			delete(row, "recipient.display_name")
+			if !reflect.DeepEqual(got, row) {
+				t.Errorf("typed fields changed: got %v, want %v", got, row)
+			}
+		})
+	}
+}
+
+func TestUnmarshalShapedMovesMistypedValuesToExtra(t *testing.T) {
+	var rec ContractRecord
+	raw := `{"key":"CONT_AWD_1","fiscal_year":"2024","recipient":["not","an","object"],"awarding_office":{"office_code":"W91","department_code":97}}`
+	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if val(rec.Key) != "CONT_AWD_1" || rec.FiscalYear != nil || rec.Recipient != nil {
+		t.Errorf("typed fields: key=%v fiscal_year=%v recipient=%v", rec.Key, rec.FiscalYear, rec.Recipient)
+	}
+	if rec.Extra["fiscal_year"] != "2024" || rec.Extra["recipient"] == nil {
+		t.Errorf("Extra = %v", rec.Extra)
+	}
+	if rec.AwardingOffice == nil || val(rec.AwardingOffice.OfficeCode) != "W91" || rec.AwardingOffice.Extra["department_code"] != float64(97) {
+		t.Errorf("awarding_office = %+v", rec.AwardingOffice)
+	}
+}
+
+func TestShapedModelsRejectNonObjectTopLevel(t *testing.T) {
+	var rec ContractRecord
+	if err := json.Unmarshal([]byte(`["CONT_AWD_1"]`), &rec); err == nil {
+		t.Error("want an error decoding an array as a record")
+	}
+}
+
+func TestBareChoiceLeavesDecodeIntoTheirExpand(t *testing.T) {
+	var contract ContractRecord
+	if err := json.Unmarshal([]byte(`{"set_aside":"SBA","award_type":{"code":"D","description":"Definitive Contract"}}`), &contract); err != nil {
+		t.Fatalf("decode contract: %v", err)
+	}
+	if contract.SetAside == nil || val(contract.SetAside.Code) != "SBA" || contract.SetAside.Description != nil {
+		t.Errorf("set_aside = %+v", contract.SetAside)
+	}
+	if val(contract.AwardType.Code) != "D" || val(contract.AwardType.Description) != "Definitive Contract" {
+		t.Errorf("award_type = %+v", contract.AwardType)
+	}
+
+	var opp OpportunityRecord
+	if err := json.Unmarshal([]byte(`{"set_aside":"Total Small Business Set-Aside (FAR 19.5)"}`), &opp); err != nil {
+		t.Fatalf("decode opportunity: %v", err)
+	}
+	if opp.SetAside == nil || val(opp.SetAside.Description) != "Total Small Business Set-Aside (FAR 19.5)" || opp.SetAside.Code != nil {
+		t.Errorf("opportunity set_aside = %+v", opp.SetAside)
+	}
+}

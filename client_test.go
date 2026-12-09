@@ -87,7 +87,7 @@ func TestListContractsAppliesFilters(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
-	if len(page.Results) != 1 || page.Results[0]["piid"] != "X" {
+	if len(page.Results) != 1 || val(page.Results[0].PIID) != "X" {
 		t.Errorf("unexpected results: %#v", page.Results)
 	}
 }
@@ -221,7 +221,7 @@ func Test429IsRetried(t *testing.T) {
 	if calls != 2 {
 		t.Errorf("expected 2 calls (1 retry), got %d", calls)
 	}
-	if len(page.Results) != 1 || page.Results[0]["piid"] != "OK" {
+	if len(page.Results) != 1 || val(page.Results[0].PIID) != "OK" {
 		t.Errorf("unexpected results: %#v", page.Results)
 	}
 }
@@ -288,7 +288,7 @@ func TestIteratorWalksAllPages(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, iter.Item().Extra["k"].(string))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -313,7 +313,7 @@ func TestIteratorSinglePageMultiItem(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, iter.Item().Extra["k"].(string))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -343,7 +343,7 @@ func TestIteratorMultiItemLastPage(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, iter.Item().Extra["k"].(string))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -373,7 +373,7 @@ func TestIteratorSeqRangeOverFunc(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Seq error: %v", err)
 		}
-		keys = append(keys, rec["k"].(string))
+		keys = append(keys, rec.Extra["k"].(string))
 	}
 	if got := strings.Join(keys, ","); got != "a,b,c" {
 		t.Errorf("expected a,b,c; got %s", got)

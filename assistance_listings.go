@@ -10,22 +10,22 @@ import (
 // `listAssistanceListings` and Python `list_assistance_listings`.
 //
 // opts may be nil for defaults (server page size).
-func (c *Client) ListAssistanceListings(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceListings(ctx context.Context, opts *ListOptions) (*PaginatedResponse[AssistanceListingRecord], error) {
 	q := url.Values{}
 	opts.applyTo(q, pageRoute(""))
-	return listGeneric[Record](ctx, c, "/api/assistance_listings/", q)
+	return listGeneric[AssistanceListingRecord](ctx, c, "/api/assistance_listings/", q)
 }
 
 // IterateAssistanceListings walks every assistance listing.
-func (c *Client) IterateAssistanceListings(ctx context.Context, opts *ListOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceListings(ctx context.Context, opts *ListOptions) *Iterator[AssistanceListingRecord] {
 	return iterate(ctx, opts, c.ListAssistanceListings)
 }
 
 // GetAssistanceListing fetches a single Assistance Listing (CFDA
 // program) by its CFDA number (e.g. "10.001").
-func (c *Client) GetAssistanceListing(ctx context.Context, number string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetAssistanceListing(ctx context.Context, number string, opts *GetEntityOptions) (*AssistanceListingRecord, error) {
 	if number == "" {
 		return nil, &ValidationError{&APIError{Message: "assistance listing number is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/assistance_listings/"+pathEscape(number)+"/", opts.toQuery(""))
+	return getGeneric[*AssistanceListingRecord](ctx, c, "/api/assistance_listings/"+pathEscape(number)+"/", opts.toQuery(""))
 }

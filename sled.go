@@ -313,22 +313,22 @@ func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, error) {
 // Leaving both Status and Active unset returns open solicitations only. That
 // default is the API's, and this method deliberately does not synthesize one:
 // sending status=open here would make Active=false unreachable.
-func (c *Client) ListSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) (*PaginatedResponse[SledOpportunityRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeSledOpportunitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/", q)
+	return listGeneric[SledOpportunityRecord](ctx, c, "/api/sled/opportunities/", q)
 }
 
 // IterateSledOpportunities walks every solicitation matching opts.
-func (c *Client) IterateSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) *Iterator[Record] {
+func (c *Client) IterateSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) *Iterator[SledOpportunityRecord] {
 	if opts == nil {
 		opts = &ListSledOpportunitiesOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[SledOpportunityRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SledOpportunityRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -351,11 +351,11 @@ func (c *Client) IterateSledOpportunities(ctx context.Context, opts *ListSledOpp
 // Searching document text and reading it are separate. Search matches inside
 // attachment text on every plan and returns no fragment of it; the body is a
 // per-record read.
-func (c *Client) GetSledOpportunity(ctx context.Context, opportunityID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetSledOpportunity(ctx context.Context, opportunityID string, opts *GetEntityOptions) (*SledOpportunityRecord, error) {
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeSledOpportunitiesComprehensive))
+	return getGeneric[*SledOpportunityRecord](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeSledOpportunitiesComprehensive))
 }
 
 // ListSledOpportunityRevisions queries one solicitation's observed revision
@@ -404,22 +404,22 @@ func (c *Client) GetSledCoverage(ctx context.Context) (Record, error) {
 }
 
 // ListSledForecasts queries /api/sled/forecasts/ — planned state procurements.
-func (c *Client) ListSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) (*PaginatedResponse[SledForecastRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeSledForecastsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/sled/forecasts/", q)
+	return listGeneric[SledForecastRecord](ctx, c, "/api/sled/forecasts/", q)
 }
 
 // IterateSledForecasts walks every forecast matching opts.
-func (c *Client) IterateSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) *Iterator[Record] {
+func (c *Client) IterateSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) *Iterator[SledForecastRecord] {
 	if opts == nil {
 		opts = &ListSledForecastsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[SledForecastRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SledForecastRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -429,9 +429,9 @@ func (c *Client) IterateSledForecasts(ctx context.Context, opts *ListSledForecas
 }
 
 // GetSledForecast fetches one forecast by forecast_id.
-func (c *Client) GetSledForecast(ctx context.Context, forecastID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetSledForecast(ctx context.Context, forecastID string, opts *GetEntityOptions) (*SledForecastRecord, error) {
 	if forecastID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled forecast_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", opts.toQuery(ShapeSledForecastsComprehensive))
+	return getGeneric[*SledForecastRecord](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", opts.toQuery(ShapeSledForecastsComprehensive))
 }

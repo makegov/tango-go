@@ -306,14 +306,14 @@ func TestProcurementResourceGetters(t *testing.T) {
 	cases := []struct {
 		name string
 		path string
-		get  func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (Record, error)
+		get  func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (map[string]any, error)
 	}{
-		{"exclusion", "/api/exclusions/", (*Client).GetExclusion},
-		{"dibbs rfq", "/api/dibbs/rfqs/", (*Client).GetDibbsRfq},
-		{"dibbs rfp", "/api/dibbs/rfps/", (*Client).GetDibbsRfp},
-		{"dibbs award", "/api/dibbs/awards/", (*Client).GetDibbsAward},
-		{"sbir topic", "/api/sbir/topics/", (*Client).GetSbirTopic},
-		{"sbir solicitation", "/api/sbir/solicitations/", (*Client).GetSbirSolicitation},
+		{"exclusion", "/api/exclusions/", extraOf((*Client).GetExclusion)},
+		{"dibbs rfq", "/api/dibbs/rfqs/", extraOf((*Client).GetDibbsRfq)},
+		{"dibbs rfp", "/api/dibbs/rfps/", extraOf((*Client).GetDibbsRfp)},
+		{"dibbs award", "/api/dibbs/awards/", extraOf((*Client).GetDibbsAward)},
+		{"sbir topic", "/api/sbir/topics/", extraOf((*Client).GetSbirTopic)},
+		{"sbir solicitation", "/api/sbir/solicitations/", extraOf((*Client).GetSbirSolicitation)},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -339,36 +339,32 @@ func TestProcurementResourceGetters(t *testing.T) {
 }
 
 func TestProcurementResourceIteratorsWalkEveryPage(t *testing.T) {
-	cases := map[string]func(c *Client) *Iterator[Record]{
-		"exclusions": func(c *Client) *Iterator[Record] {
-			return c.IterateExclusions(context.Background(), &ListExclusionsOptions{Search: "keep"})
+	cases := map[string]func(c *Client) ([]any, error){
+		"exclusions": func(c *Client) ([]any, error) {
+			return drainExtra(c.IterateExclusions(context.Background(), &ListExclusionsOptions{Search: "keep"}), "n")
 		},
-		"dibbs rfqs": func(c *Client) *Iterator[Record] {
-			return c.IterateDibbsRfqs(context.Background(), &ListDibbsRfqsOptions{Search: "keep"})
+		"dibbs rfqs": func(c *Client) ([]any, error) {
+			return drainExtra(c.IterateDibbsRfqs(context.Background(), &ListDibbsRfqsOptions{Search: "keep"}), "n")
 		},
-		"dibbs rfps": func(c *Client) *Iterator[Record] {
-			return c.IterateDibbsRfps(context.Background(), &ListDibbsRfpsOptions{Search: "keep"})
+		"dibbs rfps": func(c *Client) ([]any, error) {
+			return drainExtra(c.IterateDibbsRfps(context.Background(), &ListDibbsRfpsOptions{Search: "keep"}), "n")
 		},
-		"dibbs awards": func(c *Client) *Iterator[Record] {
-			return c.IterateDibbsAwards(context.Background(), &ListDibbsAwardsOptions{Search: "keep"})
+		"dibbs awards": func(c *Client) ([]any, error) {
+			return drainExtra(c.IterateDibbsAwards(context.Background(), &ListDibbsAwardsOptions{Search: "keep"}), "n")
 		},
-		"sbir topics": func(c *Client) *Iterator[Record] {
-			return c.IterateSbirTopics(context.Background(), &ListSbirTopicsOptions{Search: "keep"})
+		"sbir topics": func(c *Client) ([]any, error) {
+			return drainExtra(c.IterateSbirTopics(context.Background(), &ListSbirTopicsOptions{Search: "keep"}), "n")
 		},
-		"sbir solicitations": func(c *Client) *Iterator[Record] {
-			return c.IterateSbirSolicitations(context.Background(), &ListSbirSolicitationsOptions{Search: "keep"})
+		"sbir solicitations": func(c *Client) ([]any, error) {
+			return drainExtra(c.IterateSbirSolicitations(context.Background(), &ListSbirSolicitationsOptions{Search: "keep"}), "n")
 		},
 	}
 	for name, start := range cases {
 		t.Run(name, func(t *testing.T) {
 			var seen []string
 			c, _ := newTestClient(t, twoPageHandler(&seen))
-			it := start(c)
-			var got []any
-			for it.Next() {
-				got = append(got, it.Item()["n"])
-			}
-			if err := it.Err(); err != nil {
+			got, err := start(c)
+			if err != nil {
 				t.Fatalf("iterator error: %v", err)
 			}
 			if len(got) != 2 || got[0] != float64(1) || got[1] != float64(2) {
@@ -384,19 +380,20 @@ func TestProcurementResourceIteratorsWalkEveryPage(t *testing.T) {
 
 func TestIterateProcurementResourcesNilOpts(t *testing.T) {
 	c, _ := newTestClient(t, emptyListHandler)
-	iters := []*Iterator[Record]{
-		c.IterateExclusions(context.Background(), nil),
-		c.IterateDibbsRfqs(context.Background(), nil),
-		c.IterateDibbsRfps(context.Background(), nil),
-		c.IterateDibbsAwards(context.Background(), nil),
-		c.IterateSbirTopics(context.Background(), nil),
-		c.IterateSbirSolicitations(context.Background(), nil),
+	drains := []func() ([]any, error){
+		func() ([]any, error) { return drainExtra(c.IterateExclusions(context.Background(), nil), "n") },
+		func() ([]any, error) { return drainExtra(c.IterateDibbsRfqs(context.Background(), nil), "n") },
+		func() ([]any, error) { return drainExtra(c.IterateDibbsRfps(context.Background(), nil), "n") },
+		func() ([]any, error) { return drainExtra(c.IterateDibbsAwards(context.Background(), nil), "n") },
+		func() ([]any, error) { return drainExtra(c.IterateSbirTopics(context.Background(), nil), "n") },
+		func() ([]any, error) { return drainExtra(c.IterateSbirSolicitations(context.Background(), nil), "n") },
 	}
-	for i, it := range iters {
-		if it.Next() {
+	for i, drain := range drains {
+		got, err := drain()
+		if len(got) != 0 {
 			t.Errorf("iterator %d: empty list should yield nothing", i)
 		}
-		if err := it.Err(); err != nil {
+		if err != nil {
 			t.Errorf("iterator %d: unexpected error %v", i, err)
 		}
 	}

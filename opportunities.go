@@ -80,29 +80,29 @@ func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 
 // ListOpportunities queries /api/opportunities/.
 //
-// Every row is a Record; the request's domain query parameter decides what the rows hold.
+// Every row is an OpportunityRecord; the request's domain query parameter decides what the rows hold.
 // With no domain (or "sam") each row is a SAM.gov opportunity shaped by Shape, and no row carries a domain key.
 // domain=ebuy needs eBuy access (a linked GSA Schedule contract): without it the API returns 403, and where eBuy isn't enabled it returns 400.
-// When domain includes "ebuy" the API ignores Shape for every row: eBuy rows carry domain "ebuy" and a fixed set of fields, which EbuyOpportunityFromRecord decodes into an EbuyOpportunity.
+// When domain includes "ebuy" the API ignores Shape for every row: eBuy rows carry domain "ebuy" and a fixed set of fields, which OpportunityRecord.AsEbuyOpportunity decodes into an EbuyOpportunity.
 // A combined "sam,ebuy" listing returns its SAM rows first, each carrying domain "sam" and the API's full unshaped fields (a notice with no parent opportunity carries notice_id instead of opportunity_id), followed by its eBuy rows.
 // A combined listing reports the parts it could not include in this page in UpstreamWarnings, and when it cannot know the total it sends a null count, which Count reports as the number of rows on this page.
-func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[OpportunityRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeOpportunitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/opportunities/", q)
+	return listGeneric[OpportunityRecord](ctx, c, "/api/opportunities/", q)
 }
 
 // IterateOpportunities walks every opportunity matching opts.
 // Its rows follow the same rules as ListOpportunities, so EbuyOpportunityFromRecord picks out the eBuy rows.
-func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) *Iterator[Record] {
+func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) *Iterator[OpportunityRecord] {
 	if opts == nil {
 		opts = &ListOpportunitiesOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[OpportunityRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OpportunityRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -114,7 +114,7 @@ func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportuniti
 // EbuyOpportunity is a row of the opportunities list that came from the eBuy listing, which is any row whose domain is "ebuy".
 //
 // The API does not apply Shape to these rows and always sends every field below; any of them except Domain can be null.
-// Decode one from a ListOpportunities or IterateOpportunities row with EbuyOpportunityFromRecord.
+// Decode one from a ListOpportunities or IterateOpportunities row with OpportunityRecord.AsEbuyOpportunity.
 type EbuyOpportunity struct {
 	// Domain is always "ebuy".
 	Domain          string  `json:"domain"`
@@ -150,9 +150,9 @@ func (o *EbuyOpportunity) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// EbuyOpportunityFromRecord decodes a ListOpportunities or IterateOpportunities row into an EbuyOpportunity.
+// EbuyOpportunityFromRecord decodes a raw opportunities-list Record into an EbuyOpportunity.
 //
-// ok is false when the row's domain is not "ebuy", which is every SAM row; use that row as the Record it already is.
+// ok is false when the row's domain is not "ebuy", which is every SAM row.
 // It never fails on an eBuy row: a field whose value is neither a string nor null is kept in Extra.
 func EbuyOpportunityFromRecord(r Record) (opp EbuyOpportunity, ok bool) {
 	if domain, _ := r["domain"].(string); domain != "ebuy" {
@@ -263,12 +263,12 @@ func (o *ListNoticesOptions) toQuery(r route) (url.Values, error) {
 }
 
 // ListNotices queries /api/notices/.
-func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*PaginatedResponse[NoticeRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeNoticesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/notices/", q)
+	return listGeneric[NoticeRecord](ctx, c, "/api/notices/", q)
 }
 
 // ListForecastsOptions filters /api/forecasts/.
@@ -324,12 +324,12 @@ func (o *ListForecastsOptions) toQuery(r route) (url.Values, error) {
 }
 
 // ListForecasts queries /api/forecasts/.
-func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) (*PaginatedResponse[ForecastRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeForecastsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/forecasts/", q)
+	return listGeneric[ForecastRecord](ctx, c, "/api/forecasts/", q)
 }
 
 // ListGrantsOptions filters /api/grants/.
@@ -381,22 +381,22 @@ func (o *ListGrantsOptions) toQuery(r route) (url.Values, error) {
 }
 
 // ListGrants queries /api/grants/.
-func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*PaginatedResponse[GrantRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeGrantsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/grants/", q)
+	return listGeneric[GrantRecord](ctx, c, "/api/grants/", q)
 }
 
 // IterateNotices walks every notice matching opts.
-func (c *Client) IterateNotices(ctx context.Context, opts *ListNoticesOptions) *Iterator[Record] {
+func (c *Client) IterateNotices(ctx context.Context, opts *ListNoticesOptions) *Iterator[NoticeRecord] {
 	if opts == nil {
 		opts = &ListNoticesOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[NoticeRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[NoticeRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -406,13 +406,13 @@ func (c *Client) IterateNotices(ctx context.Context, opts *ListNoticesOptions) *
 }
 
 // IterateForecasts walks every forecast matching opts.
-func (c *Client) IterateForecasts(ctx context.Context, opts *ListForecastsOptions) *Iterator[Record] {
+func (c *Client) IterateForecasts(ctx context.Context, opts *ListForecastsOptions) *Iterator[ForecastRecord] {
 	if opts == nil {
 		opts = &ListForecastsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[ForecastRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ForecastRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -422,13 +422,13 @@ func (c *Client) IterateForecasts(ctx context.Context, opts *ListForecastsOption
 }
 
 // IterateGrants walks every grant matching opts.
-func (c *Client) IterateGrants(ctx context.Context, opts *ListGrantsOptions) *Iterator[Record] {
+func (c *Client) IterateGrants(ctx context.Context, opts *ListGrantsOptions) *Iterator[GrantRecord] {
 	if opts == nil {
 		opts = &ListGrantsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[GrantRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[GrantRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -439,36 +439,36 @@ func (c *Client) IterateGrants(ctx context.Context, opts *ListGrantsOptions) *It
 
 // GetOpportunity fetches a single opportunity by its identifier
 // (/api/opportunities/{opportunity_id}/).
-func (c *Client) GetOpportunity(ctx context.Context, opportunityID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetOpportunity(ctx context.Context, opportunityID string, opts *GetEntityOptions) (*OpportunityRecord, error) {
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "opportunity_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeOpportunitiesMinimal))
+	return getGeneric[*OpportunityRecord](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeOpportunitiesMinimal))
 }
 
 // GetNotice fetches a single notice by its identifier
 // (/api/notices/{notice_id}/).
-func (c *Client) GetNotice(ctx context.Context, noticeID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetNotice(ctx context.Context, noticeID string, opts *GetEntityOptions) (*NoticeRecord, error) {
 	if noticeID == "" {
 		return nil, &ValidationError{&APIError{Message: "notice_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts.toQuery(ShapeNoticesMinimal))
+	return getGeneric[*NoticeRecord](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts.toQuery(ShapeNoticesMinimal))
 }
 
 // GetForecast fetches a single procurement forecast by its identifier
 // (/api/forecasts/{id}/).
-func (c *Client) GetForecast(ctx context.Context, id string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetForecast(ctx context.Context, id string, opts *GetEntityOptions) (*ForecastRecord, error) {
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "forecast id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts.toQuery(ShapeForecastsMinimal))
+	return getGeneric[*ForecastRecord](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts.toQuery(ShapeForecastsMinimal))
 }
 
 // GetGrant fetches a single grant opportunity by its identifier
 // (/api/grants/{grant_id}/).
-func (c *Client) GetGrant(ctx context.Context, grantID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetGrant(ctx context.Context, grantID string, opts *GetEntityOptions) (*GrantRecord, error) {
 	if grantID == "" {
 		return nil, &ValidationError{&APIError{Message: "grant_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts.toQuery(ShapeGrantsMinimal))
+	return getGeneric[*GrantRecord](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts.toQuery(ShapeGrantsMinimal))
 }

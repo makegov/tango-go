@@ -387,15 +387,15 @@ func TestSingletonGettersForwardShapeNotPagination(t *testing.T) {
 	cases := []struct {
 		name string
 		path string
-		get  func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (Record, error)
+		get  func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (map[string]any, error)
 	}{
-		{"contract", "/api/contracts/X/", (*Client).GetContract},
-		{"subaward", "/api/subawards/X/", (*Client).GetSubaward},
-		{"opportunity", "/api/opportunities/X/", (*Client).GetOpportunity},
-		{"notice", "/api/notices/X/", (*Client).GetNotice},
-		{"forecast", "/api/forecasts/X/", (*Client).GetForecast},
-		{"grant", "/api/grants/X/", (*Client).GetGrant},
-		{"budget account", "/api/budget/accounts/X/", (*Client).GetBudgetAccount},
+		{"contract", "/api/contracts/X/", extraOf((*Client).GetContract)},
+		{"subaward", "/api/subawards/X/", extraOf((*Client).GetSubaward)},
+		{"opportunity", "/api/opportunities/X/", extraOf((*Client).GetOpportunity)},
+		{"notice", "/api/notices/X/", extraOf((*Client).GetNotice)},
+		{"forecast", "/api/forecasts/X/", extraOf((*Client).GetForecast)},
+		{"grant", "/api/grants/X/", extraOf((*Client).GetGrant)},
+		{"budget account", "/api/budget/accounts/X/", extraOf((*Client).GetBudgetAccount)},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -439,10 +439,7 @@ func TestObligationsByFiscalYear(t *testing.T) {
 		t.Fatalf("ListContracts: %v", err)
 	}
 
-	years, err := ObligationsByFiscalYear(resp.Results[0])
-	if err != nil {
-		t.Fatalf("ObligationsByFiscalYear: %v", err)
-	}
+	years := resp.Results[0].ObligationsByFiscalYear
 	if len(years) != 2 || *years[0].FiscalYear != 2024 || *years[0].Obligated != 1500.25 || *years[1].FiscalYear != 2025 || *years[1].Obligated != -20.5 {
 		t.Fatalf("unexpected decode: %+v", years)
 	}
@@ -451,9 +448,8 @@ func TestObligationsByFiscalYear(t *testing.T) {
 	}
 
 	for _, row := range resp.Results[1:] {
-		got, err := ObligationsByFiscalYear(row)
-		if err != nil || got != nil {
-			t.Errorf("%v: want nil, nil for a null or absent expand; got %v, %v", row["key"], got, err)
+		if row.ObligationsByFiscalYear != nil {
+			t.Errorf("%v: want nil for a null or absent expand; got %v", val(row.Key), row.ObligationsByFiscalYear)
 		}
 	}
 }

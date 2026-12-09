@@ -18,25 +18,25 @@ type ListMasSinsOptions struct {
 // ListMasSins queries /api/mas_sins/ — the canonical list of GSA
 // Multiple Award Schedule (MAS) Special Item Numbers. Mirrors Node
 // `listMasSins` and Python `list_mas_sins`.
-func (c *Client) ListMasSins(ctx context.Context, opts *ListMasSinsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListMasSins(ctx context.Context, opts *ListMasSinsOptions) (*PaginatedResponse[MasSinRecord], error) {
 	if opts == nil {
 		opts = &ListMasSinsOptions{}
 	}
 	q := url.Values{}
 	opts.ListOptions.applyTo(q, pageRoute(""))
 	setIfNotEmpty(q, "search", opts.Search)
-	return listGeneric[Record](ctx, c, "/api/mas_sins/", q)
+	return listGeneric[MasSinRecord](ctx, c, "/api/mas_sins/", q)
 }
 
 // IterateMasSins walks every MAS SIN matching opts.
-func (c *Client) IterateMasSins(ctx context.Context, opts *ListMasSinsOptions) *Iterator[Record] {
+func (c *Client) IterateMasSins(ctx context.Context, opts *ListMasSinsOptions) *Iterator[MasSinRecord] {
 	return iterate(ctx, opts, c.ListMasSins)
 }
 
 // GetMasSin fetches a single MAS SIN by its identifier (e.g. "54151S").
-func (c *Client) GetMasSin(ctx context.Context, sin string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetMasSin(ctx context.Context, sin string, opts *GetEntityOptions) (*MasSinRecord, error) {
 	if sin == "" {
 		return nil, &ValidationError{&APIError{Message: "MAS SIN is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", opts.toQuery(""))
+	return getGeneric[*MasSinRecord](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", opts.toQuery(""))
 }

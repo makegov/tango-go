@@ -45,23 +45,23 @@ func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, error) {
 
 // ListGsaElibraryContracts queries /api/gsa_elibrary_contracts/ — GSA
 // eLibrary contract listings.
-func (c *Client) ListGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) (*PaginatedResponse[GsaElibraryContractRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeGsaElibraryContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/", q)
+	return listGeneric[GsaElibraryContractRecord](ctx, c, "/api/gsa_elibrary_contracts/", q)
 }
 
 // IterateGsaElibraryContracts walks every GSA eLibrary contract matching
 // opts.
-func (c *Client) IterateGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) *Iterator[Record] {
+func (c *Client) IterateGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) *Iterator[GsaElibraryContractRecord] {
 	if opts == nil {
 		opts = &ListGsaElibraryContractsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[GsaElibraryContractRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[GsaElibraryContractRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -74,9 +74,9 @@ func (c *Client) IterateGsaElibraryContracts(ctx context.Context, opts *ListGsaE
 //
 // Note: this is a Python-only method (the Node SDK has no equivalent
 // single-record getter). Included here for parity with tango-python.
-func (c *Client) GetGsaElibraryContract(ctx context.Context, uuid string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetGsaElibraryContract(ctx context.Context, uuid string, opts *GetEntityOptions) (*GsaElibraryContractRecord, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "GSA eLibrary contract UUID is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", opts.toQuery(ShapeGsaElibraryContractsMinimal))
+	return getGeneric[*GsaElibraryContractRecord](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", opts.toQuery(ShapeGsaElibraryContractsMinimal))
 }

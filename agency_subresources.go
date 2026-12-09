@@ -49,7 +49,7 @@ func (o *AgencyContractsOptions) toQuery(r route) (url.Values, error) {
 // listAgencyContracts implements the shared plumbing for the
 // /api/agencies/{code}/contracts/{which}/ endpoint family. "which" is
 // "awarding" or "funding".
-func (c *Client) listAgencyContracts(ctx context.Context, code, which string, opts *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) listAgencyContracts(ctx context.Context, code, which string, opts *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
@@ -57,31 +57,31 @@ func (c *Client) listAgencyContracts(ctx context.Context, code, which string, op
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", q)
+	return listGeneric[ContractRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", q)
 }
 
 // ListAgencyAwardingContracts lists contracts where the given agency is
 // the awarding agency (/api/agencies/{code}/contracts/awarding/).
-func (c *Client) ListAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 	return c.listAgencyContracts(ctx, code, "awarding", opts)
 }
 
 // ListAgencyFundingContracts lists contracts where the given agency is
 // the funding agency (/api/agencies/{code}/contracts/funding/).
-func (c *Client) ListAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 	return c.listAgencyContracts(ctx, code, "funding", opts)
 }
 
 // IterateAgencyAwardingContracts walks every contract the agency awarded, following the cursor.
-func (c *Client) IterateAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[ContractRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 		return c.ListAgencyAwardingContracts(ctx, code, o)
 	})
 }
 
 // IterateAgencyFundingContracts walks every contract the agency funded, following the cursor.
-func (c *Client) IterateAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[ContractRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 		return c.ListAgencyFundingContracts(ctx, code, o)
 	})
 }

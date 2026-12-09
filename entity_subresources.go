@@ -122,7 +122,7 @@ func (o *EntityLcatsOptions) toQuery(r route) (url.Values, error) {
 // listEntitySubresource implements the shared path/params plumbing for
 // the family of /api/entities/{uei}/<segment>/ endpoints that take
 // EntitySubresourceOptions.
-func (c *Client) listEntitySubresource(ctx context.Context, uei, segment, shape string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+func listEntitySubresource[T any](ctx context.Context, c *Client, uei, segment, shape string, opts *EntitySubresourceOptions) (*PaginatedResponse[T], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
@@ -130,64 +130,64 @@ func (c *Client) listEntitySubresource(ctx context.Context, uei, segment, shape 
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/"+segment+"/", q)
+	return listGeneric[T](ctx, c, "/api/entities/"+pathEscape(uei)+"/"+segment+"/", q)
 }
 
 // ListEntityContracts lists contracts awarded to an entity
 // (/api/entities/{uei}/contracts/).
-func (c *Client) ListEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "contracts", ShapeContractsMinimal, opts)
+func (c *Client) ListEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[ContractRecord], error) {
+	return listEntitySubresource[ContractRecord](ctx, c, uei, "contracts", ShapeContractsMinimal, opts)
 }
 
 // IterateEntityContracts walks every one of the entity's contracts, following the cursor.
-func (c *Client) IterateEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[ContractRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[ContractRecord], error) {
 		return c.ListEntityContracts(ctx, uei, o)
 	})
 }
 
 // ListEntityIDVs lists IDVs held by an entity
 // (/api/entities/{uei}/idvs/).
-func (c *Client) ListEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "idvs", ShapeIDVsMinimal, opts)
+func (c *Client) ListEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[IDVRecord], error) {
+	return listEntitySubresource[IDVRecord](ctx, c, uei, "idvs", ShapeIDVsMinimal, opts)
 }
 
 // IterateEntityIDVs walks every one of the entity's idvs, following the cursor.
-func (c *Client) IterateEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[IDVRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[IDVRecord], error) {
 		return c.ListEntityIDVs(ctx, uei, o)
 	})
 }
 
 // ListEntityOTAs lists Other Transaction Awards (OTAs) held by an entity
 // (/api/entities/{uei}/otas/).
-func (c *Client) ListEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "otas", ShapeOTAsMinimal, opts)
+func (c *Client) ListEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[OTARecord], error) {
+	return listEntitySubresource[OTARecord](ctx, c, uei, "otas", ShapeOTAsMinimal, opts)
 }
 
 // IterateEntityOTAs walks every one of the entity's otas, following the cursor.
-func (c *Client) IterateEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[OTARecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[OTARecord], error) {
 		return c.ListEntityOTAs(ctx, uei, o)
 	})
 }
 
 // ListEntityOTIDVs lists Other Transaction IDVs (OTIDVs) held by an entity
 // (/api/entities/{uei}/otidvs/).
-func (c *Client) ListEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "otidvs", ShapeOTIDVsMinimal, opts)
+func (c *Client) ListEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[OTIDVRecord], error) {
+	return listEntitySubresource[OTIDVRecord](ctx, c, uei, "otidvs", ShapeOTIDVsMinimal, opts)
 }
 
 // IterateEntityOTIDVs walks every one of the entity's otidvs, following the cursor.
-func (c *Client) IterateEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[OTIDVRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[OTIDVRecord], error) {
 		return c.ListEntityOTIDVs(ctx, uei, o)
 	})
 }
 
 // ListEntitySubawards lists subawards reported against contracts held by
 // the given entity (/api/entities/{uei}/subawards/).
-func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *EntitySubawardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *EntitySubawardsOptions) (*PaginatedResponse[SubawardRecord], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
@@ -195,19 +195,19 @@ func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *Enti
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/subawards/", q)
+	return listGeneric[SubawardRecord](ctx, c, "/api/entities/"+pathEscape(uei)+"/subawards/", q)
 }
 
 // IterateEntitySubawards walks every subaward reported against the entity's contracts.
-func (c *Client) IterateEntitySubawards(ctx context.Context, uei string, opts *EntitySubawardsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubawardsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateEntitySubawards(ctx context.Context, uei string, opts *EntitySubawardsOptions) *Iterator[SubawardRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubawardsOptions) (*PaginatedResponse[SubawardRecord], error) {
 		return c.ListEntitySubawards(ctx, uei, o)
 	})
 }
 
 // ListEntityLcats lists Labor Categories (LCATs) advertised by an entity
 // (/api/entities/{uei}/lcats/).
-func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLcatsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
@@ -215,7 +215,7 @@ func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLc
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/lcats/", q)
+	return listGeneric[LcatRecord](ctx, c, "/api/entities/"+pathEscape(uei)+"/lcats/", q)
 }
 
 // EntityBudgetFlowsOptions controls GetEntityBudgetFlows.

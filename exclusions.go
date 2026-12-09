@@ -82,22 +82,22 @@ func (o *ListExclusionsOptions) toQuery(r route) (url.Values, error) {
 }
 
 // ListExclusions queries /api/exclusions/.
-func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[ExclusionRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeExclusionsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/exclusions/", q)
+	return listGeneric[ExclusionRecord](ctx, c, "/api/exclusions/", q)
 }
 
 // IterateExclusions walks every exclusion matching opts.
-func (c *Client) IterateExclusions(ctx context.Context, opts *ListExclusionsOptions) *Iterator[Record] {
+func (c *Client) IterateExclusions(ctx context.Context, opts *ListExclusionsOptions) *Iterator[ExclusionRecord] {
 	if opts == nil {
 		opts = &ListExclusionsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[ExclusionRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ExclusionRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -107,9 +107,9 @@ func (c *Client) IterateExclusions(ctx context.Context, opts *ListExclusionsOpti
 }
 
 // GetExclusion fetches one exclusion by its exclusion key (/api/exclusions/{exclusion_key}/).
-func (c *Client) GetExclusion(ctx context.Context, exclusionKey string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetExclusion(ctx context.Context, exclusionKey string, opts *GetEntityOptions) (*ExclusionRecord, error) {
 	if exclusionKey == "" {
 		return nil, &ValidationError{&APIError{Message: "exclusion key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts.toQuery(ShapeExclusionsMinimal))
+	return getGeneric[*ExclusionRecord](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts.toQuery(ShapeExclusionsMinimal))
 }

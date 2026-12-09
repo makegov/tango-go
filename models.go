@@ -100,30 +100,25 @@ func unmarshalWithExtra(data []byte, dst any) error {
 // Agency
 // ---------------------------------------------------------------------------
 
-// AgencyRecord is the typed response from GetAgency. Mirrors
-// `AgencyRecord` in `tango-node/src/types.ts`. All fields are pointers so the
-// zero value distinguishes "absent" from "explicit empty/null".
+// AgencyRecord is one agency, as ListAgencies and GetAgency return it.
+// All fields are pointers so the zero value distinguishes "absent" from "explicit empty/null".
 type AgencyRecord struct {
 	// AgencyID is never populated: the API's agency payload has no agency_id. Use Code.
 	//
 	// Deprecated: removed in the next major version.
-	AgencyID     *string        `json:"agency_id,omitempty"`
-	Name         *string        `json:"name,omitempty"`
-	Abbreviation *string        `json:"abbreviation,omitempty"`
-	Code         *string        `json:"code,omitempty"`
-	Department   map[string]any `json:"department,omitempty"`
+	AgencyID     *string           `json:"agency_id,omitempty"`
+	Name         *string           `json:"name,omitempty"`
+	Abbreviation *string           `json:"abbreviation,omitempty"`
+	Code         *string           `json:"code,omitempty"`
+	Department   *DepartmentRecord `json:"department,omitempty"`
 
 	// Extra captures any forward-compatible fields the server adds that
 	// aren't in the typed surface yet. Not serialized on the way out.
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (a *AgencyRecord) UnmarshalJSON(data []byte) error {
-	type alias AgencyRecord
-	out := (*alias)(a)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *AgencyRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
 
 // ---------------------------------------------------------------------------
 // Webhook endpoints

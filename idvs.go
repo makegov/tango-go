@@ -88,30 +88,30 @@ func (o *ListIDVsOptions) toQuery(r route) (url.Values, error) {
 }
 
 // ListIDVs queries /api/idvs/.
-func (c *Client) ListIDVs(ctx context.Context, opts *ListIDVsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListIDVs(ctx context.Context, opts *ListIDVsOptions) (*PaginatedResponse[IDVRecord], error) {
 	q, err := opts.toQuery(cursorRoute(ShapeIDVsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/", q)
+	return listGeneric[IDVRecord](ctx, c, "/api/idvs/", q)
 }
 
 // GetIDV fetches a single IDV by key.
-func (c *Client) GetIDV(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetIDV(ctx context.Context, key string, opts *GetEntityOptions) (*IDVRecord, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/", opts.toQuery(ShapeIDVsComprehensive))
+	return getGeneric[*IDVRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/", opts.toQuery(ShapeIDVsComprehensive))
 }
 
 // IterateIDVs walks every IDV matching opts.
-func (c *Client) IterateIDVs(ctx context.Context, opts *ListIDVsOptions) *Iterator[Record] {
+func (c *Client) IterateIDVs(ctx context.Context, opts *ListIDVsOptions) *Iterator[IDVRecord] {
 	if opts == nil {
 		opts = &ListIDVsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[IDVRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[IDVRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor

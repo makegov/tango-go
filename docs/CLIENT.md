@@ -204,9 +204,9 @@ A handful of methods reject inputs locally before any network call. Examples:
 
 These also unwrap to `*APIError` (StatusCode `0`), so the same `errors.As` chain works.
 
-### Breaking change vs v0.1.0: `GetAgency` is typed
+### Breaking change: shaped results are typed models
 
-`GetAgency` now returns `*AgencyRecord` instead of `Record`. Callers that previously did `agency["name"]` should switch to the named fields:
+Every list, iterator, and get on a shaped resource returns its typed model instead of `Record`. Callers that previously did `agency["name"]` should switch to the named fields:
 
 ```go
 agency, err := client.GetAgency(ctx, "9700", nil)
@@ -220,12 +220,11 @@ if agency.Name != nil {
     fmt.Println(*agency.Name)
 }
 
-// Forward-compatible fields the server adds that aren't in the typed
-// surface yet are preserved on AgencyRecord.Extra.
+// Keys the model doesn't name, such as a field the server adds later, are preserved on AgencyRecord.Extra.
 if dept, ok := agency.Extra["new_field"]; ok { /* ... */ }
 ```
 
-Pointer fields (`*string`, `*int`, etc.) distinguish "server omitted the field" from "server set it to zero". See `models.go` for the pattern and [`API_REFERENCE.md`](API_REFERENCE.md) for the full list of typed-return methods.
+Pointer fields (`*string`, `*int`, etc.) distinguish "server omitted the field" from "server set it to zero". See `shaped_models.go` for the decoding pattern and [`API_REFERENCE.md`](API_REFERENCE.md) for each method's model.
 
 ## Rate-limit observability
 
@@ -278,7 +277,7 @@ client := tango.NewClient(
 
 ## Iterator surface
 
-Every `List*` method that paginates has a sibling `Iterate*` method that returns `*tango.Iterator[Record]`. The iterator walks every page automatically — it auto-detects whether the endpoint uses `?page=` or `?cursor=` pagination from the server's `next` URL.
+Every `List*` method that paginates has a sibling `Iterate*` method that returns `*tango.Iterator[T]` over the same model the list returns. The iterator walks every page automatically — it auto-detects whether the endpoint uses `?page=` or `?cursor=` pagination from the server's `next` URL.
 
 ### Classic loop (works on any Go 1.22+)
 
@@ -290,7 +289,9 @@ it := client.IterateContracts(ctx, &tango.ListContractsOptions{
 
 for it.Next() {
     c := it.Item()
-    fmt.Println(c["piid"], c["total_contract_value"])
+    if c.PIID != nil {
+        fmt.Println(*c.PIID)
+    }
 }
 if err := it.Err(); err != nil {
     log.Fatal(err)
@@ -306,7 +307,9 @@ for c, err := range client.IterateContracts(ctx, opts).Seq() {
     if err != nil {
         return err
     }
-    fmt.Println(c["piid"])
+    if c.PIID != nil {
+        fmt.Println(*c.PIID)
+    }
 }
 ```
 

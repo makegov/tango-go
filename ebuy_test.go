@@ -85,7 +85,7 @@ func TestIterateEbuyRequestsWalksPages(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		ids = append(ids, rec["rfq_id"].(string))
+		ids = append(ids, val(rec.RfqID))
 	}
 	if strings.Join(ids, ",") != "RFQ1,RFQ2" {
 		t.Fatalf("expected RFQ1,RFQ2, got %v (pages requested %v)", ids, pages)
@@ -105,7 +105,7 @@ func TestGetEbuyRequest(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if rec["id"] != "x" {
+	if rec.Extra["id"] != "x" {
 		t.Fatalf("unexpected record: %v", rec)
 	}
 	assertPathContains(t, capturedURL, "/api/ebuy/requests/RFQ1835158/")
@@ -128,15 +128,15 @@ func TestGetEbuyRequestNamedExtractedTextLeaf(t *testing.T) {
 	}
 	assertQueryContains(t, capturedURL, map[string]string{"shape": shape}, nil)
 
-	attachments, ok := rec["attachments"].([]any)
-	if !ok || len(attachments) != 2 {
-		t.Fatalf("expected two attachments, got %v", rec["attachments"])
+	attachments := rec.Attachments
+	if len(attachments) != 2 {
+		t.Fatalf("expected two attachments, got %v", attachments)
 	}
-	if got := attachments[0].(map[string]any)["extracted_text"]; got != "Statement of work" {
+	if got := val(attachments[0].ExtractedText); got != "Statement of work" {
 		t.Fatalf("expected the extracted text, got %v", got)
 	}
-	if _, present := attachments[1].(map[string]any)["extracted_text"]; present {
-		t.Fatalf("expected no extracted_text key on an attachment without text, got %v", attachments[1])
+	if attachments[1].ExtractedText != nil {
+		t.Fatalf("expected no extracted_text on an attachment without text, got %+v", attachments[1])
 	}
 }
 

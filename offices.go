@@ -18,25 +18,25 @@ type ListOfficesOptions struct {
 // ListOffices queries /api/offices/ — the canonical list of federal
 // contracting offices (FPDS-NG hierarchy). Mirrors Node `listOffices`
 // and Python `list_offices`.
-func (c *Client) ListOffices(ctx context.Context, opts *ListOfficesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListOffices(ctx context.Context, opts *ListOfficesOptions) (*PaginatedResponse[OfficeRecord], error) {
 	if opts == nil {
 		opts = &ListOfficesOptions{}
 	}
 	q := url.Values{}
 	opts.ListOptions.applyTo(q, pageRoute(""))
 	setIfNotEmpty(q, "search", opts.Search)
-	return listGeneric[Record](ctx, c, "/api/offices/", q)
+	return listGeneric[OfficeRecord](ctx, c, "/api/offices/", q)
 }
 
 // IterateOffices walks every office matching opts.
-func (c *Client) IterateOffices(ctx context.Context, opts *ListOfficesOptions) *Iterator[Record] {
+func (c *Client) IterateOffices(ctx context.Context, opts *ListOfficesOptions) *Iterator[OfficeRecord] {
 	return iterate(ctx, opts, c.ListOffices)
 }
 
 // GetOffice fetches a single office by its FPDS-NG office code.
-func (c *Client) GetOffice(ctx context.Context, code string) (Record, error) {
+func (c *Client) GetOffice(ctx context.Context, code string) (*OfficeRecord, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "office code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/offices/"+pathEscape(code)+"/", nil)
+	return getGeneric[*OfficeRecord](ctx, c, "/api/offices/"+pathEscape(code)+"/", nil)
 }

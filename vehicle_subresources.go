@@ -25,16 +25,16 @@ func (o *ListVehicleAwardeesOptions) toQuery(r route) url.Values {
 
 // ListVehicleAwardees lists the awardees (entities holding child IDVs)
 // under a contracting vehicle (/api/vehicles/{uuid}/awardees/).
-func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *ListVehicleAwardeesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *ListVehicleAwardeesOptions) (*PaginatedResponse[VehicleAwardeeRecord], error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", opts.toQuery(pageRoute(ShapeVehicleAwardeesMinimal)))
+	return listGeneric[VehicleAwardeeRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", opts.toQuery(pageRoute(ShapeVehicleAwardeesMinimal)))
 }
 
 // IterateVehicleAwardees walks every awardee under the vehicle.
-func (c *Client) IterateVehicleAwardees(ctx context.Context, uuid string, opts *ListVehicleAwardeesOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *ListVehicleAwardeesOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateVehicleAwardees(ctx context.Context, uuid string, opts *ListVehicleAwardeesOptions) *Iterator[VehicleAwardeeRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListVehicleAwardeesOptions) (*PaginatedResponse[VehicleAwardeeRecord], error) {
 		return c.ListVehicleAwardees(ctx, uuid, o)
 	})
 }
@@ -59,16 +59,16 @@ func (o *ListVehicleOrdersOptions) toQuery(r route) url.Values {
 
 // ListVehicleOrders lists task orders placed under a contracting
 // vehicle's child IDVs (/api/vehicles/{uuid}/orders/).
-func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListVehicleOrdersOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListVehicleOrdersOptions) (*PaginatedResponse[ContractRecord], error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", opts.toQuery(pageRoute(ShapeVehicleOrdersMinimal)))
+	return listGeneric[ContractRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", opts.toQuery(pageRoute(ShapeVehicleOrdersMinimal)))
 }
 
 // IterateVehicleOrders walks every task order under the vehicle.
-func (c *Client) IterateVehicleOrders(ctx context.Context, uuid string, opts *ListVehicleOrdersOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *ListVehicleOrdersOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateVehicleOrders(ctx context.Context, uuid string, opts *ListVehicleOrdersOptions) *Iterator[ContractRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListVehicleOrdersOptions) (*PaginatedResponse[ContractRecord], error) {
 		return c.ListVehicleOrders(ctx, uuid, o)
 	})
 }

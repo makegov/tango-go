@@ -12,37 +12,37 @@ import (
 //
 // Deprecated: prefer ListOrganizations with Level=1 for new code.
 // The standalone /api/departments/ endpoint is retained for backward compatibility and will be removed in a future API version.
-func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*PaginatedResponse[DepartmentRecord], error) {
 	q := url.Values{}
 	opts.applyTo(q, pageRoute(""))
-	return listGeneric[Record](ctx, c, "/api/departments/", q)
+	return listGeneric[DepartmentRecord](ctx, c, "/api/departments/", q)
 }
 
 // IterateDepartments walks every department.
-func (c *Client) IterateDepartments(ctx context.Context, opts *ListOptions) *Iterator[Record] {
+func (c *Client) IterateDepartments(ctx context.Context, opts *ListOptions) *Iterator[DepartmentRecord] {
 	return iterate(ctx, opts, c.ListDepartments)
 }
 
-// DepartmentRecord is the typed return model for GetDepartment.
+// DepartmentRecord is one department, as ListDepartments and GetDepartment return it, and the `department` expand of AgencyRecord and OfficeRecord.
 //
-// Code is an integer on the wire (DoD is 97), not a zero-padded CGAC string, so it decodes into *int.
+// Code is an integer on the wire (DoD is 97), not a zero-padded CGAC string, so it decodes into *int; CGAC carries the string form.
 // Fields are pointers so the zero value means "absent"; unknown wire fields land in Extra.
 type DepartmentRecord struct {
-	Code         *int    `json:"code,omitempty"`
-	Name         *string `json:"name,omitempty"`
-	Abbreviation *string `json:"abbreviation,omitempty"`
+	Code                       *int    `json:"code,omitempty"`
+	Name                       *string `json:"name,omitempty"`
+	Abbreviation               *string `json:"abbreviation,omitempty"`
+	CGAC                       *string `json:"cgac,omitempty"`
+	CongressionalJustification *string `json:"congressional_justification,omitempty"`
+	Description                *string `json:"description,omitempty"`
+	Website                    *string `json:"website,omitempty"`
 
 	// Extra captures any forward-compatible fields the server adds that aren't in the typed surface yet.
 	// Not serialized on the way out.
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (d *DepartmentRecord) UnmarshalJSON(data []byte) error {
-	type alias DepartmentRecord
-	out := (*alias)(d)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (d *DepartmentRecord) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
 
 // GetDepartment fetches a single department by its integer code (/api/departments/{code}/).
 //

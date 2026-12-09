@@ -30,7 +30,7 @@ func TestIteratorWalksPageBasedPagination(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, iter.Item().Extra["k"].(string))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -56,7 +56,7 @@ func TestIteratorPageBasedNextURLInvalidPage(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, iter.Item().Extra["k"].(string))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("unexpected iterator error: %v", err)
@@ -83,7 +83,7 @@ func TestIteratorNextURLNoPageNoCursorStops(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, iter.Item().Extra["k"].(string))
 	}
 	// Should stop after 1 page
 	if len(keys) == 0 {

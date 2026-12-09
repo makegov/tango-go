@@ -98,22 +98,22 @@ func (o *ListFederalRegisterDocumentsOptions) toQuery(r route) (url.Values, erro
 }
 
 // ListFederalRegisterDocuments queries /api/federal_register/.
-func (c *Client) ListFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) (*PaginatedResponse[FederalRegisterDocumentRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeFederalRegisterMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/federal_register/", q)
+	return listGeneric[FederalRegisterDocumentRecord](ctx, c, "/api/federal_register/", q)
 }
 
 // IterateFederalRegisterDocuments walks every Federal Register document matching opts.
-func (c *Client) IterateFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) *Iterator[Record] {
+func (c *Client) IterateFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) *Iterator[FederalRegisterDocumentRecord] {
 	if opts == nil {
 		opts = &ListFederalRegisterDocumentsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[FederalRegisterDocumentRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[FederalRegisterDocumentRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -128,9 +128,9 @@ func (c *Client) IterateFederalRegisterDocuments(ctx context.Context, opts *List
 // Name full_text in the shape to get the document's plain text, which can run to several MB:
 //
 //	opts := &GetEntityOptions{Shape: "uuid,document_number,title,full_text"}
-func (c *Client) GetFederalRegisterDocument(ctx context.Context, documentUUID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetFederalRegisterDocument(ctx context.Context, documentUUID string, opts *GetEntityOptions) (*FederalRegisterDocumentRecord, error) {
 	if documentUUID == "" {
 		return nil, &ValidationError{&APIError{Message: "Federal Register document uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/federal_register/"+pathEscape(documentUUID)+"/", opts.toQuery(ShapeFederalRegisterComprehensive))
+	return getGeneric[*FederalRegisterDocumentRecord](ctx, c, "/api/federal_register/"+pathEscape(documentUUID)+"/", opts.toQuery(ShapeFederalRegisterComprehensive))
 }

@@ -93,22 +93,22 @@ func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, error) {
 // ListEbuyRequests queries /api/ebuy/requests/.
 //
 // An empty page can mean either no matches or no linked contract; GetEbuyAccess distinguishes the two.
-func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) (*PaginatedResponse[EbuyRequestRecord], error) {
 	q, err := opts.toQuery(pageRoute(ShapeEbuyRequestsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/ebuy/requests/", q)
+	return listGeneric[EbuyRequestRecord](ctx, c, "/api/ebuy/requests/", q)
 }
 
 // IterateEbuyRequests walks every eBuy request matching opts.
-func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) *Iterator[Record] {
+func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) *Iterator[EbuyRequestRecord] {
 	if opts == nil {
 		opts = &ListEbuyRequestsOptions{}
 	}
-	return &Iterator[Record]{
+	return &Iterator[EbuyRequestRecord]{
 		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[EbuyRequestRecord], error) {
 			next := *opts
 			next.Page = page
 			next.Cursor = cursor
@@ -127,11 +127,11 @@ func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequests
 //	opts := &GetEntityOptions{Shape: "rfq_id,attachments(doc_seq_num,doc_name,extracted_text)"}
 //
 // The extracted_text key is absent rather than null on an attachment with no text (a link, an empty scan, or a document not yet extracted), so test for the key instead of comparing against nil.
-func (c *Client) GetEbuyRequest(ctx context.Context, rfqID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetEbuyRequest(ctx context.Context, rfqID string, opts *GetEntityOptions) (*EbuyRequestRecord, error) {
 	if rfqID == "" {
 		return nil, &ValidationError{&APIError{Message: "eBuy request id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts.toQuery(ShapeEbuyRequestsComprehensive))
+	return getGeneric[*EbuyRequestRecord](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts.toQuery(ShapeEbuyRequestsComprehensive))
 }
 
 // EbuyLinkAttachmentError is returned by GetEbuyAttachmentURL when the attachment is an outbound link (is_link=true) rather than a stored document.
