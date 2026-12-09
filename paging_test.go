@@ -200,11 +200,11 @@ func pagedCalls() []pagedCall {
 			return err
 		}},
 		{"ListVehicleAwardees", false, func(c *Client, lo ListOptions) error {
-			_, err := c.ListVehicleAwardees(ctx, "V", &lo)
+			_, err := c.ListVehicleAwardees(ctx, "V", &ListVehicleAwardeesOptions{ListOptions: lo})
 			return err
 		}},
 		{"ListVehicleOrders", false, func(c *Client, lo ListOptions) error {
-			_, err := c.ListVehicleOrders(ctx, "V", &lo)
+			_, err := c.ListVehicleOrders(ctx, "V", &ListVehicleOrdersOptions{ListOptions: lo})
 			return err
 		}},
 	}

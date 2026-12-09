@@ -87,8 +87,25 @@ func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*
 	return listGeneric[Record](ctx, c, "/api/vehicles/", q)
 }
 
+// GetVehicleOptions controls GetVehicle: the shaping fields plus Search.
+type GetVehicleOptions struct {
+	GetEntityOptions
+
+	// Search narrows the awardees(...) expand to IDVs whose identifiers, description, or awardee entity match; it has no effect unless Shape names awardees(...).
+	Search string
+}
+
+func (o *GetVehicleOptions) toQuery() url.Values {
+	if o == nil {
+		return url.Values{}
+	}
+	q := o.GetEntityOptions.toQuery()
+	setIfNotEmpty(q, "search", o.Search)
+	return q
+}
+
 // GetVehicle fetches a single vehicle by UUID.
-func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetVehicleOptions) (Record, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}

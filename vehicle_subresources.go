@@ -5,31 +5,56 @@ import (
 	"net/url"
 )
 
+// ListVehicleAwardeesOptions controls ListVehicleAwardees.
+type ListVehicleAwardeesOptions struct {
+	ListOptions
+
+	// Search keeps the awardee IDVs whose identifiers, description, or awardee entity match (at least the API's minimum search length).
+	Search string
+}
+
+func (o *ListVehicleAwardeesOptions) toQuery(r route) url.Values {
+	if o == nil {
+		o = &ListVehicleAwardeesOptions{}
+	}
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
+	setIfNotEmpty(q, "search", o.Search)
+	return q
+}
+
 // ListVehicleAwardees lists the awardees (entities holding child IDVs)
 // under a contracting vehicle (/api/vehicles/{uuid}/awardees/).
-func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *ListOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *ListVehicleAwardeesOptions) (*PaginatedResponse[Record], error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q, pageRoute)
+	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", opts.toQuery(pageRoute))
+}
+
+// ListVehicleOrdersOptions controls ListVehicleOrders.
+type ListVehicleOrdersOptions struct {
+	ListOptions
+
+	// Ordering is one of award_date, obligated, or total_contract_value; prefix "-" for descending.
+	Ordering string
+}
+
+func (o *ListVehicleOrdersOptions) toQuery(r route) url.Values {
+	if o == nil {
+		o = &ListVehicleOrdersOptions{}
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
+	setIfNotEmpty(q, "ordering", o.Ordering)
+	return q
 }
 
 // ListVehicleOrders lists task orders placed under a contracting
 // vehicle's child IDVs (/api/vehicles/{uuid}/orders/).
-//
-// This endpoint exists in the Python SDK (list_vehicle_orders) but not
-// the Node SDK; it's included here for full parity.
-func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListVehicleOrdersOptions) (*PaginatedResponse[Record], error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q, pageRoute)
-	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", q)
+	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", opts.toQuery(pageRoute))
 }

@@ -446,21 +446,19 @@ Vehicles provide a solicitation-centric grouping of related IDVs.
 
 > **Ordering allowlist.** Server enforces a strict allowlist; other values return `400`.
 
-### `GetVehicle(ctx, uuid string, *GetEntityOptions) (Record, error)`
+### `GetVehicle(ctx, uuid string, *GetVehicleOptions) (Record, error)`
 
-`GET /api/vehicles/{uuid}/`. On the detail endpoint, `search` filters expanded `awardees(...)` when included in your shape (it does not filter the vehicle itself).
+`GET /api/vehicles/{uuid}/`. `GetVehicleOptions` embeds `GetEntityOptions` and adds `Search`, which narrows an `awardees(...)` expand in your shape to the IDVs whose identifiers, description, or awardee entity match; it doesn't filter the vehicle itself.
 
 ### `IterateVehicles(ctx, *ListVehiclesOptions) *Iterator[Record]`
 
-### `ListVehicleAwardees(ctx, uuid string, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListVehicleAwardees(ctx, uuid string, *ListVehicleAwardeesOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/vehicles/{uuid}/awardees/`. The entities holding child IDVs under a vehicle. Use `ShapeVehicleAwardeesMinimal` for the common preset.
+`GET /api/vehicles/{uuid}/awardees/`. The entities holding child IDVs under a vehicle. `ListVehicleAwardeesOptions` embeds `ListOptions` and adds `Search`, which keeps the awardee IDVs whose identifiers, description, or awardee entity match.
 
-### `ListVehicleOrders(ctx, uuid string, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListVehicleOrders(ctx, uuid string, *ListVehicleOrdersOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/vehicles/{uuid}/orders/`. Task orders placed under a vehicle's child IDVs.
-
-> Python-only method on the sibling SDKs — included here for full parity.
+`GET /api/vehicles/{uuid}/orders/`. Task orders placed under a vehicle's child IDVs. `ListVehicleOrdersOptions` embeds `ListOptions` and adds `Ordering` (`award_date`, `obligated`, or `total_contract_value`; `-` for descending).
 
 ---
 

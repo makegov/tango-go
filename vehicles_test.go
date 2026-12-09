@@ -124,12 +124,14 @@ func TestGetVehicleBuildsPath(t *testing.T) {
 func TestGetVehicleWithOptions(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetVehicle(context.Background(), "uuid1", &GetEntityOptions{
-		Shape: "vehicles(minimal)", Flat: true,
+	_, _ = c.GetVehicle(context.Background(), "uuid1", &GetVehicleOptions{
+		GetEntityOptions: GetEntityOptions{Shape: "uuid,awardees(key,recipient(display_name))", Flat: true},
+		Search:           "booz",
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
-		"shape": "vehicles(minimal)",
-		"flat":  "true",
+		"shape":  "uuid,awardees(key,recipient(display_name))",
+		"flat":   "true",
+		"search": "booz",
 	}, nil)
 }
 
