@@ -98,7 +98,7 @@ type ListAssistanceAwardsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListAssistanceAwardsOptions) toQuery(r route) url.Values {
+func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListAssistanceAwardsOptions{}
 	}
@@ -135,10 +135,10 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "obligated_lte", o.ObligatedLte)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // AssistanceSubresourceOptions pages the transactions and listings sub-routes of an assistance award.
@@ -163,7 +163,11 @@ func (o *AssistanceSubresourceOptions) toQuery() url.Values {
 }
 
 func (c *Client) listAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, path, opts.toQuery(cursorRoute))
+	q, err := opts.toQuery(cursorRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, path, q)
 }
 
 func (c *Client) iterateAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) *Iterator[Record] {

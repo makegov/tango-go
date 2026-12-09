@@ -86,7 +86,7 @@ type ListAwardAnnouncementsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListAwardAnnouncementsOptions) toQuery(r route) url.Values {
+func (o *ListAwardAnnouncementsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListAwardAnnouncementsOptions{}
 	}
@@ -113,15 +113,19 @@ func (o *ListAwardAnnouncementsOptions) toQuery(r route) url.Values {
 	setIfNotNilBool(q, "is_multiple_award", o.IsMultipleAward)
 	setIfNotNilBool(q, "include_withdrawn", o.IncludeWithdrawn)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListAwardAnnouncements queries /api/news/award_announcements/.
 func (c *Client) ListAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/news/award_announcements/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/news/award_announcements/", q)
 }
 
 // IterateAwardAnnouncements walks every award announcement matching opts.

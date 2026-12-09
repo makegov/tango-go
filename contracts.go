@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
-	"strconv"
 )
 
 // ListContractsOptions are the filters and pagination params accepted by
@@ -66,12 +65,12 @@ type ListContractsOptions struct {
 	Sort     string // combined with Order -> ordering
 	Order    string // "asc" | "desc"
 
-	// Extra is an escape hatch for filter keys not yet first-classed on
-	// this struct. Values are stringified with fmt.Sprint.
+	// Extra is an escape hatch for filter keys not yet first-classed on this struct; an entry replaces a typed param of the same name.
+	// Values may be a string, number, bool, or []string (joined with "|"); any other type makes the call return *ValidationError.
 	Extra map[string]any
 }
 
-func (o *ListContractsOptions) toQuery(r route) url.Values {
+func (o *ListContractsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListContractsOptions{}
 	}
@@ -116,31 +115,17 @@ func (o *ListContractsOptions) toQuery(r route) url.Values {
 		setIfNotEmpty(q, "ordering", o.Ordering)
 	}
 
-	for k, v := range o.Extra {
-		switch t := v.(type) {
-		case string:
-			if t != "" {
-				q.Set(k, t)
-			}
-		case int:
-			q.Set(k, strconv.Itoa(t))
-		case bool:
-			q.Set(k, strconv.FormatBool(t))
-		default:
-			// best-effort stringify
-			q.Set(k, valueToString(v))
-		}
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListContracts queries /api/contracts/.
 func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) (*PaginatedResponse[Record], error) {
-	var q url.Values
-	if opts != nil {
-		q = opts.toQuery(cursorRoute)
-	} else {
-		q = url.Values{}
+	q, err := opts.toQuery(cursorRoute)
+	if err != nil {
+		return nil, err
 	}
 	return listGeneric[Record](ctx, c, "/api/contracts/", q)
 }
@@ -191,7 +176,11 @@ func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *En
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/subawards/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/subawards/", q)
 }
 
 // ListContractTransactions lists the transaction history behind one contract (/api/contracts/{key}/transactions/).
@@ -201,23 +190,6 @@ func (c *Client) ListContractTransactions(ctx context.Context, key string, opts 
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
 	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/transactions/", opts.toQuery())
-}
-
-func valueToString(v any) string {
-	switch t := v.(type) {
-	case string:
-		return t
-	case int:
-		return strconv.Itoa(t)
-	case int64:
-		return strconv.FormatInt(t, 10)
-	case float64:
-		return strconv.FormatFloat(t, 'f', -1, 64)
-	case bool:
-		return strconv.FormatBool(t)
-	default:
-		return ""
-	}
 }
 
 // FiscalYearObligation is one element of an award's obligations_by_fiscal_year expand: the award's obligations in one federal fiscal year.

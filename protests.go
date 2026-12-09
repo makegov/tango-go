@@ -87,7 +87,7 @@ type ListProtestsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListProtestsOptions) toQuery(r route) url.Values {
+func (o *ListProtestsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListProtestsOptions{}
 	}
@@ -106,15 +106,19 @@ func (o *ListProtestsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "filed_date_before", o.FiledDateBefore)
 	setIfNotEmpty(q, "decision_date_after", o.DecisionDateAfter)
 	setIfNotEmpty(q, "decision_date_before", o.DecisionDateBefore)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListProtests queries /api/protests/ — bid protests from GAO, COFC and SBA OHA.
 func (c *Client) ListProtests(ctx context.Context, opts *ListProtestsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/protests/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/protests/", q)
 }
 
 // IterateProtests walks every protest matching opts.

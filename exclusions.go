@@ -49,7 +49,7 @@ type ListExclusionsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListExclusionsOptions) toQuery(r route) url.Values {
+func (o *ListExclusionsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListExclusionsOptions{}
 	}
@@ -75,15 +75,19 @@ func (o *ListExclusionsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "update_date_before", o.UpdateDateBefore)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListExclusions queries /api/exclusions/.
 func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/exclusions/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/exclusions/", q)
 }
 
 // IterateExclusions walks every exclusion matching opts.

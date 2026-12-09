@@ -48,7 +48,7 @@ type ListItDashboardOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListItDashboardOptions) toQuery(r route) url.Values {
+func (o *ListItDashboardOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListItDashboardOptions{}
 	}
@@ -65,15 +65,19 @@ func (o *ListItDashboardOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "cio_rating", o.CIORating)
 	setIfNotEmpty(q, "cio_rating_max", o.CIORatingMax)
 	setIfNotEmpty(q, "performance_risk", o.PerformanceRisk)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListItDashboard queries /api/itdashboard/ — federal IT investments.
 func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/itdashboard/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/itdashboard/", q)
 }
 
 // IterateItDashboard walks every IT Dashboard investment matching opts.

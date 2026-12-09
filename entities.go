@@ -28,7 +28,7 @@ type ListEntitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListEntitiesOptions) toQuery(r route) url.Values {
+func (o *ListEntitiesOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListEntitiesOptions{}
 	}
@@ -47,15 +47,19 @@ func (o *ListEntitiesOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "total_awards_obligated_lte", o.TotalAwardsObligatedLte)
 	setIfNotEmpty(q, "uei", o.UEI)
 	setIfNotEmpty(q, "zip_code", o.ZipCode)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListEntities queries /api/entities/.
 func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/entities/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/entities/", q)
 }
 
 // GetEntity fetches a single entity by UEI or CAGE code.

@@ -195,24 +195,53 @@ func TestIterateContractsBuildsIterator(t *testing.T) {
 	}
 }
 
-func TestValueToString(t *testing.T) {
-	cases := []struct {
-		v    any
-		want string
-	}{
-		{"hello", "hello"},
-		{42, "42"},
-		{int64(100), "100"},
-		{3.14, "3.14"},
-		{true, "true"},
-		{false, "false"},
-		{struct{}{}, ""}, // unsupported falls back to ""
+func TestExtraEncodesValuesByType(t *testing.T) {
+	var capturedURL string
+	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
+	_, err := c.ListContracts(context.Background(), &ListContractsOptions{
+		Extra: map[string]any{
+			"s":    "hello",
+			"i":    42,
+			"i64":  int64(100),
+			"f":    3.14,
+			"b":    false,
+			"list": []string{"A", "B"},
+			"nil":  nil,
+		},
+	})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
 	}
-	for _, tc := range cases {
-		got := valueToString(tc.v)
-		if got != tc.want {
-			t.Errorf("valueToString(%v): want %q, got %q", tc.v, tc.want, got)
-		}
+	assertQueryContains(t, capturedURL, map[string]string{
+		"s": "hello", "i": "42", "i64": "100", "f": "3.14", "b": "false", "list": "A|B",
+	}, []string{"nil"})
+}
+
+func TestExtraRejectsUnsupportedType(t *testing.T) {
+	calls := 0
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { calls++ })
+	_, err := c.ListContracts(context.Background(), &ListContractsOptions{
+		Extra: map[string]any{"bad": struct{}{}},
+	})
+	var ve *ValidationError
+	if !errors.As(err, &ve) {
+		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
+	}
+	if calls != 0 {
+		t.Errorf("server saw %d calls, want 0", calls)
+	}
+}
+
+func TestExtraReplacesTypedParam(t *testing.T) {
+	var capturedURL string
+	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
+	_, _ = c.ListIDVs(context.Background(), &ListIDVsOptions{
+		PIID:  "TYPED",
+		Extra: map[string]any{"piid": "EXTRA"},
+	})
+	u, _ := url.Parse(capturedURL)
+	if got := u.Query()["piid"]; len(got) != 1 || got[0] != "EXTRA" {
+		t.Errorf("piid = %q, want a single EXTRA", got)
 	}
 }
 

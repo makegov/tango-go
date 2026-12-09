@@ -10,7 +10,11 @@ func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListContra
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", opts.toQuery(cursorRoute))
+	q, err := opts.toQuery(cursorRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", q)
 }
 
 // ListIDVChildIDVs lists child IDVs nested under a parent IDV
@@ -19,7 +23,11 @@ func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDV
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", opts.toQuery(cursorRoute))
+	q, err := opts.toQuery(cursorRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", q)
 }
 
 // ListIDVTransactions lists the raw transaction history backing an IDV (/api/idvs/{key}/transactions/).
@@ -39,5 +47,9 @@ func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcats
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", q)
 }

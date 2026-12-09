@@ -38,7 +38,7 @@ type ListVehiclesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListVehiclesOptions) toQuery(r route) url.Values {
+func (o *ListVehiclesOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListVehiclesOptions{}
 	}
@@ -68,15 +68,19 @@ func (o *ListVehiclesOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "last_date_to_order_after", o.LastDateToOrderAfter)
 	setIfNotEmpty(q, "last_date_to_order_before", o.LastDateToOrderBefore)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListVehicles queries /api/vehicles/.
 func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/vehicles/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/vehicles/", q)
 }
 
 // GetVehicle fetches a single vehicle by UUID.

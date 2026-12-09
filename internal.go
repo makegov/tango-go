@@ -3,6 +3,7 @@ package tango
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -102,6 +103,45 @@ func (o *TransactionsOptions) toQuery() url.Values {
 	setIfNonZeroInt(q, "page", o.Page)
 	setIfNonZeroInt(q, "limit", o.Limit)
 	return q
+}
+
+// applyExtra writes each Extra entry into q, replacing a typed param of the same name.
+// A nil or empty value sends nothing, and a []string is joined with "|", the API's OR separator. Any other type is a *ValidationError, since it has no wire form.
+func applyExtra(q url.Values, extra map[string]any) error {
+	for k, v := range extra {
+		s, err := extraValue(v)
+		if err != nil {
+			return &ValidationError{&APIError{Message: fmt.Sprintf("Extra[%q]: %v", k, err)}}
+		}
+		if s != "" {
+			q.Set(k, s)
+		}
+	}
+	return nil
+}
+
+func extraValue(v any) (string, error) {
+	switch t := v.(type) {
+	case nil:
+		return "", nil
+	case string:
+		return t, nil
+	case bool:
+		return strconv.FormatBool(t), nil
+	case int:
+		return strconv.Itoa(t), nil
+	case int8, int16, int32, int64:
+		return fmt.Sprint(t), nil
+	case uint, uint8, uint16, uint32, uint64:
+		return fmt.Sprint(t), nil
+	case float32:
+		return strconv.FormatFloat(float64(t), 'f', -1, 32), nil
+	case float64:
+		return strconv.FormatFloat(t, 'f', -1, 64), nil
+	case []string:
+		return strings.Join(t, "|"), nil
+	}
+	return "", fmt.Errorf("unsupported value type %T; pass a string, number, bool, or []string", v)
 }
 
 // setIfNotEmpty writes key=value only when value isn't empty/zero.

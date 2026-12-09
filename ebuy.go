@@ -63,7 +63,7 @@ type ListEbuyRequestsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListEbuyRequestsOptions) toQuery(r route) url.Values {
+func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListEbuyRequestsOptions{}
 	}
@@ -84,17 +84,21 @@ func (o *ListEbuyRequestsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "close_date_after", o.CloseDateAfter)
 	setIfNotEmpty(q, "close_date_before", o.CloseDateBefore)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListEbuyRequests queries /api/ebuy/requests/.
 //
 // An empty page can mean either no matches or no linked contract; GetEbuyAccess distinguishes the two.
 func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/ebuy/requests/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/ebuy/requests/", q)
 }
 
 // IterateEbuyRequests walks every eBuy request matching opts.

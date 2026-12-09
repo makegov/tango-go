@@ -23,7 +23,7 @@ type ListGsaElibraryContractsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListGsaElibraryContractsOptions) toQuery(r route) url.Values {
+func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListGsaElibraryContractsOptions{}
 	}
@@ -37,16 +37,20 @@ func (o *ListGsaElibraryContractsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "sin", o.SIN)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListGsaElibraryContracts queries /api/gsa_elibrary_contracts/ — GSA
 // eLibrary contract listings.
 func (c *Client) ListGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/", q)
 }
 
 // IterateGsaElibraryContracts walks every GSA eLibrary contract matching

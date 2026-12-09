@@ -124,7 +124,7 @@ type ListContractAppealsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListContractAppealsOptions) toQuery(r route) url.Values {
+func (o *ListContractAppealsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListContractAppealsOptions{}
 	}
@@ -141,10 +141,10 @@ func (o *ListContractAppealsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "document_id", o.DocumentID)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListContractAppeals queries /api/contract_appeals/ — Contract Disputes Act appeal decisions from the CBCA and ASBCA.
@@ -152,7 +152,11 @@ func (o *ListContractAppealsOptions) toQuery(r route) url.Values {
 // An unshaped row carries only a core subset of the columns.
 // Pass ShapeContractAppealsComprehensive (or your own field list) when you need the rest.
 func (c *Client) ListContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/contract_appeals/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/contract_appeals/", q)
 }
 
 // IterateContractAppeals walks every appeal decision matching opts.

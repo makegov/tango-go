@@ -189,7 +189,7 @@ type ListBudgetAccountsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListBudgetAccountsOptions) toQuery(r route) url.Values {
+func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListBudgetAccountsOptions{}
 	}
@@ -214,15 +214,19 @@ func (o *ListBudgetAccountsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListBudgetAccounts queries /api/budget/accounts/.
 func (c *Client) ListBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/budget/accounts/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/budget/accounts/", q)
 }
 
 // IterateBudgetAccounts walks every budget-account row matching opts.

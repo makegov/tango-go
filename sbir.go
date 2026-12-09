@@ -40,7 +40,7 @@ type ListSbirTopicsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSbirTopicsOptions) toQuery(r route) url.Values {
+func (o *ListSbirTopicsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListSbirTopicsOptions{}
 	}
@@ -61,15 +61,19 @@ func (o *ListSbirTopicsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "release_date_before", o.ReleaseDateBefore)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListSbirTopics queries /api/sbir/topics/.
 func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/topics/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/sbir/topics/", q)
 }
 
 // IterateSbirTopics walks every topic matching opts.
@@ -126,7 +130,7 @@ type ListSbirSolicitationsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSbirSolicitationsOptions) toQuery(r route) url.Values {
+func (o *ListSbirSolicitationsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListSbirSolicitationsOptions{}
 	}
@@ -145,15 +149,19 @@ func (o *ListSbirSolicitationsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "end_date_before", o.EndDateBefore)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListSbirSolicitations queries /api/sbir/solicitations/.
 func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/solicitations/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/sbir/solicitations/", q)
 }
 
 // IterateSbirSolicitations walks every solicitation matching opts.

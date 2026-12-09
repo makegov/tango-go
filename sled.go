@@ -145,7 +145,7 @@ type ListSledOpportunitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledOpportunitiesOptions) toQuery(r route) url.Values {
+func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListSledOpportunitiesOptions{}
 	}
@@ -182,10 +182,10 @@ func (o *ListSledOpportunitiesOptions) toQuery(r route) url.Values {
 	if o.Verbose {
 		q.Set("verbose", "true")
 	}
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListSledOpportunityRevisionsOptions filters the nested /api/sled/opportunities/{opportunity_id}/revisions/ route.
@@ -211,7 +211,7 @@ type ListSledOpportunityRevisionsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledOpportunityRevisionsOptions) toQuery() url.Values {
+func (o *ListSledOpportunityRevisionsOptions) toQuery() (url.Values, error) {
 	if o == nil {
 		o = &ListSledOpportunityRevisionsOptions{}
 	}
@@ -222,10 +222,10 @@ func (o *ListSledOpportunityRevisionsOptions) toQuery() url.Values {
 	setIfNotNilBool(q, "source_declared", o.SourceDeclared)
 	setIfNotEmpty(q, "observed_after", o.ObservedAfter)
 	setIfNotEmpty(q, "observed_before", o.ObservedBefore)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // ListSledForecastsOptions filters /api/sled/forecasts/.
@@ -279,7 +279,7 @@ type ListSledForecastsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledForecastsOptions) toQuery(r route) url.Values {
+func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, error) {
 	if o == nil {
 		o = &ListSledForecastsOptions{}
 	}
@@ -299,10 +299,10 @@ func (o *ListSledForecastsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "modified_before", o.ModifiedBefore)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, err
 	}
-	return q
+	return q, nil
 }
 
 // sledShapeQuery builds the shape/flat query for a SLED detail fetch.
@@ -328,7 +328,11 @@ func sledShapeQuery(opts *GetEntityOptions) url.Values {
 // default is the API's, and this method deliberately does not synthesize one:
 // sending status=open here would make Active=false unreachable.
 func (c *Client) ListSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/sled/opportunities/", q)
 }
 
 // IterateSledOpportunities walks every solicitation matching opts.
@@ -385,7 +389,11 @@ func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", opts.toQuery())
+	q, err := opts.toQuery()
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", q)
 }
 
 // GetSledCoverage fetches the per-state coverage rollup.
@@ -404,7 +412,11 @@ func (c *Client) GetSledCoverage(ctx context.Context) (Record, error) {
 
 // ListSledForecasts queries /api/sled/forecasts/ — planned state procurements.
 func (c *Client) ListSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sled/forecasts/", opts.toQuery(pageRoute))
+	q, err := opts.toQuery(pageRoute)
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[Record](ctx, c, "/api/sled/forecasts/", q)
 }
 
 // IterateSledForecasts walks every forecast matching opts.
