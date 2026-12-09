@@ -126,9 +126,11 @@ type EbuyOpportunity struct {
 	ClosesAt *string `json:"closes_at,omitempty"`
 
 	// Extra holds every key the struct does not name, plus any named key whose value was neither a string nor null, so nothing the API sent is lost.
-	// Not serialized on the way out.
 	Extra map[string]any `json:"-"`
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o EbuyOpportunity) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 
 // UnmarshalJSON decodes one eBuy row, collecting the keys the struct does not name, and a named field of an unexpected type, into Extra.
 func (o *EbuyOpportunity) UnmarshalJSON(data []byte) error {

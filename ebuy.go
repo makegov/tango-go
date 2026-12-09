@@ -176,15 +176,15 @@ type EbuyAccess struct {
 	// Contracts are the caller's own linked contracts, sorted.
 	Contracts []string `json:"contracts"`
 
-	// Extra captures any forward-compatible fields the server adds. Not serialized on the way out.
+	// Extra captures any forward-compatible fields the server adds.
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (a *EbuyAccess) UnmarshalJSON(data []byte) error {
-	type alias EbuyAccess
-	return unmarshalWithExtra(data, (*alias)(a))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *EbuyAccess) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a EbuyAccess) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // GetEbuyAccess reports whether the caller can read eBuy requests (/api/ebuy/access/).
 func (c *Client) GetEbuyAccess(ctx context.Context) (*EbuyAccess, error) {

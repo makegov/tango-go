@@ -13,11 +13,11 @@ type APIKey struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (k *APIKey) UnmarshalJSON(data []byte) error {
-	type alias APIKey
-	return unmarshalWithExtra(data, (*alias)(k))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (k *APIKey) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, k) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (k APIKey) MarshalJSON() ([]byte, error) { return marshalShaped(k) }
 
 // ListAPIKeys returns the authenticated user's API keys (GET /api/api-keys/).
 //

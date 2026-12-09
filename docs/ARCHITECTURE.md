@@ -14,7 +14,7 @@ github.com/makegov/tango-go            (package tango)
 ├── internal.go            # ListOptions + listGeneric/getGeneric/postGeneric/patchGeneric
 ├── shapes.go              # Shape* preset constants, DefaultShapeMode, and DefaultBaseURL
 ├── version.go             # const Version
-├── models.go              # AgencyRecord, the webhook models, and unmarshalWithExtra
+├── models.go              # AgencyRecord and the webhook models
 ├── shaped_models.go       # unmarshalShaped, marshalShaped, and CodeDescription
 ├── generate.go            # the go:generate line for the models below
 ├── award_models.go        # generated: contract, IDV, OTA, OTIDV, vehicle, subaward, subgrant, GSA eLibrary, and LCAT models

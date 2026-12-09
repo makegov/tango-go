@@ -1,7 +1,6 @@
 // misc_coverage_test.go covers small edge cases across multiple files
 // that would otherwise remain untested: negative retries, empty body paths
-// in generics, GetOTIDV options, ListPSC nil opts, and unmarshalWithExtra
-// non-object JSON.
+// in generics, GetOTIDV options, and ListPSC nil opts.
 package tango
 
 import (
@@ -176,30 +175,6 @@ func TestGetPSCMetricsRequiresPeriodGrouping(t *testing.T) {
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
-	}
-}
-
-// ---------------------------------------------------------------------------
-// models.go unmarshalWithExtra edge cases
-// ---------------------------------------------------------------------------
-
-func TestUnmarshalWithExtraNonPointerNoop(t *testing.T) {
-	// Passing non-pointer to unmarshalWithExtra doesn't blow up
-	// (The alias trick means we normally pass pointer; but directly it should handle it)
-	raw := []byte(`{"agency_id":"A"}`)
-	var rec AgencyRecord
-	// Normal unmarshal via json.Unmarshal (which calls UnmarshalJSON)
-	if err := (&rec).UnmarshalJSON(raw); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
-func TestUnmarshalWithExtraInvalidJSON(t *testing.T) {
-	// Invalid JSON should return error
-	raw := []byte(`{not json`)
-	var rec AgencyRecord
-	if err := rec.UnmarshalJSON(raw); err == nil {
-		t.Error("expected error for invalid JSON input")
 	}
 }
 

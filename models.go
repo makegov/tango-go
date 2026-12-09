@@ -1,100 +1,6 @@
 package tango
 
-// This file holds typed response/input models mirrored from
-// `tango-node/src/types.ts` and `tango-node/src/models/Webhooks.ts`. The
-// pattern is "permissive + forward-compatible":
-//
-//   - All fields are pointers (or maps/slices) so the zero value is "absent",
-//     distinguishable from a server-supplied zero ("" / 0 / false).
-//   - All JSON tags use `omitempty` so round-trips don't synthesize fields the
-//     server didn't send.
-//   - Every struct includes an `Extra map[string]any` (with `json:"-"`) that
-//     UnmarshalJSON populates with any fields not matched by the named fields,
-//     so the SDK doesn't lose data when the server adds a column. This mirrors
-//     the TypeScript `[key: string]: unknown` index signature.
-//
-// If you add a new typed struct, mirror the pattern: pointer-optional fields,
-// `Extra map[string]any \`json:"-"\``, and a custom UnmarshalJSON that catches
-// the leftover keys. Helper `unmarshalWithExtra` does the heavy lifting.
-
-import (
-	"bytes"
-	"encoding/json"
-	"reflect"
-	"strings"
-)
-
-// unmarshalWithExtra decodes `data` into `dst` (a non-nil pointer-to-struct),
-// then collects every unrecognized top-level key into the `Extra` map on the
-// struct (if the struct has an exported `Extra map[string]any` field with
-// `json:"-"`). This lets every typed model preserve forward-compatible fields
-// without forcing callers to drop down to `Record`.
-func unmarshalWithExtra(data []byte, dst any) error {
-	// First pass: decode into the typed struct.
-	if err := json.Unmarshal(data, dst); err != nil {
-		return err
-	}
-
-	v := reflect.ValueOf(dst)
-	if v.Kind() != reflect.Ptr || v.IsNil() {
-		return nil
-	}
-	v = v.Elem()
-	if v.Kind() != reflect.Struct {
-		return nil
-	}
-	extraField := v.FieldByName("Extra")
-	if !extraField.IsValid() || !extraField.CanSet() {
-		return nil
-	}
-
-	// Collect named keys from json tags so we know what to skip.
-	named := make(map[string]struct{}, v.NumField())
-	t := v.Type()
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
-		if !f.IsExported() {
-			continue
-		}
-		tag := f.Tag.Get("json")
-		if tag == "-" {
-			continue
-		}
-		name := strings.SplitN(tag, ",", 2)[0]
-		if name == "" {
-			name = f.Name
-		}
-		named[name] = struct{}{}
-	}
-
-	// Second pass: pull every key from the wire body, keep the ones we didn't
-	// decode into named fields.
-	var raw map[string]json.RawMessage
-	dec := json.NewDecoder(bytes.NewReader(data))
-	dec.UseNumber()
-	if err := dec.Decode(&raw); err != nil {
-		// `dst` may legitimately be non-object JSON (unlikely for these
-		// models, but safer than failing the call). Leave Extra empty.
-		return nil
-	}
-	if len(raw) == 0 {
-		return nil
-	}
-	extra := map[string]any{}
-	for k, v := range raw {
-		if _, ok := named[k]; ok {
-			continue
-		}
-		var anyVal any
-		if err := json.Unmarshal(v, &anyVal); err == nil {
-			extra[k] = anyVal
-		}
-	}
-	if len(extra) > 0 {
-		extraField.Set(reflect.ValueOf(extra))
-	}
-	return nil
-}
+// This file holds the webhook and agency models; each keeps the keys it doesn't name in Extra and writes them back out through json.Marshal.
 
 // ---------------------------------------------------------------------------
 // Agency
@@ -136,12 +42,11 @@ type WebhookEndpoint struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (w *WebhookEndpoint) UnmarshalJSON(data []byte) error {
-	type alias WebhookEndpoint
-	out := (*alias)(w)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (w *WebhookEndpoint) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, w) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (w WebhookEndpoint) MarshalJSON() ([]byte, error) { return marshalShaped(w) }
 
 // WebhookEndpointCreateInput is the body for CreateWebhookEndpoint.
 //
@@ -176,12 +81,11 @@ type WebhookEventType struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (w *WebhookEventType) UnmarshalJSON(data []byte) error {
-	type alias WebhookEventType
-	out := (*alias)(w)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (w *WebhookEventType) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, w) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (w WebhookEventType) MarshalJSON() ([]byte, error) { return marshalShaped(w) }
 
 // WebhookEventTypesResponse wraps the response from ListWebhookEventTypes.
 type WebhookEventTypesResponse struct {
@@ -190,12 +94,11 @@ type WebhookEventTypesResponse struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (w *WebhookEventTypesResponse) UnmarshalJSON(data []byte) error {
-	type alias WebhookEventTypesResponse
-	out := (*alias)(w)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (w *WebhookEventTypesResponse) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, w) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (w WebhookEventTypesResponse) MarshalJSON() ([]byte, error) { return marshalShaped(w) }
 
 // WebhookSampleDelivery is one element of a sample-payload response body —
 // a timestamped batch of synthetic events the server will deliver.
@@ -206,12 +109,11 @@ type WebhookSampleDelivery struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (w *WebhookSampleDelivery) UnmarshalJSON(data []byte) error {
-	type alias WebhookSampleDelivery
-	out := (*alias)(w)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (w *WebhookSampleDelivery) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, w) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (w WebhookSampleDelivery) MarshalJSON() ([]byte, error) { return marshalShaped(w) }
 
 // WebhookSamplePayloadResponse covers both variants returned by
 // `/api/webhooks/endpoints/sample-payload/`: the single-event-type variant
@@ -235,12 +137,13 @@ type WebhookSamplePayloadResponse struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (w *WebhookSamplePayloadResponse) UnmarshalJSON(data []byte) error {
-	type alias WebhookSamplePayloadResponse
-	out := (*alias)(w)
-	return unmarshalWithExtra(data, out)
+	return unmarshalShaped(data, w)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (w WebhookSamplePayloadResponse) MarshalJSON() ([]byte, error) { return marshalShaped(w) }
 
 // WebhookTestDeliveryResult is the response from TestWebhookEndpoint.
 type WebhookTestDeliveryResult struct {
@@ -256,12 +159,11 @@ type WebhookTestDeliveryResult struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (w *WebhookTestDeliveryResult) UnmarshalJSON(data []byte) error {
-	type alias WebhookTestDeliveryResult
-	out := (*alias)(w)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (w *WebhookTestDeliveryResult) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, w) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (w WebhookTestDeliveryResult) MarshalJSON() ([]byte, error) { return marshalShaped(w) }
 
 // ---------------------------------------------------------------------------
 // Webhook alerts (filter-based subscription convenience API)
@@ -287,12 +189,11 @@ type WebhookAlert struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (w *WebhookAlert) UnmarshalJSON(data []byte) error {
-	type alias WebhookAlert
-	out := (*alias)(w)
-	return unmarshalWithExtra(data, out)
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (w *WebhookAlert) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, w) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (w WebhookAlert) MarshalJSON() ([]byte, error) { return marshalShaped(w) }
 
 // WebhookAlertCreateInput is the body for CreateWebhookAlert.
 //

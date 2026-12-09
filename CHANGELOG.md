@@ -69,6 +69,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **`json.Marshal` dropped `Extra` on `APIKey`, `EbuyAccess`, `EbuyOpportunity`, and the webhook models;** they now write it back out like the shaped models, and the webhook models and `APIKey` keep a mistyped value in `Extra` instead of failing the decode.
 - **`AssistanceTransaction.ActionDateFiscalYear` reads the digit string an award's bare `transactions` leaf sends.** The leaf skips the API's conversion to an integer, so the year sat in the row's `Extra` and the field read nil.
 - **Iterators start at the caller's `Page` or `Cursor`.** Every iterator fetched the first page, so resuming from a saved cursor or page started over; the first fetch now uses the one the options set.
 - **`ListContractTransactions` and `ListIDVTransactions` no longer send `Cursor`.** Both routes page by page number only, so the API ignored `cursor` and, because `Cursor` wins over `Page` in `ListOptions`, a caller setting both got page 1; the API now returns 400 for it. `Page` is sent instead.
