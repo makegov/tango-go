@@ -1162,9 +1162,9 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 
 `GET /api/version/`. Returns the server's version metadata (build commit, deployed-at, etc.).
 
-### `ListAPIKeys(ctx) (Record, error)`
+### `ListAPIKeys(ctx) ([]APIKey, error)`
 
-`GET /api/api-keys/`. Returns the authenticated user's API keys. Non-paginated — returns a structured `Record` with the caller's keys and metadata.
+`GET /api/api-keys/`. Returns the authenticated user's API keys. The route doesn't paginate: it returns every key as a bare array, decoded into `APIKey` (`Name`, `Key`, `Created`, `IsActive`, plus `Extra`).
 
 ---
 
