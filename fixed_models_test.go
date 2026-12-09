@@ -1,0 +1,271 @@
+package tango
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"os"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// observedTypes reads the pinned prod observations the type map derives from: per resource, per path, the JSON types and string kinds prod sent.
+func observedTypes(t *testing.T) map[string]map[string]struct {
+	Types      []string `json:"types"`
+	StringKind any      `json:"string_kind"`
+} {
+	t.Helper()
+	raw, err := os.ReadFile("internal/gen/models/observed-types.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var obs struct {
+		Resources map[string]map[string]struct {
+			Types      []string `json:"types"`
+			StringKind any      `json:"string_kind"`
+		} `json:"resources"`
+	}
+	if err := json.Unmarshal(raw, &obs); err != nil {
+		t.Fatal(err)
+	}
+	return obs.Resources
+}
+
+func stringKinds(k any) []string {
+	switch v := k.(type) {
+	case string:
+		return []string{v}
+	case []any:
+		var out []string
+		for _, x := range v {
+			out = append(out, x.(string))
+		}
+		return out
+	}
+	return nil
+}
+
+// accepts reports whether a field of type typ decodes every JSON type prod sent, in the forms unmarshalShaped reads; a list element's type reads like a pointer field's.
+func accepts(typ reflect.Type, types, kinds []string) bool {
+	switch typ.Kind() {
+	case reflect.Pointer, reflect.Slice, reflect.Map, reflect.Interface:
+	default:
+		typ = reflect.PointerTo(typ)
+	}
+	for _, jt := range types {
+		ok := jt == "null"
+		switch typ.Kind() {
+		case reflect.Pointer:
+			switch typ.Elem().Kind() {
+			case reflect.String:
+				ok = ok || jt == "string" || jt == "integer" || jt == "number"
+			case reflect.Int:
+				ok = ok || jt == "integer" || jt == "string" && !slices.ContainsFunc(kinds, func(k string) bool { return k != "digits" })
+			case reflect.Float64:
+				ok = ok || jt == "integer" || jt == "number" || jt == "string" && !slices.ContainsFunc(kinds, func(k string) bool { return k != "digits" && k != "decimal" })
+			case reflect.Bool:
+				ok = ok || jt == "boolean"
+			case reflect.Struct:
+				ok = ok || jt == "object"
+			}
+		case reflect.Slice:
+			ok = ok || jt == "array"
+		case reflect.Map:
+			ok = ok || jt == "object"
+		case reflect.Interface:
+			ok = true
+		}
+		if !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// fieldAt walks typ along an observed path ("contracts[].period_of_performance.start_date") by json names; open is true when the path ends inside a map, whose keys are data.
+func fieldAt(typ reflect.Type, path string) (field reflect.Type, open, found bool) {
+	segs := strings.Split(path, ".")
+	for i, seg := range segs {
+		name, list := strings.CutSuffix(seg, "[]")
+		for typ.Kind() == reflect.Pointer {
+			typ = typ.Elem()
+		}
+		if typ.Kind() == reflect.Map || typ.Kind() == reflect.Interface {
+			return nil, true, true
+		}
+		if typ.Kind() != reflect.Struct {
+			return nil, false, false
+		}
+		idx, ok := shapedFields(typ)[name]
+		if !ok {
+			return nil, false, false
+		}
+		typ = typ.Field(idx).Type
+		if list {
+			if typ.Kind() != reflect.Slice {
+				return nil, false, false
+			}
+			if i == len(segs)-1 {
+				return typ.Elem(), false, true
+			}
+			typ = typ.Elem()
+		}
+	}
+	return typ, false, true
+}
+
+func TestFixedSchemaModelsTypeEveryObservedPath(t *testing.T) {
+	obs := observedTypes(t)
+	cases := []struct {
+		model    any
+		resource string
+	}{
+		{AwardTransaction{}, "contracts_transactions"},
+		{AwardTransaction{}, "idvs_transactions"},
+		{BudgetAccountQuarter{}, "budget-accounts_quarters"},
+		{BudgetAccountRecipient{}, "budget-accounts_recipients"},
+		{EntityBudgetFlow{}, "entities_budget_flows"},
+		{MetricsPeriod{}, "naics_metrics"},
+		{MetricsPeriod{}, "psc_metrics"},
+		{MetricsPeriod{}, "entities_metrics"},
+		{SledOpportunityRevision{}, "sled-opportunities_revisions"},
+	}
+	for _, tc := range cases {
+		typ := reflect.TypeOf(tc.model)
+		t.Run(typ.Name()+"/"+tc.resource, func(t *testing.T) {
+			paths := obs[tc.resource]
+			if len(paths) < 4 {
+				t.Fatalf("observed-types.json has %d paths for %s", len(paths), tc.resource)
+			}
+			for path, p := range paths {
+				field, open, found := fieldAt(typ, path)
+				switch {
+				case !found:
+					t.Errorf("%s: no typed field", path)
+				case open:
+				case !accepts(field, p.Types, stringKinds(p.StringKind)):
+					t.Errorf("%s: %s doesn't read prod's %v", path, field, p.Types)
+				}
+			}
+		})
+	}
+}
+
+func decodeOne[T any](t *testing.T, raw string) T {
+	t.Helper()
+	var v T
+	if err := json.Unmarshal([]byte(raw), &v); err != nil {
+		t.Fatal(err)
+	}
+	return v
+}
+
+func TestAwardTransactionReadsTheRouteAndTheExpand(t *testing.T) {
+	route := decodeOne[AwardTransaction](t, `{"modification_number":"P00003","transaction_date":"2025-02-14","obligated":125000.5,"description":"INCREMENTAL FUNDING","action_type":{"code":"C","description":"FUNDING ONLY ACTION"}}`)
+	if val(route.ModificationNumber) != "P00003" || val(route.TransactionDate) != "2025-02-14" || val(route.Obligated) != 125000.5 || route.ActionType == nil || val(route.ActionType.Code) != "C" || val(route.ActionType.Description) != "FUNDING ONLY ACTION" || route.Extra != nil {
+		t.Errorf("route row = %+v", route)
+	}
+	expand := decodeOne[AwardTransaction](t, `{"modification_number":"0","transaction_date":"2025-01-10","obligated":2400,"action_type":"C"}`)
+	if expand.ActionType == nil || val(expand.ActionType.Code) != "C" || expand.ActionType.Description != nil || expand.Extra != nil {
+		t.Errorf("expand row = %+v", expand)
+	}
+}
+
+func TestListContractAndIDVTransactionsReturnAwardTransactions(t *testing.T) {
+	body := `{"count":1,"next":null,"previous":null,"results":[{"modification_number":"0","transaction_date":"2025-01-10","obligated":2400.0,"description":"NEW AWARD","action_type":null}]}`
+	c, _ := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(body))
+	})
+	contract, err := c.ListContractTransactions(context.Background(), "CONT_AWD_X", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	idv, err := c.ListIDVTransactions(context.Background(), "CONT_IDV_X", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, page := range []*PaginatedResponse[AwardTransaction]{contract, idv} {
+		if len(page.Results) != 1 || val(page.Results[0].Description) != "NEW AWARD" || page.Results[0].ActionType != nil || val(page.Results[0].Obligated) != 2400 {
+			t.Errorf("results = %+v", page.Results)
+		}
+	}
+}
+
+func TestBudgetAccountQuarterDecodes(t *testing.T) {
+	q := decodeOne[BudgetAccountQuarter](t, `{"tas":"097-2020-2021-0100","quarter":2,"period":"FY2021 Q2","obligated_quarterly":1200.5,"outlayed_quarterly":800,"obligated_cumulative":2400.75,"outlayed_cumulative":1600,"quarterly_source":"derived"}`)
+	if val(q.TAS) != "097-2020-2021-0100" || val(q.Quarter) != 2 || val(q.Period) != "FY2021 Q2" || val(q.ObligatedQuarterly) != 1200.5 || val(q.OutlayedCumulative) != 1600 || val(q.QuarterlySource) != "derived" || q.Extra != nil {
+		t.Errorf("quarter = %+v", q)
+	}
+}
+
+const budgetFlowContracts = `"contracts":[{"key":"CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-","piid":"W91CRB25C0012","award_date":"2025-03-14","naics_code":541512,"psc_code":"D302","obligated":125000.5,"period_of_performance":{"start_date":"2025-03-14","current_end_date":"2026-03-13","ultimate_completion_date":"2029-03-13"}}],"contracts_truncated":true,"piids":["W91CRB25C0012","W91CRB25C0013"]`
+
+const budgetFlowOffice = `"funding_organization_id":"7c1f9e3a-0f0b-5a54-9a7d-1f2e3d4c5b6a","funding_office":{"organization_id":"7c1f9e3a-0f0b-5a54-9a7d-1f2e3d4c5b6a","office_code":"W91CRB","office_name":"W6QK ACC-APG","agency_code":"2100","agency_name":"Department of the Army","department_code":"097","department_name":"Department of Defense"}`
+
+func checkBudgetFlowContracts(t *testing.T, contracts []ContractRecord, truncated *bool, piids []string) {
+	t.Helper()
+	if len(contracts) != 1 || len(piids) != 2 || !val(truncated) {
+		t.Fatalf("contracts = %+v, truncated = %v, piids = %v", contracts, truncated, piids)
+	}
+	k := contracts[0]
+	if val(k.NAICSCode) != "541512" || val(k.PIID) != "W91CRB25C0012" || k.PeriodOfPerformance == nil || val(k.PeriodOfPerformance.UltimateCompletionDate) != "2029-03-13" || k.Extra != nil {
+		t.Errorf("contract = %+v", k)
+	}
+}
+
+func TestBudgetAccountRecipientDecodes(t *testing.T) {
+	r := decodeOne[BudgetAccountRecipient](t, `{"recipient_id":"ZQGGHJH74DW7","recipient":{"uei":"ZQGGHJH74DW7","legal_business_name":"EXAMPLE SYSTEMS LLC","dba_name":null},`+budgetFlowOffice+`,"contract_obligated":125000.5,"contract_outlayed":90000,"n_contracts":2,`+budgetFlowContracts+`}`)
+	if val(r.RecipientID) != "ZQGGHJH74DW7" || r.Recipient == nil || val(r.Recipient.LegalBusinessName) != "EXAMPLE SYSTEMS LLC" || r.FundingOffice == nil || val(r.FundingOffice.DepartmentCode) != "097" || val(r.NContracts) != 2 || r.Extra != nil {
+		t.Errorf("recipient row = %+v", r)
+	}
+	checkBudgetFlowContracts(t, r.Contracts, r.ContractsTruncated, r.PIIDs)
+}
+
+func TestEntityBudgetFlowDecodes(t *testing.T) {
+	f := decodeOne[EntityBudgetFlow](t, `{"federal_account_symbol":"097-0100","fiscal_year":2025,"account":{"account_title":"Operation and Maintenance, Army","agency_code":"021","agency_name":"Department of the Army","bureau_name":"Department of the Army","bea_category":"Discretionary","enacted_ba":1500000000,"obligated_total":1250000000.5,"contract_share_of_obligated_capped":0.42},`+budgetFlowOffice+`,"contract_obligated":125000.5,"contract_outlayed":90000,"n_contracts":2,`+budgetFlowContracts+`}`)
+	if val(f.FederalAccountSymbol) != "097-0100" || val(f.FiscalYear) != 2025 || f.Account == nil || val(f.Account.AgencyCode) != "021" || val(f.Account.ContractShareOfObligatedCapped) != 0.42 || f.Extra != nil || f.Account.Extra != nil {
+		t.Errorf("flow = %+v", f)
+	}
+	checkBudgetFlowContracts(t, f.Contracts, f.ContractsTruncated, f.PIIDs)
+}
+
+func TestMetricsResponseDecodesEachOwner(t *testing.T) {
+	naics := decodeOne[MetricsResponse](t, `{"count":1,"naics_code":{"code":541512,"description":"Computer Systems Design Services"},"description":"Aggregated award totals for NAICS code 541512 over the past 12 months, grouped by agency with quarter granularity","warning":"Rolling averages are not supported when grouping by fields. Skipping rolling averages.","results":[{"year":2025,"quarter":2,"agency":"ARMY","awards_obligated":1250000.5,"awards_count":12}]}`)
+	if naics.NAICSCode == nil || val(naics.NAICSCode.Code) != "541512" || val(naics.Count) != 1 || naics.Warning == nil || len(naics.Results) != 1 || naics.Extra != nil {
+		t.Fatalf("naics metrics = %+v", naics)
+	}
+	if p := naics.Results[0]; val(p.Quarter) != 2 || val(p.Agency) != "ARMY" || p.Month != nil || val(p.AwardsCount) != 12 || p.Extra != nil {
+		t.Errorf("naics period = %+v", p)
+	}
+	entity := decodeOne[MetricsResponse](t, `{"count":1,"recipient":{"uei":"ZQGGHJH74DW7","display_name":"EXAMPLE SYSTEMS LLC","legal_business_name":"EXAMPLE SYSTEMS LLC","cage_code":"1ZWK7","cage":"1ZWK7"},"description":"Aggregated award totals","results":[{"year":2025,"month":11,"department":97,"awards_obligated":40000000.0,"subawards_obligated":0.0,"awards_count":2,"subawards_count":0,"rolling_avg":20000000.0}]}`)
+	if entity.Recipient == nil || val(entity.Recipient.CAGECode) != "1ZWK7" || len(entity.Results) != 1 || entity.Extra != nil {
+		t.Fatalf("entity metrics = %+v", entity)
+	}
+	if p := entity.Results[0]; val(p.Department) != "97" || val(p.SubawardsCount) != 0 || val(p.RollingAvg) != 20000000 || p.Extra != nil {
+		t.Errorf("entity period = %+v", p)
+	}
+}
+
+func TestGetVersionDecodes(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"version":"5.20.0","date":"Fri, 27 Nov 2026 16:02:34 GMT"}`))
+	})
+	v, err := c.GetVersion(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if val(v.Version) != "5.20.0" || val(v.Date) != "Fri, 27 Nov 2026 16:02:34 GMT" || v.Extra != nil {
+		t.Errorf("version = %+v", v)
+	}
+}
+
+func TestSledOpportunityRevisionReadsANaiveObservedAtAsUTC(t *testing.T) {
+	r := decodeOne[SledOpportunityRevision](t, `{"observed_at":"2026-10-16T14:11:17","sequence":3,"kind":"title_change","changed_fields":["title"],"changes":{"title":{"from":"Roof Repair","to":"Roof Replacement"}},"source_declared":false}`)
+	if val(r.ObservedAt) != "2026-10-16T14:11:17Z" || val(r.Sequence) != 3 || len(r.ChangedFields) != 1 || r.Changes["title"] == nil || val(r.SourceDeclared) || r.Extra != nil {
+		t.Errorf("revision = %+v", r)
+	}
+}

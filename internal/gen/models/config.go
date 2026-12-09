@@ -260,6 +260,24 @@ func observedSourcesOf(key string) []source {
 	return []source{{key, ""}}
 }
 
+// payloads groups the list expands and routes that return one payload, so the derivation merges every place prod sent it and the payload gets one type.
+// Each expand is a (record, path) pair; each route is an observed resource whose rows are the payload.
+var payloads = []struct {
+	expands [][2]string
+	routes  []string
+}{
+	// An award's transactions expand and the contract and IDV transaction routes all serialize the award's stored transactions; the expand sends action_type as its bare code, the routes as {code, description}.
+	{[][2]string{{"contracts", "transactions"}, {"idvs", "transactions"}, {"otas", "transactions"}, {"otidvs", "transactions"}}, []string{"contracts_transactions", "idvs_transactions"}},
+	// A SLED opportunity's revisions expand and its revisions route.
+	{[][2]string{{"sled/opportunities", "revisions"}}, []string{"sled-opportunities_revisions"}},
+}
+
+// alsoReturnedBy names the client methods that return a nested type as their own rows, for its doc comment.
+var alsoReturnedBy = map[string][]string{
+	"AwardTransaction":        {"ListContractTransactions", "ListIDVTransactions"},
+	"SledOpportunityRevision": {"ListSledOpportunityRevisions"},
+}
+
 // isCode reports whether a field holds a code or identifier, which the SDK types as a string whatever JSON type a source sends: a code, a NAICS, PSC, UEI, CAGE, or DUNS, or a *_number or *_identifier.
 func isCode(key, cpath, name string) bool {
 	if codeFields[[2]string{key, cpath}] {

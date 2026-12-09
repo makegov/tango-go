@@ -226,7 +226,23 @@ func (c *Client) GetSubaward(ctx context.Context, key string, opts *GetEntityOpt
 	return getShaped[*SubawardRecord](ctx, c, "/api/subawards/"+pathEscape(key)+"/", opts, ShapeSubawardsMinimal)
 }
 
+// APIVersion is the API's contract version and the date of its build, as GetVersion returns them.
+type APIVersion struct {
+	// Version is the API's SemVer contract version, such as "5.20.0".
+	Version *string `json:"version,omitempty"`
+	// Date is when the running build was made, in HTTP date form ("Fri, 27 Nov 2026 16:02:34 GMT"); it is empty when the build recorded none.
+	Date *string `json:"date,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *APIVersion) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a APIVersion) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // GetVersion returns the API version metadata.
-func (c *Client) GetVersion(ctx context.Context) (Record, error) {
-	return getGeneric[Record](ctx, c, "/api/version/", nil, "")
+func (c *Client) GetVersion(ctx context.Context) (*APIVersion, error) {
+	return getGeneric[*APIVersion](ctx, c, "/api/version/", nil, "")
 }

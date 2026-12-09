@@ -7,10 +7,6 @@ import (
 	"net/url"
 )
 
-// Record is the result type of the endpoints that return no shaped resource, such as transactions, metrics, and version.
-// It mirrors the API's permissive JSON object, so callers either work with the map directly or json.Unmarshal it into their own struct.
-type Record = map[string]any
-
 // PaginatedResponse is the standard envelope for list endpoints.
 //
 // For keyset/cursor endpoints (e.g. /api/idvs/), the next cursor is

@@ -297,20 +297,84 @@ func (o *BudgetAccountQuartersOptions) toQuery() url.Values {
 	return q
 }
 
+// BudgetAccountQuarter is one TAS-quarter of an account-year's obligations and outlays, as GetBudgetAccountQuarters returns it.
+type BudgetAccountQuarter struct {
+	// TAS is the Treasury Account Symbol the row covers; a federal account usually rolls up several.
+	TAS     *string `json:"tas,omitempty"`
+	Quarter *int    `json:"quarter,omitempty"`
+	// Period is the reporting period the source labels the quarter with.
+	Period              *string  `json:"period,omitempty"`
+	ObligatedQuarterly  *float64 `json:"obligated_quarterly,omitempty"`
+	OutlayedQuarterly   *float64 `json:"outlayed_quarterly,omitempty"`
+	ObligatedCumulative *float64 `json:"obligated_cumulative,omitempty"`
+	OutlayedCumulative  *float64 `json:"outlayed_cumulative,omitempty"`
+	// QuarterlySource says how the quarter's flow was derived from the source's cumulative figures.
+	QuarterlySource *string `json:"quarterly_source,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (b *BudgetAccountQuarter) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, b) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (b BudgetAccountQuarter) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
+
+// BudgetAccountRecipient is one funding office's contract flow to one recipient in an account-year, as GetBudgetAccountRecipients returns it.
+type BudgetAccountRecipient struct {
+	// RecipientID is the recipient's UEI, resolvable through GetEntity; Recipient is its resolved name, nil when the UEI has no entity.
+	RecipientID *string          `json:"recipient_id,omitempty"`
+	Recipient   *BudgetRecipient `json:"recipient,omitempty"`
+	// FundingOrganizationID is the funding office's organization UUID, resolvable through GetOrganization; FundingOffice is its resolved hierarchy.
+	FundingOrganizationID *string      `json:"funding_organization_id,omitempty"`
+	FundingOffice         *AwardOffice `json:"funding_office,omitempty"`
+	ContractObligated     *float64     `json:"contract_obligated,omitempty"`
+	ContractOutlayed      *float64     `json:"contract_outlayed,omitempty"`
+	NContracts            *int         `json:"n_contracts,omitempty"`
+	// Contracts holds the row's largest contracts by obligation, at most 10, each with key, piid, award_date, naics_code, psc_code, obligated, and period_of_performance.
+	Contracts []ContractRecord `json:"contracts,omitempty"`
+	// ContractsTruncated is true when the row had more contracts than Contracts holds; PIIDs then lists every one of them.
+	ContractsTruncated *bool    `json:"contracts_truncated,omitempty"`
+	PIIDs              []string `json:"piids,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (b *BudgetAccountRecipient) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, b) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (b BudgetAccountRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
+
+// BudgetRecipient is the recipient a budget flow names, resolved from its UEI.
+type BudgetRecipient struct {
+	UEI               *string `json:"uei,omitempty"`
+	LegalBusinessName *string `json:"legal_business_name,omitempty"`
+	DBAName           *string `json:"dba_name,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (b *BudgetRecipient) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, b) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (b BudgetRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
+
 // GetBudgetAccountQuarters lists the quarterly TAS-grain obligation and outlay flow for one account-year (/api/budget/accounts/{id}/quarters/).
 //
 // It returns one row per (TAS, quarter), because a federal account usually rolls up several TAS.
 // Coverage starts at FY2021; an earlier account-year returns an empty page.
-func (c *Client) GetBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) GetBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) (*PaginatedResponse[BudgetAccountQuarter], error) {
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/quarters/", opts.toQuery(), "")
+	return listGeneric[BudgetAccountQuarter](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/quarters/", opts.toQuery(), "")
 }
 
 // IterateBudgetAccountQuarters walks every quarter row for the account.
-func (c *Client) IterateBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountQuartersOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) *Iterator[BudgetAccountQuarter] {
+	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountQuartersOptions) (*PaginatedResponse[BudgetAccountQuarter], error) {
 		return c.GetBudgetAccountQuarters(ctx, id, o)
 	})
 }
@@ -338,16 +402,16 @@ func (o *BudgetAccountRecipientsOptions) toQuery() url.Values {
 //
 // Contract flows only.
 // Each row carries resolved funding_office and recipient objects and a capped contracts list; a row that hits the cap sets contracts_truncated and carries its full piids array.
-func (c *Client) GetBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) GetBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) (*PaginatedResponse[BudgetAccountRecipient], error) {
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/recipients/", opts.toQuery(), "")
+	return listGeneric[BudgetAccountRecipient](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/recipients/", opts.toQuery(), "")
 }
 
 // IterateBudgetAccountRecipients walks every recipient row for the account.
-func (c *Client) IterateBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountRecipientsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) *Iterator[BudgetAccountRecipient] {
+	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountRecipientsOptions) (*PaginatedResponse[BudgetAccountRecipient], error) {
 		return c.GetBudgetAccountRecipients(ctx, id, o)
 	})
 }

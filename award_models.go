@@ -599,12 +599,13 @@ func (a *AwardRecipient) UnmarshalJSON(data []byte) error { return unmarshalShap
 func (a AwardRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AwardTransaction is the `transactions` expand of ContractRecord, IDVRecord, OTARecord, OTIDVRecord, and VehicleAwardeeRecord.
+// ListContractTransactions and ListIDVTransactions return it too.
 type AwardTransaction struct {
-	ActionType         *string  `json:"action_type,omitempty"`
-	Description        *string  `json:"description,omitempty"`
-	ModificationNumber *string  `json:"modification_number,omitempty"`
-	Obligated          *float64 `json:"obligated,omitempty"`
-	TransactionDate    *string  `json:"transaction_date,omitempty" tango:"date"`
+	ActionType         *CodeDescription `json:"action_type,omitempty"`
+	Description        *string          `json:"description,omitempty"`
+	ModificationNumber *string          `json:"modification_number,omitempty"`
+	Obligated          *float64         `json:"obligated,omitempty"`
+	TransactionDate    *string          `json:"transaction_date,omitempty" tango:"date"`
 
 	Extra map[string]any `json:"-"`
 }

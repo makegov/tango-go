@@ -2,7 +2,7 @@
 
 Method-by-method reference for every public function and method on `*tango.Client` plus the supporting types. About 220 methods in total. For client construction options, see [`CLIENT.md`](CLIENT.md); for response shaping, see [`SHAPES.md`](SHAPES.md); for webhook signing + receiving, see [`WEBHOOKS.md`](WEBHOOKS.md).
 
-All methods take `context.Context` first. Options structs are always passed by pointer; `nil` is valid and means "use SDK / server defaults". Every method on a shaped resource returns that resource's typed model: lists return `*PaginatedResponse[<Resource>Record]`, iterators `*Iterator[<Resource>Record]`, and gets `*<Resource>Record`. Every model field is a pointer, slice, or map that stays nil when the shape leaves it out, nested expands are their own typed structs, and `Extra map[string]any` keeps every key the struct doesn't name (the dotted keys of a `Flat` response, a field the API adds later, or a value whose JSON type doesn't fit its field). The endpoints that return no shaped resource (transactions, metrics, version, SLED coverage and revisions, budget quarters and recipients, and entity budget flows) return `Record` (`map[string]any`).
+All methods take `context.Context` first. Options structs are always passed by pointer; `nil` is valid and means "use SDK / server defaults". Every method on a shaped resource returns that resource's typed model: lists return `*PaginatedResponse[<Resource>Record]`, iterators `*Iterator[<Resource>Record]`, and gets `*<Resource>Record`. Every model field is a pointer, slice, or map that stays nil when the shape leaves it out, nested expands are their own typed structs, and `Extra map[string]any` keeps every key the struct doesn't name (the dotted keys of a `Flat` response, a field the API adds later, or a value that fits none of its field's forms). The endpoints that return no shaped resource return typed structs as well: transactions, metrics, version, SLED coverage and revisions, budget quarters and recipients, and entity budget flows.
 
 ```go
 import "github.com/makegov/tango-go"
@@ -286,9 +286,9 @@ for _, y := range page.Results[0].ObligationsByFiscalYear {
 
 `GET /api/contracts/{key}/subawards/`. Subawards reported against one prime contract. Takes the same subaward filters as `ListEntitySubawards`.
 
-### `ListContractTransactions(ctx, key string, *PageOptions) (*PaginatedResponse[Record], error)`
+### `ListContractTransactions(ctx, key string, *PageOptions) (*PaginatedResponse[AwardTransaction], error)`
 
-`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract. The route reads only `page` and `limit`, so it takes `PageOptions` (`Page`, `Limit`, default 100): no filters, and the API returns 400 for `shape` or `ordering` there.
+`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract, each row an `AwardTransaction`, the model of a contract's `transactions` expand (`ModificationNumber`, `TransactionDate`, `Obligated`, `Description`, and `ActionType`, a `*CodeDescription` the route fills with code and description and the expand with the code alone). The route reads only `page` and `limit`, so it takes `PageOptions` (`Page`, `Limit`, default 100): no filters, and the API returns 400 for `shape` or `ordering` there.
 
 ---
 
@@ -329,13 +329,13 @@ Walks every budget-account rollup matching opts.
 
 `Agency` on `ListBudgetAccountsOptions` (Tango API 5.3.0+) takes a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; several match any of them. Budget-account shapes also accept `organization_id` and the `organization(...)` expand, which carries `agency_code`, `agency_name`, `department_code`, `department_name`, `office_code`, `office_name` and `organization_id`; no `Shape*` preset names them.
 
-### `GetBudgetAccountQuarters(ctx, id string, *BudgetAccountQuartersOptions) (*PaginatedResponse[Record], error)`
+### `GetBudgetAccountQuarters(ctx, id string, *BudgetAccountQuartersOptions) (*PaginatedResponse[BudgetAccountQuarter], error)`
 
-`GET /api/budget/accounts/{id}/quarters/`. Quarterly TAS-grain obligation and outlay flow for an account-year: one row per (TAS, quarter). Options: `PageOptions` (`Page`, `Limit`) and `TAS`. Coverage starts at FY2021; an earlier account-year returns an empty page.
+`GET /api/budget/accounts/{id}/quarters/`. Quarterly TAS-grain obligation and outlay flow for an account-year: one `BudgetAccountQuarter` per (TAS, quarter), with `TAS`, `Quarter`, `Period`, `QuarterlySource`, and the quarterly and cumulative obligations and outlays. Options: `PageOptions` (`Page`, `Limit`) and `TAS`. Coverage starts at FY2021; an earlier account-year returns an empty page.
 
-### `GetBudgetAccountRecipients(ctx, id string, *BudgetAccountRecipientsOptions) (*PaginatedResponse[Record], error)`
+### `GetBudgetAccountRecipients(ctx, id string, *BudgetAccountRecipientsOptions) (*PaginatedResponse[BudgetAccountRecipient], error)`
 
-`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first. Options: `PageOptions` (`Page`, `Limit`) and `FundingOrganizationID`. Each row carries resolved `funding_office` and `recipient` objects and a capped `contracts` list.
+`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first. Options: `PageOptions` (`Page`, `Limit`) and `FundingOrganizationID`. Each `BudgetAccountRecipient` carries its resolved `FundingOffice` (`*AwardOffice`) and `Recipient` (`*BudgetRecipient`), and its largest contracts as `[]ContractRecord`, at most 10; a row past the cap sets `ContractsTruncated` and lists every PIID in `PIIDs`.
 
 ---
 
@@ -363,9 +363,9 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 `GET /api/idvs/{key}/idvs/`. Child IDVs nested under a parent IDV.
 
-### `ListIDVTransactions(ctx, key string, *PageOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVTransactions(ctx, key string, *PageOptions) (*PaginatedResponse[AwardTransaction], error)`
 
-`GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. Takes `PageOptions` (`Page`, `Limit`), like `ListContractTransactions`.
+`GET /api/idvs/{key}/transactions/`. Transaction history backing an IDV, each row an `AwardTransaction`. Takes `PageOptions` (`Page`, `Limit`), like `ListContractTransactions`.
 
 ### `ListIDVLcats(ctx, key string, *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error)`
 
@@ -546,11 +546,11 @@ All take a UEI plus `*EntitySubresourceOptions` (embeds `ListOptions` + `Orderin
 | `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` | `GET /api/entities/{uei}/lcats/` |
 | `GetEntityBudgetFlows(ctx, uei, *EntityBudgetFlowsOptions)` | `GET /api/entities/{uei}/budget-flows/` |
 
-They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns `Record` rows. Empty UEI is rejected client-side as `*ValidationError`.
+They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns `EntityBudgetFlow` rows: an account-year's `FederalAccountSymbol` and `FiscalYear`, its budget context in `Account` (`*BudgetFlowAccount`), the `FundingOffice`, the contract totals, and the row's largest contracts as `[]ContractRecord`, with `ContractsTruncated` and `PIIDs` as on `BudgetAccountRecipient`. Empty UEI is rejected client-side as `*ValidationError`.
 
 `EntitySubawardsOptions` carries the subaward filters (`AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`) plus `Ordering`. `EntityBudgetFlowsOptions` embeds `PageOptions` (`Page`, `Limit`) beside `FiscalYear`; budget flows are contract-side only.
 
-### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
+### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string, *MetricsOptions) (*MetricsResponse, error)`
 
 `GET /api/entities/{uei}/metrics/{months}/{periodGrouping}/`. See [Metrics](#metrics) below.
 
@@ -864,17 +864,17 @@ row, err := client.GetSledOpportunity(ctx, id, &tango.GetEntityOptions{
 })
 ```
 
-### `ListSledOpportunityRevisions(ctx, opportunityID string, *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[Record], error)`
+### `ListSledOpportunityRevisions(ctx, opportunityID string, *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[SledOpportunityRevision], error)`
 
-`GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: the embedded `PageOptions` (`Page`, `Limit`). Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row carries `observed_at`, `sequence`, `kind`, `changed_fields`, and `source_declared`, plus `changes` on a Small plan or above.
+`GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: the embedded `PageOptions` (`Page`, `Limit`). Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row is a `SledOpportunityRevision`, the model of the `revisions` expand, carrying `ObservedAt`, `Sequence`, `Kind`, `ChangedFields`, and `SourceDeclared`, plus `Changes` on a Small plan or above. The API sends `observed_at` without an offset; it is UTC, and reads with a `Z`.
 
 > **`observed_at` is the scrape that saw the change, not the date the agency made it.** No state portal emits amendment notices, so `kind` is Tango's inference from the diff on about 95% of revisions, resolution is that state's crawl cadence, and history starts when Tango began reading the jurisdiction rather than when the solicitation was posted.
 
 Unlike the `revisions(*)` expand, this route serves `enrichment` rows — Tango's own detail fetch filling in coverage rather than an agency amendment. Pass `Kind: "enrichment"` for only those. `changes` (the per-field before and after) needs a Small plan; `changed_fields` names what moved at every plan.
 
-### `GetSledCoverage(ctx) (Record, error)`
+### `GetSledCoverage(ctx) (*SledCoverage, error)`
 
-`GET /api/sled/opportunities/coverage/`. Takes no parameters; neither shaped nor paginated.
+`GET /api/sled/opportunities/coverage/`. Takes no parameters; neither shaped nor paginated. Returns `GeneratedAt`, corpus `Totals` (`*SledCoverageTotals`: opportunity, forecast, and jurisdiction counts and a count per status), and one `SledStateCoverage` per state (its total, a count per status, its jurisdiction levels, and `LastChangeObservedAt`).
 
 > **Call this before treating a per-state count as market size.** A thin result for a state is at least as likely to be a portal Tango does not read as a quiet market, and that is the ambiguity this endpoint exists to resolve.
 
@@ -1079,19 +1079,19 @@ See also: `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` and `ListIDVLcats(ctx
 
 Rolling-window metrics aggregated by NAICS, PSC, or entity. All three concrete getters take `(code, months, periodGrouping, opts)` where `months > 0` and `periodGrouping` is typically `"month"`, `"quarter"`, or `"year"`. `MetricsOptions` (nil sends nothing) carries `FiscalYear` (align periods to the federal fiscal year), `GroupBy []string` (split each period by these fields, sent comma-joined; the API returns 400 for a field it can't group by), and `Rolling` (add rolling averages, which the API skips when `GroupBy` is set). `ListMetricsOptions` embeds `MetricsOptions`.
 
-### `GetNAICSMetrics(ctx, code string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
+### `GetNAICSMetrics(ctx, code string, months int, periodGrouping string, *MetricsOptions) (*MetricsResponse, error)`
 
-`GET /api/naics/{code}/metrics/{months}/{periodGrouping}/`.
+`GET /api/naics/{code}/metrics/{months}/{periodGrouping}/`. The three metrics routes return one `*MetricsResponse`: `Count`, `Description`, `Warning` when the API skipped an option, the owner in `NAICSCode`, `PSCCode` (both `*CodeDescription`), or `Recipient` (`*AwardRecipient`), and one `MetricsPeriod` per period in `Results` (`Year`, `Month` or `Quarter`, `Agency` or `Department` when `GroupBy` names it, `AwardsObligated`, `AwardsCount`, the entity route's `SubawardsObligated` and `SubawardsCount`, and `RollingAvg` when `Rolling` is set).
 
-### `GetPSCMetrics(ctx, code string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
+### `GetPSCMetrics(ctx, code string, months int, periodGrouping string, *MetricsOptions) (*MetricsResponse, error)`
 
 `GET /api/psc/{code}/metrics/{months}/{periodGrouping}/`.
 
-### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
+### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string, *MetricsOptions) (*MetricsResponse, error)`
 
 `GET /api/entities/{uei}/metrics/{months}/{periodGrouping}/`.
 
-### `ListMetrics(ctx, ListMetricsOptions) (Record, error)`
+### `ListMetrics(ctx, ListMetricsOptions) (*MetricsResponse, error)`
 
 Convenience dispatcher that routes to one of the three above based on `opts.OwnerType` (`tango.MetricsOwnerNAICS` / `MetricsOwnerPSC` / `MetricsOwnerEntity`).
 
@@ -1216,9 +1216,9 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 
 ## Meta
 
-### `GetVersion(ctx) (Record, error)`
+### `GetVersion(ctx) (*APIVersion, error)`
 
-`GET /api/version/`. Returns the server's version metadata (build commit, deployed-at, etc.).
+`GET /api/version/`. Returns the API's contract `Version` (such as `"5.20.0"`) and the `Date` of the running build, in HTTP date form.
 
 ### `ListAPIKeys(ctx) ([]APIKey, error)`
 
@@ -1243,6 +1243,6 @@ These aren't resource methods but are part of the public surface — useful when
 - **`context.Context` is always first.** Even for methods that have no other knobs (`GetVersion`, `ListAPIKeys`), `ctx` is the first arg.
 - **Options structs are pointers.** Passing `nil` is valid for any `*Xxx` opts argument and means "use SDK / server defaults". The SDK never panics on a nil opts.
 - **Required path segments are validated client-side.** Empty `uei`, `key`, `code`, `id`, etc. return `*ValidationError` with `StatusCode: 0` before any network call.
-- **Date fields are strings.** Wire format is `YYYY-MM-DD` for dates, ISO 8601 with timezone for timestamps, integer-as-string for fiscal years (e.g. `"2024"`). No `time.Time` parsing layer in the SDK.
-- **Shaped results are typed models; the rest are `Record`.** A model decodes field by field, so a value whose type doesn't fit its field lands in `Extra` instead of failing the call. `Record` is `map[string]any`; use it as you would any `map`.
+- **Date fields are strings.** A date reads as `YYYY-MM-DD`, even when the API sends the compact `YYYYMMDD` form, and a datetime as RFC 3339 with its offset, a `Z` added when the API sends none, since such a value is UTC. No `time.Time` parsing layer in the SDK: `time.Parse(time.DateOnly, …)` and `time.Parse(time.RFC3339, …)` read them.
+- **Every result is a typed model.** A model decodes field by field, reading each form the API sends a value in (a code sent as a number, a count or amount sent as a string, a flag sent as `"Y"` or `"N"`), so a value that fits none of its field's forms lands in `Extra` instead of failing the call.
 - **The full method count is about 220.** This page lists every one, the iterators in one table under [Request defaults and iterators](#request-defaults-and-iterators). If you find a sibling-SDK method that isn't here, file an issue.

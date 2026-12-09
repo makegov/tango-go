@@ -1051,6 +1051,7 @@ func (s *SledOpportunityMeta) UnmarshalJSON(data []byte) error { return unmarsha
 func (s SledOpportunityMeta) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // SledOpportunityRevision is the `revisions` expand of SledOpportunityRecord.
+// ListSledOpportunityRevisions returns it too.
 type SledOpportunityRevision struct {
 	ChangedFields  []string       `json:"changed_fields,omitempty"`
 	Changes        map[string]any `json:"changes,omitempty"`

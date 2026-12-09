@@ -538,7 +538,15 @@ func (g *generator) typeDoc(name string, d *def) string {
 	if len(exps) > 1 {
 		noun = "expands"
 	}
-	return fmt.Sprintf("// %s is the %s %s of %s.\n", name, oxford(exps), noun, oxford(d.usedBy))
+	doc := fmt.Sprintf("// %s is the %s %s of %s.\n", name, oxford(exps), noun, oxford(d.usedBy))
+	if routes, ok := alsoReturnedBy[name]; ok {
+		verb := "return"
+		if len(routes) == 1 {
+			verb = "returns"
+		}
+		doc += fmt.Sprintf("// %s %s it too.\n", oxford(routes), verb)
+	}
+	return doc
 }
 
 func (g *generator) emitType(b *bytes.Buffer, name string, d *def) {

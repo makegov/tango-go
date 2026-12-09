@@ -884,7 +884,7 @@
    "transactions": {
     "kind": "list",
     "fields": {
-     "action_type": "string",
+     "action_type": "codedesc",
      "description": "string",
      "modification_number": "string",
      "obligated": "float",
@@ -1982,7 +1982,7 @@
    "transactions": {
     "kind": "list",
     "fields": {
-     "action_type": "string",
+     "action_type": "codedesc",
      "description": "string",
      "modification_number": "string",
      "obligated": "float",
@@ -2826,7 +2826,7 @@
    "transactions": {
     "kind": "list",
     "fields": {
-     "action_type": "string",
+     "action_type": "codedesc",
      "description": "string",
      "modification_number": "string",
      "obligated": "float",
@@ -2953,7 +2953,7 @@
    "transactions": {
     "kind": "list",
     "fields": {
-     "action_type": "string",
+     "action_type": "codedesc",
      "description": "string",
      "modification_number": "string",
      "obligated": "float",

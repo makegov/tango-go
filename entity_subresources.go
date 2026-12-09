@@ -239,20 +239,67 @@ func (o *EntityBudgetFlowsOptions) toQuery() url.Values {
 	return q
 }
 
+// EntityBudgetFlow is one federal account-year's contract flow to an entity, as GetEntityBudgetFlows returns it.
+type EntityBudgetFlow struct {
+	FederalAccountSymbol *string `json:"federal_account_symbol,omitempty"`
+	FiscalYear           *int    `json:"fiscal_year,omitempty"`
+	// Account is the paying account's budget context, nil when the account-year has no budget record.
+	Account *BudgetFlowAccount `json:"account,omitempty"`
+	// FundingOrganizationID is the funding office's organization UUID, resolvable through GetOrganization; FundingOffice is its resolved hierarchy.
+	FundingOrganizationID *string      `json:"funding_organization_id,omitempty"`
+	FundingOffice         *AwardOffice `json:"funding_office,omitempty"`
+	ContractObligated     *float64     `json:"contract_obligated,omitempty"`
+	ContractOutlayed      *float64     `json:"contract_outlayed,omitempty"`
+	NContracts            *int         `json:"n_contracts,omitempty"`
+	// Contracts holds the row's largest contracts by obligation, at most 10, each with key, piid, award_date, naics_code, psc_code, obligated, and period_of_performance.
+	Contracts []ContractRecord `json:"contracts,omitempty"`
+	// ContractsTruncated is true when the row had more contracts than Contracts holds; PIIDs then lists every one of them.
+	ContractsTruncated *bool    `json:"contracts_truncated,omitempty"`
+	PIIDs              []string `json:"piids,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (e *EntityBudgetFlow) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e EntityBudgetFlow) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
+// BudgetFlowAccount is the budget context of the account behind an EntityBudgetFlow.
+type BudgetFlowAccount struct {
+	AccountTitle                   *string  `json:"account_title,omitempty"`
+	AgencyCode                     *string  `json:"agency_code,omitempty"`
+	AgencyName                     *string  `json:"agency_name,omitempty"`
+	BureauName                     *string  `json:"bureau_name,omitempty"`
+	BEACategory                    *string  `json:"bea_category,omitempty"`
+	EnactedBA                      *float64 `json:"enacted_ba,omitempty"`
+	ObligatedTotal                 *float64 `json:"obligated_total,omitempty"`
+	ContractShareOfObligatedCapped *float64 `json:"contract_share_of_obligated_capped,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (b *BudgetFlowAccount) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, b) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (b BudgetFlowAccount) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
+
 // GetEntityBudgetFlows lists the federal accounts that paid an entity, with budget context, largest contract obligation first (/api/entities/{uei}/budget-flows/).
 //
 // Contract flows only; assistance and grant flows are not in this index.
 // Each row carries the account's budget context and a capped contracts list; a row that hits the cap sets contracts_truncated and carries its full piids array.
-func (c *Client) GetEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) GetEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) (*PaginatedResponse[EntityBudgetFlow], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "entity UEI is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/budget-flows/", opts.toQuery(), "")
+	return listGeneric[EntityBudgetFlow](ctx, c, "/api/entities/"+pathEscape(uei)+"/budget-flows/", opts.toQuery(), "")
 }
 
 // IterateEntityBudgetFlows walks every budget-flow row for the entity.
-func (c *Client) IterateEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *EntityBudgetFlowsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) *Iterator[EntityBudgetFlow] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntityBudgetFlowsOptions) (*PaginatedResponse[EntityBudgetFlow], error) {
 		return c.GetEntityBudgetFlows(ctx, uei, o)
 	})
 }

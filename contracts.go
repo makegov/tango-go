@@ -199,18 +199,18 @@ func (c *Client) IterateContractSubawards(ctx context.Context, key string, opts 
 	})
 }
 
-// ListContractTransactions lists the transaction history behind one contract (/api/contracts/{key}/transactions/).
+// ListContractTransactions lists the transaction history behind one contract (/api/contracts/{key}/transactions/), each row an AwardTransaction.
 // The route pages with page and limit and takes no filters or shape.
-func (c *Client) ListContractTransactions(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListContractTransactions(ctx context.Context, key string, opts *PageOptions) (*PaginatedResponse[AwardTransaction], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/transactions/", opts.query(transactionsPageSize), "")
+	return listGeneric[AwardTransaction](ctx, c, "/api/contracts/"+pathEscape(key)+"/transactions/", opts.query(transactionsPageSize), "")
 }
 
 // IterateContractTransactions walks the contract's whole transaction history.
-func (c *Client) IterateContractTransactions(ctx context.Context, key string, opts *PageOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateContractTransactions(ctx context.Context, key string, opts *PageOptions) *Iterator[AwardTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *PageOptions) (*PaginatedResponse[AwardTransaction], error) {
 		return c.ListContractTransactions(ctx, key, o)
 	})
 }

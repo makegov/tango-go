@@ -1217,7 +1217,10 @@
    },
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": 1234567.89,
@@ -1491,7 +1494,10 @@
    },
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": "1234567.89",
@@ -3195,7 +3201,10 @@
    "tradeoff_process": "Engineering support services",
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": 1234567.89,
@@ -3428,7 +3437,10 @@
    "tradeoff_process": "Engineering support services",
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": "1234567.89",
@@ -4022,7 +4034,10 @@
    "total_contract_value": 1234567.89,
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": 1234567.89,
@@ -4112,7 +4127,10 @@
    "total_contract_value": "1234567.89",
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": "1234567.89",
@@ -4196,7 +4214,10 @@
    "total_contract_value": 1234567.89,
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": 1234567.89,
@@ -4278,7 +4299,10 @@
    "total_contract_value": "1234567.89",
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": "1234567.89",
@@ -6277,7 +6301,10 @@
      },
      "transactions": [
       {
-       "action_type": "active",
+       "action_type": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "description": "Base year of IT modernization support services for the program office.",
        "modification_number": "A21",
        "obligated": 1234567.89,
@@ -6365,7 +6392,10 @@
    "tradeoff_process": "Engineering support services",
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": 1234567.89,
@@ -6791,7 +6821,10 @@
      },
      "transactions": [
       {
-       "action_type": "active",
+       "action_type": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "description": "Base year of IT modernization support services for the program office.",
        "modification_number": "A21",
        "obligated": "1234567.89",
@@ -6879,7 +6912,10 @@
    "tradeoff_process": "Engineering support services",
    "transactions": [
     {
-     "action_type": "active",
+     "action_type": {
+      "code": "J",
+      "description": "Firm Fixed Price"
+     },
      "description": "Base year of IT modernization support services for the program office.",
      "modification_number": "A21",
      "obligated": "1234567.89",
@@ -7332,7 +7368,10 @@
        },
        "transactions": [
         {
-         "action_type": "active",
+         "action_type": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         },
          "description": "Base year of IT modernization support services for the program office.",
          "modification_number": "A21",
          "obligated": 1234567.89,
@@ -7420,7 +7459,10 @@
      "tradeoff_process": "Engineering support services",
      "transactions": [
       {
-       "action_type": "active",
+       "action_type": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "description": "Base year of IT modernization support services for the program office.",
        "modification_number": "A21",
        "obligated": 1234567.89,
@@ -8084,7 +8126,10 @@
        },
        "transactions": [
         {
-         "action_type": "active",
+         "action_type": {
+          "code": "J",
+          "description": "Firm Fixed Price"
+         },
          "description": "Base year of IT modernization support services for the program office.",
          "modification_number": "A21",
          "obligated": "1234567.89",
@@ -8172,7 +8217,10 @@
      "tradeoff_process": "Engineering support services",
      "transactions": [
       {
-       "action_type": "active",
+       "action_type": {
+        "code": "J",
+        "description": "Firm Fixed Price"
+       },
        "description": "Base year of IT modernization support services for the program office.",
        "modification_number": "A21",
        "obligated": "1234567.89",

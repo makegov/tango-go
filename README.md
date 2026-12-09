@@ -247,7 +247,7 @@ if errors.As(err, &apiErr) {
 
 The SDK exposes about 220 methods on `*Client` covering the public resources the sibling Node/Python SDKs cover. The most-used 15 are listed here; the **full method-by-method reference lives in [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)**.
 
-Every list, iterator, and get on a shaped resource returns a typed model (`ContractRecord`, `EntityRecord`, `OpportunityRecord`, and so on). Every field is a pointer, slice, or map that stays nil when your shape leaves it out, nested expands are typed structs, and `Extra` keeps any key the model doesn't name. The unshaped endpoints (transactions, metrics, version) return `Record` (`map[string]any`).
+Every list, iterator, and get on a shaped resource returns a typed model (`ContractRecord`, `EntityRecord`, `OpportunityRecord`, and so on). Every field is a pointer, slice, or map that stays nil when your shape leaves it out, nested expands are typed structs, and `Extra` keeps any key the model doesn't name. The fixed-schema endpoints return typed structs too: transactions return `AwardTransaction`, metrics `*MetricsResponse`, version `*APIVersion`, and so on.
 
 | Resource | List | Get | Iterate |
 | ---- | ---- | ---- | ---- |

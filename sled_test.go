@@ -223,7 +223,7 @@ func TestGetSledCoverage(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		capturedURL = r.URL.RequestURI()
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"generated_at":"2026-09-10T14:00:00Z","totals":{"opportunities":3,"forecasts":1},"states":[{"state":"TX","total_count":3}]}`))
+		w.Write([]byte(`{"generated_at":"2026-09-10T14:00:00Z","totals":{"opportunities":3,"forecasts":1,"jurisdictions_covered":1,"by_status":{"open":2,"closed":1}},"states":[{"state":"TX","total_count":3,"by_status":{"open":2,"closed":1},"jurisdictions":["city","state"],"last_change_observed_at":"2026-09-09T22:10:00"}]}`))
 	})
 	got, err := c.GetSledCoverage(context.Background())
 	if err != nil {
@@ -231,12 +231,15 @@ func TestGetSledCoverage(t *testing.T) {
 	}
 	assertPathContains(t, capturedURL, "/api/sled/opportunities/coverage/")
 	assertQueryContains(t, capturedURL, nil, []string{"shape", "page", "limit"})
-	totals, ok := got["totals"].(map[string]any)
-	if !ok {
-		t.Fatalf("coverage payload has no totals object: %#v", got)
+	if got.Totals == nil || val(got.Totals.Opportunities) != 3 || val(got.Totals.JurisdictionsCovered) != 1 || got.Totals.ByStatus["open"] != 2 {
+		t.Fatalf("totals = %+v", got.Totals)
 	}
-	if totals["opportunities"] != float64(3) {
-		t.Errorf("totals.opportunities: want 3, got %#v", totals["opportunities"])
+	if len(got.States) != 1 {
+		t.Fatalf("states = %+v", got.States)
+	}
+	tx := got.States[0]
+	if val(tx.State) != "TX" || val(tx.TotalCount) != 3 || tx.ByStatus["closed"] != 1 || len(tx.Jurisdictions) != 2 || val(tx.LastChangeObservedAt) != "2026-09-09T22:10:00Z" || tx.Extra != nil || got.Extra != nil {
+		t.Errorf("states[0] = %+v", tx)
 	}
 }
 

@@ -10,6 +10,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Breaking
 
 - **`DepartmentRecord.Code` is a `*string`,** like every code. The API sends a department's code as an integer (`97`), which now reads as `"97"`; `CGAC` keeps the zero-padded form.
+- **The fixed-schema routes return typed rows instead of `Record`,** each decoded like the shaped models, so a value the route sends in another form reads into its field and an unknown key lands in `Extra`:
+  - `ListContractTransactions`, `ListIDVTransactions`, and their iterators return `AwardTransaction`, the model of an award's `transactions` expand, whose `ActionType` is a `*CodeDescription`: the routes send the code and description, the expand the code alone, which lands in `Code`.
+  - `GetBudgetAccountQuarters` returns `BudgetAccountQuarter` rows, `GetBudgetAccountRecipients` `BudgetAccountRecipient` rows, and `GetEntityBudgetFlows` `EntityBudgetFlow` rows, each budget flow's contracts as `[]ContractRecord`; their iterators follow.
+  - `GetNAICSMetrics`, `GetPSCMetrics`, `GetEntityMetrics`, and `ListMetrics` return `*MetricsResponse`, its periods as `[]MetricsPeriod`.
+  - `GetVersion` returns `*APIVersion`, `GetSledCoverage` `*SledCoverage`, and `ListSledOpportunityRevisions` and its iterator `SledOpportunityRevision`, the model of the `revisions` expand.
+- **`Record` is gone,** since no method returns a `map[string]any` any more.
 
 ### Added
 

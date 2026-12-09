@@ -63,7 +63,7 @@ func TestLiveGetVersion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetVersion: %v", err)
 	}
-	if rec == nil {
-		t.Error("expected non-nil version record")
+	if rec == nil || rec.Version == nil || *rec.Version == "" {
+		t.Errorf("expected the API's contract version, got %+v", rec)
 	}
 }

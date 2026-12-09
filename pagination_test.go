@@ -144,7 +144,7 @@ func TestExtractCursorEdgeCases(t *testing.T) {
 // TestDecodePaginatedEdgeCases covers decodePaginated edge cases.
 func TestDecodePaginatedEmptyResults(t *testing.T) {
 	raw := []byte(`{"count":0,"next":null,"previous":null,"results":[]}`)
-	resp, err := decodePaginated[Record](raw)
+	resp, err := decodePaginated[map[string]any](raw)
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
@@ -158,7 +158,7 @@ func TestDecodePaginatedEmptyResults(t *testing.T) {
 
 func TestDecodePaginatedInvalidJSON(t *testing.T) {
 	raw := []byte(`not-json`)
-	_, err := decodePaginated[Record](raw)
+	_, err := decodePaginated[map[string]any](raw)
 	if err == nil {
 		t.Error("expected error for invalid JSON")
 	}
@@ -167,7 +167,7 @@ func TestDecodePaginatedInvalidJSON(t *testing.T) {
 func TestDecodePaginatedInvalidResults(t *testing.T) {
 	// results field is not a JSON array
 	raw := []byte(`{"count":1,"results":"not-an-array"}`)
-	_, err := decodePaginated[Record](raw)
+	_, err := decodePaginated[map[string]any](raw)
 	if err == nil {
 		t.Error("expected error for invalid results field")
 	}
@@ -252,7 +252,7 @@ func TestAgencyDiagnosticsAreEmptyWithoutMeta(t *testing.T) {
 	if resp.Meta != nil || resp.AgencyWarnings() != nil || len(resp.UnresolvedAgencyTokens()) != 0 || len(resp.ResolvedAgencies()) != 0 {
 		t.Errorf("want empty diagnostics, got meta=%v", resp.Meta)
 	}
-	var nilResp *PaginatedResponse[Record]
+	var nilResp *PaginatedResponse[map[string]any]
 	if nilResp.AgencyWarnings() != nil || len(nilResp.UnresolvedAgencyTokens()) != 0 || len(nilResp.ResolvedAgencies()) != 0 {
 		t.Error("a nil response should report no diagnostics")
 	}
@@ -300,7 +300,7 @@ func TestDecodePaginatedUpstreamWarnings(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			resp, err := decodePaginated[Record]([]byte(tc.body))
+			resp, err := decodePaginated[map[string]any]([]byte(tc.body))
 			if err != nil {
 				t.Fatalf("decodePaginated: %v", err)
 			}

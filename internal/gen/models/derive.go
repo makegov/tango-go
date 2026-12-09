@@ -79,16 +79,45 @@ func deriveTypes(con contract, obs observedTypes, fallback map[string]map[string
 	return out, d.errs
 }
 
-// look merges what every source of key sent at opath, an observed path with [] after each list.
+// locations lists every observed resource and path that carries key's opath: the record's own sources, and, inside an expand listed in payloads, every other expand and route that returns the same payload.
+func locations(key, opath string) []source {
+	var out []source
+	add := func(src source, path string) {
+		if src.prefix != "" {
+			path = src.prefix + "." + path
+		}
+		out = append(out, source{src.resource, path})
+	}
+	for _, src := range observedSourcesOf(key) {
+		add(src, opath)
+	}
+	for _, p := range payloads {
+		for _, at := range p.expands {
+			rest, ok := strings.CutPrefix(opath, at[1]+"[].")
+			if at[0] != key || !ok {
+				continue
+			}
+			for _, other := range p.expands {
+				if other == at {
+					continue
+				}
+				for _, src := range observedSourcesOf(other[0]) {
+					add(src, other[1]+"[]."+rest)
+				}
+			}
+			for _, route := range p.routes {
+				add(source{route, ""}, rest)
+			}
+		}
+	}
+	return out
+}
+
+// look merges what every location of key's opath sent, opath being an observed path with [] after each list.
 func (d *deriver) look(key, opath string) seen {
 	s := seen{types: map[string]bool{}, kinds: map[string]bool{}}
-	for _, src := range observedSourcesOf(key) {
-		res := d.obs.Resources[src.resource]
-		full := opath
-		if src.prefix != "" {
-			full = src.prefix + "." + opath
-		}
-		p, ok := res[full]
+	for _, loc := range locations(key, opath) {
+		p, ok := d.obs.Resources[loc.resource][loc.prefix]
 		if !ok {
 			continue
 		}
@@ -113,17 +142,15 @@ func (d *deriver) look(key, opath string) seen {
 	return s
 }
 
-// children lists the keys every source sent under the object at opath.
+var segmentEnd = regexp.MustCompile(`[.\[]`)
+
+// children lists the keys every location of key's opath sent under the object there.
 func (d *deriver) children(key, opath string) map[string]bool {
 	out := map[string]bool{}
-	for _, src := range observedSourcesOf(key) {
-		full := opath
-		if src.prefix != "" {
-			full = src.prefix + "." + opath
-		}
-		for p := range d.obs.Resources[src.resource] {
-			if rest, ok := strings.CutPrefix(p, full+"."); ok {
-				out[regexp.MustCompile(`[.\[]`).Split(rest, 2)[0]] = true
+	for _, loc := range locations(key, opath) {
+		for p := range d.obs.Resources[loc.resource] {
+			if rest, ok := strings.CutPrefix(p, loc.prefix+"."); ok {
+				out[segmentEnd.Split(rest, 2)[0]] = true
 			}
 		}
 	}

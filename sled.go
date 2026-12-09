@@ -359,7 +359,7 @@ func (c *Client) GetSledOpportunity(ctx context.Context, opportunityID string, o
 // own detail fetch filling in coverage rather than an agency amendment. Pass
 // Kind: "enrichment" for only those. The per-field before/after ("changes")
 // requires a Small plan; "changed_fields" names what moved at every plan.
-func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID string, opts *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID string, opts *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[SledOpportunityRevision], error) {
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
@@ -367,15 +367,68 @@ func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", q, "")
+	return listGeneric[SledOpportunityRevision](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", q, "")
 }
 
 // IterateSledOpportunityRevisions walks every revision of the opportunity.
-func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunityID string, opts *ListSledOpportunityRevisionsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunityID string, opts *ListSledOpportunityRevisionsOptions) *Iterator[SledOpportunityRevision] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[SledOpportunityRevision], error) {
 		return c.ListSledOpportunityRevisions(ctx, opportunityID, o)
 	})
 }
+
+// SledCoverage is the per-state coverage rollup GetSledCoverage returns.
+type SledCoverage struct {
+	GeneratedAt *string             `json:"generated_at,omitempty" tango:"datetime"`
+	Totals      *SledCoverageTotals `json:"totals,omitempty"`
+	// States holds one row per state Tango reads, in state order.
+	States []SledStateCoverage `json:"states,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledCoverage) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledCoverage) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledCoverageTotals is the corpus-wide count behind SledCoverage.
+type SledCoverageTotals struct {
+	Opportunities        *int `json:"opportunities,omitempty"`
+	Forecasts            *int `json:"forecasts,omitempty"`
+	JurisdictionsCovered *int `json:"jurisdictions_covered,omitempty"`
+	// ByStatus counts opportunities in each status, every status present even at zero.
+	ByStatus map[string]int `json:"by_status,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledCoverageTotals) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledCoverageTotals) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledStateCoverage is one state's row of SledCoverage.
+type SledStateCoverage struct {
+	State      *string `json:"state,omitempty"`
+	TotalCount *int    `json:"total_count,omitempty"`
+	// ByStatus counts the state's opportunities in each status, every status present even at zero.
+	ByStatus map[string]int `json:"by_status,omitempty"`
+	// Jurisdictions lists the jurisdiction levels the state's opportunities come from.
+	Jurisdictions []string `json:"jurisdictions,omitempty"`
+	// LastChangeObservedAt is when Tango last saw a solicitation in the state change.
+	LastChangeObservedAt *string `json:"last_change_observed_at,omitempty" tango:"datetime"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledStateCoverage) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledStateCoverage) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // GetSledCoverage fetches the per-state coverage rollup.
 //
@@ -387,8 +440,8 @@ func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunit
 // Every state row carries all five status buckets whether or not they have rows,
 // so a total and two buckets never invite subtraction. Takes no parameters and
 // is neither shaped nor paginated.
-func (c *Client) GetSledCoverage(ctx context.Context) (Record, error) {
-	return getGeneric[Record](ctx, c, "/api/sled/opportunities/coverage/", url.Values{}, "")
+func (c *Client) GetSledCoverage(ctx context.Context) (*SledCoverage, error) {
+	return getGeneric[*SledCoverage](ctx, c, "/api/sled/opportunities/coverage/", url.Values{}, "")
 }
 
 // ListSledForecasts queries /api/sled/forecasts/ — planned state procurements.
