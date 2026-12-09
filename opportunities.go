@@ -217,19 +217,6 @@ type ListNoticesOptions struct {
 	SetAside               string
 	SolicitationNumber     string
 
-	// NoticeID is not sent: /api/notices/ has no notice_id filter, and the API returns 400 for a query param it doesn't read. Fetch one notice with GetNotice.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	NoticeID string
-	// Department is not sent: /api/notices/ has no department filter, and the API returns 400 for a query param it doesn't read. Use Agency, which resolves a department's name, code, or abbreviation.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	Department string
-	// Office is not sent: /api/notices/ has no office filter, and the API returns 400 for a query param it doesn't read. Use Agency with the office's organization UUID.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	Office string
-
 	Extra map[string]any
 }
 

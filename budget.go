@@ -2,7 +2,6 @@ package tango
 
 import (
 	"context"
-	"encoding/json"
 	"net/url"
 	"strings"
 )
@@ -96,55 +95,10 @@ func (r *BudgetSourceAnomalyRow) UnmarshalJSON(data []byte) error { return unmar
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (r BudgetSourceAnomalyRow) MarshalJSON() ([]byte, error) { return marshalShaped(r) }
 
-// BudgetSourceAnomalies decodes the source_anomalies list from a raw budget-account Record.
-//
-// It returns nil when the row has no source_anomalies key (a shape that did not name it) or the value is null, and an empty slice when the row is clean.
-//
-// Deprecated: the budget-account methods return BudgetAccountRecord, whose SourceAnomalies field holds this list.
-func BudgetSourceAnomalies(row Record) ([]BudgetSourceAnomaly, error) {
-	v, ok := row["source_anomalies"]
-	if !ok || v == nil {
-		return nil, nil
-	}
-	raw, err := json.Marshal(v)
-	if err != nil {
-		return nil, err
-	}
-	out := []BudgetSourceAnomaly{}
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-// BudgetDataThroughPeriod reads a raw budget-account Record's data_through_period: the File A fiscal period (1-12) the account-year's figures run through.
-// Below 12 the fiscal year is partial.
-// ok is false when the row has no File A data (null), the shape did not name the field, or the value is not a whole number.
-//
-// Deprecated: BudgetAccountRecord.DataThroughPeriod holds this value.
-func BudgetDataThroughPeriod(row Record) (period int, ok bool) {
-	switch v := row["data_through_period"].(type) {
-	case json.Number:
-		n, err := v.Int64()
-		if err != nil {
-			return 0, false
-		}
-		return int(n), true
-	case float64:
-		if v != float64(int(v)) {
-			return 0, false
-		}
-		return int(v), true
-	case int:
-		return v, true
-	}
-	return 0, false
-}
-
 // ListBudgetAccountsOptions filters /api/budget/accounts/ — one row per federal account and fiscal year, covering the budget lifecycle from request through outlay.
 //
 // The record is wide and shape-driven; ShapeBudgetAccountsMinimal is a compact starting point.
-// The server's default shape includes data_through_period, account_category and source_anomalies; read them with BudgetDataThroughPeriod and BudgetSourceAnomalies.
+// The server's default shape includes data_through_period, account_category and source_anomalies, which BudgetAccountRecord types.
 // The default ordering is newest fiscal year first, then largest enacted_ba, with null enacted_ba (credit financing accounts) last.
 // Every dollar and ratio metric takes an exact filter here; reach its __gte and __lte bounds through Extra.
 type ListBudgetAccountsOptions struct {

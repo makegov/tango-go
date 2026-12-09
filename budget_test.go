@@ -2,7 +2,6 @@ package tango
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -260,47 +259,9 @@ func TestBudgetSourceAnomaliesDecodesListRows(t *testing.T) {
 	}
 }
 
-func TestBudgetDataThroughPeriod(t *testing.T) {
-	cases := map[string]struct {
-		row    Record
-		want   int
-		wantOK bool
-	}{
-		"json number": {Record{"data_through_period": json.Number("9")}, 9, true},
-		"float":       {Record{"data_through_period": float64(12)}, 12, true},
-		"null":        {Record{"data_through_period": nil}, 0, false},
-		"absent":      {Record{"fiscal_year": 2026}, 0, false},
-		"fractional":  {Record{"data_through_period": 9.5}, 0, false},
-	}
-	for name, tc := range cases {
-		got, ok := BudgetDataThroughPeriod(tc.row)
-		if got != tc.want || ok != tc.wantOK {
-			t.Errorf("%s: got (%d, %v), want (%d, %v)", name, got, ok, tc.want, tc.wantOK)
-		}
-	}
-}
-
 func TestShapeBudgetAccountsMinimalPutsDataThroughPeriodAfterFiscalYear(t *testing.T) {
 	if !strings.Contains(ShapeBudgetAccountsMinimal, "fiscal_year,data_through_period,") {
 		t.Errorf("ShapeBudgetAccountsMinimal = %q, want data_through_period right after fiscal_year", ShapeBudgetAccountsMinimal)
-	}
-}
-
-func TestBudgetSourceAnomaliesAbsentOrNull(t *testing.T) {
-	for name, row := range map[string]Record{
-		"absent": {"federal_account_symbol": "097-0100"},
-		"null":   {"source_anomalies": nil},
-	} {
-		got, err := BudgetSourceAnomalies(row)
-		if err != nil || got != nil {
-			t.Errorf("%s: got %#v, %v; want nil, nil", name, got, err)
-		}
-	}
-}
-
-func TestBudgetSourceAnomaliesRejectsNonList(t *testing.T) {
-	if _, err := BudgetSourceAnomalies(Record{"source_anomalies": "oops"}); err == nil {
-		t.Error("expected an error for a non-list source_anomalies")
 	}
 }
 

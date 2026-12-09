@@ -126,7 +126,6 @@ All the constants live in `shapes.go`. They mirror the `ShapeConfig.*` enums in 
 | `ShapeOrganizationsMinimal` | `ListOrganizations`, `GetOrganization` | key, fh_key, name, level, type, short_name |
 | `ShapeGsaElibraryContractsMinimal` | `ListGsaElibraryContracts`, `GetGsaElibraryContract` | uuid, contract_number, schedule, recipient, idv |
 | `ShapeItdashboardInvestmentsMinimal` / `Comprehensive` | `ListItDashboard` / `GetItDashboard` | the detail adds agency_code + bureau_code |
-| `ShapeSledRevisionsMinimal` | — | Deprecated: `ListSledOpportunityRevisions` isn't a shaped route |
 
 The literal field selectors are in `shapes.go` if you want to copy-modify one — that's a fine pattern for building a custom shape that starts from a preset.
 

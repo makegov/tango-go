@@ -2,7 +2,6 @@ package tango
 
 import (
 	"context"
-	"encoding/json"
 	"net/url"
 )
 
@@ -224,26 +223,3 @@ func (f *FiscalYearObligation) UnmarshalJSON(data []byte) error { return unmarsh
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (f FiscalYearObligation) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
-
-// ObligationsByFiscalYear decodes the obligations_by_fiscal_year expand (Tango API 5.11.0) from a raw contract, IDV, OTA, OTIDV, or financial-assistance award Record.
-// Request it with a shape such as "key,piid,obligations_by_fiscal_year(fiscal_year,obligated)"; years run oldest first.
-//
-// It returns nil when the row has no obligations_by_fiscal_year key (a shape that did not name it) or the value is null.
-// The value is always null on IDVs and OTIDVs, whose transactions report a running lifetime total rather than each action's obligation, and null on a contract or OTA with no dated transaction.
-//
-// Deprecated: ContractRecord, IDVRecord, OTARecord, OTIDVRecord, and AssistanceAwardRecord carry this list in their ObligationsByFiscalYear field.
-func ObligationsByFiscalYear(row Record) ([]FiscalYearObligation, error) {
-	v, ok := row["obligations_by_fiscal_year"]
-	if !ok || v == nil {
-		return nil, nil
-	}
-	raw, err := json.Marshal(v)
-	if err != nil {
-		return nil, err
-	}
-	out := []FiscalYearObligation{}
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return nil, err
-	}
-	return out, nil
-}

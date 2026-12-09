@@ -3,7 +3,6 @@ package tango
 import (
 	"context"
 	"errors"
-	"net/url"
 	"testing"
 )
 
@@ -356,22 +355,6 @@ func TestGetGrantBuildsPath(t *testing.T) {
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
 	_, _ = c.GetGrant(context.Background(), "GR-1", nil)
 	assertPathContains(t, capturedURL, "/api/grants/GR-1/")
-}
-
-func TestListNoticesOmitsDeprecatedIdentityAndOrgFilters(t *testing.T) {
-	var capturedURL string
-	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListNotices(context.Background(), &ListNoticesOptions{Agency: "DHS", NoticeID: "n1|n2", Department: "DHS", Office: "70Z023"})
-	u, err := url.Parse(capturedURL)
-	if err != nil {
-		t.Fatalf("parse %q: %v", capturedURL, err)
-	}
-	q := u.Query()
-	q.Del("limit")
-	q.Del("shape")
-	if got := q.Encode(); got != "agency=DHS" {
-		t.Errorf("filters: want %q, got %q", "agency=DHS", got)
-	}
 }
 
 func TestListOpportunitiesForwardsOpportunityID(t *testing.T) {

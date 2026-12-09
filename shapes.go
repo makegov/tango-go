@@ -224,11 +224,6 @@ const (
 		"first_seen_at,last_seen_at,last_change_seen_at," +
 		"organization(*),contact(*),meta(*),attachments(*),revisions(*)"
 
-	// ShapeSledRevisionsMinimal names the fields of a SLED opportunity revision row.
-	//
-	// Deprecated: ListSledOpportunityRevisions is unshaped and sends no shape; every row carries these fields. Removed in the next major version.
-	ShapeSledRevisionsMinimal = "observed_at,sequence,kind,changed_fields,source_declared"
-
 	// ShapeSledForecastsMinimal — default for ListSledForecasts.
 	ShapeSledForecastsMinimal = "forecast_id,state,agency,title,estimated_advertisement_date," +
 		"estimated_advertisement_raw,procurement_category,procurement_method," +

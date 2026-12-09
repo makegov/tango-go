@@ -8,12 +8,11 @@ import (
 // TestAgencyRecordUnmarshalKnownFields verifies that known fields decode
 // into named struct fields.
 func TestAgencyRecordUnmarshalKnownFields(t *testing.T) {
-	raw := []byte(`{"agency_id":"A001","name":"Test Agency","abbreviation":"TA","code":"9700","department":{"name":"DoD","code":97}}`)
+	raw := []byte(`{"name":"Test Agency","abbreviation":"TA","code":"9700","department":{"name":"DoD","code":97}}`)
 	var rec AgencyRecord
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	assertStrPtr(t, "agency_id", rec.AgencyID, "A001")
 	assertStrPtr(t, "name", rec.Name, "Test Agency")
 	assertStrPtr(t, "abbreviation", rec.Abbreviation, "TA")
 	assertStrPtr(t, "code", rec.Code, "9700")
@@ -24,7 +23,7 @@ func TestAgencyRecordUnmarshalKnownFields(t *testing.T) {
 
 // TestAgencyRecordUnmarshalExtra verifies that unknown fields land in Extra.
 func TestAgencyRecordUnmarshalExtra(t *testing.T) {
-	raw := []byte(`{"agency_id":"A001","name":"Test","unknown_future_field":"future_val","nested_new":{"a":1}}`)
+	raw := []byte(`{"code":"9700","name":"Test","unknown_future_field":"future_val","nested_new":{"a":1}}`)
 	var rec AgencyRecord
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
@@ -43,14 +42,14 @@ func TestAgencyRecordUnmarshalExtra(t *testing.T) {
 // TestAgencyRecordKnownFieldsNotInExtra verifies that known fields do NOT
 // appear in Extra.
 func TestAgencyRecordKnownFieldsNotInExtra(t *testing.T) {
-	raw := []byte(`{"agency_id":"A001","name":"Test"}`)
+	raw := []byte(`{"code":"9700","name":"Test"}`)
 	var rec AgencyRecord
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
 	if rec.Extra != nil {
 		for k := range rec.Extra {
-			if k == "agency_id" || k == "name" {
+			if k == "code" || k == "name" {
 				t.Errorf("known field %q should not appear in Extra", k)
 			}
 		}

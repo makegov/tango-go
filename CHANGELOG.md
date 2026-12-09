@@ -45,7 +45,6 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **Breaking: shaped methods return typed models instead of `Record`.** Every shaped list, iterator, and get returns its model (`*PaginatedResponse[ContractRecord]`, `*ContractRecord`, and so on), so code that read `row["piid"]` reads `*row.PIID`.
 - **Breaking: `AgencyRecord.Department` is a `*DepartmentRecord`, and `ProtestRecord`'s expands are typed:** `Organization` is an `*AwardOffice`, `Dockets` and `Decisions` are `[]ProtestDocket` and `[]ProtestDecision`, and `ResolvedAgency` and `ResolvedProtester` are structs, not maps.
 - **`AssistanceAwardRecord` and `DepartmentRecord` type every field their shape allows,** so `summary`, `listings`, `transactions`, `obligations_by_fiscal_year`, and the other non-default fields decode into named fields rather than `Extra`.
-- `ObligationsByFiscalYear` documents that it also decodes the `obligations_by_fiscal_year(...)` expand on an assistance award row or `AssistanceAwardRecord.Extra`.
 - **Behavior change: default shape.** A shaped list or detail call with no `Shape` now sends its route's `Shape*` preset, matching tango-python, so it returns the preset's fields instead of the API's wider default; set `ServerDefaultShape` for the old request (see `docs/SHAPES.md`).
 - **Behavior change: default page size.** A list with no `Limit` now sends 25, or 100 on the transaction routes and 10 on the assistance award listings, where the API's own default was 10 on cached lists and 1,000 on reference lists; `ListWebhookAlerts` still sends none.
 - **Behavior change: retries.** Only `GET` and `HEAD` requests are retried, so a write never runs twice, and a 429 is retried only when the server's wait is 10 seconds or less; a 5xx's `Retry-After` is now honored too.
@@ -57,13 +56,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 - `ShapeBudgetAccountsMinimal` now equals the API's default shape, adding 19 fields, and `ShapeContractAppealsComprehensive` drops `decision_date_raw`, `document_id`, and `listing_url` to match the API's detail default.
 - **Breaking: an `Extra` value is a string or a list wrapped in `Pipe`, `Comma`, or `Repeated`,** which send `a|b`, `a,b`, or one key per item; a bare list, number, bool, or nil returns `*ValidationError`, as does `page`, `cursor`, or `limit`, which belong to the typed paging options. An entry replaces a typed param of the same name, and an empty string or list sends nothing.
 
-### Deprecated
+### Removed
 
-- **`BudgetSourceAnomalies`, `BudgetDataThroughPeriod`, and `ObligationsByFiscalYear`** read a raw `Record`, which no shaped method returns now; read `BudgetAccountRecord.SourceAnomalies`, `BudgetAccountRecord.DataThroughPeriod`, and each award model's `ObligationsByFiscalYear` field instead.
-- **`ListNoticesOptions.NoticeID`, `Department`, and `Office` are no longer sent.** `/api/notices/` never had these filters, so the API ignored them and returned unfiltered results; it now returns 400 for any query param it doesn't read. The fields still compile, are marked `Deprecated:`, and go in the next major version. Use `Agency` to filter by organization and `GetNotice` to fetch one notice.
-- **`ShapeSledRevisionsMinimal`:** `ListSledOpportunityRevisions` isn't a shaped route, so it sends no shape. Removed in the next major version.
-- **`WebhookEndpointCreateInput.EventTypes` and `WebhookEndpointUpdateInput.EventTypes` are no longer sent**, because the API drops them; the fields still compile and go in the next major version.
-- **`AgencyRecord.AgencyID`** is never populated, since the API's agency payload has no `agency_id`; use `Code`. Removed in the next major version.
+- **Breaking: `BudgetSourceAnomalies`, `BudgetDataThroughPeriod`, and `ObligationsByFiscalYear`,** which read a raw `Record` no shaped method returns now; read `BudgetAccountRecord.SourceAnomalies`, `BudgetAccountRecord.DataThroughPeriod`, and each award model's `ObligationsByFiscalYear` field instead.
+- **Breaking: `ListNoticesOptions.NoticeID`, `Department`, and `Office`.** `/api/notices/` has no such filters, so the API ignored them and returned unfiltered results. Use `Agency` to filter by organization and `GetNotice` to fetch one notice.
+- **Breaking: `ShapeSledRevisionsMinimal`,** since `ListSledOpportunityRevisions` isn't a shaped route.
+- **Breaking: `WebhookEndpointCreateInput.EventTypes` and `WebhookEndpointUpdateInput.EventTypes`,** which the API drops.
+- **Breaking: `AgencyRecord.AgencyID`,** which was never populated, since the API's agency payload has no `agency_id`; use `Code`.
 
 ### Fixed
 

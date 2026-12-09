@@ -465,19 +465,3 @@ func TestObligationsByFiscalYear(t *testing.T) {
 		}
 	}
 }
-
-func TestObligationsByFiscalYearNarrowedShape(t *testing.T) {
-	got, err := ObligationsByFiscalYear(Record{"obligations_by_fiscal_year": []any{map[string]any{"fiscal_year": float64(2026)}}})
-	if err != nil {
-		t.Fatalf("ObligationsByFiscalYear: %v", err)
-	}
-	if len(got) != 1 || *got[0].FiscalYear != 2026 || got[0].Obligated != nil {
-		t.Fatalf("unexpected decode: %+v", got)
-	}
-}
-
-func TestObligationsByFiscalYearRejectsMalformedValue(t *testing.T) {
-	if _, err := ObligationsByFiscalYear(Record{"obligations_by_fiscal_year": "nope"}); err == nil {
-		t.Fatal("want an error for a non-list value")
-	}
-}

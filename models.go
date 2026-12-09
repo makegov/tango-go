@@ -103,10 +103,6 @@ func unmarshalWithExtra(data []byte, dst any) error {
 // AgencyRecord is one agency, as ListAgencies and GetAgency return it.
 // All fields are pointers so the zero value distinguishes "absent" from "explicit empty/null".
 type AgencyRecord struct {
-	// AgencyID is never populated: the API's agency payload has no agency_id. Use Code.
-	//
-	// Deprecated: removed in the next major version.
-	AgencyID     *string           `json:"agency_id,omitempty"`
 	Name         *string           `json:"name,omitempty"`
 	Abbreviation *string           `json:"abbreviation,omitempty"`
 	Code         *string           `json:"code,omitempty"`
@@ -157,11 +153,6 @@ type WebhookEndpointCreateInput struct {
 	Name        string `json:"name"`
 	CallbackURL string `json:"callback_url"`
 	IsActive    *bool  `json:"is_active,omitempty"`
-
-	// EventTypes is not sent: the API doesn't store event types on an endpoint, since an alert's query type decides what it delivers.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	EventTypes []string `json:"-"`
 }
 
 // WebhookEndpointUpdateInput is the patch body for UpdateWebhookEndpoint. All
@@ -170,11 +161,6 @@ type WebhookEndpointUpdateInput struct {
 	Name        *string `json:"name,omitempty"`
 	CallbackURL *string `json:"callback_url,omitempty"`
 	IsActive    *bool   `json:"is_active,omitempty"`
-
-	// EventTypes is not sent: the API doesn't store event types on an endpoint.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	EventTypes []string `json:"-"`
 }
 
 // ---------------------------------------------------------------------------

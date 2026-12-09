@@ -132,7 +132,7 @@ page, err := client.ListAgencies(ctx, &tango.ListAgenciesOptions{
 
 `GET /api/agencies/{code}/`. Fetch a single agency by its CGAC code (e.g. `"9700"` for Defense, `"2000"` for Treasury).
 
-> **Typed return.** Pointer fields (`Name`, `Abbreviation`, `Code`) distinguish "absent" from "empty", `Department` is a `*DepartmentRecord`, and `Extra map[string]any` preserves forward-compatible fields. `AgencyID` is deprecated and never populated: the API's agency payload has no `agency_id`.
+> **Typed return.** Pointer fields (`Name`, `Abbreviation`, `Code`) distinguish "absent" from "empty", `Department` is a `*DepartmentRecord`, and `Extra map[string]any` preserves forward-compatible fields.
 
 ```go
 agency, err := client.GetAgency(ctx, "9700", nil)
@@ -622,7 +622,7 @@ Rows follow the same rules as `ListOpportunities`, so `AsEbuyOpportunity` picks 
 
 `GET /api/notices/`. Filters: `Active *bool`, `Agency`, `NAICS`, `NoticeType`, `PostedDate[After/Before]`, `PSC`, `ResponseDeadline[After/Before]`, `Search`, `SetAside`, `SolicitationNumber`.
 
-> **Deprecated, not sent:** `NoticeID`, `Department`, and `Office` still compile but are never sent, because the notices endpoint has no such filters and the API returns 400 for a query param it doesn't read. Filter by organization with `Agency`; fetch one notice with `GetNotice`.
+Filter by organization with `Agency`; fetch one notice with `GetNotice`.
 
 Notice shapes accept `attachment_count`, `file_count` and `link_count` (Tango API 5.9.0), with the same file/link split and the same null-means-unknown rule as `meta.files_count` / `meta.links_count` on opportunities, and `attachments(extraction_status)` (Tango API 5.11.0). The API returns the three counts when no shape is sent, but `ShapeNoticesMinimal` does not name them.
 
