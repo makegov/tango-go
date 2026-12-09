@@ -530,18 +530,18 @@
    "contract_financing": "string",
    "description": "string",
    "dod_acquisition_program": "string",
-   "dod_transaction_number": "int",
+   "dod_transaction_number": "string",
    "fiscal_year": "int",
    "government_furnished_property": "string",
    "key": "string",
    "local_area_set_aside": "string",
    "major_program": "string",
-   "naics_code": "int",
+   "naics_code": "string",
    "number_of_actions": "int",
    "number_of_offers_source": "string",
    "obligated": "float",
    "piid": "string",
-   "price_evaluation_percent_difference": "string",
+   "price_evaluation_percent_difference": "float",
    "psc_code": "string",
    "purchase_card_as_payment_method": "string",
    "set_aside": "same",
@@ -731,7 +731,7 @@
    "naics": {
     "kind": "object",
     "fields": {
-     "code": "int",
+     "code": "string",
      "description": "string"
     },
     "expands": {}
@@ -909,7 +909,7 @@
      "description": "[]string",
      "fiscal_year": "int",
      "last_date_to_order": "date",
-     "naics_code": "int",
+     "naics_code": "string",
      "psc_code": "string",
      "set_aside": "string",
      "solicitation_date": "date",
@@ -929,7 +929,7 @@
   "fields": {
    "abbreviation": "string",
    "cgac": "string",
-   "code": "int",
+   "code": "string",
    "congressional_justification": "string",
    "description": "string",
    "name": "string",
@@ -1639,9 +1639,9 @@
    "funding_details": {
     "kind": "object",
     "fields": {
-     "award_ceiling": "int",
-     "award_floor": "int",
-     "estimated_total_funding": "int",
+     "award_ceiling": "float",
+     "award_floor": "float",
+     "estimated_total_funding": "float",
      "expected_number_of_awards": "int"
     },
     "expands": {}
@@ -1742,15 +1742,15 @@
    "cost_or_pricing_data": "string",
    "description": "string",
    "dod_acquisition_program": "string",
-   "dod_transaction_number": "int",
+   "dod_transaction_number": "string",
    "domestic_or_foreign_entity": "string",
    "email_address": "string",
    "epa_designated_product": "string",
    "evaluated_preference": "string",
    "fair_opportunity_limited_sources": "string",
    "fed_biz_opps": "string",
-   "fee_range_lower_value": "int",
-   "fee_range_upper_value": "int",
+   "fee_range_lower_value": "float",
+   "fee_range_upper_value": "float",
    "fiscal_year": "int",
    "fixed_fee_value": "float",
    "foreign_funding": "string",
@@ -1762,7 +1762,7 @@
    "local_area_set_aside": "string",
    "major_program": "string",
    "multiple_or_single_award_idv": "same",
-   "naics_code": "int",
+   "naics_code": "string",
    "number_of_actions": "int",
    "number_of_offers_source": "string",
    "obligated": "float",
@@ -1886,7 +1886,7 @@
    "naics": {
     "kind": "object",
     "fields": {
-     "code": "int",
+     "code": "string",
      "description": "string"
     },
     "expands": {}
@@ -2003,9 +2003,9 @@
  },
  "itdashboard": {
   "fields": {
-   "agency_code": "int",
+   "agency_code": "string",
    "agency_name": "string",
-   "bureau_code": "int",
+   "bureau_code": "string",
    "bureau_name": "string",
    "business_case_html": "string",
    "investment_title": "string",
@@ -2039,11 +2039,11 @@
      "change_in_status": "string",
      "current_uii": "string",
      "investment_description": "string",
-     "it_infrastructure_and_management_type": "int",
+     "it_infrastructure_and_management_type": "string",
      "last_updated": "datetime",
-     "mission_delivery_and_management_support_area": "int",
+     "mission_delivery_and_management_support_area": "string",
      "mission_support_investment_categories": "string",
-     "national_security_system_identifier": "int",
+     "national_security_system_identifier": "string",
      "previous_uii": "string",
      "public_urls": "string",
      "shared_services_category": "string",
@@ -2131,7 +2131,7 @@
  },
  "naics": {
   "fields": {
-   "code": "int",
+   "code": "string",
    "description": "string"
   },
   "expands": {
@@ -2147,7 +2147,7 @@
     "kind": "object",
     "fields": {
      "employee_limit": "int",
-     "revenue_limit": "int"
+     "revenue_limit": "float"
     },
     "expands": {}
    }
@@ -2214,7 +2214,7 @@
    "archive": "same",
    "attachment_count": "int",
    "attachments": "same",
-   "award_amount": "string",
+   "award_amount": "float",
    "award_date": "date",
    "award_number": "string",
    "awardee": "string",
@@ -2364,7 +2364,7 @@
    "agency_code": "string",
    "agency_name": "string",
    "code": "string",
-   "department_code": "int",
+   "department_code": "string",
    "department_name": "string",
    "name": "string",
    "office_code": "string",
@@ -2394,7 +2394,7 @@
    "agency_id": "string",
    "archive_date": "date",
    "attachments": "same",
-   "award_amount": "string",
+   "award_amount": "float",
    "award_count": "int",
    "award_date": "date",
    "award_number": "string",
@@ -2402,14 +2402,14 @@
    "awardee": "string",
    "awardee_uei": "string",
    "department": "same",
-   "department_id": "int",
+   "department_id": "string",
    "description": "string",
    "first_notice_date": "datetime",
    "last_notice_date": "datetime",
    "latest_notice": "same",
    "latest_notice_id": "string",
    "meta": "same",
-   "naics_code": "int",
+   "naics_code": "string",
    "office": "same",
    "office_id": "string",
    "opportunity_id": "string",
@@ -2456,7 +2456,7 @@
    "awards": {
     "kind": "list",
     "fields": {
-     "award_amount": "string",
+     "award_amount": "float",
      "award_date": "date",
      "award_number": "string",
      "awardee": "string",
@@ -2471,7 +2471,7 @@
     "fields": {
      "abbreviation": "string",
      "cgac": "string",
-     "code": "int",
+     "code": "string",
      "congressional_justification": "string",
      "description": "string",
      "name": "string",
@@ -2511,7 +2511,7 @@
     "kind": "list",
     "fields": {
      "deleted": "bool",
-     "index": "string",
+     "index": "int",
      "latest": "bool",
      "notice_id": "string",
      "notice_type_code": "string",
@@ -3099,7 +3099,7 @@
    "category": "string",
    "code": "string",
    "level_1_category": "string",
-   "level_1_category_code": "int",
+   "level_1_category_code": "string",
    "level_2_category": "string",
    "level_2_category_code": "string",
    "parent": "string"
@@ -3559,7 +3559,7 @@
    "is_synthetic_solicitation": "bool",
    "last_date_to_order": "date",
    "latest_award_date": "date",
-   "naics_code": "int",
+   "naics_code": "string",
    "name": "string",
    "opportunity_id": "string",
    "order_count": "int",

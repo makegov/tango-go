@@ -5,7 +5,7 @@ package tango
 // NAICSRecord is one NAICS code, as ListNAICS and GetNAICS return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type NAICSRecord struct {
-	Code               *int                `json:"code,omitempty"`
+	Code               *string             `json:"code,omitempty"`
 	Description        *string             `json:"description,omitempty"`
 	FederalObligations *FederalObligations `json:"federal_obligations,omitempty"`
 	SizeStandards      *NAICSSizeStandards `json:"size_standards,omitempty"`
@@ -27,7 +27,7 @@ type PSCRecord struct {
 	Current            *PSCDescription  `json:"current,omitempty"`
 	Historical         []PSCDescription `json:"historical,omitempty"`
 	Level1Category     *string          `json:"level_1_category,omitempty"`
-	Level1CategoryCode *int             `json:"level_1_category_code,omitempty"`
+	Level1CategoryCode *string          `json:"level_1_category_code,omitempty"`
 	Level2Category     *string          `json:"level_2_category,omitempty"`
 	Level2CategoryCode *string          `json:"level_2_category_code,omitempty"`
 	Parent             *string          `json:"parent,omitempty"`
@@ -107,8 +107,8 @@ func (a AssistanceListingRecord) MarshalJSON() ([]byte, error) { return marshalS
 
 // NAICSSizeStandards is the `size_standards` expand of NAICSRecord.
 type NAICSSizeStandards struct {
-	EmployeeLimit *int `json:"employee_limit,omitempty"`
-	RevenueLimit  *int `json:"revenue_limit,omitempty"`
+	EmployeeLimit *int     `json:"employee_limit,omitempty"`
+	RevenueLimit  *float64 `json:"revenue_limit,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

@@ -1,5 +1,10 @@
 package main
 
+import (
+	"slices"
+	"strings"
+)
+
 // record is one top-level model: the contract resource it types, its Go name, and the family file it goes in.
 type record struct {
 	key    string
@@ -96,7 +101,6 @@ var curated = map[[2]string]string{
 	{"contracts", "parent_award"}:                "ParentAward",
 	{"subawards", "prime_recipient"}:             "RecipientRef",
 	{"opportunities", "primary_contact"}:         "OpportunityContact",
-	{"contracts", "naics"}:                       "NAICSRef",
 	{"contracts", "competition"}:                 "AwardCompetition",
 	{"contracts", "legislative_mandates"}:        "AwardLegislativeMandates",
 	{"contracts", "period_of_performance"}:       "AwardPeriodOfPerformance",
@@ -205,7 +209,7 @@ var leafStructs = []leafStruct{
 	{"ForecastContact", "a forecast's `primary_contact`, written by the forecast loader.", map[string]string{"email": "string", "name": "string", "phone": "string", "title": "string"}, ""},
 	{"FederalObligationTotals", "an `active` or `total` block of federal obligations; the subaward and IDV counts come only on an entity.", map[string]string{"awards_count": "int", "awards_obligated": "float", "idv_count": "int", "subawards_count": "int", "subawards_obligated": "float"}, ""},
 	{"EntityPastPerformanceSummary", "the `summary` of an entity's past performance.", map[string]string{"agency_count": "int", "naics_count": "int", "psc_count": "int", "total_awards": "int", "total_obligated": "float"}, ""},
-	{"EntityPastPerformanceAgency", "one of an entity's `top_agencies` by obligations.", map[string]string{"agency_code": "string", "agency_name": "string", "awards_count": "int", "department_code": "string", "department_name": "string", "obligations": "float", "top_naics": "[]int", "top_psc": "[]string"}, ""},
+	{"EntityPastPerformanceAgency", "one of an entity's `top_agencies` by obligations.", map[string]string{"agency_code": "string", "agency_name": "string", "awards_count": "int", "department_code": "string", "department_name": "string", "obligations": "float", "top_naics": "[]string", "top_psc": "[]string"}, ""},
 	{"OrganizationAppropriationSummary", "the `summary` of an organization's budget appropriation; a ratio is a percentage.", map[string]string{"apportioned": "float", "apportioned_to_enacted_pct": "float", "assistance_obligated": "float", "contract_obligated": "float", "contract_share_of_obligated": "float", "enacted_ba": "float", "enacted_to_requested_pct": "float", "obligated_to_apportioned_pct": "float", "obligated_to_enacted_pct": "float", "obligated_total": "float", "outlayed_to_obligated_pct": "float", "outlayed_total": "float", "requested_ba": "float", "unobligated_balance": "float"}, ""},
 	{"OrganizationAppropriationAccount", "one of the `top_accounts` of an organization's budget appropriation.", map[string]string{"account_title": "string", "ba_growth_next_year_pct": "float", "bea_category": "string", "bureau_name": "string", "contract_obligated": "float", "contract_share_of_obligated_capped": "float", "enacted_ba": "float", "federal_account_symbol": "string", "obligated_to_apportioned_pct_capped": "float", "obligated_total": "float", "outlayed_total": "float"}, ""},
 	{"OrganizationSpendingSummary", "the `summary` of an organization's contract spending.", map[string]string{"contract_obligated": "float", "contract_outlayed": "float", "n_contracts": "int", "n_distinct_accounts": "int", "n_distinct_funding_offices": "int", "n_distinct_recipients": "int"}, ""},
@@ -254,6 +258,40 @@ func observedSourcesOf(key string) []source {
 		return s
 	}
 	return []source{{key, ""}}
+}
+
+// isCode reports whether a field holds a code or identifier, which the SDK types as a string whatever JSON type a source sends: a code, a NAICS, PSC, UEI, CAGE, or DUNS, or a *_number or *_identifier.
+func isCode(key, cpath, name string) bool {
+	if codeFields[[2]string{key, cpath}] {
+		return true
+	}
+	switch {
+	case name == "code", name == "number", strings.HasSuffix(name, "_code"), strings.HasSuffix(name, "_codes"), strings.HasSuffix(name, "_identifier"),
+		strings.HasSuffix(name, "_number") && !strings.HasPrefix(name, "number_of"):
+		return true
+	}
+	parts := strings.Split(name, "_")
+	return slices.Contains([]string{"naics", "psc", "uei", "cage", "duns"}, parts[len(parts)-1])
+}
+
+// codeFields are codes whose names don't say so.
+var codeFields = map[[2]string]bool{
+	// IT Dashboard's investment detail codes, which ITDashboard.gov publishes as integers.
+	{"itdashboard", "details.it_infrastructure_and_management_type"}:        true,
+	{"itdashboard", "details.mission_delivery_and_management_support_area"}: true,
+	// The department's CGAC code (97 for Defense), beside the agency_id code an opportunity sends as a string.
+	{"opportunities", "department_id"}: true,
+}
+
+// moneyNames are amounts, ratios, and fee ranges a source sends as an integer or a decimal string; every other one arrives as a JSON number and is typed a float without being listed.
+var moneyNames = map[string]bool{
+	"award_amount": true, "price_evaluation_percent_difference": true, "fee_range_lower_value": true, "fee_range_upper_value": true,
+	"award_ceiling": true, "award_floor": true, "estimated_total_funding": true, "revenue_limit": true,
+}
+
+// countFields are counts and indexes a source sends as a digit string.
+var countFields = map[[2]string]bool{
+	{"opportunities", "notice_history.index"}: true,
 }
 
 // jsonText lists objects a source sends as JSON text on some rows; the field is typed as the object and its model parses the text.

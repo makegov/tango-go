@@ -137,7 +137,7 @@ type OfficeRecord struct {
 	AgencyName     *string           `json:"agency_name,omitempty"`
 	Code           *string           `json:"code,omitempty"`
 	Department     *DepartmentRecord `json:"department,omitempty"`
-	DepartmentCode *int              `json:"department_code,omitempty"`
+	DepartmentCode *string           `json:"department_code,omitempty"`
 	DepartmentName *string           `json:"department_name,omitempty"`
 	Name           *string           `json:"name,omitempty"`
 	OfficeCode     *string           `json:"office_code,omitempty"`
@@ -244,9 +244,9 @@ func (b BudgetAccountRecord) MarshalJSON() ([]byte, error) { return marshalShape
 // ItDashboardInvestmentRecord is one federal IT investment, as ListItDashboard and GetItDashboard return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type ItDashboardInvestmentRecord struct {
-	AgencyCode          *int                          `json:"agency_code,omitempty"`
+	AgencyCode          *string                       `json:"agency_code,omitempty"`
 	AgencyName          *string                       `json:"agency_name,omitempty"`
-	BureauCode          *int                          `json:"bureau_code,omitempty"`
+	BureauCode          *string                       `json:"bureau_code,omitempty"`
 	BureauName          *string                       `json:"bureau_name,omitempty"`
 	BusinessCaseHTML    *string                       `json:"business_case_html,omitempty"`
 	CIOEvaluation       []map[string]any              `json:"cio_evaluation,omitempty"`
@@ -628,7 +628,7 @@ type EntityPastPerformanceAgency struct {
 	DepartmentCode *string  `json:"department_code,omitempty"`
 	DepartmentName *string  `json:"department_name,omitempty"`
 	Obligations    *float64 `json:"obligations,omitempty"`
-	TopNAICS       []int    `json:"top_naics,omitempty"`
+	TopNAICS       []string `json:"top_naics,omitempty"`
 	TopPSC         []string `json:"top_psc,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -793,11 +793,11 @@ type ItDashboardInvestmentDetails struct {
 	ChangeInStatus                          *string `json:"change_in_status,omitempty"`
 	CurrentUII                              *string `json:"current_uii,omitempty"`
 	InvestmentDescription                   *string `json:"investment_description,omitempty"`
-	ITInfrastructureAndManagementType       *int    `json:"it_infrastructure_and_management_type,omitempty"`
+	ITInfrastructureAndManagementType       *string `json:"it_infrastructure_and_management_type,omitempty"`
 	LastUpdated                             *string `json:"last_updated,omitempty" tango:"datetime"`
-	MissionDeliveryAndManagementSupportArea *int    `json:"mission_delivery_and_management_support_area,omitempty"`
+	MissionDeliveryAndManagementSupportArea *string `json:"mission_delivery_and_management_support_area,omitempty"`
 	MissionSupportInvestmentCategories      *string `json:"mission_support_investment_categories,omitempty"`
-	NationalSecuritySystemIdentifier        *int    `json:"national_security_system_identifier,omitempty"`
+	NationalSecuritySystemIdentifier        *string `json:"national_security_system_identifier,omitempty"`
 	PreviousUII                             *string `json:"previous_uii,omitempty"`
 	PublicURLs                              *string `json:"public_urls,omitempty"`
 	SharedServicesCategory                  *string `json:"shared_services_category,omitempty"`

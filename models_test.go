@@ -17,7 +17,7 @@ func TestAgencyRecordUnmarshalKnownFields(t *testing.T) {
 	assertStrPtr(t, "name", rec.Name, "Test Agency")
 	assertStrPtr(t, "abbreviation", rec.Abbreviation, "TA")
 	assertStrPtr(t, "code", rec.Code, "9700")
-	if rec.Department == nil || rec.Department.Name == nil || *rec.Department.Name != "DoD" || rec.Department.Code == nil || *rec.Department.Code != 97 {
+	if rec.Department == nil || rec.Department.Name == nil || *rec.Department.Name != "DoD" || rec.Department.Code == nil || *rec.Department.Code != "97" {
 		t.Errorf("department: want DoD/97, got %+v", rec.Department)
 	}
 }

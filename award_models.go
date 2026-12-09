@@ -19,7 +19,7 @@ type ContractRecord struct {
 	CostOrPricingData                                *CodeDescription          `json:"cost_or_pricing_data,omitempty"`
 	Description                                      *string                   `json:"description,omitempty"`
 	DoDAcquisitionProgram                            *string                   `json:"dod_acquisition_program,omitempty"`
-	DoDTransactionNumber                             *int                      `json:"dod_transaction_number,omitempty"`
+	DoDTransactionNumber                             *string                   `json:"dod_transaction_number,omitempty"`
 	DomesticOrForeignEntity                          *CodeDescription          `json:"domestic_or_foreign_entity,omitempty"`
 	EPADesignatedProduct                             *CodeDescription          `json:"epa_designated_product,omitempty"`
 	EvaluatedPreference                              *CodeDescription          `json:"evaluated_preference,omitempty"`
@@ -35,8 +35,8 @@ type ContractRecord struct {
 	LegislativeMandates                              *AwardLegislativeMandates `json:"legislative_mandates,omitempty"`
 	LocalAreaSetAside                                *string                   `json:"local_area_set_aside,omitempty"`
 	MajorProgram                                     *string                   `json:"major_program,omitempty"`
-	NAICS                                            *NAICSRef                 `json:"naics,omitempty"`
-	NAICSCode                                        *int                      `json:"naics_code,omitempty"`
+	NAICS                                            *CodeDescription          `json:"naics,omitempty"`
+	NAICSCode                                        *string                   `json:"naics_code,omitempty"`
 	NumberOfActions                                  *int                      `json:"number_of_actions,omitempty"`
 	NumberOfOffersSource                             *string                   `json:"number_of_offers_source,omitempty"`
 	Obligated                                        *float64                  `json:"obligated,omitempty"`
@@ -48,7 +48,7 @@ type ContractRecord struct {
 	PIID                                             *string                   `json:"piid,omitempty"`
 	PlaceOfManufacture                               *CodeDescription          `json:"place_of_manufacture,omitempty"`
 	PlaceOfPerformance                               *AwardPlaceOfPerformance  `json:"place_of_performance,omitempty"`
-	PriceEvaluationPercentDifference                 *string                   `json:"price_evaluation_percent_difference,omitempty"`
+	PriceEvaluationPercentDifference                 *float64                  `json:"price_evaluation_percent_difference,omitempty"`
 	PSC                                              *CodeDescription          `json:"psc,omitempty"`
 	PSCCode                                          *string                   `json:"psc_code,omitempty"`
 	PurchaseCardAsPaymentMethod                      *string                   `json:"purchase_card_as_payment_method,omitempty"`
@@ -94,15 +94,15 @@ type IDVRecord struct {
 	CostOrPricingData                                *string                   `json:"cost_or_pricing_data,omitempty"`
 	Description                                      *string                   `json:"description,omitempty"`
 	DoDAcquisitionProgram                            *string                   `json:"dod_acquisition_program,omitempty"`
-	DoDTransactionNumber                             *int                      `json:"dod_transaction_number,omitempty"`
+	DoDTransactionNumber                             *string                   `json:"dod_transaction_number,omitempty"`
 	DomesticOrForeignEntity                          *string                   `json:"domestic_or_foreign_entity,omitempty"`
 	EmailAddress                                     *string                   `json:"email_address,omitempty"`
 	EPADesignatedProduct                             *string                   `json:"epa_designated_product,omitempty"`
 	EvaluatedPreference                              *string                   `json:"evaluated_preference,omitempty"`
 	FairOpportunityLimitedSources                    *string                   `json:"fair_opportunity_limited_sources,omitempty"`
 	FedBizOpps                                       *string                   `json:"fed_biz_opps,omitempty"`
-	FeeRangeLowerValue                               *int                      `json:"fee_range_lower_value,omitempty"`
-	FeeRangeUpperValue                               *int                      `json:"fee_range_upper_value,omitempty"`
+	FeeRangeLowerValue                               *float64                  `json:"fee_range_lower_value,omitempty"`
+	FeeRangeUpperValue                               *float64                  `json:"fee_range_upper_value,omitempty"`
 	FiscalYear                                       *int                      `json:"fiscal_year,omitempty"`
 	FixedFeeValue                                    *float64                  `json:"fixed_fee_value,omitempty"`
 	ForeignFunding                                   *string                   `json:"foreign_funding,omitempty"`
@@ -117,8 +117,8 @@ type IDVRecord struct {
 	LocalAreaSetAside                                *string                   `json:"local_area_set_aside,omitempty"`
 	MajorProgram                                     *string                   `json:"major_program,omitempty"`
 	MultipleOrSingleAwardIDV                         *CodeDescription          `json:"multiple_or_single_award_idv,omitempty"`
-	NAICS                                            *NAICSRef                 `json:"naics,omitempty"`
-	NAICSCode                                        *int                      `json:"naics_code,omitempty"`
+	NAICS                                            *CodeDescription          `json:"naics,omitempty"`
+	NAICSCode                                        *string                   `json:"naics_code,omitempty"`
 	NumberOfActions                                  *int                      `json:"number_of_actions,omitempty"`
 	NumberOfOffersSource                             *string                   `json:"number_of_offers_source,omitempty"`
 	Obligated                                        *float64                  `json:"obligated,omitempty"`
@@ -259,7 +259,7 @@ type VehicleRecord struct {
 	LastDateToOrder         *string                    `json:"last_date_to_order,omitempty" tango:"date"`
 	LatestAwardDate         *string                    `json:"latest_award_date,omitempty" tango:"date"`
 	Metrics                 *VehicleMetrics            `json:"metrics,omitempty"`
-	NAICSCode               *int                       `json:"naics_code,omitempty"`
+	NAICSCode               *string                    `json:"naics_code,omitempty"`
 	Name                    *string                    `json:"name,omitempty"`
 	Opportunity             *OpportunityRecord         `json:"opportunity,omitempty"`
 	OpportunityID           *string                    `json:"opportunity_id,omitempty"`
@@ -307,15 +307,15 @@ type VehicleAwardeeRecord struct {
 	CostOrPricingData                                *string                   `json:"cost_or_pricing_data,omitempty"`
 	Description                                      *string                   `json:"description,omitempty"`
 	DoDAcquisitionProgram                            *string                   `json:"dod_acquisition_program,omitempty"`
-	DoDTransactionNumber                             *int                      `json:"dod_transaction_number,omitempty"`
+	DoDTransactionNumber                             *string                   `json:"dod_transaction_number,omitempty"`
 	DomesticOrForeignEntity                          *string                   `json:"domestic_or_foreign_entity,omitempty"`
 	EmailAddress                                     *string                   `json:"email_address,omitempty"`
 	EPADesignatedProduct                             *string                   `json:"epa_designated_product,omitempty"`
 	EvaluatedPreference                              *string                   `json:"evaluated_preference,omitempty"`
 	FairOpportunityLimitedSources                    *string                   `json:"fair_opportunity_limited_sources,omitempty"`
 	FedBizOpps                                       *string                   `json:"fed_biz_opps,omitempty"`
-	FeeRangeLowerValue                               *int                      `json:"fee_range_lower_value,omitempty"`
-	FeeRangeUpperValue                               *int                      `json:"fee_range_upper_value,omitempty"`
+	FeeRangeLowerValue                               *float64                  `json:"fee_range_lower_value,omitempty"`
+	FeeRangeUpperValue                               *float64                  `json:"fee_range_upper_value,omitempty"`
 	FiscalYear                                       *int                      `json:"fiscal_year,omitempty"`
 	FixedFeeValue                                    *float64                  `json:"fixed_fee_value,omitempty"`
 	ForeignFunding                                   *string                   `json:"foreign_funding,omitempty"`
@@ -332,8 +332,8 @@ type VehicleAwardeeRecord struct {
 	LocalAreaSetAside                                *string                   `json:"local_area_set_aside,omitempty"`
 	MajorProgram                                     *string                   `json:"major_program,omitempty"`
 	MultipleOrSingleAwardIDV                         *CodeDescription          `json:"multiple_or_single_award_idv,omitempty"`
-	NAICS                                            *NAICSRef                 `json:"naics,omitempty"`
-	NAICSCode                                        *int                      `json:"naics_code,omitempty"`
+	NAICS                                            *CodeDescription          `json:"naics,omitempty"`
+	NAICSCode                                        *string                   `json:"naics_code,omitempty"`
 	NumberOfActions                                  *int                      `json:"number_of_actions,omitempty"`
 	NumberOfOffersSource                             *string                   `json:"number_of_offers_source,omitempty"`
 	Obligated                                        *float64                  `json:"obligated,omitempty"`
@@ -637,7 +637,7 @@ type ContractVehicle struct {
 	Description             []string `json:"description,omitempty"`
 	FiscalYear              *int     `json:"fiscal_year,omitempty"`
 	LastDateToOrder         *string  `json:"last_date_to_order,omitempty" tango:"date"`
-	NAICSCode               *int     `json:"naics_code,omitempty"`
+	NAICSCode               *string  `json:"naics_code,omitempty"`
 	PSCCode                 *string  `json:"psc_code,omitempty"`
 	SetAside                *string  `json:"set_aside,omitempty"`
 	SolicitationDate        *string  `json:"solicitation_date,omitempty" tango:"date"`
@@ -738,20 +738,6 @@ func (l *LcatIDV) UnmarshalJSON(data []byte) error { return unmarshalShaped(data
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (l LcatIDV) MarshalJSON() ([]byte, error) { return marshalShaped(l) }
-
-// NAICSRef is the `naics` expand of ContractRecord, IDVRecord, and VehicleAwardeeRecord.
-type NAICSRef struct {
-	Code        *int    `json:"code,omitempty"`
-	Description *string `json:"description,omitempty"`
-
-	Extra map[string]any `json:"-"`
-}
-
-// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
-func (n *NAICSRef) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, n) }
-
-// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
-func (n NAICSRef) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
 
 // ParentAward is the `parent_award` expand of ContractRecord, IDVRecord, OTARecord, and VehicleAwardeeRecord.
 type ParentAward struct {

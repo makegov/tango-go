@@ -28,10 +28,10 @@ func (c *Client) IterateDepartments(ctx context.Context, opts *ListOptions) *Ite
 
 // DepartmentRecord is one department, as ListDepartments and GetDepartment return it, and the `department` expand of AgencyRecord and OfficeRecord.
 //
-// Code is an integer on the wire (DoD is 97), not a zero-padded CGAC string, so it decodes into *int; CGAC carries the string form.
+// Code is a string like every code: the API sends it as an integer (DoD is 97), which reads as "97", so a leading zero the CGAC code carries is gone; CGAC carries the zero-padded form.
 // Fields are pointers so the zero value means "absent"; unknown wire fields land in Extra.
 type DepartmentRecord struct {
-	Code                       *int    `json:"code,omitempty"`
+	Code                       *string `json:"code,omitempty"`
 	Name                       *string `json:"name,omitempty"`
 	Abbreviation               *string `json:"abbreviation,omitempty"`
 	CGAC                       *string `json:"cgac,omitempty"`
@@ -52,7 +52,6 @@ func (d DepartmentRecord) MarshalJSON() ([]byte, error) { return marshalShaped(d
 // GetDepartment fetches a single department by its integer code (/api/departments/{code}/); opts shapes the response, and nil sends the API's default shape.
 //
 // The code is passed as a string for the path; "97" and "097" both resolve to the Department of Defense.
-// Returns a typed *DepartmentRecord whose Code is an *int, matching the API.
 func (c *Client) GetDepartment(ctx context.Context, code string, opts *GetEntityOptions) (*DepartmentRecord, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "department code is required"}}

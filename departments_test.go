@@ -60,8 +60,8 @@ func TestGetDepartmentDecodesIntegerCode(t *testing.T) {
 		t.Fatalf("GetDepartment: %v", err)
 	}
 	assertPathContains(t, capturedURL, "/api/departments/097/")
-	if got.Code == nil || *got.Code != 97 {
-		t.Fatalf("Code: want 97, got %v", got.Code)
+	if got.Code == nil || *got.Code != "97" {
+		t.Fatalf("Code: want \"97\", got %v", got.Code)
 	}
 	if got.Name == nil || *got.Name != "Department of Defense" {
 		t.Errorf("Name: got %v", got.Name)

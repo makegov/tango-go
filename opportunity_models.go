@@ -10,7 +10,7 @@ type OpportunityRecord struct {
 	AgencyID                  *string                        `json:"agency_id,omitempty"`
 	ArchiveDate               *string                        `json:"archive_date,omitempty" tango:"date"`
 	Attachments               []OpportunityAttachment        `json:"attachments,omitempty"`
-	AwardAmount               *string                        `json:"award_amount,omitempty"`
+	AwardAmount               *float64                       `json:"award_amount,omitempty"`
 	AwardCount                *int                           `json:"award_count,omitempty"`
 	AwardDate                 *string                        `json:"award_date,omitempty" tango:"date"`
 	AwardNumber               *string                        `json:"award_number,omitempty"`
@@ -19,14 +19,14 @@ type OpportunityRecord struct {
 	AwardeeUEI                *string                        `json:"awardee_uei,omitempty"`
 	Awards                    []OpportunityAward             `json:"awards,omitempty"`
 	Department                *OpportunityDepartment         `json:"department,omitempty"`
-	DepartmentID              *int                           `json:"department_id,omitempty"`
+	DepartmentID              *string                        `json:"department_id,omitempty"`
 	Description               *string                        `json:"description,omitempty"`
 	FirstNoticeDate           *string                        `json:"first_notice_date,omitempty" tango:"datetime"`
 	LastNoticeDate            *string                        `json:"last_notice_date,omitempty" tango:"datetime"`
 	LatestNotice              *OpportunityLatestNotice       `json:"latest_notice,omitempty"`
 	LatestNoticeID            *string                        `json:"latest_notice_id,omitempty"`
 	Meta                      *OpportunityMeta               `json:"meta,omitempty"`
-	NAICSCode                 *int                           `json:"naics_code,omitempty"`
+	NAICSCode                 *string                        `json:"naics_code,omitempty"`
 	NoticeHistory             []OpportunityNoticeHistory     `json:"notice_history,omitempty"`
 	Office                    *AwardOffice                   `json:"office,omitempty"`
 	OfficeID                  *string                        `json:"office_id,omitempty"`
@@ -60,7 +60,7 @@ type NoticeRecord struct {
 	Archive            *NoticeArchive                 `json:"archive,omitempty"`
 	AttachmentCount    *int                           `json:"attachment_count,omitempty"`
 	Attachments        []OpportunityAttachment        `json:"attachments,omitempty"`
-	AwardAmount        *string                        `json:"award_amount,omitempty"`
+	AwardAmount        *float64                       `json:"award_amount,omitempty"`
 	AwardDate          *string                        `json:"award_date,omitempty" tango:"date"`
 	AwardNumber        *string                        `json:"award_number,omitempty"`
 	Awardee            *string                        `json:"awardee,omitempty"`
@@ -600,10 +600,10 @@ func (g GrantCFDANumber) MarshalJSON() ([]byte, error) { return marshalShaped(g)
 
 // GrantFundingDetails is the `funding_details` expand of GrantRecord.
 type GrantFundingDetails struct {
-	AwardCeiling           *int `json:"award_ceiling,omitempty"`
-	AwardFloor             *int `json:"award_floor,omitempty"`
-	EstimatedTotalFunding  *int `json:"estimated_total_funding,omitempty"`
-	ExpectedNumberOfAwards *int `json:"expected_number_of_awards,omitempty"`
+	AwardCeiling           *float64 `json:"award_ceiling,omitempty"`
+	AwardFloor             *float64 `json:"award_floor,omitempty"`
+	EstimatedTotalFunding  *float64 `json:"estimated_total_funding,omitempty"`
+	ExpectedNumberOfAwards *int     `json:"expected_number_of_awards,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -733,13 +733,13 @@ func (o OpportunityAttachment) MarshalJSON() ([]byte, error) { return marshalSha
 
 // OpportunityAward is the `awards` expand of OpportunityRecord.
 type OpportunityAward struct {
-	AwardAmount   *string `json:"award_amount,omitempty"`
-	AwardDate     *string `json:"award_date,omitempty" tango:"date"`
-	AwardNumber   *string `json:"award_number,omitempty"`
-	Awardee       *string `json:"awardee,omitempty"`
-	AwardeeUEI    *string `json:"awardee_uei,omitempty"`
-	NoticeID      *string `json:"notice_id,omitempty"`
-	OpportunityID *string `json:"opportunity_id,omitempty"`
+	AwardAmount   *float64 `json:"award_amount,omitempty"`
+	AwardDate     *string  `json:"award_date,omitempty" tango:"date"`
+	AwardNumber   *string  `json:"award_number,omitempty"`
+	Awardee       *string  `json:"awardee,omitempty"`
+	AwardeeUEI    *string  `json:"awardee_uei,omitempty"`
+	NoticeID      *string  `json:"notice_id,omitempty"`
+	OpportunityID *string  `json:"opportunity_id,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -771,7 +771,7 @@ func (o OpportunityContact) MarshalJSON() ([]byte, error) { return marshalShaped
 type OpportunityDepartment struct {
 	Abbreviation               *string `json:"abbreviation,omitempty"`
 	CGAC                       *string `json:"cgac,omitempty"`
-	Code                       *int    `json:"code,omitempty"`
+	Code                       *string `json:"code,omitempty"`
 	CongressionalJustification *string `json:"congressional_justification,omitempty"`
 	Description                *string `json:"description,omitempty"`
 	Name                       *string `json:"name,omitempty"`
@@ -820,7 +820,7 @@ func (o OpportunityMeta) MarshalJSON() ([]byte, error) { return marshalShaped(o)
 // OpportunityNoticeHistory is the `notice_history` expand of OpportunityRecord.
 type OpportunityNoticeHistory struct {
 	Deleted            *bool   `json:"deleted,omitempty"`
-	Index              *string `json:"index,omitempty"`
+	Index              *int    `json:"index,omitempty"`
 	Latest             *bool   `json:"latest,omitempty"`
 	NoticeID           *string `json:"notice_id,omitempty"`
 	NoticeTypeCode     *string `json:"notice_type_code,omitempty"`

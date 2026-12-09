@@ -21,7 +21,7 @@ type observedTypes struct {
 	Resources map[string]map[string]observedPath `json:"resources"`
 }
 
-// deriver builds types.json: each field's type comes from the JSON types prod sent for it (observed-types.json), and from tango's model field (unobserved.json) where prod never sent a value.
+// deriver builds types.json: each field's type comes from the JSON types prod sent for it (observed-types.json), read through the concept rules in config.go, and from tango's model field (unobserved.json) where prod never sent a value.
 type deriver struct {
 	con      contract
 	obs      observedTypes
@@ -139,7 +139,7 @@ func (d *deriver) build(key string, s *shape, cpath, opath string) *node {
 		case s.Expands[f] != nil:
 			n.Fields[f] = "same"
 		default:
-			n.Fields[f] = d.leaf(key, cpath+f, opath+f)
+			n.Fields[f] = d.leaf(key, cpath+f, opath+f, f)
 		}
 	}
 	for _, e := range sortedKeys(s.Expands) {
@@ -185,16 +185,16 @@ func (d *deriver) expand(key string, s *shape, cpath, opath string) *node {
 }
 
 // leaf types one field: from what prod sent when it sent a value, else from tango's model field.
-func (d *deriver) leaf(key, cpath, opath string) string {
+func (d *deriver) leaf(key, cpath, opath, name string) string {
 	at := d.look(key, opath)
 	if len(at.types) == 0 {
-		return d.fromModel(key, cpath)
+		return d.concept(key, cpath, name, d.fromModel(key, cpath))
 	}
 	switch {
 	case jsonText[[2]string{key, cpath}]:
 		return "map"
 	case at.types["array"]:
-		return d.list(key, cpath, opath)
+		return d.list(key, cpath, opath, name)
 	case at.types["object"]:
 		if ch := d.children(key, opath); len(ch) > 0 && !slices.ContainsFunc(sortedKeys(ch), func(c string) bool { return c != "code" && c != "description" }) {
 			return "codedesc"
@@ -203,35 +203,35 @@ func (d *deriver) leaf(key, cpath, opath string) string {
 	case at.only("boolean"):
 		return "bool"
 	case at.only("integer"):
-		return "int"
+		return d.concept(key, cpath, name, "int")
 	case at.only("integer", "number"):
-		return "float"
+		return d.concept(key, cpath, name, "float")
 	case at.only("string"):
-		return stringKind(at.kinds)
+		return d.concept(key, cpath, name, stringKind(at.kinds))
 	case at.only("string", "integer", "number"):
-		return "string"
+		return d.concept(key, cpath, name, "string")
 	}
 	d.errs = append(d.errs, fmt.Sprintf("%s:%s: prod sent %v, which no rule types", key, cpath, sortedKeys(at.types)))
 	return "any"
 }
 
-func (d *deriver) list(key, cpath, opath string) string {
+func (d *deriver) list(key, cpath, opath, name string) string {
 	el := d.look(key, opath+"[]")
 	switch {
 	case len(el.types) == 0:
-		return d.fromModel(key, cpath)
+		return d.concept(key, cpath, name, d.fromModel(key, cpath))
 	case el.only("object"):
 		return "[]map"
 	case el.types["object"] || el.types["array"]:
 		return "[]any"
 	case el.only("string"):
-		return "[]string"
+		return d.concept(key, cpath, name, "[]string")
 	case el.only("integer"):
-		return "[]int"
+		return d.concept(key, cpath, name, "[]int")
 	case el.only("integer", "number"):
-		return "[]float"
+		return d.concept(key, cpath, name, "[]float")
 	}
-	return "[]string"
+	return d.concept(key, cpath, name, "[]string")
 }
 
 // stringKind types a string field by what its values looked like: a date, a datetime, or text.
@@ -243,6 +243,27 @@ func stringKind(kinds map[string]bool) string {
 		return "date"
 	}
 	return "string"
+}
+
+// concept applies config.go's concept rules to a field's type: a code is a string, an amount a float, a count an integer, whatever JSON type a source sent.
+func (d *deriver) concept(key, cpath, name, t string) string {
+	list := strings.HasPrefix(t, "[]")
+	base := strings.TrimPrefix(t, "[]")
+	if !slices.Contains([]string{"string", "date", "datetime", "int", "float"}, base) {
+		return t
+	}
+	switch {
+	case isCode(key, cpath, name):
+		base = "string"
+	case moneyNames[name]:
+		base = "float"
+	case countFields[[2]string{key, cpath}]:
+		base = "int"
+	}
+	if list {
+		return "[]" + base
+	}
+	return base
 }
 
 // djangoTypes maps a tango model field class to its JSON type; the class names in unobserved.json that aren't model fields name what a serializer or shaping builder writes.
@@ -279,7 +300,7 @@ func (d *deriver) buildSynthetic(key, base string, s *shape, routeOnly []string)
 	n := &node{Fields: map[string]string{}, Expands: map[string]*node{}}
 	for _, f := range append(slices.Clone(s.Fields), routeOnly...) {
 		if !slices.Contains(d.con.Resources[base].Fields, f) && s.Expands[f] == nil {
-			n.Fields[f] = d.leaf(key, f, f)
+			n.Fields[f] = d.leaf(key, f, f, f)
 		}
 	}
 	for _, e := range sortedKeys(s.Expands) {
@@ -324,7 +345,7 @@ func (d *deriver) compareLeaf(key, cpath, opath string, ls leafStruct) []string 
 			continue
 		}
 		before := len(d.errs)
-		got := d.leaf(key, cpath+"."+f, opath+"."+f)
+		got := d.leaf(key, cpath+"."+f, opath+"."+f, f)
 		d.errs = d.errs[:before]
 		if got != t && !(t == "any") {
 			errs = append(errs, fmt.Sprintf("%s:%s.%s: leafStruct %s types it %s, but prod's values make it %s", key, cpath, f, ls.name, t, got))

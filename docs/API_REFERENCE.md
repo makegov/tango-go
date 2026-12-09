@@ -189,7 +189,7 @@ orgs, _ := client.ListOrganizations(ctx, &tango.ListOrganizationsOptions{
 
 ### `GetDepartment(ctx, code string, *GetEntityOptions) (*DepartmentRecord, error)`
 
-`GET /api/departments/{code}/`; `nil` options send the API's default shape. Returns a typed `*DepartmentRecord` (`Code *int`, `Name`, `Abbreviation`, `CGAC`, `CongressionalJustification`, `Description`, `Website`, `Extra`).
+`GET /api/departments/{code}/`; `nil` options send the API's default shape. Returns a typed `*DepartmentRecord` (`Code *string`, which reads the integer the API sends as its decimal text, `Name`, `Abbreviation`, `CGAC`, `CongressionalJustification`, `Description`, `Website`, `Extra`).
 The department code is an integer on the wire (the Department of Defense is `97`), so `"97"` and `"097"` both resolve.
 
 ---
