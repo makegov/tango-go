@@ -28,12 +28,15 @@ type ListEntitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListEntitiesOptions) toQuery(r route) (url.Values, error) {
+func (o *ListEntitiesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListEntitiesOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "cage_code", o.CageCode)
 	setIfNotEmpty(q, "cage", o.Cage)
@@ -48,18 +51,18 @@ func (o *ListEntitiesOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "uei", o.UEI)
 	setIfNotEmpty(q, "zip_code", o.ZipCode)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListEntities queries /api/entities/.
 func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*PaginatedResponse[EntityRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeEntitiesMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeEntitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[EntityRecord](ctx, c, "/api/entities/", q)
+	return listGeneric[EntityRecord](ctx, c, "/api/entities/", q, preset)
 }
 
 // GetEntity fetches a single entity by UEI or CAGE code.
@@ -69,7 +72,7 @@ func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptio
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "entity key is required"}}
 	}
-	return getGeneric[*EntityRecord](ctx, c, "/api/entities/"+pathEscape(key)+"/", opts.toQuery(ShapeEntitiesComprehensive))
+	return getShaped[*EntityRecord](ctx, c, "/api/entities/"+pathEscape(key)+"/", opts, ShapeEntitiesComprehensive)
 }
 
 // GetEntityOptions controls shaping for GetEntity and every other shaped detail GET.
@@ -89,12 +92,11 @@ func (c *Client) IterateEntities(ctx context.Context, opts *ListEntitiesOptions)
 	return iterate(ctx, opts, c.ListEntities)
 }
 
-// toQuery writes the shaping fields a detail GET accepts, with defaultShape as the route's preset for a caller who set no Shape.
-func (o *GetEntityOptions) toQuery(defaultShape string) url.Values {
+// toQuery writes the shaping fields a detail GET accepts and returns defaultShape as the preset to send when the caller set no Shape.
+func (o *GetEntityOptions) toQuery(defaultShape string) (url.Values, string, error) {
 	if o == nil {
 		o = &GetEntityOptions{}
 	}
 	q := url.Values{}
-	applyShaping(q, o.Shape, defaultShape, o.Flat, o.FlatLists, o.Joiner)
-	return q
+	return q, applyShaping(q, o.Shape, defaultShape, o.Flat, o.FlatLists, o.Joiner), nil
 }

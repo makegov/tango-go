@@ -23,12 +23,15 @@ type ListGsaElibraryContractsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListGsaElibraryContractsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "schedule", o.Schedule)
 	setIfNotEmpty(q, "contract_number", o.ContractNumber)
 	setIfNotEmpty(q, "key", o.Key)
@@ -38,19 +41,19 @@ func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListGsaElibraryContracts queries /api/gsa_elibrary_contracts/ — GSA
 // eLibrary contract listings.
 func (c *Client) ListGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) (*PaginatedResponse[GsaElibraryContractRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeGsaElibraryContractsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeGsaElibraryContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[GsaElibraryContractRecord](ctx, c, "/api/gsa_elibrary_contracts/", q)
+	return listGeneric[GsaElibraryContractRecord](ctx, c, "/api/gsa_elibrary_contracts/", q, preset)
 }
 
 // IterateGsaElibraryContracts walks every GSA eLibrary contract matching
@@ -67,5 +70,5 @@ func (c *Client) GetGsaElibraryContract(ctx context.Context, uuid string, opts *
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "GSA eLibrary contract UUID is required"}}
 	}
-	return getGeneric[*GsaElibraryContractRecord](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", opts.toQuery(ShapeGsaElibraryContractsMinimal))
+	return getShaped[*GsaElibraryContractRecord](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", opts, ShapeGsaElibraryContractsMinimal)
 }

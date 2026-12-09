@@ -43,12 +43,15 @@ type ListOpportunitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, error) {
+func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListOpportunitiesOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	if o.Exact {
 		q.Set("exact", "true")
 	}
@@ -73,9 +76,9 @@ func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "awardee_uei", o.AwardeeUEI)
 	setIfNotEmpty(q, "domain", o.Domain)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListOpportunities queries /api/opportunities/.
@@ -87,11 +90,11 @@ func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 // A combined "sam,ebuy" listing returns its SAM rows first, each carrying domain "sam" and the API's full unshaped fields (a notice with no parent opportunity carries notice_id instead of opportunity_id), followed by its eBuy rows.
 // A combined listing reports the parts it could not include in this page in UpstreamWarnings, and when it cannot know the total it sends a null count, which Count reports as the number of rows on this page.
 func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[OpportunityRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeOpportunitiesMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeOpportunitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[OpportunityRecord](ctx, c, "/api/opportunities/", q)
+	return listGeneric[OpportunityRecord](ctx, c, "/api/opportunities/", q, preset)
 }
 
 // IterateOpportunities walks every opportunity matching opts.
@@ -224,12 +227,15 @@ type ListNoticesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListNoticesOptions) toQuery(r route) (url.Values, error) {
+func (o *ListNoticesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListNoticesOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	if o.Exact {
 		q.Set("exact", "true")
 	}
@@ -246,18 +252,18 @@ func (o *ListNoticesOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "set_aside", o.SetAside)
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListNotices queries /api/notices/.
 func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*PaginatedResponse[NoticeRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeNoticesMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeNoticesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[NoticeRecord](ctx, c, "/api/notices/", q)
+	return listGeneric[NoticeRecord](ctx, c, "/api/notices/", q, preset)
 }
 
 // ListForecastsOptions filters /api/forecasts/.
@@ -285,12 +291,15 @@ type ListForecastsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListForecastsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListForecastsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListForecastsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "award_date_after", o.AwardDateAfter)
 	setIfNotEmpty(q, "award_date_before", o.AwardDateBefore)
@@ -307,18 +316,18 @@ func (o *ListForecastsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "id", o.ID)
 	setIfNotEmpty(q, "status", o.Status)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListForecasts queries /api/forecasts/.
 func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) (*PaginatedResponse[ForecastRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeForecastsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeForecastsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[ForecastRecord](ctx, c, "/api/forecasts/", q)
+	return listGeneric[ForecastRecord](ctx, c, "/api/forecasts/", q, preset)
 }
 
 // ListGrantsOptions filters /api/grants/.
@@ -343,12 +352,15 @@ type ListGrantsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListGrantsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListGrantsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListGrantsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "applicant_types", o.ApplicantTypes)
 	setIfNotEmpty(q, "cfda_number", o.CFDANumber)
@@ -364,18 +376,18 @@ func (o *ListGrantsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "status", o.Status)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListGrants queries /api/grants/.
 func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*PaginatedResponse[GrantRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeGrantsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeGrantsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[GrantRecord](ctx, c, "/api/grants/", q)
+	return listGeneric[GrantRecord](ctx, c, "/api/grants/", q, preset)
 }
 
 // IterateNotices walks every notice matching opts.
@@ -399,7 +411,7 @@ func (c *Client) GetOpportunity(ctx context.Context, opportunityID string, opts 
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "opportunity_id is required"}}
 	}
-	return getGeneric[*OpportunityRecord](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeOpportunitiesMinimal))
+	return getShaped[*OpportunityRecord](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts, ShapeOpportunitiesMinimal)
 }
 
 // GetNotice fetches a single notice by its identifier
@@ -408,7 +420,7 @@ func (c *Client) GetNotice(ctx context.Context, noticeID string, opts *GetEntity
 	if noticeID == "" {
 		return nil, &ValidationError{&APIError{Message: "notice_id is required"}}
 	}
-	return getGeneric[*NoticeRecord](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts.toQuery(ShapeNoticesMinimal))
+	return getShaped[*NoticeRecord](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts, ShapeNoticesMinimal)
 }
 
 // GetForecast fetches a single procurement forecast by its identifier
@@ -417,7 +429,7 @@ func (c *Client) GetForecast(ctx context.Context, id string, opts *GetEntityOpti
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "forecast id is required"}}
 	}
-	return getGeneric[*ForecastRecord](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts.toQuery(ShapeForecastsMinimal))
+	return getShaped[*ForecastRecord](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts, ShapeForecastsMinimal)
 }
 
 // GetGrant fetches a single grant opportunity by its identifier
@@ -426,5 +438,5 @@ func (c *Client) GetGrant(ctx context.Context, grantID string, opts *GetEntityOp
 	if grantID == "" {
 		return nil, &ValidationError{&APIError{Message: "grant_id is required"}}
 	}
-	return getGeneric[*GrantRecord](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts.toQuery(ShapeGrantsMinimal))
+	return getShaped[*GrantRecord](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts, ShapeGrantsMinimal)
 }

@@ -23,5 +23,5 @@ func (k *APIKey) UnmarshalJSON(data []byte) error {
 //
 // The route does not paginate: it returns every key as a bare JSON array.
 func (c *Client) ListAPIKeys(ctx context.Context) ([]APIKey, error) {
-	return getGeneric[[]APIKey](ctx, c, "/api/api-keys/", nil)
+	return getGeneric[[]APIKey](ctx, c, "/api/api-keys/", nil, "")
 }

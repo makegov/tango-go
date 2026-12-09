@@ -47,12 +47,15 @@ type ListDibbsRfqsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListDibbsRfqsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListDibbsRfqsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListDibbsRfqsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotNilBool(q, "open", o.Open)
 	setIfNotEmpty(q, "nsn", o.NSN)
 	setIfNotEmpty(q, "part_number", o.PartNumber)
@@ -71,18 +74,18 @@ func (o *ListDibbsRfqsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListDibbsRfqs queries /api/dibbs/rfqs/.
 func (c *Client) ListDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) (*PaginatedResponse[DibbsRfqRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeDibbsRfqsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeDibbsRfqsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[DibbsRfqRecord](ctx, c, "/api/dibbs/rfqs/", q)
+	return listGeneric[DibbsRfqRecord](ctx, c, "/api/dibbs/rfqs/", q, preset)
 }
 
 // IterateDibbsRfqs walks every RFQ matching opts.
@@ -95,7 +98,7 @@ func (c *Client) GetDibbsRfq(ctx context.Context, uuid string, opts *GetEntityOp
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS RFQ uuid is required"}}
 	}
-	return getGeneric[*DibbsRfqRecord](ctx, c, "/api/dibbs/rfqs/"+pathEscape(uuid)+"/", opts.toQuery(ShapeDibbsRfqsMinimal))
+	return getShaped[*DibbsRfqRecord](ctx, c, "/api/dibbs/rfqs/"+pathEscape(uuid)+"/", opts, ShapeDibbsRfqsMinimal)
 }
 
 // ListDibbsRfpsOptions filters /api/dibbs/rfps/ — DLA requests for proposal.
@@ -127,12 +130,15 @@ type ListDibbsRfpsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListDibbsRfpsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListDibbsRfpsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListDibbsRfpsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotNilBool(q, "open", o.Open)
 	setIfNotEmpty(q, "nsn", o.NSN)
 	setIfNotEmpty(q, "part_number", o.PartNumber)
@@ -147,18 +153,18 @@ func (o *ListDibbsRfpsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListDibbsRfps queries /api/dibbs/rfps/.
 func (c *Client) ListDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) (*PaginatedResponse[DibbsRfpRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeDibbsRfpsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeDibbsRfpsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[DibbsRfpRecord](ctx, c, "/api/dibbs/rfps/", q)
+	return listGeneric[DibbsRfpRecord](ctx, c, "/api/dibbs/rfps/", q, preset)
 }
 
 // IterateDibbsRfps walks every RFP matching opts.
@@ -171,7 +177,7 @@ func (c *Client) GetDibbsRfp(ctx context.Context, uuid string, opts *GetEntityOp
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS RFP uuid is required"}}
 	}
-	return getGeneric[*DibbsRfpRecord](ctx, c, "/api/dibbs/rfps/"+pathEscape(uuid)+"/", opts.toQuery(ShapeDibbsRfpsMinimal))
+	return getShaped[*DibbsRfpRecord](ctx, c, "/api/dibbs/rfps/"+pathEscape(uuid)+"/", opts, ShapeDibbsRfpsMinimal)
 }
 
 // ListDibbsAwardsOptions filters /api/dibbs/awards/ — DLA award line items.
@@ -212,12 +218,15 @@ type ListDibbsAwardsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListDibbsAwardsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListDibbsAwardsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListDibbsAwardsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "nsn", o.NSN)
 	setIfNotEmpty(q, "part_number", o.PartNumber)
 	setIfNotEmpty(q, "fsc", o.FSC)
@@ -237,18 +246,18 @@ func (o *ListDibbsAwardsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListDibbsAwards queries /api/dibbs/awards/.
 func (c *Client) ListDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) (*PaginatedResponse[DibbsAwardRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeDibbsAwardsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeDibbsAwardsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[DibbsAwardRecord](ctx, c, "/api/dibbs/awards/", q)
+	return listGeneric[DibbsAwardRecord](ctx, c, "/api/dibbs/awards/", q, preset)
 }
 
 // IterateDibbsAwards walks every award line item matching opts.
@@ -261,5 +270,5 @@ func (c *Client) GetDibbsAward(ctx context.Context, uuid string, opts *GetEntity
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS award uuid is required"}}
 	}
-	return getGeneric[*DibbsAwardRecord](ctx, c, "/api/dibbs/awards/"+pathEscape(uuid)+"/", opts.toQuery(ShapeDibbsAwardsMinimal))
+	return getShaped[*DibbsAwardRecord](ctx, c, "/api/dibbs/awards/"+pathEscape(uuid)+"/", opts, ShapeDibbsAwardsMinimal)
 }

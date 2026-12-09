@@ -40,12 +40,15 @@ type ListSubgrantsOptions struct {
 	Ordering string
 }
 
-func (o *ListSubgrantsOptions) toQuery(r route) url.Values {
+func (o *ListSubgrantsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListSubgrantsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "assistance_listing", o.AssistanceListing)
 	setIfNotEmpty(q, "award_key", o.AwardKey)
 	setIfNotEmpty(q, "fain", o.FAIN)
@@ -59,11 +62,15 @@ func (o *ListSubgrantsOptions) toQuery(r route) url.Values {
 	setIfNotEmpty(q, "recipient", o.Recipient)
 	setIfNotEmpty(q, "sub_uei", o.SubUEI)
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	return q
+	return q, preset, nil
 }
 
 func (c *Client) listSubgrants(ctx context.Context, path string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
-	return listGeneric[SubgrantRecord](ctx, c, path, opts.toQuery(pageRoute(ShapeSubgrantsMinimal)))
+	q, preset, err := opts.toQuery(pageRoute(ShapeSubgrantsMinimal))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[SubgrantRecord](ctx, c, path, q, preset)
 }
 
 // ListSubgrants lists financial-assistance subgrant reports (/api/assistance/subgrants/).
@@ -81,7 +88,7 @@ func (c *Client) GetSubgrant(ctx context.Context, key string, opts *GetEntityOpt
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "subgrant key is required"}}
 	}
-	return getGeneric[*SubgrantRecord](ctx, c, subgrantsPath+pathEscape(key)+"/", opts.toQuery(ShapeSubgrantsMinimal))
+	return getShaped[*SubgrantRecord](ctx, c, subgrantsPath+pathEscape(key)+"/", opts, ShapeSubgrantsMinimal)
 }
 
 func (c *Client) listAwardSubgrants(ctx context.Context, path, noun, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {

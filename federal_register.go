@@ -67,12 +67,15 @@ type ListFederalRegisterDocumentsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListFederalRegisterDocumentsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListFederalRegisterDocumentsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListFederalRegisterDocumentsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "document_number", o.DocumentNumber)
 	setIfNotEmpty(q, "type", o.Type)
@@ -92,18 +95,18 @@ func (o *ListFederalRegisterDocumentsOptions) toQuery(r route) (url.Values, erro
 	setIfNotEmpty(q, "executive_order_number", o.ExecutiveOrderNumber)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListFederalRegisterDocuments queries /api/federal_register/.
 func (c *Client) ListFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) (*PaginatedResponse[FederalRegisterDocumentRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeFederalRegisterMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeFederalRegisterMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[FederalRegisterDocumentRecord](ctx, c, "/api/federal_register/", q)
+	return listGeneric[FederalRegisterDocumentRecord](ctx, c, "/api/federal_register/", q, preset)
 }
 
 // IterateFederalRegisterDocuments walks every Federal Register document matching opts.
@@ -121,5 +124,5 @@ func (c *Client) GetFederalRegisterDocument(ctx context.Context, documentUUID st
 	if documentUUID == "" {
 		return nil, &ValidationError{&APIError{Message: "Federal Register document uuid is required"}}
 	}
-	return getGeneric[*FederalRegisterDocumentRecord](ctx, c, "/api/federal_register/"+pathEscape(documentUUID)+"/", opts.toQuery(ShapeFederalRegisterComprehensive))
+	return getShaped[*FederalRegisterDocumentRecord](ctx, c, "/api/federal_register/"+pathEscape(documentUUID)+"/", opts, ShapeFederalRegisterComprehensive)
 }

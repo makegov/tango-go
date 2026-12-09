@@ -94,12 +94,15 @@ type ListProtestsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListProtestsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListProtestsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListProtestsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "source_system", o.SourceSystem)
 	setIfNotEmpty(q, "outcome", o.Outcome)
 	setIfNotEmpty(q, "case_type", o.CaseType)
@@ -114,18 +117,18 @@ func (o *ListProtestsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "decision_date_after", o.DecisionDateAfter)
 	setIfNotEmpty(q, "decision_date_before", o.DecisionDateBefore)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListProtests queries /api/protests/ — bid protests from GAO, COFC and SBA OHA.
 func (c *Client) ListProtests(ctx context.Context, opts *ListProtestsOptions) (*PaginatedResponse[ProtestRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeProtestsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeProtestsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[ProtestRecord](ctx, c, "/api/protests/", q)
+	return listGeneric[ProtestRecord](ctx, c, "/api/protests/", q, preset)
 }
 
 // IterateProtests walks every protest matching opts.
@@ -142,5 +145,5 @@ func (c *Client) GetProtest(ctx context.Context, caseID string, opts *GetEntityO
 	if caseID == "" {
 		return nil, &ValidationError{&APIError{Message: "protest case_id is required"}}
 	}
-	return getGeneric[*ProtestRecord](ctx, c, "/api/protests/"+pathEscape(caseID)+"/", opts.toQuery(ShapeProtestsMinimal))
+	return getShaped[*ProtestRecord](ctx, c, "/api/protests/"+pathEscape(caseID)+"/", opts, ShapeProtestsMinimal)
 }

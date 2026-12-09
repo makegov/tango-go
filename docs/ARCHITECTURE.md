@@ -162,8 +162,9 @@ sequenceDiagram
 
     C->>M: ListContracts(ctx, opts)
     M->>Q: build url.Values
-    Q-->>M: q (filter + page + shape)
-    M->>T: requestSpec{GET, /api/contracts/, q}
+    Q-->>M: q (filter + page + any shape the caller set), route preset
+    M->>T: requestSpec{GET, /api/contracts/, q, preset}
+    T->>T: add shape=preset unless q has a shape or the mode is DefaultShapeModeAPIDefault
     loop up to retries+1
         T->>A: attempt(ctx, spec)
         A->>A: buildURL + set X-API-KEY, User-Agent
@@ -198,8 +199,8 @@ A few details worth knowing:
 
 If you're adding a new resource method, the pattern is:
 
-1. **Define `List<Resource>Options` and a `toQuery(r route) (url.Values, error)` method** that maps your typed fields to the canonical wire keys. Embed `ListOptions` for pagination + shape control unless the endpoint doesn't support it, and finish with `applyExtra` if the struct has `Extra`. A route that reads only `page` and `limit` gets its own small options struct instead of `ListOptions`.
-2. **Define the public `Client.List<Resource>` (and `Get<Resource>` if applicable)** as thin wrappers over `listGeneric[T]` / `getGeneric[*T]` in `internal.go`, where `T` is the resource's typed model (add one to the matching `*_models.go` file from the prod shape contract, decoding with `unmarshalShaped`) or `Record` for an unshaped endpoint. Pass the route's paging mode and defaults as `pageRoute(ShapeX)` or `cursorRoute(ShapeX)` (`""` for an unshaped default), and a retrieve's default shape to `GetEntityOptions.toQuery`. Validation of required path segments goes here, before the network call.
+1. **Define `List<Resource>Options` and a `toQuery(r route) (url.Values, string, error)` method** that maps your typed fields to the canonical wire keys and returns the route preset `ListOptions.applyTo` hands back. Embed `ListOptions` for pagination + shape control unless the endpoint doesn't support it, and finish with `applyExtra` if the struct has `Extra`. A route that reads only `page` and `limit` gets its own small options struct instead of `ListOptions`.
+2. **Define the public `Client.List<Resource>` (and `Get<Resource>` if applicable)** as thin wrappers over `listGeneric[T]` / `getShaped[*T]` / `getGeneric[*T]` in `internal.go`, passing the preset as its own argument (`""` for an unshaped route), where `T` is the resource's typed model (add one to the matching `*_models.go` file from the prod shape contract, decoding with `unmarshalShaped`) or `Record` for an unshaped endpoint. Pass the route's paging mode and defaults as `pageRoute(ShapeX)` or `cursorRoute(ShapeX)` (`""` for an unshaped default), and a retrieve's default shape to `getShaped`. The preset never goes into the query; `Client.do` applies the client's `DefaultShapeMode` to it. Validation of required path segments goes here, before the network call.
 3. **Add `Iterate<Resource>`** beside every paged list with `iterate(ctx, opts, list)` in `pagination.go`; an options struct that doesn't embed `ListOptions` needs a `setPage` method.
 4. **Don't add a new file unless the resource is large.** Sub-resources of an existing resource live next to it (e.g. `idv_subresources.go` next to `idvs.go`). Aim for files to stay under ~400 lines.
 5. **Godoc every export.** Start the comment with the symbol name; mention the endpoint path in parens for `*Client` methods.

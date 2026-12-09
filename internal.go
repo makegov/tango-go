@@ -82,8 +82,9 @@ func cursorRoute(shape string) route {
 	return route{paging: cursorPaging, limit: defaultPageSize, shape: shape}
 }
 
-// applyTo writes the paging and shaping params, sending only the paging param r reads and r's defaults for an unset Limit or Shape.
-func (o *ListOptions) applyTo(q url.Values, r route) {
+// applyTo writes the paging and shaping params, sending only the paging param r reads and r's default for an unset Limit.
+// It returns the default-shape preset for (*Client).do to apply, "" when the caller set a Shape.
+func (o *ListOptions) applyTo(q url.Values, r route) (string, error) {
 	var lo ListOptions
 	if o != nil {
 		lo = *o
@@ -97,23 +98,7 @@ func (o *ListOptions) applyTo(q url.Values, r route) {
 		}
 	}
 	setLimit(q, "limit", lo.Limit, r.limit)
-	applyShaping(q, lo.Shape, r.shape, lo.Flat, lo.FlatLists, lo.Joiner)
-}
-
-// presetShapeKey holds a route's preset in the query until (*Client).resolvePresetShape sends or drops it; it never reaches the wire.
-const presetShapeKey = "\x00preset_shape"
-
-// resolvePresetShape turns a parked route preset into the shape the client's DefaultShapeMode picks: the preset, or none under DefaultShapeModeAPIDefault.
-// A shape already in q, set through Extra, wins over the preset.
-func (c *Client) resolvePresetShape(q url.Values) {
-	preset, ok := q[presetShapeKey]
-	if !ok {
-		return
-	}
-	q.Del(presetShapeKey)
-	if c.cfg.defaultShapeMode != DefaultShapeModeAPIDefault && !q.Has("shape") {
-		q.Set("shape", preset[0])
-	}
+	return applyShaping(q, lo.Shape, r.shape, lo.Flat, lo.FlatLists, lo.Joiner), nil
 }
 
 // setLimit writes the caller's page size, or the route's default when the caller set none.
@@ -127,11 +112,12 @@ func setLimit(q url.Values, key string, limit, defaultLimit int) {
 }
 
 // applyShaping writes the shape, flat, flat_lists, and joiner params; joiner goes only with flat, since the API reads it only there.
-// An empty shape parks preset for the client's DefaultShapeMode to resolve, and ShapeServerDefault sends none.
-func applyShaping(q url.Values, shape, preset string, flat, flatLists bool, joiner string) {
+// It returns preset when the caller set no shape, so (*Client).do can send it under DefaultShapeModeMinimal; ShapeServerDefault returns "".
+func applyShaping(q url.Values, shape, preset string, flat, flatLists bool, joiner string) string {
+	var unsent string
 	switch shape {
 	case "":
-		setIfNotEmpty(q, presetShapeKey, preset)
+		unsent = preset
 	case ShapeServerDefault:
 	default:
 		q.Set("shape", shape)
@@ -143,6 +129,7 @@ func applyShaping(q url.Values, shape, preset string, flat, flatLists bool, join
 	if flatLists {
 		q.Set("flat_lists", "true")
 	}
+	return unsent
 }
 
 // PageOptions pages a route that reads page and limit and no cursor or shape: the transaction and assistance sub-routes, webhook endpoints, and, embedded beside their own filters, the budget, budget-flow, and SLED revision lists.
@@ -223,11 +210,10 @@ func setIfNotNilBool(q url.Values, key string, value *bool) {
 	}
 }
 
-// listGeneric runs a GET against a list endpoint and returns a typed
-// PaginatedResponse. Used by every list method on Client.
-func listGeneric[T any](ctx context.Context, c *Client, path string, q url.Values) (*PaginatedResponse[T], error) {
+// listGeneric runs a GET against a list endpoint and returns a typed PaginatedResponse; preset is the route's default shape, "" for none.
+func listGeneric[T any](ctx context.Context, c *Client, path string, q url.Values, preset string) (*PaginatedResponse[T], error) {
 	var header http.Header
-	raw, err := c.do(ctx, requestSpec{method: "GET", path: path, query: q, respHeader: &header})
+	raw, err := c.do(ctx, requestSpec{method: "GET", path: path, query: q, preset: preset, respHeader: &header})
 	if err != nil {
 		return nil, err
 	}
@@ -239,10 +225,10 @@ func listGeneric[T any](ctx context.Context, c *Client, path string, q url.Value
 	return out, nil
 }
 
-// getGeneric runs a GET against a detail endpoint and decodes into T.
-func getGeneric[T any](ctx context.Context, c *Client, path string, q url.Values) (T, error) {
+// getGeneric runs a GET against a detail endpoint and decodes into T; preset is the route's default shape, "" for none.
+func getGeneric[T any](ctx context.Context, c *Client, path string, q url.Values, preset string) (T, error) {
 	var zero T
-	raw, err := c.do(ctx, requestSpec{method: "GET", path: path, query: q})
+	raw, err := c.do(ctx, requestSpec{method: "GET", path: path, query: q, preset: preset})
 	if err != nil {
 		return zero, err
 	}
@@ -251,6 +237,16 @@ func getGeneric[T any](ctx context.Context, c *Client, path string, q url.Values
 		return zero, &APIError{Message: "decode response", Cause: err}
 	}
 	return out, nil
+}
+
+// getShaped runs a shaped detail GET with opts' shaping params and preset as the route's default shape.
+func getShaped[T any](ctx context.Context, c *Client, path string, opts *GetEntityOptions, preset string) (T, error) {
+	q, preset, err := opts.toQuery(preset)
+	if err != nil {
+		var zero T
+		return zero, err
+	}
+	return getGeneric[T](ctx, c, path, q, preset)
 }
 
 // postGeneric runs a POST and decodes the JSON response into T.

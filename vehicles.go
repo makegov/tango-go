@@ -37,12 +37,15 @@ type ListVehiclesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListVehiclesOptions) toQuery(r route) (url.Values, error) {
+func (o *ListVehiclesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListVehiclesOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "vehicle_type", o.VehicleType)
 	setIfNotEmpty(q, "type_of_idc", o.TypeOfIDC)
@@ -67,18 +70,18 @@ func (o *ListVehiclesOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "last_date_to_order_before", o.LastDateToOrderBefore)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListVehicles queries /api/vehicles/.
 func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*PaginatedResponse[VehicleRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeVehiclesMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeVehiclesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[VehicleRecord](ctx, c, "/api/vehicles/", q)
+	return listGeneric[VehicleRecord](ctx, c, "/api/vehicles/", q, preset)
 }
 
 // GetVehicleOptions controls GetVehicle: the shaping fields plus Search.
@@ -89,13 +92,16 @@ type GetVehicleOptions struct {
 	Search string
 }
 
-func (o *GetVehicleOptions) toQuery(defaultShape string) url.Values {
+func (o *GetVehicleOptions) toQuery(defaultShape string) (url.Values, string, error) {
 	if o == nil {
 		o = &GetVehicleOptions{}
 	}
-	q := o.GetEntityOptions.toQuery(defaultShape)
+	q, preset, err := o.GetEntityOptions.toQuery(defaultShape)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
-	return q
+	return q, preset, nil
 }
 
 // GetVehicle fetches a single vehicle by UUID.
@@ -103,7 +109,11 @@ func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetVehicleOp
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return getGeneric[*VehicleRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", opts.toQuery(ShapeVehiclesComprehensive))
+	q, preset, err := opts.toQuery(ShapeVehiclesComprehensive)
+	if err != nil {
+		return nil, err
+	}
+	return getGeneric[*VehicleRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", q, preset)
 }
 
 // IterateVehicles walks every vehicle matching opts.

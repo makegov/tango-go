@@ -46,12 +46,15 @@ type ListIDVsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListIDVsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListIDVsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListIDVsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	if o.Exact {
 		q.Set("exact", "true")
 	}
@@ -82,18 +85,18 @@ func (o *ListIDVsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "uei", o.UEI)
 	setIfNotEmpty(q, "commercial_item_acquisition_procedures", o.CommercialItemAcquisitionProcedures)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListIDVs queries /api/idvs/.
 func (c *Client) ListIDVs(ctx context.Context, opts *ListIDVsOptions) (*PaginatedResponse[IDVRecord], error) {
-	q, err := opts.toQuery(cursorRoute(ShapeIDVsMinimal))
+	q, preset, err := opts.toQuery(cursorRoute(ShapeIDVsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[IDVRecord](ctx, c, "/api/idvs/", q)
+	return listGeneric[IDVRecord](ctx, c, "/api/idvs/", q, preset)
 }
 
 // GetIDV fetches a single IDV by key.
@@ -101,7 +104,7 @@ func (c *Client) GetIDV(ctx context.Context, key string, opts *GetEntityOptions)
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return getGeneric[*IDVRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/", opts.toQuery(ShapeIDVsComprehensive))
+	return getShaped[*IDVRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/", opts, ShapeIDVsComprehensive)
 }
 
 // IterateIDVs walks every IDV matching opts.

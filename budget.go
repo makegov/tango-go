@@ -231,12 +231,15 @@ type ListBudgetAccountsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListBudgetAccountsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "federal_account_symbol", o.FederalAccountSymbol)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year__gte", o.FiscalYearGte)
@@ -294,18 +297,18 @@ func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListBudgetAccounts queries /api/budget/accounts/.
 func (c *Client) ListBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) (*PaginatedResponse[BudgetAccountRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeBudgetAccountsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeBudgetAccountsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[BudgetAccountRecord](ctx, c, "/api/budget/accounts/", q)
+	return listGeneric[BudgetAccountRecord](ctx, c, "/api/budget/accounts/", q, preset)
 }
 
 // IterateBudgetAccounts walks every budget-account row matching opts.
@@ -318,7 +321,7 @@ func (c *Client) GetBudgetAccount(ctx context.Context, id string, opts *GetEntit
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return getGeneric[*BudgetAccountRecord](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/", opts.toQuery(ShapeBudgetAccountsMinimal))
+	return getShaped[*BudgetAccountRecord](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/", opts, ShapeBudgetAccountsMinimal)
 }
 
 // BudgetAccountQuartersOptions controls GetBudgetAccountQuarters.
@@ -349,7 +352,7 @@ func (c *Client) GetBudgetAccountQuarters(ctx context.Context, id string, opts *
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/quarters/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/quarters/", opts.toQuery(), "")
 }
 
 // IterateBudgetAccountQuarters walks every quarter row for the account.
@@ -386,7 +389,7 @@ func (c *Client) GetBudgetAccountRecipients(ctx context.Context, id string, opts
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/recipients/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/recipients/", opts.toQuery(), "")
 }
 
 // IterateBudgetAccountRecipients walks every recipient row for the account.

@@ -13,14 +13,17 @@ type ListVehicleAwardeesOptions struct {
 	Search string
 }
 
-func (o *ListVehicleAwardeesOptions) toQuery(r route) url.Values {
+func (o *ListVehicleAwardeesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListVehicleAwardeesOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
-	return q
+	return q, preset, nil
 }
 
 // ListVehicleAwardees lists the awardees (entities holding child IDVs)
@@ -29,7 +32,11 @@ func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *Lis
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return listGeneric[VehicleAwardeeRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", opts.toQuery(pageRoute(ShapeVehicleAwardeesMinimal)))
+	q, preset, err := opts.toQuery(pageRoute(ShapeVehicleAwardeesMinimal))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[VehicleAwardeeRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", q, preset)
 }
 
 // IterateVehicleAwardees walks every awardee under the vehicle.
@@ -47,14 +54,17 @@ type ListVehicleOrdersOptions struct {
 	Ordering string
 }
 
-func (o *ListVehicleOrdersOptions) toQuery(r route) url.Values {
+func (o *ListVehicleOrdersOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListVehicleOrdersOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "ordering", o.Ordering)
-	return q
+	return q, preset, nil
 }
 
 // ListVehicleOrders lists task orders placed under a contracting
@@ -63,7 +73,11 @@ func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListV
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return listGeneric[ContractRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", opts.toQuery(pageRoute(ShapeVehicleOrdersMinimal)))
+	q, preset, err := opts.toQuery(pageRoute(ShapeVehicleOrdersMinimal))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[ContractRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", q, preset)
 }
 
 // IterateVehicleOrders walks every task order under the vehicle.

@@ -10,11 +10,11 @@ func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListContra
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
+	q, preset, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[ContractRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", q)
+	return listGeneric[ContractRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", q, preset)
 }
 
 // IterateIDVAwards walks every task-order award under the IDV, following the cursor.
@@ -30,11 +30,11 @@ func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDV
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute(ShapeIDVsMinimal))
+	q, preset, err := opts.toQuery(cursorRoute(ShapeIDVsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[IDVRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", q)
+	return listGeneric[IDVRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", q, preset)
 }
 
 // IterateIDVChildIDVs walks every child IDV under the IDV, following the cursor.
@@ -50,7 +50,7 @@ func (c *Client) ListIDVTransactions(ctx context.Context, key string, opts *Page
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/transactions/", opts.query(transactionsPageSize))
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/transactions/", opts.query(transactionsPageSize), "")
 }
 
 // IterateIDVTransactions walks the IDV's whole transaction history.
@@ -68,9 +68,9 @@ func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcats
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q, err := opts.toQuery(pageRoute(""))
+	q, preset, err := opts.toQuery(pageRoute(""))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[LcatRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", q)
+	return listGeneric[LcatRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", q, preset)
 }

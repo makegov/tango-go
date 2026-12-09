@@ -40,12 +40,15 @@ type ListSbirTopicsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSbirTopicsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListSbirTopicsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListSbirTopicsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "activity", o.Activity)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "topic_number", o.TopicNumber)
@@ -62,18 +65,18 @@ func (o *ListSbirTopicsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListSbirTopics queries /api/sbir/topics/.
 func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) (*PaginatedResponse[SbirTopicRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeSbirTopicsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeSbirTopicsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[SbirTopicRecord](ctx, c, "/api/sbir/topics/", q)
+	return listGeneric[SbirTopicRecord](ctx, c, "/api/sbir/topics/", q, preset)
 }
 
 // IterateSbirTopics walks every topic matching opts.
@@ -86,7 +89,7 @@ func (c *Client) GetSbirTopic(ctx context.Context, topicID string, opts *GetEnti
 	if topicID == "" {
 		return nil, &ValidationError{&APIError{Message: "SBIR topic id is required"}}
 	}
-	return getGeneric[*SbirTopicRecord](ctx, c, "/api/sbir/topics/"+pathEscape(topicID)+"/", opts.toQuery(ShapeSbirTopicsMinimal))
+	return getShaped[*SbirTopicRecord](ctx, c, "/api/sbir/topics/"+pathEscape(topicID)+"/", opts, ShapeSbirTopicsMinimal)
 }
 
 // ListSbirSolicitationsOptions filters /api/sbir/solicitations/.
@@ -119,12 +122,15 @@ type ListSbirSolicitationsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSbirSolicitationsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListSbirSolicitationsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListSbirSolicitationsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "activity", o.Activity)
 	setIfNotEmpty(q, "program", o.Program)
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
@@ -139,18 +145,18 @@ func (o *ListSbirSolicitationsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListSbirSolicitations queries /api/sbir/solicitations/.
 func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) (*PaginatedResponse[SbirSolicitationRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeSbirSolicitationsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeSbirSolicitationsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/", q)
+	return listGeneric[SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/", q, preset)
 }
 
 // IterateSbirSolicitations walks every solicitation matching opts.
@@ -163,5 +169,5 @@ func (c *Client) GetSbirSolicitation(ctx context.Context, solicitationID string,
 	if solicitationID == "" {
 		return nil, &ValidationError{&APIError{Message: "SBIR solicitation id is required"}}
 	}
-	return getGeneric[*SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/"+pathEscape(solicitationID)+"/", opts.toQuery(ShapeSbirSolicitationsMinimal))
+	return getShaped[*SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/"+pathEscape(solicitationID)+"/", opts, ShapeSbirSolicitationsMinimal)
 }

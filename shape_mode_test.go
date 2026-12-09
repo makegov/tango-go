@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"net/url"
-	"strings"
 	"testing"
 )
 
@@ -109,19 +108,8 @@ func assertNoShapeSent(t *testing.T, rawURI string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if u.Query().Has("shape") || strings.Contains(u.RawQuery, "preset_shape") {
+	if u.Query().Has("shape") {
 		t.Errorf("sent %q, want no shape", u.RawQuery)
-	}
-}
-
-func TestPresetShapeNeverReachesTheWire(t *testing.T) {
-	for _, mode := range []DefaultShapeMode{DefaultShapeModeMinimal, DefaultShapeModeAPIDefault} {
-		var raw string
-		c, _ := newTestClient(t, captureURLHandler(&raw), WithDefaultShapeMode(mode))
-		_, _ = c.ListContracts(context.Background(), nil)
-		if strings.Contains(raw, "preset_shape") || strings.Contains(raw, "%00") {
-			t.Errorf("%s: preset marker sent in %q", mode, raw)
-		}
 	}
 }
 
@@ -147,5 +135,19 @@ func TestAPIDefaultModeDecodesTheWiderPayload(t *testing.T) {
 	}
 	if val(rec.Key) != "K" || val(rec.PIID) != "P1" || rec.Extra["brand_new_field"] == nil {
 		t.Errorf("decoded %+v", rec)
+	}
+}
+
+func TestRoutePresetTravelsBesideTheQuery(t *testing.T) {
+	q, preset, err := (&ListContractsOptions{}).toQuery(cursorRoute(ShapeContractsMinimal))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if preset != ShapeContractsMinimal || len(q) != 1 || q.Get("limit") != "25" {
+		t.Errorf("query %q, preset %q; want only limit, and the preset apart", q.Encode(), preset)
+	}
+	q, preset, _ = (&GetEntityOptions{Shape: "key"}).toQuery(ShapeContractsMinimal)
+	if preset != "" || q.Get("shape") != "key" {
+		t.Errorf("a caller's shape returned preset %q and query %q", preset, q.Encode())
 	}
 }

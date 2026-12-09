@@ -84,7 +84,7 @@ func (c *Client) GetNAICSMetrics(ctx context.Context, code string, months int, p
 		return nil, &ValidationError{&APIError{Message: "periodGrouping is required"}}
 	}
 	path := "/api/naics/" + pathEscape(code) + "/metrics/" + strconv.Itoa(months) + "/" + pathEscape(periodGrouping) + "/"
-	return getGeneric[Record](ctx, c, path, opts.toQuery())
+	return getGeneric[Record](ctx, c, path, opts.toQuery(), "")
 }
 
 // GetPSCMetrics returns rolling-window metrics for a PSC code.
@@ -101,7 +101,7 @@ func (c *Client) GetPSCMetrics(ctx context.Context, code string, months int, per
 		return nil, &ValidationError{&APIError{Message: "periodGrouping is required"}}
 	}
 	path := "/api/psc/" + pathEscape(code) + "/metrics/" + strconv.Itoa(months) + "/" + pathEscape(periodGrouping) + "/"
-	return getGeneric[Record](ctx, c, path, opts.toQuery())
+	return getGeneric[Record](ctx, c, path, opts.toQuery(), "")
 }
 
 // GetEntityMetrics returns rolling-window metrics for an entity (by
@@ -118,7 +118,7 @@ func (c *Client) GetEntityMetrics(ctx context.Context, uei string, months int, p
 		return nil, &ValidationError{&APIError{Message: "periodGrouping is required"}}
 	}
 	path := "/api/entities/" + pathEscape(uei) + "/metrics/" + strconv.Itoa(months) + "/" + pathEscape(periodGrouping) + "/"
-	return getGeneric[Record](ctx, c, path, opts.toQuery())
+	return getGeneric[Record](ctx, c, path, opts.toQuery(), "")
 }
 
 // ListMetrics is a convenience dispatcher that routes to one of

@@ -22,7 +22,7 @@ func (c *Client) ListAgencies(ctx context.Context, opts *ListAgenciesOptions) (*
 	setIfNonZeroInt(q, "page", opts.Page)
 	setLimit(q, "limit", opts.Limit, defaultPageSize)
 	setIfNotEmpty(q, "search", opts.Search)
-	return listGeneric[AgencyRecord](ctx, c, "/api/agencies/", q)
+	return listGeneric[AgencyRecord](ctx, c, "/api/agencies/", q, "")
 }
 
 func (o *ListAgenciesOptions) setPage(page int, _ string) { o.Page = page }
@@ -39,7 +39,7 @@ func (c *Client) GetAgency(ctx context.Context, code string, opts *GetEntityOpti
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
-	return getGeneric[*AgencyRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/", opts.toQuery(""))
+	return getShaped[*AgencyRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/", opts, "")
 }
 
 // ListOrganizationsOptions filters /api/organizations/.
@@ -61,7 +61,10 @@ func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsO
 		opts = &ListOrganizationsOptions{}
 	}
 	q := url.Values{}
-	opts.ListOptions.applyTo(q, pageRoute(ShapeOrganizationsMinimal))
+	preset, err := opts.ListOptions.applyTo(q, pageRoute(ShapeOrganizationsMinimal))
+	if err != nil {
+		return nil, err
+	}
 	setIfNotEmpty(q, "search", opts.Search)
 	for _, t := range opts.Type {
 		if t != "" {
@@ -72,7 +75,7 @@ func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsO
 	setIfNotEmpty(q, "cgac", opts.CGAC)
 	setIfNotEmpty(q, "parent", opts.Parent)
 	setIfNotNilBool(q, "include_inactive", opts.IncludeInactive)
-	return listGeneric[OrganizationRecord](ctx, c, "/api/organizations/", q)
+	return listGeneric[OrganizationRecord](ctx, c, "/api/organizations/", q, preset)
 }
 
 // IterateOrganizations walks every organization matching opts.
@@ -85,7 +88,7 @@ func (c *Client) GetOrganization(ctx context.Context, key string, opts *GetEntit
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "organization key is required"}}
 	}
-	return getGeneric[*OrganizationRecord](ctx, c, "/api/organizations/"+pathEscape(key)+"/", opts.toQuery(ShapeOrganizationsMinimal))
+	return getShaped[*OrganizationRecord](ctx, c, "/api/organizations/"+pathEscape(key)+"/", opts, ShapeOrganizationsMinimal)
 }
 
 // ListNAICSOptions filters /api/naics/.
@@ -106,7 +109,10 @@ func (c *Client) ListNAICS(ctx context.Context, opts *ListNAICSOptions) (*Pagina
 		opts = &ListNAICSOptions{}
 	}
 	q := url.Values{}
-	opts.ListOptions.applyTo(q, pageRoute(""))
+	preset, err := opts.ListOptions.applyTo(q, pageRoute(""))
+	if err != nil {
+		return nil, err
+	}
 	setIfNotEmpty(q, "search", opts.Search)
 	setIfNotEmpty(q, "revenue_limit", opts.RevenueLimit)
 	setIfNotEmpty(q, "employee_limit", opts.EmployeeLimit)
@@ -114,7 +120,7 @@ func (c *Client) ListNAICS(ctx context.Context, opts *ListNAICSOptions) (*Pagina
 	setIfNotEmpty(q, "revenue_limit_lte", opts.RevenueLimitLte)
 	setIfNotEmpty(q, "employee_limit_gte", opts.EmployeeLimitGte)
 	setIfNotEmpty(q, "employee_limit_lte", opts.EmployeeLimitLte)
-	return listGeneric[NAICSRecord](ctx, c, "/api/naics/", q)
+	return listGeneric[NAICSRecord](ctx, c, "/api/naics/", q, preset)
 }
 
 // IterateNAICS walks every NAICS code matching opts.
@@ -127,7 +133,7 @@ func (c *Client) GetNAICS(ctx context.Context, code string, opts *GetEntityOptio
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "NAICS code is required"}}
 	}
-	return getGeneric[*NAICSRecord](ctx, c, "/api/naics/"+pathEscape(code)+"/", opts.toQuery(""))
+	return getShaped[*NAICSRecord](ctx, c, "/api/naics/"+pathEscape(code)+"/", opts, "")
 }
 
 // ListPSCOptions filters /api/psc/.
@@ -144,9 +150,12 @@ func (c *Client) ListPSC(ctx context.Context, opts *ListPSCOptions) (*PaginatedR
 		opts = &ListPSCOptions{}
 	}
 	q := url.Values{}
-	opts.ListOptions.applyTo(q, pageRoute(""))
+	preset, err := opts.ListOptions.applyTo(q, pageRoute(""))
+	if err != nil {
+		return nil, err
+	}
 	setIfNotNilBool(q, "has_awards", opts.HasAwards)
-	return listGeneric[PSCRecord](ctx, c, "/api/psc/", q)
+	return listGeneric[PSCRecord](ctx, c, "/api/psc/", q, preset)
 }
 
 // IteratePSC walks every PSC code matching opts.
@@ -159,7 +168,7 @@ func (c *Client) GetPSC(ctx context.Context, code string, opts *GetEntityOptions
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "PSC code is required"}}
 	}
-	return getGeneric[*PSCRecord](ctx, c, "/api/psc/"+pathEscape(code)+"/", opts.toQuery(""))
+	return getShaped[*PSCRecord](ctx, c, "/api/psc/"+pathEscape(code)+"/", opts, "")
 }
 
 // ListSubawardsOptions filters /api/subawards/.
@@ -185,7 +194,10 @@ func (c *Client) ListSubawards(ctx context.Context, opts *ListSubawardsOptions) 
 		opts = &ListSubawardsOptions{}
 	}
 	q := url.Values{}
-	opts.ListOptions.applyTo(q, pageRoute(ShapeSubawardsMinimal))
+	preset, err := opts.ListOptions.applyTo(q, pageRoute(ShapeSubawardsMinimal))
+	if err != nil {
+		return nil, err
+	}
 	setIfNotEmpty(q, "award_key", opts.AwardKey)
 	setIfNotEmpty(q, "prime_uei", opts.PrimeUEI)
 	setIfNotEmpty(q, "sub_uei", opts.SubUEI)
@@ -196,7 +208,7 @@ func (c *Client) ListSubawards(ctx context.Context, opts *ListSubawardsOptions) 
 	setIfNotEmpty(q, "fiscal_year_lte", opts.FiscalYearLte)
 	setIfNotEmpty(q, "recipient", opts.Recipient)
 	setIfNotEmpty(q, "ordering", opts.Ordering)
-	return listGeneric[SubawardRecord](ctx, c, "/api/subawards/", q)
+	return listGeneric[SubawardRecord](ctx, c, "/api/subawards/", q, preset)
 }
 
 // IterateSubawards walks every subaward matching opts.
@@ -210,10 +222,10 @@ func (c *Client) GetSubaward(ctx context.Context, key string, opts *GetEntityOpt
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "subaward key is required"}}
 	}
-	return getGeneric[*SubawardRecord](ctx, c, "/api/subawards/"+pathEscape(key)+"/", opts.toQuery(ShapeSubawardsMinimal))
+	return getShaped[*SubawardRecord](ctx, c, "/api/subawards/"+pathEscape(key)+"/", opts, ShapeSubawardsMinimal)
 }
 
 // GetVersion returns the API version metadata.
 func (c *Client) GetVersion(ctx context.Context) (Record, error) {
-	return getGeneric[Record](ctx, c, "/api/version/", nil)
+	return getGeneric[Record](ctx, c, "/api/version/", nil, "")
 }

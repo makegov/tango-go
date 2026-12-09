@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"net/http"
 	"net/url"
@@ -113,6 +114,9 @@ type requestSpec struct {
 	query  url.Values
 	body   any
 
+	// preset is the route's default shape, sent as shape under DefaultShapeModeMinimal when query carries none; "" for a route without one.
+	preset string
+
 	// noRedirect stops the client at a 3xx and returns its Location header as the body instead of following it.
 	noRedirect bool
 	// respHeader, when set, receives the headers of the successful response, so a caller can read them without racing other requests on the shared client.
@@ -121,7 +125,7 @@ type requestSpec struct {
 
 // do executes one HTTP request, retrying a GET or HEAD whose failure IsRetryable, and returns the raw response body.
 func (c *Client) do(ctx context.Context, spec requestSpec) ([]byte, error) {
-	c.resolvePresetShape(spec.query)
+	spec.query = c.withPreset(spec.query, spec.preset)
 	maxAttempts := 1
 	if spec.method == http.MethodGet || spec.method == http.MethodHead {
 		maxAttempts += c.cfg.retries
@@ -140,6 +144,19 @@ func (c *Client) do(ctx context.Context, spec requestSpec) ([]byte, error) {
 		case <-time.After(c.retryWait(err, attempt)):
 		}
 	}
+}
+
+// withPreset returns q with shape set to the route's preset when the client's DefaultShapeMode sends presets and q has no shape of its own.
+func (c *Client) withPreset(q url.Values, preset string) url.Values {
+	if preset == "" || c.cfg.defaultShapeMode == DefaultShapeModeAPIDefault || q.Has("shape") {
+		return q
+	}
+	out := maps.Clone(q)
+	if out == nil {
+		out = url.Values{}
+	}
+	out.Set("shape", preset)
+	return out
 }
 
 // retryWait picks the pause before the next attempt: the server's own wait when it sent one, else exponential backoff, never past maxBackoff.

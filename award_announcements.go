@@ -86,12 +86,15 @@ type ListAwardAnnouncementsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListAwardAnnouncementsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListAwardAnnouncementsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListAwardAnnouncementsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "source", o.Source)
 	setIfNotEmpty(q, "agency", o.Agency)
@@ -114,18 +117,18 @@ func (o *ListAwardAnnouncementsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotNilBool(q, "include_withdrawn", o.IncludeWithdrawn)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListAwardAnnouncements queries /api/news/award_announcements/.
 func (c *Client) ListAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) (*PaginatedResponse[AwardAnnouncementRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeAwardAnnouncementsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeAwardAnnouncementsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[AwardAnnouncementRecord](ctx, c, "/api/news/award_announcements/", q)
+	return listGeneric[AwardAnnouncementRecord](ctx, c, "/api/news/award_announcements/", q, preset)
 }
 
 // IterateAwardAnnouncements walks every award announcement matching opts.
@@ -141,5 +144,5 @@ func (c *Client) GetAwardAnnouncement(ctx context.Context, announcementUUID stri
 	if announcementUUID == "" {
 		return nil, &ValidationError{&APIError{Message: "award announcement uuid is required"}}
 	}
-	return getGeneric[*AwardAnnouncementRecord](ctx, c, "/api/news/award_announcements/"+pathEscape(announcementUUID)+"/", opts.toQuery(ShapeAwardAnnouncementsComprehensive))
+	return getShaped[*AwardAnnouncementRecord](ctx, c, "/api/news/award_announcements/"+pathEscape(announcementUUID)+"/", opts, ShapeAwardAnnouncementsComprehensive)
 }

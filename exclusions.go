@@ -49,12 +49,15 @@ type ListExclusionsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListExclusionsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListExclusionsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListExclusionsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotNilBool(q, "delisted", o.Delisted)
 	setIfNotEmpty(q, "classification_type", o.ClassificationType)
@@ -76,18 +79,18 @@ func (o *ListExclusionsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListExclusions queries /api/exclusions/.
 func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[ExclusionRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeExclusionsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeExclusionsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[ExclusionRecord](ctx, c, "/api/exclusions/", q)
+	return listGeneric[ExclusionRecord](ctx, c, "/api/exclusions/", q, preset)
 }
 
 // IterateExclusions walks every exclusion matching opts.
@@ -100,5 +103,5 @@ func (c *Client) GetExclusion(ctx context.Context, exclusionKey string, opts *Ge
 	if exclusionKey == "" {
 		return nil, &ValidationError{&APIError{Message: "exclusion key is required"}}
 	}
-	return getGeneric[*ExclusionRecord](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts.toQuery(ShapeExclusionsMinimal))
+	return getShaped[*ExclusionRecord](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts, ShapeExclusionsMinimal)
 }

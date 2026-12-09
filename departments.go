@@ -14,8 +14,11 @@ import (
 // The standalone /api/departments/ endpoint is retained for backward compatibility and will be removed in a future API version.
 func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*PaginatedResponse[DepartmentRecord], error) {
 	q := url.Values{}
-	opts.applyTo(q, pageRoute(""))
-	return listGeneric[DepartmentRecord](ctx, c, "/api/departments/", q)
+	preset, err := opts.applyTo(q, pageRoute(""))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[DepartmentRecord](ctx, c, "/api/departments/", q, preset)
 }
 
 // IterateDepartments walks every department.
@@ -54,5 +57,5 @@ func (c *Client) GetDepartment(ctx context.Context, code string) (*DepartmentRec
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "department code is required"}}
 	}
-	return getGeneric[*DepartmentRecord](ctx, c, "/api/departments/"+pathEscape(code)+"/", nil)
+	return getGeneric[*DepartmentRecord](ctx, c, "/api/departments/"+pathEscape(code)+"/", nil, "")
 }

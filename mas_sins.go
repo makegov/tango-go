@@ -23,9 +23,12 @@ func (c *Client) ListMasSins(ctx context.Context, opts *ListMasSinsOptions) (*Pa
 		opts = &ListMasSinsOptions{}
 	}
 	q := url.Values{}
-	opts.ListOptions.applyTo(q, pageRoute(""))
+	preset, err := opts.ListOptions.applyTo(q, pageRoute(""))
+	if err != nil {
+		return nil, err
+	}
 	setIfNotEmpty(q, "search", opts.Search)
-	return listGeneric[MasSinRecord](ctx, c, "/api/mas_sins/", q)
+	return listGeneric[MasSinRecord](ctx, c, "/api/mas_sins/", q, preset)
 }
 
 // IterateMasSins walks every MAS SIN matching opts.
@@ -38,5 +41,5 @@ func (c *Client) GetMasSin(ctx context.Context, sin string, opts *GetEntityOptio
 	if sin == "" {
 		return nil, &ValidationError{&APIError{Message: "MAS SIN is required"}}
 	}
-	return getGeneric[*MasSinRecord](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", opts.toQuery(""))
+	return getShaped[*MasSinRecord](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", opts, "")
 }

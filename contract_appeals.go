@@ -122,12 +122,15 @@ type ListContractAppealsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListContractAppealsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListContractAppealsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListContractAppealsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "board", o.Board)
 	setIfNotEmpty(q, "docket", o.Docket)
 	setIfNotEmpty(q, "appellant", o.Appellant)
@@ -140,9 +143,9 @@ func (o *ListContractAppealsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListContractAppeals queries /api/contract_appeals/ — Contract Disputes Act appeal decisions from the CBCA and ASBCA.
@@ -150,11 +153,11 @@ func (o *ListContractAppealsOptions) toQuery(r route) (url.Values, error) {
 // An unshaped row carries only a core subset of the columns.
 // Pass ShapeContractAppealsComprehensive (or your own field list) when you need the rest.
 func (c *Client) ListContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) (*PaginatedResponse[ContractAppealRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeContractAppealsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeContractAppealsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[ContractAppealRecord](ctx, c, "/api/contract_appeals/", q)
+	return listGeneric[ContractAppealRecord](ctx, c, "/api/contract_appeals/", q, preset)
 }
 
 // IterateContractAppeals walks every appeal decision matching opts.
@@ -170,5 +173,5 @@ func (c *Client) GetContractAppeal(ctx context.Context, uuid string, opts *GetEn
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "contract appeal uuid is required"}}
 	}
-	return getGeneric[*ContractAppealRecord](ctx, c, "/api/contract_appeals/"+pathEscape(uuid)+"/", opts.toQuery(ShapeContractAppealsComprehensive))
+	return getShaped[*ContractAppealRecord](ctx, c, "/api/contract_appeals/"+pathEscape(uuid)+"/", opts, ShapeContractAppealsComprehensive)
 }

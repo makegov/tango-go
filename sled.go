@@ -145,12 +145,15 @@ type ListSledOpportunitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, error) {
+func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListSledOpportunitiesOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "state", o.State)
 	setIfNotEmpty(q, "jurisdiction", o.Jurisdiction)
 	setIfNotEmpty(q, "status", o.Status)
@@ -183,9 +186,9 @@ func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 		q.Set("verbose", "true")
 	}
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListSledOpportunityRevisionsOptions filters the nested /api/sled/opportunities/{opportunity_id}/revisions/ route.
@@ -274,12 +277,15 @@ type ListSledForecastsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListSledForecastsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "state", o.State)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "procurement_category", o.ProcurementCategory)
@@ -295,9 +301,9 @@ func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListSledOpportunities queries /api/sled/opportunities/ — state, local and
@@ -307,11 +313,11 @@ func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, error) {
 // default is the API's, and this method deliberately does not synthesize one:
 // sending status=open here would make Active=false unreachable.
 func (c *Client) ListSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) (*PaginatedResponse[SledOpportunityRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeSledOpportunitiesMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeSledOpportunitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[SledOpportunityRecord](ctx, c, "/api/sled/opportunities/", q)
+	return listGeneric[SledOpportunityRecord](ctx, c, "/api/sled/opportunities/", q, preset)
 }
 
 // IterateSledOpportunities walks every solicitation matching opts.
@@ -337,7 +343,7 @@ func (c *Client) GetSledOpportunity(ctx context.Context, opportunityID string, o
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
-	return getGeneric[*SledOpportunityRecord](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeSledOpportunitiesComprehensive))
+	return getShaped[*SledOpportunityRecord](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", opts, ShapeSledOpportunitiesComprehensive)
 }
 
 // ListSledOpportunityRevisions queries one solicitation's observed revision
@@ -361,7 +367,7 @@ func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", q)
+	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", q, "")
 }
 
 // IterateSledOpportunityRevisions walks every revision of the opportunity.
@@ -382,16 +388,16 @@ func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunit
 // so a total and two buckets never invite subtraction. Takes no parameters and
 // is neither shaped nor paginated.
 func (c *Client) GetSledCoverage(ctx context.Context) (Record, error) {
-	return getGeneric[Record](ctx, c, "/api/sled/opportunities/coverage/", url.Values{})
+	return getGeneric[Record](ctx, c, "/api/sled/opportunities/coverage/", url.Values{}, "")
 }
 
 // ListSledForecasts queries /api/sled/forecasts/ — planned state procurements.
 func (c *Client) ListSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) (*PaginatedResponse[SledForecastRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeSledForecastsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeSledForecastsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[SledForecastRecord](ctx, c, "/api/sled/forecasts/", q)
+	return listGeneric[SledForecastRecord](ctx, c, "/api/sled/forecasts/", q, preset)
 }
 
 // IterateSledForecasts walks every forecast matching opts.
@@ -404,5 +410,5 @@ func (c *Client) GetSledForecast(ctx context.Context, forecastID string, opts *G
 	if forecastID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled forecast_id is required"}}
 	}
-	return getGeneric[*SledForecastRecord](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", opts.toQuery(ShapeSledForecastsComprehensive))
+	return getShaped[*SledForecastRecord](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", opts, ShapeSledForecastsComprehensive)
 }

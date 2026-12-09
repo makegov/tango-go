@@ -25,18 +25,21 @@ type AgencyContractsOptions struct {
 	Extra map[string]any
 }
 
-func (o *AgencyContractsOptions) toQuery(r route) (url.Values, error) {
+func (o *AgencyContractsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &AgencyContractsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "search", o.Search)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // listAgencyContracts implements the shared plumbing for the
@@ -46,11 +49,11 @@ func (c *Client) listAgencyContracts(ctx context.Context, code, which string, op
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
+	q, preset, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[ContractRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", q)
+	return listGeneric[ContractRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", q, preset)
 }
 
 // ListAgencyAwardingContracts lists contracts where the given agency is

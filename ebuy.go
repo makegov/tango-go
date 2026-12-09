@@ -63,12 +63,15 @@ type ListEbuyRequestsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, error) {
+func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListEbuyRequestsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "rfq_id", o.RfqID)
 	setIfNotEmpty(q, "reference_number", o.ReferenceNumber)
@@ -85,20 +88,20 @@ func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "close_date_before", o.CloseDateBefore)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListEbuyRequests queries /api/ebuy/requests/.
 //
 // An empty page can mean either no matches or no linked contract; GetEbuyAccess distinguishes the two.
 func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) (*PaginatedResponse[EbuyRequestRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeEbuyRequestsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeEbuyRequestsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[EbuyRequestRecord](ctx, c, "/api/ebuy/requests/", q)
+	return listGeneric[EbuyRequestRecord](ctx, c, "/api/ebuy/requests/", q, preset)
 }
 
 // IterateEbuyRequests walks every eBuy request matching opts.
@@ -120,7 +123,7 @@ func (c *Client) GetEbuyRequest(ctx context.Context, rfqID string, opts *GetEnti
 	if rfqID == "" {
 		return nil, &ValidationError{&APIError{Message: "eBuy request id is required"}}
 	}
-	return getGeneric[*EbuyRequestRecord](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts.toQuery(ShapeEbuyRequestsComprehensive))
+	return getShaped[*EbuyRequestRecord](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts, ShapeEbuyRequestsComprehensive)
 }
 
 // EbuyLinkAttachmentError is returned by GetEbuyAttachmentURL when the attachment is an outbound link (is_link=true) rather than a stored document.
@@ -185,5 +188,5 @@ func (a *EbuyAccess) UnmarshalJSON(data []byte) error {
 
 // GetEbuyAccess reports whether the caller can read eBuy requests (/api/ebuy/access/).
 func (c *Client) GetEbuyAccess(ctx context.Context) (*EbuyAccess, error) {
-	return getGeneric[*EbuyAccess](ctx, c, "/api/ebuy/access/", nil)
+	return getGeneric[*EbuyAccess](ctx, c, "/api/ebuy/access/", nil, "")
 }

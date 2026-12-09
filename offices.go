@@ -23,9 +23,12 @@ func (c *Client) ListOffices(ctx context.Context, opts *ListOfficesOptions) (*Pa
 		opts = &ListOfficesOptions{}
 	}
 	q := url.Values{}
-	opts.ListOptions.applyTo(q, pageRoute(""))
+	preset, err := opts.ListOptions.applyTo(q, pageRoute(""))
+	if err != nil {
+		return nil, err
+	}
 	setIfNotEmpty(q, "search", opts.Search)
-	return listGeneric[OfficeRecord](ctx, c, "/api/offices/", q)
+	return listGeneric[OfficeRecord](ctx, c, "/api/offices/", q, preset)
 }
 
 // IterateOffices walks every office matching opts.
@@ -38,5 +41,5 @@ func (c *Client) GetOffice(ctx context.Context, code string) (*OfficeRecord, err
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "office code is required"}}
 	}
-	return getGeneric[*OfficeRecord](ctx, c, "/api/offices/"+pathEscape(code)+"/", nil)
+	return getGeneric[*OfficeRecord](ctx, c, "/api/offices/"+pathEscape(code)+"/", nil, "")
 }

@@ -48,12 +48,15 @@ type ListItDashboardOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListItDashboardOptions) toQuery(r route) (url.Values, error) {
+func (o *ListItDashboardOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
 		o = &ListItDashboardOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "previous_uii", o.PreviousUII)
 	setIfNotEmpty(q, "agency_code", o.AgencyCode)
@@ -66,18 +69,18 @@ func (o *ListItDashboardOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "cio_rating_max", o.CIORatingMax)
 	setIfNotEmpty(q, "performance_risk", o.PerformanceRisk)
 	if err := applyExtra(q, o.Extra); err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return q, nil
+	return q, preset, nil
 }
 
 // ListItDashboard queries /api/itdashboard/ — federal IT investments.
 func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptions) (*PaginatedResponse[ItDashboardInvestmentRecord], error) {
-	q, err := opts.toQuery(pageRoute(ShapeItdashboardInvestmentsMinimal))
+	q, preset, err := opts.toQuery(pageRoute(ShapeItdashboardInvestmentsMinimal))
 	if err != nil {
 		return nil, err
 	}
-	return listGeneric[ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/", q)
+	return listGeneric[ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/", q, preset)
 }
 
 // IterateItDashboard walks every IT Dashboard investment matching opts.
@@ -91,5 +94,5 @@ func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntity
 	if uii == "" {
 		return nil, &ValidationError{&APIError{Message: "IT Dashboard UII is required"}}
 	}
-	return getGeneric[*ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", opts.toQuery(ShapeItdashboardInvestmentsComprehensive))
+	return getShaped[*ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", opts, ShapeItdashboardInvestmentsComprehensive)
 }
