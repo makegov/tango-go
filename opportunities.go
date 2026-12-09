@@ -10,6 +10,9 @@ import (
 type ListOpportunitiesOptions struct {
 	ListOptions
 
+	// Exact asks the API for an exact Count instead of its estimate past 1,000 matches (see PaginatedResponse.CountType); it costs a full count on every page.
+	Exact bool
+
 	Active                 *bool
 	Agency                 string
 	FirstNoticeDateAfter   string
@@ -46,6 +49,9 @@ func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 	}
 	q := url.Values{}
 	o.ListOptions.applyTo(q, r)
+	if o.Exact {
+		q.Set("exact", "true")
+	}
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "first_notice_date_after", o.FirstNoticeDateAfter)
@@ -197,6 +203,9 @@ func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
 type ListNoticesOptions struct {
 	ListOptions
 
+	// Exact asks the API for an exact Count instead of its estimate past 1,000 matches (see PaginatedResponse.CountType); it costs a full count on every page.
+	Exact bool
+
 	Active                 *bool
 	Agency                 string
 	NAICS                  string
@@ -232,6 +241,9 @@ func (o *ListNoticesOptions) toQuery(r route) (url.Values, error) {
 	}
 	q := url.Values{}
 	o.ListOptions.applyTo(q, r)
+	if o.Exact {
+		q.Set("exact", "true")
+	}
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "naics", o.NAICS)

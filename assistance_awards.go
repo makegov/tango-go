@@ -29,6 +29,9 @@ const (
 type ListAssistanceAwardsOptions struct {
 	ListOptions
 
+	// Exact asks the API for an exact Count instead of its estimate past 1,000 matches (see PaginatedResponse.CountType); it costs a full count on every page.
+	Exact bool
+
 	// Joiner is the separator between nested keys when Flat is true (e.g. "." or "__"); it overrides ListOptions.Joiner and is sent only with Flat.
 	Joiner string
 
@@ -107,6 +110,9 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, error) {
 		lo.Joiner = o.Joiner
 	}
 	lo.applyTo(q, r)
+	if o.Exact {
+		q.Set("exact", "true")
+	}
 	setIfNotEmpty(q, "key", o.Key)
 	setIfNotEmpty(q, "fain", o.FAIN)
 	setIfNotEmpty(q, "uri", o.URI)

@@ -230,3 +230,32 @@ func TestListRoutesSendOnlyTheirPagingParam(t *testing.T) {
 		})
 	}
 }
+
+func TestExactCountOptIn(t *testing.T) {
+	ctx := context.Background()
+	calls := map[string]func(c *Client, exact bool){
+		"ListContracts": func(c *Client, exact bool) { _, _ = c.ListContracts(ctx, &ListContractsOptions{Exact: exact}) },
+		"ListIDVs":      func(c *Client, exact bool) { _, _ = c.ListIDVs(ctx, &ListIDVsOptions{Exact: exact}) },
+		"ListAssistanceGrants": func(c *Client, exact bool) {
+			_, _ = c.ListAssistanceGrants(ctx, &ListAssistanceAwardsOptions{Exact: exact})
+		},
+		"ListNotices": func(c *Client, exact bool) { _, _ = c.ListNotices(ctx, &ListNoticesOptions{Exact: exact}) },
+		"ListOpportunities": func(c *Client, exact bool) {
+			_, _ = c.ListOpportunities(ctx, &ListOpportunitiesOptions{Exact: exact})
+		},
+	}
+	for name, call := range calls {
+		t.Run(name, func(t *testing.T) {
+			var q url.Values
+			c, _ := newTestClient(t, captureQuery(&q))
+			call(c, true)
+			if q.Get("exact") != "true" {
+				t.Errorf("Exact: true sent %q", q.Encode())
+			}
+			call(c, false)
+			if q.Has("exact") {
+				t.Errorf("Exact: false sent %q", q.Encode())
+			}
+		})
+	}
+}

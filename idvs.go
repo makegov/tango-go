@@ -9,6 +9,9 @@ import (
 type ListIDVsOptions struct {
 	ListOptions
 
+	// Exact asks the API for an exact Count instead of its estimate past 1,000 matches (see PaginatedResponse.CountType); it costs a full count on every page.
+	Exact bool
+
 	AwardDate          string
 	AwardDateGte       string
 	AwardDateLte       string
@@ -49,6 +52,9 @@ func (o *ListIDVsOptions) toQuery(r route) (url.Values, error) {
 	}
 	q := url.Values{}
 	o.ListOptions.applyTo(q, r)
+	if o.Exact {
+		q.Set("exact", "true")
+	}
 	setIfNotEmpty(q, "award_date", o.AwardDate)
 	setIfNotEmpty(q, "award_date_gte", o.AwardDateGte)
 	setIfNotEmpty(q, "award_date_lte", o.AwardDateLte)
