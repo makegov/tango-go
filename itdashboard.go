@@ -102,15 +102,5 @@ func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntity
 	if uii == "" {
 		return nil, &ValidationError{&APIError{Message: "IT Dashboard UII is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", q)
+	return getGeneric[Record](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", opts.toQuery())
 }

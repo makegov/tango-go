@@ -9,6 +9,7 @@ import (
 type ListVehiclesOptions struct {
 	ListOptions
 
+	// Joiner is the separator between nested keys when Flat is true; it overrides ListOptions.Joiner and is sent only with Flat.
 	Joiner                string
 	Search                string
 	VehicleType           string
@@ -43,8 +44,11 @@ func (o *ListVehiclesOptions) toQuery(r route) (url.Values, error) {
 		o = &ListVehiclesOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
-	setIfNotEmpty(q, "joiner", o.Joiner)
+	lo := o.ListOptions
+	if o.Joiner != "" {
+		lo.Joiner = o.Joiner
+	}
+	lo.applyTo(q, r)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "vehicle_type", o.VehicleType)
 	setIfNotEmpty(q, "type_of_idc", o.TypeOfIDC)
@@ -88,17 +92,7 @@ func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetEntityOpt
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", q)
+	return getGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", opts.toQuery())
 }
 
 // IterateVehicles walks every vehicle matching opts.

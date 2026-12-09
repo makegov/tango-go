@@ -22,6 +22,7 @@ func TestListOTAsFilterMapping(t *testing.T) {
 		{
 			name: "all filters",
 			opts: &ListOTAsOptions{
+				ListOptions:     ListOptions{Flat: true},
 				Joiner:          ".",
 				AwardingAgency:  "9700",
 				FundingAgency:   "9800",

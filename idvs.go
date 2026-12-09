@@ -95,17 +95,7 @@ func (c *Client) GetIDV(ctx context.Context, key string, opts *GetEntityOptions)
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/", q)
+	return getGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/", opts.toQuery())
 }
 
 // IterateIDVs walks every IDV matching opts.

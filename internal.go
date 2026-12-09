@@ -40,6 +40,9 @@ type ListOptions struct {
 	// FlatLists when true flattens list-valued nested fields as well.
 	// Only meaningful when Flat is true.
 	FlatLists bool
+
+	// Joiner is the separator the API puts between nested keys when Flat is true (the API's default is "."). It is sent only with Flat.
+	Joiner string
 }
 
 // pagingMode is how a list route pages: by page number or by keyset cursor.
@@ -76,13 +79,17 @@ func (o *ListOptions) applyTo(q url.Values, r route) {
 	if o.Limit > 0 {
 		q.Set("limit", strconv.Itoa(o.Limit))
 	}
-	if o.Shape != "" {
-		q.Set("shape", o.Shape)
-	}
-	if o.Flat {
+	applyShaping(q, o.Shape, o.Flat, o.FlatLists, o.Joiner)
+}
+
+// applyShaping writes the shape, flat, flat_lists, and joiner params; joiner goes only with flat, since the API reads it only there.
+func applyShaping(q url.Values, shape string, flat, flatLists bool, joiner string) {
+	setIfNotEmpty(q, "shape", shape)
+	if flat {
 		q.Set("flat", "true")
+		setIfNotEmpty(q, "joiner", joiner)
 	}
-	if o.FlatLists {
+	if flatLists {
 		q.Set("flat_lists", "true")
 	}
 }

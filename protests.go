@@ -146,15 +146,5 @@ func (c *Client) GetProtest(ctx context.Context, caseID string, opts *GetEntityO
 	if caseID == "" {
 		return nil, &ValidationError{&APIError{Message: "protest case_id is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[*ProtestRecord](ctx, c, "/api/protests/"+pathEscape(caseID)+"/", q)
+	return getGeneric[*ProtestRecord](ctx, c, "/api/protests/"+pathEscape(caseID)+"/", opts.toQuery())
 }

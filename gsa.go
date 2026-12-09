@@ -78,15 +78,5 @@ func (c *Client) GetGsaElibraryContract(ctx context.Context, uuid string, opts *
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "GSA eLibrary contract UUID is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", q)
+	return getGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", opts.toQuery())
 }

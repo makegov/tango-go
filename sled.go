@@ -305,22 +305,6 @@ func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, error) {
 	return q, nil
 }
 
-// sledShapeQuery builds the shape/flat query for a SLED detail fetch.
-func sledShapeQuery(opts *GetEntityOptions) url.Values {
-	q := url.Values{}
-	if opts == nil {
-		return q
-	}
-	setIfNotEmpty(q, "shape", opts.Shape)
-	if opts.Flat {
-		q.Set("flat", "true")
-	}
-	if opts.FlatLists {
-		q.Set("flat_lists", "true")
-	}
-	return q
-}
-
 // ListSledOpportunities queries /api/sled/opportunities/ — state, local and
 // education solicitations.
 //
@@ -369,7 +353,7 @@ func (c *Client) GetSledOpportunity(ctx context.Context, opportunityID string, o
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", sledShapeQuery(opts))
+	return getGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery())
 }
 
 // ListSledOpportunityRevisions queries one solicitation's observed revision
@@ -440,5 +424,5 @@ func (c *Client) GetSledForecast(ctx context.Context, forecastID string, opts *G
 	if forecastID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled forecast_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", sledShapeQuery(opts))
+	return getGeneric[Record](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", opts.toQuery())
 }

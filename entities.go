@@ -70,24 +70,19 @@ func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptio
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "entity key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/entities/"+pathEscape(key)+"/", q)
+	return getGeneric[Record](ctx, c, "/api/entities/"+pathEscape(key)+"/", opts.toQuery())
 }
 
-// GetEntityOptions controls shaping for GetEntity.
+// GetEntityOptions controls shaping for GetEntity and every other shaped detail GET.
 type GetEntityOptions struct {
-	Shape     string
-	Flat      bool
+	// Shape is the comma-separated field selector; empty means "use the API default".
+	Shape string
+	// Flat collapses nested objects into joined keys.
+	Flat bool
+	// FlatLists flattens list-valued nested fields as well; only meaningful with Flat.
 	FlatLists bool
+	// Joiner is the separator between nested keys when Flat is true (the API's default is "."); sent only with Flat.
+	Joiner string
 }
 
 // IterateEntities walks every entity matching opts.
@@ -112,12 +107,6 @@ func (o *GetEntityOptions) toQuery() url.Values {
 	if o == nil {
 		return q
 	}
-	setIfNotEmpty(q, "shape", o.Shape)
-	if o.Flat {
-		q.Set("flat", "true")
-	}
-	if o.FlatLists {
-		q.Set("flat_lists", "true")
-	}
+	applyShaping(q, o.Shape, o.Flat, o.FlatLists, o.Joiner)
 	return q
 }

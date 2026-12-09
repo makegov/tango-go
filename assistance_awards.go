@@ -29,8 +29,7 @@ const (
 type ListAssistanceAwardsOptions struct {
 	ListOptions
 
-	// Joiner is the separator used when Flat is true (e.g. "." or "__").
-	// Empty means "use the server default".
+	// Joiner is the separator between nested keys when Flat is true (e.g. "." or "__"); it overrides ListOptions.Joiner and is sent only with Flat.
 	Joiner string
 
 	// Award identifiers. Each matches exactly; join several with "|" for OR.
@@ -103,8 +102,11 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListAssistanceAwardsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
-	setIfNotEmpty(q, "joiner", o.Joiner)
+	lo := o.ListOptions
+	if o.Joiner != "" {
+		lo.Joiner = o.Joiner
+	}
+	lo.applyTo(q, r)
 	setIfNotEmpty(q, "key", o.Key)
 	setIfNotEmpty(q, "fain", o.FAIN)
 	setIfNotEmpty(q, "uri", o.URI)

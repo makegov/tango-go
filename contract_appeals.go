@@ -183,15 +183,5 @@ func (c *Client) GetContractAppeal(ctx context.Context, uuid string, opts *GetEn
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "contract appeal uuid is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[*ContractAppealRecord](ctx, c, "/api/contract_appeals/"+pathEscape(uuid)+"/", q)
+	return getGeneric[*ContractAppealRecord](ctx, c, "/api/contract_appeals/"+pathEscape(uuid)+"/", opts.toQuery())
 }

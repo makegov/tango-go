@@ -15,8 +15,7 @@ import (
 type ListOTAsOptions struct {
 	ListOptions
 
-	// Joiner is the separator used when Flat is true (e.g. "." or "__").
-	// Empty means "use the server default".
+	// Joiner is the separator between nested keys when Flat is true (e.g. "." or "__"); it overrides ListOptions.Joiner and is sent only with Flat.
 	Joiner string
 
 	// Identifiers + agencies
@@ -61,8 +60,11 @@ func (o *ListOTAsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListOTAsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
-	setIfNotEmpty(q, "joiner", o.Joiner)
+	lo := o.ListOptions
+	if o.Joiner != "" {
+		lo.Joiner = o.Joiner
+	}
+	lo.applyTo(q, r)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
@@ -121,17 +123,7 @@ func (c *Client) GetOTA(ctx context.Context, key string, opts *GetEntityOptions)
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTA key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/otas/"+pathEscape(key)+"/", q)
+	return getGeneric[Record](ctx, c, "/api/otas/"+pathEscape(key)+"/", opts.toQuery())
 }
 
 // ListOTIDVsOptions filters /api/otidvs/ (Other Transaction IDV parents).
@@ -139,6 +131,7 @@ func (c *Client) GetOTA(ctx context.Context, key string, opts *GetEntityOptions)
 type ListOTIDVsOptions struct {
 	ListOptions
 
+	// Joiner is the separator between nested keys when Flat is true; it overrides ListOptions.Joiner and is sent only with Flat.
 	Joiner string
 
 	AwardingAgency string
@@ -177,8 +170,11 @@ func (o *ListOTIDVsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListOTIDVsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
-	setIfNotEmpty(q, "joiner", o.Joiner)
+	lo := o.ListOptions
+	if o.Joiner != "" {
+		lo.Joiner = o.Joiner
+	}
+	lo.applyTo(q, r)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
@@ -236,17 +232,7 @@ func (c *Client) GetOTIDV(ctx context.Context, key string, opts *GetEntityOption
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTIDV key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/", q)
+	return getGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/", opts.toQuery())
 }
 
 // ListOTIDVAwardsOptions filters /api/otidvs/{key}/awards/. Same filter
@@ -254,6 +240,7 @@ func (c *Client) GetOTIDV(ctx context.Context, key string, opts *GetEntityOption
 type ListOTIDVAwardsOptions struct {
 	ListOptions
 
+	// Joiner is the separator between nested keys when Flat is true; it overrides ListOptions.Joiner and is sent only with Flat.
 	Joiner string
 
 	AwardingAgency string
@@ -291,8 +278,11 @@ func (o *ListOTIDVAwardsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListOTIDVAwardsOptions{}
 	}
 	q := url.Values{}
-	o.ListOptions.applyTo(q, r)
-	setIfNotEmpty(q, "joiner", o.Joiner)
+	lo := o.ListOptions
+	if o.Joiner != "" {
+		lo.Joiner = o.Joiner
+	}
+	lo.applyTo(q, r)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
