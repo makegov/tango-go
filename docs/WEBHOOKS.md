@@ -152,7 +152,7 @@ func TestHandler(t *testing.T) {
 }
 ```
 
-## Managing endpoints + alerts via the API
+## Managing endpoints and alerts via the API
 
 All CRUD methods are on `*tango.Client`. They require **Large / Enterprise** tier access on the Tango side.
 

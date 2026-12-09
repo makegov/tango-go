@@ -85,32 +85,32 @@ A call's own shaping always wins over the mode: a `Shape` field list or preset i
 - [Request defaults and iterators](#request-defaults-and-iterators)
 - [Default shapes](#default-shapes)
 - [Agencies](#agencies)
-- [Organizations / Offices / Departments](#organizations--offices--departments)
+- [Organizations, Offices, and Departments](#organizations-offices-and-departments)
 - [Business types](#business-types)
 - [Contracts](#contracts)
 - [Budget](#budget)
 - [IDVs](#idvs) (+ sub-resources)
-- [OTAs / OTIDVs](#otas--otidvs)
+- [OTAs and OTIDVs](#otas-and-otidvs)
 - [Subawards](#subawards)
 - [Financial-assistance awards](#financial-assistance-awards) (+ sub-resources)
 - [Vehicles](#vehicles) (+ sub-resources)
 - [Entities](#entities) (+ sub-resources)
-- [Opportunities / Notices / Forecasts / Grants](#opportunities--notices--forecasts--grants)
+- [Opportunities, Notices, Forecasts, and Grants](#opportunities-notices-forecasts-and-grants)
 - [Protests](#protests)
 - [Contract appeals](#contract-appeals)
 - [Federal Register](#federal-register)
 - [Award announcements](#award-announcements)
-- [State \& Local (SLED)](#state--local-sled)
+- [State and Local (SLED)](#state-and-local-sled)
 - [Exclusions](#exclusions)
 - [DIBBS](#dibbs)
-- [SBIR / STTR](#sbir--sttr)
+- [SBIR and STTR](#sbir-and-sttr)
 - [GSA eBuy](#gsa-ebuy)
 - [IT Dashboard](#it-dashboard)
 - [GSA eLibrary](#gsa-elibrary)
 - [LCATs](#lcats)
 - [Metrics](#metrics)
 - [Lookups (NAICS / PSC / MAS SINs / Assistance Listings)](#lookups)
-- [Resolve / Validate](#resolve--validate)
+- [Resolve and Validate](#resolve-and-validate)
 - [Webhooks](#webhooks)
 - [Meta (Version / API keys)](#meta)
 
@@ -156,7 +156,7 @@ Both methods accept `AgencyContractsOptions`: embeds `ListOptions` plus `Orderin
 
 ---
 
-## Organizations / Offices / Departments
+## Organizations, Offices, and Departments
 
 ### `ListOrganizations(ctx, *ListOrganizationsOptions) (*PaginatedResponse[OrganizationRecord], error)`
 
@@ -373,7 +373,7 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 ---
 
-## OTAs / OTIDVs
+## OTAs and OTIDVs
 
 OTAs (Other Transaction Authority awards) and OTIDVs (umbrella OT agreements with child awards) are FAR-exempt awards used by DoD and others for prototype + research work.
 
@@ -556,7 +556,7 @@ They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `Subaward
 
 ---
 
-## Opportunities / Notices / Forecasts / Grants
+## Opportunities, Notices, Forecasts, and Grants
 
 ### `ListOpportunities(ctx, *ListOpportunitiesOptions) (*PaginatedResponse[OpportunityRecord], error)`
 
@@ -822,7 +822,7 @@ Alerts on this resource use query type `award_announcement` and deliver `alerts.
 
 ---
 
-## State & Local (SLED)
+## State and Local (SLED)
 
 **Beta.** State, local and education procurement — solicitations that never appear on SAM.gov because they were never federal. Coverage is partial and grows one jurisdiction at a time.
 
@@ -936,11 +936,11 @@ Defense Logistics Agency solicitations and awards from the DLA Internet Bid Boar
 
 > **Order-level money repeats per line.** `total_contract_price` is the whole order's price, carried on every line item of that order, so it does not sum across rows.
 
-### `IterateDibbsRfqs` / `IterateDibbsRfps` / `IterateDibbsAwards`
+### `IterateDibbsRfqs`, `IterateDibbsRfps`, `IterateDibbsAwards`
 
 Walk every row matching the options.
 
-### `GetDibbsRfq` / `GetDibbsRfp` / `GetDibbsAward(ctx, uuid string, *GetEntityOptions)`
+### `GetDibbsRfq`, `GetDibbsRfp`, `GetDibbsAward(ctx, uuid string, *GetEntityOptions)`
 
 Return `*DibbsRfqRecord`, `*DibbsRfpRecord`, and `*DibbsAwardRecord`.
 
@@ -948,7 +948,7 @@ Return `*DibbsRfqRecord`, `*DibbsRfpRecord`, and `*DibbsAwardRecord`.
 
 ---
 
-## SBIR / STTR
+## SBIR and STTR
 
 SBIR and STTR topics, and the solicitation cycles they are released under.
 
@@ -960,11 +960,11 @@ SBIR and STTR topics, and the solicitation cycles they are released under.
 
 `GET /api/sbir/solicitations/`. Filters: `Activity` (`"open"` or `"closed"`), `Program` (`"SBIR"` / `"STTR"`), `SolicitationNumber`, `CycleName`, `SolicitationStatus`, `OutOfCycle *bool`, `Year`, `StartDate[After/Before]`, `EndDate[After/Before]`, `Search`, `Ordering`.
 
-### `IterateSbirTopics` / `IterateSbirSolicitations`
+### `IterateSbirTopics`, `IterateSbirSolicitations`
 
 Walk every row matching the options.
 
-### `GetSbirTopic(ctx, topicID string, *GetEntityOptions) (*SbirTopicRecord, error)` / `GetSbirSolicitation(ctx, solicitationID string, *GetEntityOptions) (*SbirSolicitationRecord, error)`
+### `GetSbirTopic(ctx, topicID string, *GetEntityOptions) (*SbirTopicRecord, error)`, `GetSbirSolicitation(ctx, solicitationID string, *GetEntityOptions) (*SbirSolicitationRecord, error)`
 
 `GET /api/sbir/topics/{topic_id}/` and `GET /api/sbir/solicitations/{solicitation_id}/`.
 
@@ -1144,7 +1144,7 @@ Empty `OwnerID`, non-positive `Months`, empty `PeriodGrouping`, or unknown `Owne
 
 ---
 
-## Resolve / Validate
+## Resolve and Validate
 
 ### `Resolve(ctx, ResolveInput) (*ResolveResult, error)`
 
@@ -1226,7 +1226,7 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 
 ---
 
-## Client lifecycle + observability
+## Client lifecycle and observability
 
 These aren't resource methods but are part of the public surface — useful when wiring up logging, metrics, or per-environment configuration. See [`CLIENT.md`](CLIENT.md) for full details.
 
