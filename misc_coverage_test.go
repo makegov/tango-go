@@ -159,7 +159,7 @@ func TestPostGenericDecodeError(t *testing.T) {
 
 func TestGetEntityMetricsRequiresPeriodGrouping(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetEntityMetrics(context.Background(), "UEI12345", 12, "")
+	_, err := c.GetEntityMetrics(context.Background(), "UEI12345", 12, "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -172,7 +172,7 @@ func TestGetEntityMetricsRequiresPeriodGrouping(t *testing.T) {
 
 func TestGetPSCMetricsRequiresPeriodGrouping(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetPSCMetrics(context.Background(), "D302", 6, "")
+	_, err := c.GetPSCMetrics(context.Background(), "D302", 6, "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)

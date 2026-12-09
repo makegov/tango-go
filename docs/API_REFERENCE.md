@@ -496,7 +496,7 @@ All return `*PaginatedResponse[Record]`. Empty UEI is rejected client-side as `*
 
 `EntitySubawardsOptions` carries the subaward filters (`AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`) plus `Ordering`. `EntityBudgetFlowsOptions` takes `Page`, `Limit` and `FiscalYear`; budget flows are contract-side only.
 
-### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string) (Record, error)`
+### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
 
 `GET /api/entities/{uei}/metrics/{months}/{periodGrouping}/`. See [Metrics](#metrics) below.
 
@@ -1019,17 +1019,17 @@ See also: `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` and `ListIDVLcats(ctx
 
 ## Metrics
 
-Rolling-window metrics aggregated by NAICS, PSC, or entity. All three concrete getters take `(code, months, periodGrouping)` where `months > 0` and `periodGrouping` is typically `"month"`, `"quarter"`, or `"year"`.
+Rolling-window metrics aggregated by NAICS, PSC, or entity. All three concrete getters take `(code, months, periodGrouping, opts)` where `months > 0` and `periodGrouping` is typically `"month"`, `"quarter"`, or `"year"`. `MetricsOptions` (nil sends nothing) carries `FiscalYear` (align periods to the federal fiscal year), `GroupBy []string` (split each period by these fields, sent comma-joined; the API returns 400 for a field it can't group by), and `Rolling` (add rolling averages, which the API skips when `GroupBy` is set). `ListMetricsOptions` carries the same three fields.
 
-### `GetNAICSMetrics(ctx, code string, months int, periodGrouping string) (Record, error)`
+### `GetNAICSMetrics(ctx, code string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
 
 `GET /api/naics/{code}/metrics/{months}/{periodGrouping}/`.
 
-### `GetPSCMetrics(ctx, code string, months int, periodGrouping string) (Record, error)`
+### `GetPSCMetrics(ctx, code string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
 
 `GET /api/psc/{code}/metrics/{months}/{periodGrouping}/`.
 
-### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string) (Record, error)`
+### `GetEntityMetrics(ctx, uei string, months int, periodGrouping string, *MetricsOptions) (Record, error)`
 
 `GET /api/entities/{uei}/metrics/{months}/{periodGrouping}/`.
 
