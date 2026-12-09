@@ -32,6 +32,7 @@ github.com/makegov/tango-go            (package tango)
 ├── assistance_listings.go # ListAssistanceListings + GetAssistanceListing
 ├── assistance_awards.go   # Assistance grants / loans / direct payments / other + transactions + listings
 ├── assistance_award_models.go # AssistanceAwardRecord, AssistanceTransaction, AssistanceAwardListing
+├── subgrants.go           # Subgrants: ListSubgrants + GetSubgrant + per-award and entity subgrant lists
 ├── otas.go                # OTAs / OTIDVs / OTIDV Awards (+ iterators)
 ├── protests.go            # Protests (typed *ProtestRecord on GetProtest)
 ├── contract_appeals.go    # Contract appeals (typed *ContractAppealRecord)
@@ -47,7 +48,7 @@ github.com/makegov/tango-go            (package tango)
 ├── gsa.go                 # GSA eLibrary contracts
 ├── lcats.go               # ListLcats router → entity or IDV sub-resource
 ├── metrics.go             # GetNAICSMetrics / GetPSCMetrics / GetEntityMetrics + ListMetrics
-├── api_keys.go            # ListAPIKeys
+├── api_keys.go            # ListAPIKeys (typed []APIKey)
 ├── webhooks_api.go        # Webhook endpoint + alert CRUD (server side)
 └── webhooks/              # SUBPACKAGE — signing + verification
     ├── signing.go         # Generate / Verify / Parse

@@ -211,6 +211,30 @@ func pagedCalls() []pagedCall {
 			_, err := c.ListSubawards(ctx, &ListSubawardsOptions{ListOptions: lo})
 			return err
 		}},
+		{"ListSubgrants", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListSubgrants(ctx, &ListSubgrantsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAssistanceGrantSubgrants", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAssistanceGrantSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAssistanceLoanSubgrants", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAssistanceLoanSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAssistanceDirectPaymentSubgrants", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAssistanceDirectPaymentSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAssistanceOtherSubgrants", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAssistanceOtherSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEntitySubgrants", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntitySubgrants(ctx, "UEI1", &ListSubgrantsOptions{ListOptions: lo})
+			return err
+		}},
 		{"ListVehicles", false, func(c *Client, lo ListOptions) error {
 			_, err := c.ListVehicles(ctx, &ListVehiclesOptions{ListOptions: lo})
 			return err

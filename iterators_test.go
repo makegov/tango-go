@@ -128,6 +128,24 @@ func iterCases() []iterCase {
 		{"IterateSubawards", false, func(c *Client) (int, error) {
 			return drain(c.IterateSubawards(ctx, &ListSubawardsOptions{ListOptions: lo}))
 		}},
+		{"IterateSubgrants", false, func(c *Client) (int, error) {
+			return drain(c.IterateSubgrants(ctx, &ListSubgrantsOptions{ListOptions: lo}))
+		}},
+		{"IterateAssistanceGrantSubgrants", false, func(c *Client) (int, error) {
+			return drain(c.IterateAssistanceGrantSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo}))
+		}},
+		{"IterateAssistanceLoanSubgrants", false, func(c *Client) (int, error) {
+			return drain(c.IterateAssistanceLoanSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo}))
+		}},
+		{"IterateAssistanceDirectPaymentSubgrants", false, func(c *Client) (int, error) {
+			return drain(c.IterateAssistanceDirectPaymentSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo}))
+		}},
+		{"IterateAssistanceOtherSubgrants", false, func(c *Client) (int, error) {
+			return drain(c.IterateAssistanceOtherSubgrants(ctx, "K", &ListSubgrantsOptions{ListOptions: lo}))
+		}},
+		{"IterateEntitySubgrants", false, func(c *Client) (int, error) {
+			return drain(c.IterateEntitySubgrants(ctx, "UEI1", &ListSubgrantsOptions{ListOptions: lo}))
+		}},
 		{"IterateVehicleAwardees", false, func(c *Client) (int, error) {
 			return drain(c.IterateVehicleAwardees(ctx, "V", &ListVehicleAwardeesOptions{ListOptions: lo}))
 		}},

@@ -73,6 +73,7 @@ func shapedGets() []shapedGet {
 			return err
 		}},
 		{"GetSubaward", func(c *Client, o *GetEntityOptions) error { _, err := c.GetSubaward(ctx, "K", o); return err }},
+		{"GetSubgrant", func(c *Client, o *GetEntityOptions) error { _, err := c.GetSubgrant(ctx, "K", o); return err }},
 		{"GetVehicle", func(c *Client, o *GetEntityOptions) error {
 			var vo *GetVehicleOptions
 			if o != nil {

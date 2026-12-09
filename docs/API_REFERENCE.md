@@ -434,6 +434,21 @@ To compare dollars across the four groups, order by `pragmatic_obligations`: it 
 
 `GET /api/assistance/grants/{key}/listings/`. The award's money broken out by assistance listing, primary listing first (`IsPrimary`), as typed `AssistanceAwardListing` rows. `Page` and `Limit` (default 10, max 100).
 
+### Subgrants
+
+Subgrant reports filed under financial-assistance awards, the assistance twin of subawards. Every route answers `404` (`*NotFoundError`) until the API turns subgrants on for the deployment.
+
+| Method | Route |
+| --- | --- |
+| `ListSubgrants(ctx, *ListSubgrantsOptions)` / `IterateSubgrants` | `GET /api/assistance/subgrants/` |
+| `GetSubgrant(ctx, key string, *GetEntityOptions)` | `GET /api/assistance/subgrants/{key}/` |
+| `ListAssistance{Grant,Loan,DirectPayment,Other}Subgrants(ctx, key string, *ListSubgrantsOptions)` / `IterateAssistance…Subgrants` | `GET /api/assistance/{grants,loans,direct_payments,other}/{key}/subgrants/` |
+| `ListEntitySubgrants(ctx, uei string, *ListSubgrantsOptions)` / `IterateEntitySubgrants` | `GET /api/entities/{uei}/subgrants/` |
+
+The lists page by `Page` and take `ListSubgrantsOptions`: `AssistanceListing` (a substring of the prime's listings, for example `"12.300"`), `AwardKey`, `FAIN`, `FiscalYear` / `FiscalYearGte` / `FiscalYearLte`, `IncludeRetired *bool` (the lists hide retired reports unless it's true), `Key` (report UUIDs, `|` for OR), `PrimeAssistanceGroup` (`grant`, `loan`, `direct_payment`, or `other`, `|` for OR), `PrimeUEI`, `Recipient` (at least 2 characters), `SubUEI`, and `Ordering` (`last_modified_date` or `-last_modified_date`). The API returns `400` for any other param, so there's no `Extra`. `GetSubgrant` takes the report UUID and answers retired reports too; on the per-award routes, `{key}` is the assistance award key, and a retired key still resolves.
+
+`ShapeSubgrantsMinimal` (`award_key,prime_recipient(uei,display_name),subgrant_recipient(uei,display_name)`) is the default shape on all seven. Name more fields in `Shape` for `subgrant_details(...)`, `fsrs_details(...)`, `place_of_performance(...)`, the office expands, and the rest.
+
 ---
 
 ## Vehicles
