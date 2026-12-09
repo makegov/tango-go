@@ -142,7 +142,7 @@ func BudgetDataThroughPeriod(row Record) (period int, ok bool) {
 // The record is wide and shape-driven; ShapeBudgetAccountsMinimal is a compact starting point.
 // The server's default shape includes data_through_period, account_category and source_anomalies; read them with BudgetDataThroughPeriod and BudgetSourceAnomalies.
 // The default ordering is newest fiscal year first, then largest enacted_ba, with null enacted_ba (credit financing accounts) last.
-// Every dollar and ratio metric also takes exact, __gte and __lte filters, and the taxonomy fields take __in; reach those through Extra.
+// Every dollar and ratio metric takes an exact filter here; reach its __gte and __lte bounds through Extra.
 type ListBudgetAccountsOptions struct {
 	ListOptions
 
@@ -185,6 +185,44 @@ type ListBudgetAccountsOptions struct {
 	// Ordering is the server-side sort spec; prefix "-" for descending.
 	Ordering string
 
+	// The *In filters match any of the listed values, sent comma-joined as the API's __in filters read them.
+	AgencyCodeIn           []string
+	BEACategoryIn          []string
+	BureauNameIn           []string
+	FederalAccountSymbolIn []string
+	FiscalYearIn           []string
+	SubfunctionCodeIn      []string
+	// BureauNameContains is a case-insensitive substring match on the bureau name (bureau_name__icontains).
+	BureauNameContains string
+
+	// Metric filters match one value exactly. Dollar amounts are in dollars; percentages are the API's own values.
+	RequestedBA                     string
+	EnactedBA                       string
+	EnactedBAYoYPct                 string
+	EnactedBA5yrCAGR                string
+	BAGrowthNextYearPct             string
+	Apportioned                     string
+	ApportionedToEnactedPct         string
+	ApportionedToEnactedPctCapped   string
+	ObligatedTotal                  string
+	ObligatedYoYPct                 string
+	ObligatedToApportionedPct       string
+	ObligatedToApportionedPctCapped string
+	ObligatedToEnactedPct           string
+	ObligatedToEnactedPctCapped     string
+	OutlayedTotal                   string
+	OutlayedToObligatedPct          string
+	OutlayedToObligatedPctCapped    string
+	UnobligatedBalance              string
+	UnobligatedPct                  string
+	ContractObligated               string
+	ContractOutlayed                string
+	ContractShareOfObligatedCapped  string
+	AssistanceObligated             string
+	AssistanceOutlayed              string
+	ActualVsRequestedContract       string
+	ActualVsRequestedContractCapped string
+
 	// Extra carries filter keys without a typed field, such as the metric range filters (for example "enacted_ba__gte").
 	Extra map[string]any
 }
@@ -211,6 +249,43 @@ func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, error) {
 	setIfNotEmpty(q, "subfunction_code", o.SubfunctionCode)
 	setIfNotEmpty(q, "account_category", o.AccountCategory)
 	setIfNotEmpty(q, "account_category__in", strings.Join(o.AccountCategoryIn, ","))
+	setIfNotEmpty(q, "agency_code__in", strings.Join(o.AgencyCodeIn, ","))
+	setIfNotEmpty(q, "bea_category__in", strings.Join(o.BEACategoryIn, ","))
+	setIfNotEmpty(q, "bureau_name__in", strings.Join(o.BureauNameIn, ","))
+	setIfNotEmpty(q, "federal_account_symbol__in", strings.Join(o.FederalAccountSymbolIn, ","))
+	setIfNotEmpty(q, "fiscal_year__in", strings.Join(o.FiscalYearIn, ","))
+	setIfNotEmpty(q, "subfunction_code__in", strings.Join(o.SubfunctionCodeIn, ","))
+	setIfNotEmpty(q, "bureau_name__icontains", o.BureauNameContains)
+	for key, value := range map[string]string{
+		"requested_ba":                        o.RequestedBA,
+		"enacted_ba":                          o.EnactedBA,
+		"enacted_ba_yoy_pct":                  o.EnactedBAYoYPct,
+		"enacted_ba_5yr_cagr":                 o.EnactedBA5yrCAGR,
+		"ba_growth_next_year_pct":             o.BAGrowthNextYearPct,
+		"apportioned":                         o.Apportioned,
+		"apportioned_to_enacted_pct":          o.ApportionedToEnactedPct,
+		"apportioned_to_enacted_pct_capped":   o.ApportionedToEnactedPctCapped,
+		"obligated_total":                     o.ObligatedTotal,
+		"obligated_yoy_pct":                   o.ObligatedYoYPct,
+		"obligated_to_apportioned_pct":        o.ObligatedToApportionedPct,
+		"obligated_to_apportioned_pct_capped": o.ObligatedToApportionedPctCapped,
+		"obligated_to_enacted_pct":            o.ObligatedToEnactedPct,
+		"obligated_to_enacted_pct_capped":     o.ObligatedToEnactedPctCapped,
+		"outlayed_total":                      o.OutlayedTotal,
+		"outlayed_to_obligated_pct":           o.OutlayedToObligatedPct,
+		"outlayed_to_obligated_pct_capped":    o.OutlayedToObligatedPctCapped,
+		"unobligated_balance":                 o.UnobligatedBalance,
+		"unobligated_pct":                     o.UnobligatedPct,
+		"contract_obligated":                  o.ContractObligated,
+		"contract_outlayed":                   o.ContractOutlayed,
+		"contract_share_of_obligated_capped":  o.ContractShareOfObligatedCapped,
+		"assistance_obligated":                o.AssistanceObligated,
+		"assistance_outlayed":                 o.AssistanceOutlayed,
+		"actual_vs_requested_contract":        o.ActualVsRequestedContract,
+		"actual_vs_requested_contract_capped": o.ActualVsRequestedContractCapped,
+	} {
+		setIfNotEmpty(q, key, value)
+	}
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "ordering", o.Ordering)
