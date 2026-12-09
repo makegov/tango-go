@@ -76,7 +76,7 @@ A shaped list, get, or iterator whose `Shape` is empty sends what the client's d
 client := tango.NewClient(tango.WithDefaultShapeMode(tango.DefaultShapeModeAPIDefault))
 ```
 
-A call's own shaping always wins over the mode: a `Shape` field list or preset is sent as given, and `ServerDefaultShape: true` sends no shape in either mode. Both modes decode into the same typed models; a field a model doesn't name lands in its `Extra`. Any other mode value is ignored.
+A call's own shaping always wins over the mode: a `Shape` field list or preset is sent as given, and `ServerDefaultShape: true` sends no shape in either mode. Both modes decode into the same typed models; a field a model doesn't name lands in its `Extra`. Any other mode value makes every request the client sends return `*ValidationError`.
 
 ## Contents
 

@@ -5,15 +5,13 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 )
 
 func TestDefaultShapeModeDefaultsToMinimal(t *testing.T) {
 	if got := NewClient().cfg.defaultShapeMode; got != DefaultShapeModeMinimal {
 		t.Errorf("default mode = %q, want %q", got, DefaultShapeModeMinimal)
-	}
-	if got := NewClient(WithDefaultShapeMode("everything")).cfg.defaultShapeMode; got != DefaultShapeModeMinimal {
-		t.Errorf("unknown mode set %q, want it ignored", got)
 	}
 	if got := NewClient(WithDefaultShapeMode(DefaultShapeModeAPIDefault)).cfg.defaultShapeMode; got != DefaultShapeModeAPIDefault {
 		t.Errorf("mode = %q, want %q", got, DefaultShapeModeAPIDefault)
@@ -151,5 +149,20 @@ func TestRoutePresetTravelsBesideTheQuery(t *testing.T) {
 	q, preset, _ = (&GetEntityOptions{Shape: "key"}).toQuery(ShapeContractsMinimal)
 	if preset != "" || q.Get("shape") != "key" {
 		t.Errorf("a caller's shape returned preset %q and query %q", preset, q.Encode())
+	}
+}
+
+func TestUnknownDefaultShapeModeFailsEveryRequest(t *testing.T) {
+	sent := false
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { sent = true }, WithDefaultShapeMode("api-default"))
+	_, err := c.ListContracts(context.Background(), nil)
+	if !isValidationError(err) || !strings.Contains(err.Error(), `"api-default"`) {
+		t.Errorf("err = %v, want *ValidationError naming the mode", err)
+	}
+	if _, err := c.GetContract(context.Background(), "K", nil); !isValidationError(err) {
+		t.Errorf("GetContract err = %v, want *ValidationError", err)
+	}
+	if sent {
+		t.Error("a request reached the server")
 	}
 }

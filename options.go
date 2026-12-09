@@ -1,6 +1,7 @@
 package tango
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 )
@@ -18,6 +19,9 @@ type clientConfig struct {
 	userAgent    string
 
 	defaultShapeMode DefaultShapeMode
+
+	// err is the first invalid option, which every request returns instead of running.
+	err error
 }
 
 // WithAPIKey sets the Tango API key. When omitted, the client reads the
@@ -92,12 +96,17 @@ func WithUserAgent(ua string) Option {
 
 // WithDefaultShapeMode sets what a shaped list, get, or iterator sends when the caller leaves Shape empty.
 // DefaultShapeModeMinimal, the default, sends the route's Shape* preset; DefaultShapeModeAPIDefault sends no shape, so the API applies its own default.
-// A call's own Shape or ServerDefaultShape always wins over the mode. Any other value is ignored.
+// A call's own Shape or ServerDefaultShape always wins over the mode.
+// Any other value makes every request the client sends return *ValidationError.
 func WithDefaultShapeMode(mode DefaultShapeMode) Option {
 	return func(c *clientConfig) {
 		switch mode {
 		case DefaultShapeModeMinimal, DefaultShapeModeAPIDefault:
 			c.defaultShapeMode = mode
+		default:
+			if c.err == nil {
+				c.err = &ValidationError{&APIError{Message: fmt.Sprintf("WithDefaultShapeMode: unknown mode %q; use DefaultShapeModeMinimal or DefaultShapeModeAPIDefault", mode)}}
+			}
 		}
 	}
 }

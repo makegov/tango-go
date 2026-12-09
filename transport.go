@@ -125,6 +125,9 @@ type requestSpec struct {
 
 // do executes one HTTP request, retrying a GET or HEAD whose failure IsRetryable, and returns the raw response body.
 func (c *Client) do(ctx context.Context, spec requestSpec) ([]byte, error) {
+	if c.cfg.err != nil {
+		return nil, c.cfg.err
+	}
 	spec.query = c.withPreset(spec.query, spec.preset)
 	maxAttempts := 1
 	if spec.method == http.MethodGet || spec.method == http.MethodHead {
