@@ -40,12 +40,12 @@ type ListSbirTopicsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSbirTopicsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListSbirTopicsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListSbirTopicsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "activity", o.Activity)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "topic_number", o.TopicNumber)
@@ -69,7 +69,7 @@ func (o *ListSbirTopicsOptions) toQuery() url.Values {
 
 // ListSbirTopics queries /api/sbir/topics/.
 func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/topics/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/sbir/topics/", opts.toQuery(pageRoute))
 }
 
 // IterateSbirTopics walks every topic matching opts.
@@ -126,12 +126,12 @@ type ListSbirSolicitationsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSbirSolicitationsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListSbirSolicitationsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListSbirSolicitationsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "activity", o.Activity)
 	setIfNotEmpty(q, "program", o.Program)
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
@@ -153,7 +153,7 @@ func (o *ListSbirSolicitationsOptions) toQuery() url.Values {
 
 // ListSbirSolicitations queries /api/sbir/solicitations/.
 func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/solicitations/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/sbir/solicitations/", opts.toQuery(pageRoute))
 }
 
 // IterateSbirSolicitations walks every solicitation matching opts.

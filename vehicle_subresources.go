@@ -13,7 +13,7 @@ func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *Lis
 	}
 	q := url.Values{}
 	if opts != nil {
-		opts.applyTo(q)
+		opts.applyTo(q, pageRoute)
 	}
 	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", q)
 }
@@ -29,7 +29,7 @@ func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListO
 	}
 	q := url.Values{}
 	if opts != nil {
-		opts.applyTo(q)
+		opts.applyTo(q, pageRoute)
 	}
 	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", q)
 }

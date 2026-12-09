@@ -1,0 +1,228 @@
+package tango
+
+import (
+	"context"
+	"net/url"
+	"testing"
+)
+
+type pagedCall struct {
+	name   string
+	cursor bool
+	call   func(c *Client, lo ListOptions) error
+}
+
+func pagedCalls() []pagedCall {
+	ctx := context.Background()
+	return []pagedCall{
+		{"ListAgencyAwardingContracts", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAgencyAwardingContracts(ctx, "9700", &AgencyContractsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAgencyFundingContracts", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAgencyFundingContracts(ctx, "9700", &AgencyContractsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAssistanceGrants", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAssistanceGrants(ctx, &ListAssistanceAwardsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListContracts", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListContracts(ctx, &ListContractsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEntityContracts", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntityContracts(ctx, "UEI1", &EntitySubresourceOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListIDVs", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListIDVs(ctx, &ListIDVsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListIDVChildIDVs", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListIDVChildIDVs(ctx, "K", &ListIDVsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListOTAs", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListOTAs(ctx, &ListOTAsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListOTIDVs", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListOTIDVs(ctx, &ListOTIDVsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListOTIDVAwards", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListOTIDVAwards(ctx, "K", &ListOTIDVAwardsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAssistanceListings", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAssistanceListings(ctx, &lo)
+			return err
+		}},
+		{"ListBudgetAccounts", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListBudgetAccounts(ctx, &ListBudgetAccountsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListBusinessTypes", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListBusinessTypes(ctx, &lo)
+			return err
+		}},
+		{"ListContractAppeals", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListContractAppeals(ctx, &ListContractAppealsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListContractSubawards", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListContractSubawards(ctx, "K", &EntitySubawardsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListDepartments", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListDepartments(ctx, &lo)
+			return err
+		}},
+		{"ListDibbsAwards", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListDibbsAwards(ctx, &ListDibbsAwardsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListDibbsRfps", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListDibbsRfps(ctx, &ListDibbsRfpsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListDibbsRfqs", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListDibbsRfqs(ctx, &ListDibbsRfqsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEbuyRequests", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEbuyRequests(ctx, &ListEbuyRequestsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEntities", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntities(ctx, &ListEntitiesOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEntityLcats", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntityLcats(ctx, "UEI1", &EntityLcatsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEntitySubawards", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntitySubawards(ctx, "UEI1", &EntitySubawardsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListExclusions", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListExclusions(ctx, &ListExclusionsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListFederalRegisterDocuments", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListFederalRegisterDocuments(ctx, &ListFederalRegisterDocumentsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListForecasts", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListForecasts(ctx, &ListForecastsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListGrants", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListGrants(ctx, &ListGrantsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListGsaElibraryContracts", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListGsaElibraryContracts(ctx, &ListGsaElibraryContractsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListIDVLcats", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListIDVLcats(ctx, "K", &EntityLcatsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListItDashboard", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListItDashboard(ctx, &ListItDashboardOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListMasSins", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListMasSins(ctx, &ListMasSinsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListNAICS", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListNAICS(ctx, &ListNAICSOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAwardAnnouncements", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAwardAnnouncements(ctx, &ListAwardAnnouncementsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListNotices", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListNotices(ctx, &ListNoticesOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListOffices", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListOffices(ctx, &ListOfficesOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListOpportunities", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListOpportunities(ctx, &ListOpportunitiesOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListOrganizations", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListOrganizations(ctx, &ListOrganizationsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListProtests", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListProtests(ctx, &ListProtestsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListPSC", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListPSC(ctx, &ListPSCOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListSbirSolicitations", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListSbirSolicitations(ctx, &ListSbirSolicitationsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListSbirTopics", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListSbirTopics(ctx, &ListSbirTopicsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListSledForecasts", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListSledForecasts(ctx, &ListSledForecastsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListSledOpportunities", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListSledOpportunities(ctx, &ListSledOpportunitiesOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListSubawards", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListSubawards(ctx, &ListSubawardsOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListVehicles", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListVehicles(ctx, &ListVehiclesOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListVehicleAwardees", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListVehicleAwardees(ctx, "V", &lo)
+			return err
+		}},
+		{"ListVehicleOrders", false, func(c *Client, lo ListOptions) error {
+			_, err := c.ListVehicleOrders(ctx, "V", &lo)
+			return err
+		}},
+	}
+}
+
+func TestListRoutesSendOnlyTheirPagingParam(t *testing.T) {
+	for _, pc := range pagedCalls() {
+		t.Run(pc.name, func(t *testing.T) {
+			var captured string
+			c, _ := newTestClient(t, captureURLHandler(&captured))
+			if err := pc.call(c, ListOptions{Page: 3, Cursor: "abc"}); err != nil {
+				t.Fatalf("unexpected: %v", err)
+			}
+			u, _ := url.Parse(captured)
+			q := u.Query()
+			if pc.cursor {
+				if q.Get("cursor") != "abc" || q.Has("page") {
+					t.Errorf("cursor route sent %q, want cursor=abc and no page", u.RawQuery)
+				}
+			} else if q.Get("page") != "3" || q.Has("cursor") {
+				t.Errorf("page route sent %q, want page=3 and no cursor", u.RawQuery)
+			}
+		})
+	}
+}

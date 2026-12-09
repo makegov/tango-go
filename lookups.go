@@ -58,7 +58,7 @@ type ListOrganizationsOptions struct {
 func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.ListOptions.applyTo(q)
+		opts.ListOptions.applyTo(q, pageRoute)
 		setIfNotEmpty(q, "search", opts.Search)
 		setIfNotEmpty(q, "type", opts.Type)
 		setIfNotEmpty(q, "level", opts.Level)
@@ -93,7 +93,7 @@ type ListNAICSOptions struct {
 func (c *Client) ListNAICS(ctx context.Context, opts *ListNAICSOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.ListOptions.applyTo(q)
+		opts.ListOptions.applyTo(q, pageRoute)
 		setIfNotEmpty(q, "search", opts.Search)
 		setIfNotEmpty(q, "revenue_limit", opts.RevenueLimit)
 		setIfNotEmpty(q, "employee_limit", opts.EmployeeLimit)
@@ -125,7 +125,7 @@ type ListPSCOptions struct {
 func (c *Client) ListPSC(ctx context.Context, opts *ListPSCOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.ListOptions.applyTo(q)
+		opts.ListOptions.applyTo(q, pageRoute)
 		setIfNotNilBool(q, "has_awards", opts.HasAwards)
 	}
 	return listGeneric[Record](ctx, c, "/api/psc/", q)
@@ -160,7 +160,7 @@ type ListSubawardsOptions struct {
 func (c *Client) ListSubawards(ctx context.Context, opts *ListSubawardsOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.ListOptions.applyTo(q)
+		opts.ListOptions.applyTo(q, pageRoute)
 		setIfNotEmpty(q, "award_key", opts.AwardKey)
 		setIfNotEmpty(q, "prime_uei", opts.PrimeUEI)
 		setIfNotEmpty(q, "sub_uei", opts.SubUEI)

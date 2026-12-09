@@ -49,12 +49,12 @@ type ListExclusionsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListExclusionsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListExclusionsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListExclusionsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotNilBool(q, "delisted", o.Delisted)
 	setIfNotEmpty(q, "classification_type", o.ClassificationType)
@@ -83,7 +83,7 @@ func (o *ListExclusionsOptions) toQuery() url.Values {
 
 // ListExclusions queries /api/exclusions/.
 func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/exclusions/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/exclusions/", opts.toQuery(pageRoute))
 }
 
 // IterateExclusions walks every exclusion matching opts.

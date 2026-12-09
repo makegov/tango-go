@@ -124,12 +124,12 @@ type ListContractAppealsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListContractAppealsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListContractAppealsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListContractAppealsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "board", o.Board)
 	setIfNotEmpty(q, "docket", o.Docket)
 	setIfNotEmpty(q, "appellant", o.Appellant)
@@ -152,11 +152,7 @@ func (o *ListContractAppealsOptions) toQuery() url.Values {
 // An unshaped row carries only a core subset of the columns.
 // Pass ShapeContractAppealsComprehensive (or your own field list) when you need the rest.
 func (c *Client) ListContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/contract_appeals/", q)
+	return listGeneric[Record](ctx, c, "/api/contract_appeals/", opts.toQuery(pageRoute))
 }
 
 // IterateContractAppeals walks every appeal decision matching opts.

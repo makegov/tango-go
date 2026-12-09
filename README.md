@@ -145,7 +145,7 @@ page, _ = client.ListContracts(ctx, &tango.ListContractsOptions{
 
 ### Pagination
 
-List endpoints support both page-based (`Page`) and cursor-based (`Cursor`) pagination. `PaginatedResponse[T]` carries both `Next` (the full URL) and `Cursor` (extracted from `Next` for keyset endpoints). On a combined opportunities listing, `UpstreamWarnings` lists the parts the API could not include in that page, such as `ebuy: unavailable`.
+Each list route pages one way, and the SDK sends only that route's paging param. The award lists (contracts, IDVs, OTAs, OTIDVs, their entity, agency, and IDV sub-lists, and the four assistance award lists) page by `Cursor`; every other list pages by `Page`. `PaginatedResponse[T]` carries both `Next` (the full URL) and `Cursor` (extracted from `Next` for keyset endpoints). On a combined opportunities listing, `UpstreamWarnings` lists the parts the API could not include in that page, such as `ebuy: unavailable`.
 
 ```go
 page, _ := client.ListIDVs(ctx, &tango.ListIDVsOptions{

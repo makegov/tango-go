@@ -21,7 +21,7 @@ type ListMasSinsOptions struct {
 func (c *Client) ListMasSins(ctx context.Context, opts *ListMasSinsOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.ListOptions.applyTo(q)
+		opts.ListOptions.applyTo(q, pageRoute)
 		setIfNotEmpty(q, "search", opts.Search)
 	}
 	return listGeneric[Record](ctx, c, "/api/mas_sins/", q)

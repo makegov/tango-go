@@ -98,12 +98,12 @@ type ListAssistanceAwardsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListAssistanceAwardsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListAssistanceAwardsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListAssistanceAwardsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "joiner", o.Joiner)
 	setIfNotEmpty(q, "key", o.Key)
 	setIfNotEmpty(q, "fain", o.FAIN)
@@ -163,7 +163,7 @@ func (o *AssistanceSubresourceOptions) toQuery() url.Values {
 }
 
 func (c *Client) listAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, path, opts.toQuery())
+	return listGeneric[Record](ctx, c, path, opts.toQuery(cursorRoute))
 }
 
 func (c *Client) iterateAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) *Iterator[Record] {

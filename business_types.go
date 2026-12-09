@@ -14,7 +14,7 @@ import (
 func (c *Client) ListBusinessTypes(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.applyTo(q)
+		opts.applyTo(q, pageRoute)
 	}
 	return listGeneric[Record](ctx, c, "/api/business_types/", q)
 }

@@ -28,12 +28,12 @@ type EntitySubresourceOptions struct {
 	Extra map[string]any
 }
 
-func (o *EntitySubresourceOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *EntitySubresourceOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &EntitySubresourceOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	if o.Flat && o.Joiner != "" {
 		q.Set("joiner", o.Joiner)
 	}
@@ -68,12 +68,12 @@ type EntitySubawardsOptions struct {
 	Extra map[string]any
 }
 
-func (o *EntitySubawardsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *EntitySubawardsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &EntitySubawardsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "award_key", o.AwardKey)
 	setIfNotEmpty(q, "prime_uei", o.PrimeUEI)
 	setIfNotEmpty(q, "sub_uei", o.SubUEI)
@@ -105,12 +105,12 @@ type EntityLcatsOptions struct {
 	Extra map[string]any
 }
 
-func (o *EntityLcatsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *EntityLcatsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &EntityLcatsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "search", o.Search)
 	for k, v := range o.Extra {
@@ -126,11 +126,7 @@ func (c *Client) listEntitySubresource(ctx context.Context, uei, segment string,
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/"+segment+"/", q)
+	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/"+segment+"/", opts.toQuery(cursorRoute))
 }
 
 // ListEntityContracts lists contracts awarded to an entity
@@ -163,11 +159,7 @@ func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *Enti
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/subawards/", q)
+	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/subawards/", opts.toQuery(pageRoute))
 }
 
 // ListEntityLcats lists Labor Categories (LCATs) advertised by an entity
@@ -176,11 +168,7 @@ func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLc
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/lcats/", q)
+	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/lcats/", opts.toQuery(pageRoute))
 }
 
 // EntityBudgetFlowsOptions controls GetEntityBudgetFlows.

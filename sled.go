@@ -145,12 +145,12 @@ type ListSledOpportunitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledOpportunitiesOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListSledOpportunitiesOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListSledOpportunitiesOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "state", o.State)
 	setIfNotEmpty(q, "jurisdiction", o.Jurisdiction)
 	setIfNotEmpty(q, "status", o.Status)
@@ -208,12 +208,12 @@ type ListSledOpportunityRevisionsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledOpportunityRevisionsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListSledOpportunityRevisionsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListSledOpportunityRevisionsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "kind", o.Kind)
 	setIfNotNilBool(q, "source_declared", o.SourceDeclared)
 	setIfNotEmpty(q, "observed_after", o.ObservedAfter)
@@ -275,12 +275,12 @@ type ListSledForecastsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListSledForecastsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListSledForecastsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListSledForecastsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "state", o.State)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "procurement_category", o.ProcurementCategory)
@@ -324,11 +324,7 @@ func sledShapeQuery(opts *GetEntityOptions) url.Values {
 // default is the API's, and this method deliberately does not synthesize one:
 // sending status=open here would make Active=false unreachable.
 func (c *Client) ListSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/", q)
+	return listGeneric[Record](ctx, c, "/api/sled/opportunities/", opts.toQuery(pageRoute))
 }
 
 // IterateSledOpportunities walks every solicitation matching opts.
@@ -385,11 +381,7 @@ func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", q)
+	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", opts.toQuery(pageRoute))
 }
 
 // GetSledCoverage fetches the per-state coverage rollup.
@@ -408,11 +400,7 @@ func (c *Client) GetSledCoverage(ctx context.Context) (Record, error) {
 
 // ListSledForecasts queries /api/sled/forecasts/ — planned state procurements.
 func (c *Client) ListSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/sled/forecasts/", q)
+	return listGeneric[Record](ctx, c, "/api/sled/forecasts/", opts.toQuery(pageRoute))
 }
 
 // IterateSledForecasts walks every forecast matching opts.

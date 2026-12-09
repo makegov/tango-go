@@ -2,7 +2,6 @@ package tango
 
 import (
 	"context"
-	"net/url"
 )
 
 // ListIDVAwards lists task-order awards under a parent IDV
@@ -12,11 +11,7 @@ func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListIDVsOp
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", q)
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", opts.toQuery(cursorRoute))
 }
 
 // ListIDVChildIDVs lists child IDVs nested under a parent IDV
@@ -25,11 +20,7 @@ func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDV
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", q)
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", opts.toQuery(cursorRoute))
 }
 
 // ListIDVTransactions lists the raw transaction history backing an IDV
@@ -52,9 +43,5 @@ func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcats
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", q)
+	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", opts.toQuery(pageRoute))
 }

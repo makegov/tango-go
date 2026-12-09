@@ -29,12 +29,12 @@ type AgencyContractsOptions struct {
 	Extra map[string]any
 }
 
-func (o *AgencyContractsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *AgencyContractsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &AgencyContractsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	if o.Flat && o.Joiner != "" {
 		q.Set("joiner", o.Joiner)
 	}
@@ -53,11 +53,7 @@ func (c *Client) listAgencyContracts(ctx context.Context, code, which string, op
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", q)
+	return listGeneric[Record](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", opts.toQuery(cursorRoute))
 }
 
 // ListAgencyAwardingContracts lists contracts where the given agency is

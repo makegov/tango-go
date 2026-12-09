@@ -189,12 +189,12 @@ type ListBudgetAccountsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListBudgetAccountsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListBudgetAccountsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListBudgetAccountsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "federal_account_symbol", o.FederalAccountSymbol)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year__gte", o.FiscalYearGte)
@@ -222,11 +222,7 @@ func (o *ListBudgetAccountsOptions) toQuery() url.Values {
 
 // ListBudgetAccounts queries /api/budget/accounts/.
 func (c *Client) ListBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/budget/accounts/", q)
+	return listGeneric[Record](ctx, c, "/api/budget/accounts/", opts.toQuery(pageRoute))
 }
 
 // IterateBudgetAccounts walks every budget-account row matching opts.

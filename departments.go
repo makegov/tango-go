@@ -15,7 +15,7 @@ import (
 func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.applyTo(q)
+		opts.applyTo(q, pageRoute)
 	}
 	return listGeneric[Record](ctx, c, "/api/departments/", q)
 }

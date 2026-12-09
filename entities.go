@@ -28,12 +28,12 @@ type ListEntitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListEntitiesOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListEntitiesOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListEntitiesOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "cage_code", o.CageCode)
 	setIfNotEmpty(q, "cage", o.Cage)
@@ -55,11 +55,7 @@ func (o *ListEntitiesOptions) toQuery() url.Values {
 
 // ListEntities queries /api/entities/.
 func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/entities/", q)
+	return listGeneric[Record](ctx, c, "/api/entities/", opts.toQuery(pageRoute))
 }
 
 // GetEntity fetches a single entity by UEI or CAGE code.

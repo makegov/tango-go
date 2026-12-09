@@ -40,12 +40,12 @@ type ListOpportunitiesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListOpportunitiesOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListOpportunitiesOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListOpportunitiesOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "first_notice_date_after", o.FirstNoticeDateAfter)
@@ -81,11 +81,7 @@ func (o *ListOpportunitiesOptions) toQuery() url.Values {
 // A combined "sam,ebuy" listing returns its SAM rows first, each carrying domain "sam" and the API's full unshaped fields (a notice with no parent opportunity carries notice_id instead of opportunity_id), followed by its eBuy rows.
 // A combined listing reports the parts it could not include in this page in UpstreamWarnings, and when it cannot know the total it sends a null count, which Count reports as the number of rows on this page.
 func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/opportunities/", q)
+	return listGeneric[Record](ctx, c, "/api/opportunities/", opts.toQuery(pageRoute))
 }
 
 // IterateOpportunities walks every opportunity matching opts.
@@ -226,12 +222,12 @@ type ListNoticesOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListNoticesOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListNoticesOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListNoticesOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "naics", o.NAICS)
@@ -252,11 +248,7 @@ func (o *ListNoticesOptions) toQuery() url.Values {
 
 // ListNotices queries /api/notices/.
 func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/notices/", q)
+	return listGeneric[Record](ctx, c, "/api/notices/", opts.toQuery(pageRoute))
 }
 
 // ListForecastsOptions filters /api/forecasts/.
@@ -284,12 +276,12 @@ type ListForecastsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListForecastsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListForecastsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListForecastsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "award_date_after", o.AwardDateAfter)
 	setIfNotEmpty(q, "award_date_before", o.AwardDateBefore)
@@ -313,11 +305,7 @@ func (o *ListForecastsOptions) toQuery() url.Values {
 
 // ListForecasts queries /api/forecasts/.
 func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/forecasts/", q)
+	return listGeneric[Record](ctx, c, "/api/forecasts/", opts.toQuery(pageRoute))
 }
 
 // ListGrantsOptions filters /api/grants/.
@@ -342,12 +330,12 @@ type ListGrantsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListGrantsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListGrantsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListGrantsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "agency", o.Agency)
 	setIfNotEmpty(q, "applicant_types", o.ApplicantTypes)
 	setIfNotEmpty(q, "cfda_number", o.CFDANumber)
@@ -370,11 +358,7 @@ func (o *ListGrantsOptions) toQuery() url.Values {
 
 // ListGrants queries /api/grants/.
 func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/grants/", q)
+	return listGeneric[Record](ctx, c, "/api/grants/", opts.toQuery(pageRoute))
 }
 
 // IterateNotices walks every notice matching opts.

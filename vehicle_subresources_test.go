@@ -26,11 +26,11 @@ func TestListVehicleAwardeesWithPagination(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListVehicleAwardees(context.Background(), "uuid1", &ListOptions{
-		Limit: 25, Cursor: "cursor123",
+		Limit: 25, Page: 2,
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
-		"limit":  "25",
-		"cursor": "cursor123",
+		"limit": "25",
+		"page":  "2",
 	}, nil)
 }
 

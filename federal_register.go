@@ -67,12 +67,12 @@ type ListFederalRegisterDocumentsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListFederalRegisterDocumentsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListFederalRegisterDocumentsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListFederalRegisterDocumentsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "document_number", o.DocumentNumber)
 	setIfNotEmpty(q, "type", o.Type)
@@ -99,7 +99,7 @@ func (o *ListFederalRegisterDocumentsOptions) toQuery() url.Values {
 
 // ListFederalRegisterDocuments queries /api/federal_register/.
 func (c *Client) ListFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/federal_register/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/federal_register/", opts.toQuery(pageRoute))
 }
 
 // IterateFederalRegisterDocuments walks every Federal Register document matching opts.

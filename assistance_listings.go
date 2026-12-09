@@ -13,7 +13,7 @@ import (
 func (c *Client) ListAssistanceListings(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.applyTo(q)
+		opts.applyTo(q, pageRoute)
 	}
 	return listGeneric[Record](ctx, c, "/api/assistance_listings/", q)
 }

@@ -87,12 +87,12 @@ type ListProtestsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListProtestsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListProtestsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListProtestsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "source_system", o.SourceSystem)
 	setIfNotEmpty(q, "outcome", o.Outcome)
 	setIfNotEmpty(q, "case_type", o.CaseType)
@@ -114,11 +114,7 @@ func (o *ListProtestsOptions) toQuery() url.Values {
 
 // ListProtests queries /api/protests/ — bid protests from GAO, COFC and SBA OHA.
 func (c *Client) ListProtests(ctx context.Context, opts *ListProtestsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/protests/", q)
+	return listGeneric[Record](ctx, c, "/api/protests/", opts.toQuery(pageRoute))
 }
 
 // IterateProtests walks every protest matching opts.

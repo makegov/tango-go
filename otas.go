@@ -56,12 +56,12 @@ type ListOTAsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListOTAsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListOTAsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListOTAsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "joiner", o.Joiner)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
@@ -93,11 +93,7 @@ func (o *ListOTAsOptions) toQuery() url.Values {
 // ListOTAs queries /api/otas/ — OTA (Other Transaction Authority) award
 // actions.
 func (c *Client) ListOTAs(ctx context.Context, opts *ListOTAsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/otas/", q)
+	return listGeneric[Record](ctx, c, "/api/otas/", opts.toQuery(cursorRoute))
 }
 
 // IterateOTAs walks every OTA matching opts.
@@ -172,12 +168,12 @@ type ListOTIDVsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListOTIDVsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListOTIDVsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListOTIDVsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "joiner", o.Joiner)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
@@ -208,11 +204,7 @@ func (o *ListOTIDVsOptions) toQuery() url.Values {
 
 // ListOTIDVs queries /api/otidvs/ — OTIDV parent records.
 func (c *Client) ListOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/otidvs/", q)
+	return listGeneric[Record](ctx, c, "/api/otidvs/", opts.toQuery(cursorRoute))
 }
 
 // IterateOTIDVs walks every OTIDV matching opts.
@@ -286,12 +278,12 @@ type ListOTIDVAwardsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListOTIDVAwardsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListOTIDVAwardsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListOTIDVAwardsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "joiner", o.Joiner)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
@@ -326,11 +318,7 @@ func (c *Client) ListOTIDVAwards(ctx context.Context, key string, opts *ListOTID
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTIDV key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/awards/", q)
+	return listGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/awards/", opts.toQuery(cursorRoute))
 }
 
 // IterateOTIDVAwards walks every child award under the given OTIDV.

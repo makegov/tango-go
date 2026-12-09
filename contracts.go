@@ -71,12 +71,12 @@ type ListContractsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListContractsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListContractsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListContractsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 
 	setIfNotEmpty(q, "award_date", o.AwardDate)
 	setIfNotEmpty(q, "award_date_gte", o.AwardDateGte)
@@ -138,7 +138,7 @@ func (o *ListContractsOptions) toQuery() url.Values {
 func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) (*PaginatedResponse[Record], error) {
 	var q url.Values
 	if opts != nil {
-		q = opts.toQuery()
+		q = opts.toQuery(cursorRoute)
 	} else {
 		q = url.Values{}
 	}
@@ -191,11 +191,7 @@ func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *En
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/subawards/", q)
+	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/subawards/", opts.toQuery(pageRoute))
 }
 
 // ListContractTransactions lists the transaction history behind one contract (/api/contracts/{key}/transactions/).

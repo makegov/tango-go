@@ -29,7 +29,7 @@ func (c *Client) ListWebhookEventTypes(ctx context.Context) (*WebhookEventTypesR
 func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *ListOptions) (*PaginatedResponse[WebhookEndpoint], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.applyTo(q)
+		opts.applyTo(q, pageRoute)
 	}
 	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", q)
 }
@@ -117,7 +117,7 @@ func (c *Client) GetWebhookSamplePayload(ctx context.Context, eventType string) 
 func (c *Client) ListWebhookAlerts(ctx context.Context, opts *ListOptions) (*PaginatedResponse[WebhookAlert], error) {
 	q := url.Values{}
 	if opts != nil {
-		opts.applyTo(q)
+		opts.applyTo(q, pageRoute)
 		if limit := q.Get("limit"); limit != "" {
 			q.Del("limit")
 			q.Set("page_size", limit)

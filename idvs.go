@@ -43,12 +43,12 @@ type ListIDVsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListIDVsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListIDVsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListIDVsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "award_date", o.AwardDate)
 	setIfNotEmpty(q, "award_date_gte", o.AwardDateGte)
 	setIfNotEmpty(q, "award_date_lte", o.AwardDateLte)
@@ -83,11 +83,7 @@ func (o *ListIDVsOptions) toQuery() url.Values {
 
 // ListIDVs queries /api/idvs/.
 func (c *Client) ListIDVs(ctx context.Context, opts *ListIDVsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
-	}
-	return listGeneric[Record](ctx, c, "/api/idvs/", q)
+	return listGeneric[Record](ctx, c, "/api/idvs/", opts.toQuery(cursorRoute))
 }
 
 // GetIDV fetches a single IDV by key.

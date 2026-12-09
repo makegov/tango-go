@@ -16,17 +16,15 @@ const countTypeHeader = "X-Results-CountType"
 // options structs embed this so callers can set pagination + shaping on
 // any list call.
 type ListOptions struct {
-	// Page is 1-based and used for offset-paginated endpoints. Mutually
-	// exclusive with Cursor; if both are set, Cursor wins.
+	// Page is the 1-based page number. It is sent only to routes that page by page number; a cursor-paginated route ignores it.
 	Page int
 
 	// Limit is the page size. The server caps this at 100 on most
 	// endpoints. 0 means "use the server default".
 	Limit int
 
-	// Cursor is the keyset cursor for cursor-paginated endpoints (most
-	// list endpoints support it). Pass the Cursor field from the
-	// previous response.
+	// Cursor is the keyset cursor for a cursor-paginated route: pass the Cursor field from the previous response.
+	// It is sent only to routes that page by cursor; a page-numbered route ignores it.
 	Cursor string
 
 	// Shape is the comma-separated field selector for dynamic response
@@ -43,16 +41,36 @@ type ListOptions struct {
 	FlatLists bool
 }
 
-// applyTo writes pagination+shape fields into a url.Values, respecting
-// "zero means absent". Called by every list method.
-func (o *ListOptions) applyTo(q url.Values) {
+// pagingMode is how a list route pages: by page number or by keyset cursor.
+type pagingMode int
+
+const (
+	pagePaging pagingMode = iota
+	cursorPaging
+)
+
+// route describes a list route's paging, so a request carries only the paging param the route reads.
+type route struct {
+	paging pagingMode
+}
+
+var (
+	pageRoute   = route{paging: pagePaging}
+	cursorRoute = route{paging: cursorPaging}
+)
+
+// applyTo writes the paging and shaping fields into q, respecting "zero means absent" and sending only the paging param r reads.
+func (o *ListOptions) applyTo(q url.Values, r route) {
 	if o == nil {
 		return
 	}
-	if o.Cursor != "" {
-		q.Set("cursor", o.Cursor)
-	} else if o.Page > 0 {
-		q.Set("page", strconv.Itoa(o.Page))
+	switch r.paging {
+	case cursorPaging:
+		setIfNotEmpty(q, "cursor", o.Cursor)
+	default:
+		if o.Page > 0 {
+			q.Set("page", strconv.Itoa(o.Page))
+		}
 	}
 	if o.Limit > 0 {
 		q.Set("limit", strconv.Itoa(o.Limit))
@@ -68,15 +86,10 @@ func (o *ListOptions) applyTo(q url.Values) {
 	}
 }
 
-// transactionQuery builds the query for a /transactions/ route, which pages by page number only: Cursor is dropped, so Page applies even when both are set.
+// transactionQuery builds the query for a /transactions/ route, which pages by page number only.
 func transactionQuery(o *ListOptions) url.Values {
 	q := url.Values{}
-	if o == nil {
-		return q
-	}
-	paged := *o
-	paged.Cursor = ""
-	paged.applyTo(q)
+	o.applyTo(q, pageRoute)
 	return q
 }
 

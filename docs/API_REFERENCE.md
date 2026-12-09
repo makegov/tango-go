@@ -200,7 +200,7 @@ opts.Sort = "award_date"
 opts.Order = "desc"                  // "asc" (default) or "desc"
 ```
 
-**Pagination.** Both `?page=` and `?cursor=` are supported. Set `Cursor` for deep pagination; set `Page` for shallow. They're mutually exclusive — `Cursor` wins if both are set.
+**Pagination.** `/api/contracts/` pages by cursor: pass the previous response's `Cursor` to fetch the next page. `Page` is not sent, because the route doesn't read it.
 
 **Date / FY / dollar fields** are all strings on the wire (e.g. `"2024-01-01"`, `"2024"`). See the godoc on `ListContractsOptions` for the full filter set.
 

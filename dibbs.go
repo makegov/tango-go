@@ -47,12 +47,12 @@ type ListDibbsRfqsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListDibbsRfqsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListDibbsRfqsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListDibbsRfqsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotNilBool(q, "open", o.Open)
 	setIfNotEmpty(q, "nsn", o.NSN)
 	setIfNotEmpty(q, "part_number", o.PartNumber)
@@ -78,7 +78,7 @@ func (o *ListDibbsRfqsOptions) toQuery() url.Values {
 
 // ListDibbsRfqs queries /api/dibbs/rfqs/.
 func (c *Client) ListDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/dibbs/rfqs/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/dibbs/rfqs/", opts.toQuery(pageRoute))
 }
 
 // IterateDibbsRfqs walks every RFQ matching opts.
@@ -134,12 +134,12 @@ type ListDibbsRfpsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListDibbsRfpsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListDibbsRfpsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListDibbsRfpsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotNilBool(q, "open", o.Open)
 	setIfNotEmpty(q, "nsn", o.NSN)
 	setIfNotEmpty(q, "part_number", o.PartNumber)
@@ -161,7 +161,7 @@ func (o *ListDibbsRfpsOptions) toQuery() url.Values {
 
 // ListDibbsRfps queries /api/dibbs/rfps/.
 func (c *Client) ListDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/dibbs/rfps/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/dibbs/rfps/", opts.toQuery(pageRoute))
 }
 
 // IterateDibbsRfps walks every RFP matching opts.
@@ -226,12 +226,12 @@ type ListDibbsAwardsOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListDibbsAwardsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListDibbsAwardsOptions) toQuery(r route) url.Values {
 	if o == nil {
-		return q
+		o = &ListDibbsAwardsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "nsn", o.NSN)
 	setIfNotEmpty(q, "part_number", o.PartNumber)
 	setIfNotEmpty(q, "fsc", o.FSC)
@@ -258,7 +258,7 @@ func (o *ListDibbsAwardsOptions) toQuery() url.Values {
 
 // ListDibbsAwards queries /api/dibbs/awards/.
 func (c *Client) ListDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/dibbs/awards/", opts.toQuery())
+	return listGeneric[Record](ctx, c, "/api/dibbs/awards/", opts.toQuery(pageRoute))
 }
 
 // IterateDibbsAwards walks every award line item matching opts.
