@@ -1119,7 +1119,7 @@ result, err := client.Validate(ctx, tango.ValidateInput{
 fmt.Println(result.Result)              // "valid" | "invalid" | "low_confidence"
 ```
 
-`Value` is required client-side. `Result.Errors` carries structured failures when the result is non-valid.
+`Value` is required client-side. `Result.Result` is `valid`, `not_valid`, or `low_confidence`; for a PIID that fails, `Result.Errors` lists each problem as a string.
 
 ---
 
