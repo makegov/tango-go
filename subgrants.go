@@ -62,83 +62,83 @@ func (o *ListSubgrantsOptions) toQuery(r route) url.Values {
 	return q
 }
 
-func (c *Client) listSubgrants(ctx context.Context, path string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, path, opts.toQuery(pageRoute(ShapeSubgrantsMinimal)))
+func (c *Client) listSubgrants(ctx context.Context, path string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
+	return listGeneric[SubgrantRecord](ctx, c, path, opts.toQuery(pageRoute(ShapeSubgrantsMinimal)))
 }
 
 // ListSubgrants lists financial-assistance subgrant reports (/api/assistance/subgrants/).
-func (c *Client) ListSubgrants(ctx context.Context, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListSubgrants(ctx context.Context, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 	return c.listSubgrants(ctx, subgrantsPath, opts)
 }
 
 // IterateSubgrants walks every subgrant report matching opts.
-func (c *Client) IterateSubgrants(ctx context.Context, opts *ListSubgrantsOptions) *Iterator[Record] {
+func (c *Client) IterateSubgrants(ctx context.Context, opts *ListSubgrantsOptions) *Iterator[SubgrantRecord] {
 	return iterate(ctx, opts, c.ListSubgrants)
 }
 
 // GetSubgrant fetches one subgrant report by its UUID (/api/assistance/subgrants/{key}/); a retired report resolves too.
-func (c *Client) GetSubgrant(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetSubgrant(ctx context.Context, key string, opts *GetEntityOptions) (*SubgrantRecord, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "subgrant key is required"}}
 	}
-	return getGeneric[Record](ctx, c, subgrantsPath+pathEscape(key)+"/", opts.toQuery(ShapeSubgrantsMinimal))
+	return getGeneric[*SubgrantRecord](ctx, c, subgrantsPath+pathEscape(key)+"/", opts.toQuery(ShapeSubgrantsMinimal))
 }
 
-func (c *Client) listAwardSubgrants(ctx context.Context, path, noun, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) listAwardSubgrants(ctx context.Context, path, noun, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: noun + " key is required"}}
 	}
 	return c.listSubgrants(ctx, path+pathEscape(key)+"/subgrants/", opts)
 }
 
-func (c *Client) iterateAwardSubgrants(ctx context.Context, path, noun, key string, opts *ListSubgrantsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) iterateAwardSubgrants(ctx context.Context, path, noun, key string, opts *ListSubgrantsOptions) *Iterator[SubgrantRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 		return c.listAwardSubgrants(ctx, path, noun, key, o)
 	})
 }
 
 // ListAssistanceGrantSubgrants lists the subgrants under one grant award (/api/assistance/grants/{key}/subgrants/); a retired key resolves.
-func (c *Client) ListAssistanceGrantSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceGrantSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 	return c.listAwardSubgrants(ctx, assistanceGrantsPath, "assistance grant", key, opts)
 }
 
 // IterateAssistanceGrantSubgrants walks every subgrant reported under the grant award.
-func (c *Client) IterateAssistanceGrantSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceGrantSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[SubgrantRecord] {
 	return c.iterateAwardSubgrants(ctx, assistanceGrantsPath, "assistance grant", key, opts)
 }
 
 // ListAssistanceLoanSubgrants lists the subgrants reported under one loan award (/api/assistance/loans/{key}/subgrants/).
-func (c *Client) ListAssistanceLoanSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceLoanSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 	return c.listAwardSubgrants(ctx, assistanceLoansPath, "assistance loan", key, opts)
 }
 
 // IterateAssistanceLoanSubgrants walks every subgrant reported under the loan award.
-func (c *Client) IterateAssistanceLoanSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceLoanSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[SubgrantRecord] {
 	return c.iterateAwardSubgrants(ctx, assistanceLoansPath, "assistance loan", key, opts)
 }
 
 // ListAssistanceDirectPaymentSubgrants lists the subgrants reported under one direct-payment award (/api/assistance/direct_payments/{key}/subgrants/).
-func (c *Client) ListAssistanceDirectPaymentSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceDirectPaymentSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 	return c.listAwardSubgrants(ctx, assistanceDirectPaymentsPath, "assistance direct payment", key, opts)
 }
 
 // IterateAssistanceDirectPaymentSubgrants walks every subgrant reported under the direct-payment award.
-func (c *Client) IterateAssistanceDirectPaymentSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceDirectPaymentSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[SubgrantRecord] {
 	return c.iterateAwardSubgrants(ctx, assistanceDirectPaymentsPath, "assistance direct payment", key, opts)
 }
 
 // ListAssistanceOtherSubgrants lists the subgrants reported under one other-assistance award (/api/assistance/other/{key}/subgrants/).
-func (c *Client) ListAssistanceOtherSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAssistanceOtherSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 	return c.listAwardSubgrants(ctx, assistanceOtherPath, "assistance other", key, opts)
 }
 
 // IterateAssistanceOtherSubgrants walks every subgrant reported under the other-assistance award.
-func (c *Client) IterateAssistanceOtherSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[Record] {
+func (c *Client) IterateAssistanceOtherSubgrants(ctx context.Context, key string, opts *ListSubgrantsOptions) *Iterator[SubgrantRecord] {
 	return c.iterateAwardSubgrants(ctx, assistanceOtherPath, "assistance other", key, opts)
 }
 
 // ListEntitySubgrants lists the subgrants an entity received, by its UEI (/api/entities/{uei}/subgrants/).
-func (c *Client) ListEntitySubgrants(ctx context.Context, uei string, opts *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListEntitySubgrants(ctx context.Context, uei string, opts *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
@@ -146,8 +146,8 @@ func (c *Client) ListEntitySubgrants(ctx context.Context, uei string, opts *List
 }
 
 // IterateEntitySubgrants walks every subgrant the entity received.
-func (c *Client) IterateEntitySubgrants(ctx context.Context, uei string, opts *ListSubgrantsOptions) *Iterator[Record] {
-	return iterate(ctx, opts, func(ctx context.Context, o *ListSubgrantsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) IterateEntitySubgrants(ctx context.Context, uei string, opts *ListSubgrantsOptions) *Iterator[SubgrantRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListSubgrantsOptions) (*PaginatedResponse[SubgrantRecord], error) {
 		return c.ListEntitySubgrants(ctx, uei, o)
 	})
 }

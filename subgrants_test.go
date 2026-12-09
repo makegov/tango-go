@@ -92,3 +92,44 @@ func TestSubgrantRoutesRequireTheirKey(t *testing.T) {
 		}
 	}
 }
+
+const subgrantRow = `{"key":"0b6c-uuid","award_key":"ASST_NON_1","prime_recipient":{"uei":"PRIME1234567","display_name":"Prime U"},"subgrant_details":{"amount":1250.5,"fiscal_year":2025},"made_up":"kept"}`
+
+func TestSubgrantMethodsReturnSubgrantRecord(t *testing.T) {
+	ctx := context.Background()
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api/assistance/subgrants/0b6c-uuid/" {
+			w.Write([]byte(subgrantRow))
+			return
+		}
+		w.Write([]byte(`{"count":1,"results":[` + subgrantRow + `]}`))
+	})
+	check := func(name string, rec *SubgrantRecord) {
+		t.Helper()
+		if rec.Key == nil || *rec.Key != "0b6c-uuid" || rec.PrimeRecipient == nil || *rec.PrimeRecipient.UEI != "PRIME1234567" {
+			t.Errorf("%s: key/prime_recipient not decoded: %+v", name, rec)
+		}
+		if rec.SubgrantDetails == nil || rec.SubgrantDetails.Amount == nil || *rec.SubgrantDetails.Amount != 1250.5 {
+			t.Errorf("%s: subgrant_details not decoded: %+v", name, rec.SubgrantDetails)
+		}
+		if rec.Extra["made_up"] != "kept" {
+			t.Errorf("%s: Extra = %v, want made_up kept", name, rec.Extra)
+		}
+	}
+	page, err := c.ListAssistanceGrantSubgrants(ctx, "ASST_NON_1", nil)
+	if err != nil || len(page.Results) != 1 {
+		t.Fatalf("ListAssistanceGrantSubgrants: %v, %d rows", err, len(page.Results))
+	}
+	check("ListAssistanceGrantSubgrants", &page.Results[0])
+	got, err := c.GetSubgrant(ctx, "0b6c-uuid", nil)
+	if err != nil {
+		t.Fatalf("GetSubgrant: %v", err)
+	}
+	check("GetSubgrant", got)
+	it := c.IterateEntitySubgrants(ctx, "UEI123456789", nil)
+	if !it.Next() {
+		t.Fatalf("IterateEntitySubgrants: no row, err %v", it.Err())
+	}
+	rec := it.Item()
+	check("IterateEntitySubgrants", &rec)
+}
