@@ -29,10 +29,10 @@ type ProtestRecord struct {
 	Outcome            *string `json:"outcome,omitempty"`
 	OutcomeReason      *string `json:"outcome_reason,omitempty"`
 	Judge              *string `json:"judge,omitempty"`
-	FiledDate          *string `json:"filed_date,omitempty"`
-	PostedDate         *string `json:"posted_date,omitempty"`
-	DecisionDate       *string `json:"decision_date,omitempty"`
-	DueDate            *string `json:"due_date,omitempty"`
+	FiledDate          *string `json:"filed_date,omitempty" tango:"date"`
+	PostedDate         *string `json:"posted_date,omitempty" tango:"date"`
+	DecisionDate       *string `json:"decision_date,omitempty" tango:"date"`
+	DueDate            *string `json:"due_date,omitempty" tango:"date"`
 	DocketURL          *string `json:"docket_url,omitempty"`
 	DecisionURL        *string `json:"decision_url,omitempty"`
 	Digest             *string `json:"digest,omitempty"`

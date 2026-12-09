@@ -38,7 +38,7 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      # The typed models and their fixtures are generated from internal/gen/models; a hand edit or a stale regeneration fails here.
+      # internal/gen/models derives types.json from the pinned observed-types.json and generates the typed models and their fixtures from it; a hand edit, a stale regeneration, or a type map that disagrees with the pinned file fails here.
       - name: Generated models are current
         run: |
           go generate ./...

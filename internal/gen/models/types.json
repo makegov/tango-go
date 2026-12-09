@@ -1,215 +1,24 @@
 {
  "agencies": {
-  "expands": {
-   "department": {
-    "expands": {},
-    "fields": {
-     "abbreviation": "string",
-     "cgac": "string",
-     "code": "int",
-     "congressional_justification": "string",
-     "description": "string",
-     "name": "string",
-     "website": "string"
-    },
-    "kind": "object",
-    "note": "Department.code is an integer primary key."
-   }
-  },
   "fields": {
    "abbreviation": "string",
    "code": "string",
    "name": "string"
+  },
+  "expands": {
+   "department": {
+    "kind": "object",
+    "fields": {},
+    "expands": {}
+   }
   }
  },
  "assistance/grants": {
-  "_notes": [
-   "`transactions` leaf is []map, not same: field_map routes it to the raw transactions_snapshot payload (leaf_bulk_builders), so `?shape=transactions` gives every payload key with action_date_fiscal_year as a string, while `transactions(...)` gives the filtered list with it as an int.",
-   "`cfda_number` reads `assistance_listing_id` (the catalog number string)."
-  ],
-  "expands": {
-   "assistance_listing": {
-    "expands": {},
-    "fields": {
-     "number": "string",
-     "title": "string"
-    },
-    "kind": "object"
-   },
-   "assistance_type": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code"
-   },
-   "awarding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "funding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "listings": {
-    "expands": {},
-    "fields": {
-     "cfda_number": "string",
-     "face_value_of_loan": "float",
-     "first_action_date": "string",
-     "indirect_cost_federal_share_amount": "float",
-     "is_primary": "bool",
-     "last_action_date": "string",
-     "loan_subsidy_cost": "float",
-     "non_federal_funding_amount": "float",
-     "obligated": "float",
-     "pragmatic_obligations": "float",
-     "transactions_count": "int"
-    },
-    "kind": "list"
-   },
-   "obligations_by_fiscal_year": {
-    "expands": {},
-    "fields": {
-     "fiscal_year": "int",
-     "obligated": "float"
-    },
-    "kind": "list",
-    "note": "null (not []) when no transaction carries a date"
-   },
-   "officers": {
-    "expands": {},
-    "fields": {
-     "highly_compensated_officer_1_amount": "float",
-     "highly_compensated_officer_1_name": "string",
-     "highly_compensated_officer_2_amount": "float",
-     "highly_compensated_officer_2_name": "string",
-     "highly_compensated_officer_3_amount": "float",
-     "highly_compensated_officer_3_name": "string",
-     "highly_compensated_officer_4_amount": "float",
-     "highly_compensated_officer_4_name": "string",
-     "highly_compensated_officer_5_amount": "float",
-     "highly_compensated_officer_5_name": "string"
-    },
-    "kind": "object",
-    "note": "null when the award has no officers row or every officer field is null"
-   },
-   "period_of_performance": {
-    "expands": {},
-    "fields": {
-     "current_end_date": "string",
-     "start_date": "string"
-    },
-    "kind": "object"
-   },
-   "place_of_performance": {
-    "expands": {},
-    "fields": {
-     "city_name": "string",
-     "code": "string",
-     "country": "string",
-     "county_fips": "string",
-     "county_name": "string",
-     "foreign_location": "string",
-     "scope": "string",
-     "state_code": "string",
-     "state_fips": "string",
-     "state_name": "string",
-     "zip_code": "string",
-     "zip_plus_four": "string"
-    },
-    "kind": "object",
-    "note": "relation select with an unenforced FK: a dangling place_of_performance_id renders {\"uuid\": ...} instead of these fields"
-   },
-   "recipient": {
-    "expands": {},
-    "fields": {
-     "business_types": "[]map",
-     "congressional_district": "string",
-     "congressional_district_original": "string",
-     "county": "string",
-     "duns": "string",
-     "highest_owner": "map",
-     "legal_business_name": "string",
-     "legal_business_name_raw": "string",
-     "uei": "string",
-     "uuid": "string"
-    },
-    "kind": "object",
-    "note": "business_types is [{code, description}] (description null for an unknown code), null rather than [] when empty; highest_owner is the raw JSON {uei, duns, legal_business_name, legal_business_name_raw}"
-   },
-   "recipient_address": {
-    "expands": {},
-    "fields": {
-     "address_line1": "string",
-     "address_line2": "string",
-     "city": "string",
-     "congressional_district_current": "string",
-     "congressional_district_original": "string",
-     "country_code": "string",
-     "county_fips": "string",
-     "foreign_city_name": "string",
-     "foreign_postal_code": "string",
-     "foreign_province_name": "string",
-     "state_fips": "string",
-     "state_or_province_code": "string",
-     "zip_code": "string",
-     "zip_code_plus4": "string"
-    },
-    "kind": "object",
-    "note": "null when every key is null"
-   },
-   "transactions": {
-    "expands": {},
-    "fields": {
-     "action_date_fiscal_year": "int",
-     "action_type": "string",
-     "assistance_type_code": "string",
-     "award_amount_basis": "string",
-     "award_recipient_basis": "string",
-     "cfda_number": "string",
-     "correction_delete_indicator": "string",
-     "face_value_of_loan": "float",
-     "indirect_cost_federal_share_amount": "float",
-     "initial_report_date": "string",
-     "key": "string",
-     "last_modified_date": "string",
-     "loan_subsidy_cost": "float",
-     "modification_number": "string",
-     "non_federal_funding_amount": "float",
-     "obligated": "float",
-     "pragmatic_obligations": "float",
-     "transaction_date": "string"
-    },
-    "kind": "list",
-    "note": "bare `transactions` is NOT promoted (it is in field_map -> transactions_snapshot): it returns the raw payload list unfiltered, with action_date_fiscal_year left as the producer's string; the expand casts it to int"
-   }
-  },
   "fields": {
-   "assistance_type": "string",
+   "assistance_type": "same",
    "assistance_types_count": "int",
    "award_amount_basis": "string",
-   "award_date": "string",
+   "award_date": "date",
    "award_recipient_basis": "string",
    "award_total_face_value_of_loan": "float",
    "award_total_loan_subsidy_cost": "float",
@@ -233,8 +42,8 @@
    "indirect_cost_federal_share_amount": "float",
    "insurance_coverage_amount": "float",
    "key": "string",
-   "last_action_date": "string",
-   "last_modified_date": "string",
+   "last_action_date": "date",
+   "last_modified_date": "datetime",
    "listings_count": "int",
    "loan_subsidy_cost": "float",
    "non_federal_funding_amount": "float",
@@ -247,106 +56,185 @@
    "sai_number": "string",
    "summary": "string",
    "title": "string",
-   "transactions": "[]map",
+   "transactions": "same",
    "transactions_count": "int",
    "treasury_accounts_funding_this_award": "string",
    "uri": "string"
+  },
+  "expands": {
+   "assistance_listing": {
+    "kind": "object",
+    "fields": {
+     "number": "string",
+     "title": "string"
+    },
+    "expands": {}
+   },
+   "assistance_type": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "awarding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "funding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "listings": {
+    "kind": "list",
+    "fields": {
+     "cfda_number": "string",
+     "face_value_of_loan": "float",
+     "first_action_date": "date",
+     "indirect_cost_federal_share_amount": "float",
+     "is_primary": "bool",
+     "last_action_date": "date",
+     "loan_subsidy_cost": "float",
+     "non_federal_funding_amount": "float",
+     "obligated": "float",
+     "pragmatic_obligations": "float",
+     "transactions_count": "int"
+    },
+    "expands": {}
+   },
+   "obligations_by_fiscal_year": {
+    "kind": "list",
+    "fields": {
+     "fiscal_year": "int",
+     "obligated": "float"
+    },
+    "expands": {}
+   },
+   "officers": {
+    "kind": "object",
+    "fields": {
+     "highly_compensated_officer_1_amount": "float",
+     "highly_compensated_officer_1_name": "string",
+     "highly_compensated_officer_2_amount": "float",
+     "highly_compensated_officer_2_name": "string",
+     "highly_compensated_officer_3_amount": "float",
+     "highly_compensated_officer_3_name": "string",
+     "highly_compensated_officer_4_amount": "float",
+     "highly_compensated_officer_4_name": "string",
+     "highly_compensated_officer_5_amount": "float",
+     "highly_compensated_officer_5_name": "string"
+    },
+    "expands": {}
+   },
+   "period_of_performance": {
+    "kind": "object",
+    "fields": {
+     "current_end_date": "date",
+     "start_date": "date"
+    },
+    "expands": {}
+   },
+   "place_of_performance": {
+    "kind": "object",
+    "fields": {
+     "city_name": "string",
+     "code": "string",
+     "country": "string",
+     "county_fips": "string",
+     "county_name": "string",
+     "foreign_location": "string",
+     "scope": "string",
+     "state_code": "string",
+     "state_fips": "string",
+     "state_name": "string",
+     "zip_code": "string",
+     "zip_plus_four": "string"
+    },
+    "expands": {}
+   },
+   "recipient": {
+    "kind": "object",
+    "fields": {
+     "business_types": "[]map",
+     "congressional_district": "string",
+     "congressional_district_original": "string",
+     "county": "string",
+     "duns": "string",
+     "highest_owner": "map",
+     "legal_business_name": "string",
+     "legal_business_name_raw": "string",
+     "uei": "string",
+     "uuid": "string"
+    },
+    "expands": {}
+   },
+   "recipient_address": {
+    "kind": "object",
+    "fields": {
+     "address_line1": "string",
+     "address_line2": "string",
+     "city": "string",
+     "congressional_district_current": "string",
+     "congressional_district_original": "string",
+     "country_code": "string",
+     "county_fips": "string",
+     "foreign_city_name": "string",
+     "foreign_postal_code": "string",
+     "foreign_province_name": "string",
+     "state_fips": "string",
+     "state_or_province_code": "string",
+     "zip_code": "string",
+     "zip_code_plus4": "string"
+    },
+    "expands": {}
+   },
+   "transactions": {
+    "kind": "list",
+    "fields": {
+     "action_date_fiscal_year": "int",
+     "action_type": "string",
+     "assistance_type_code": "string",
+     "award_amount_basis": "string",
+     "award_recipient_basis": "string",
+     "cfda_number": "string",
+     "correction_delete_indicator": "string",
+     "face_value_of_loan": "float",
+     "indirect_cost_federal_share_amount": "float",
+     "initial_report_date": "datetime",
+     "key": "string",
+     "last_modified_date": "datetime",
+     "loan_subsidy_cost": "float",
+     "modification_number": "string",
+     "non_federal_funding_amount": "float",
+     "obligated": "float",
+     "pragmatic_obligations": "float",
+     "transaction_date": "date"
+    },
+    "expands": {}
+   }
   }
  },
  "assistance/subgrants": {
-  "_notes": [
-   "Endpoint is dark behind the assistance domain and subgrants feature flags.",
-   "place_of_performance_id reads the `place` FK column (field_map), a UUID string; it is unrelated to the place_of_performance expand, which is a dict property.",
-   "Defect: subgrant_recipient.duns is always null on retrieve and missing from list responses."
-  ],
-  "expands": {
-   "awarding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string"
-    },
-    "kind": "object",
-    "note": "never null: an unresolved prime or org yields an object of six nulls"
-   },
-   "fsrs_details": {
-    "expands": {},
-    "fields": {
-     "id": "string",
-     "last_modified_date": "string",
-     "month": "int",
-     "year": "int"
-    },
-    "kind": "object"
-   },
-   "funding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string"
-    },
-    "kind": "object",
-    "note": "never null: an unresolved prime or org yields an object of six nulls"
-   },
-   "highly_compensated_officers": {
-    "expands": {},
-    "fields": {
-     "amount": "float",
-     "name": "string"
-    },
-    "kind": "list",
-    "note": "always five entries; an empty slot has null name and amount"
-   },
-   "place_of_performance": {
-    "expands": {},
-    "fields": {
-     "city": "string",
-     "country_code": "string",
-     "state": "string",
-     "zip": "string"
-    },
-    "kind": "object",
-    "note": "never null: four nulls when the report names no place"
-   },
-   "prime_recipient": {
-    "expands": {},
-    "fields": {
-     "display_name": "string",
-     "uei": "string"
-    },
-    "kind": "object"
-   },
-   "subgrant_details": {
-    "expands": {},
-    "fields": {
-     "action_date": "string",
-     "amount": "float",
-     "description": "string",
-     "fiscal_year": "int",
-     "number": "string",
-     "type": "string"
-    },
-    "kind": "object"
-   },
-   "subgrant_recipient": {
-    "expands": {},
-    "fields": {
-     "display_name": "string",
-     "duns": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "duns is always null on retrieve and absent entirely on list (the bulk builder never emits the key)"
-   }
-  },
   "fields": {
    "amount_suspect": "bool",
    "assistance_listings": "string",
@@ -363,92 +251,107 @@
    "recipient_parent_id": "string",
    "recipient_parent_uei": "string",
    "recipient_uei": "string",
-   "retired_at": "string",
+   "retired_at": "datetime",
    "usaspending_permalink": "string"
-  }
- },
- "assistance_listings": {
-  "expands": {},
-  "fields": {
-   "applicant_eligibility": "string",
-   "archived_date": "string",
-   "benefit_eligibility": "string",
-   "number": "string",
-   "objectives": "string",
-   "popular_name": "string",
-   "published_date": "string",
-   "title": "string"
-  }
- },
- "budget/accounts": {
-  "_notes": [
-   "source_anomalies is a list of anomaly objects, [] when clean; the syncer coalesces null to [].",
-   "Money and ratio columns are FloatFields; every one is nullable (request-only accounts null every execution column)."
-  ],
+  },
   "expands": {
-   "appendix": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "appendix_granule_id": "string",
-     "appendix_pdf_url": "string",
-     "federal_account_symbol": "string",
-     "fiscal_year": "int",
-     "has_object_classification": "bool",
-     "has_program_financing": "bool",
-     "n_program_activities": "int",
-     "narrative_length": "int",
-     "on_off_budget": "string",
-     "request": "map",
-     "subfunction_code": "string"
-    },
+   "awarding_office": {
     "kind": "object",
-    "note": "Null when no Appendix row exists for the account-year. request maps each requested_* object-class bucket to a float (or null)."
-   },
-   "narratives": {
-    "expands": {},
-    "fields": {
-     "account_code": "string",
-     "account_heading": "string",
-     "agency_code": "string",
-     "agency_title": "string",
-     "appropriations_length": "int",
-     "appropriations_text": "string",
-     "budget_year": "int",
-     "bureau_title": "string",
-     "date_issued": "string",
-     "federal_account_symbol": "string",
-     "fiscal_year": "int",
-     "fund_type": "string",
-     "granule_id": "string",
-     "granule_title": "string",
-     "narrative_id": "string",
-     "narrative_length": "int",
-     "narrative_text": "string",
-     "notes": "[]string",
-     "on_off_budget": "string",
-     "source_url": "string",
-     "subaccount_code": "string",
-     "subfunction_code": "string"
-    },
-    "kind": "list",
-    "note": "Null (not []) when the account-year has no narrative rows."
-   },
-   "organization": {
-    "expands": {},
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
      "department_code": "string",
      "department_name": "string",
      "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
+     "office_name": "string"
     },
+    "expands": {}
+   },
+   "fsrs_details": {
     "kind": "object",
-    "note": "Builder resolves organization_id to the canonical 7-key office payload; null when organization_id is null or unresolved. department_code is the CGAC string."
+    "fields": {
+     "id": "string",
+     "last_modified_date": "datetime",
+     "month": "int",
+     "year": "int"
+    },
+    "expands": {}
+   },
+   "funding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string"
+    },
+    "expands": {}
+   },
+   "highly_compensated_officers": {
+    "kind": "list",
+    "fields": {
+     "amount": "float",
+     "name": "string"
+    },
+    "expands": {}
+   },
+   "place_of_performance": {
+    "kind": "object",
+    "fields": {
+     "city": "string",
+     "country_code": "string",
+     "state": "string",
+     "zip": "string"
+    },
+    "expands": {}
+   },
+   "prime_recipient": {
+    "kind": "object",
+    "fields": {
+     "display_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   },
+   "subgrant_details": {
+    "kind": "object",
+    "fields": {
+     "action_date": "datetime",
+     "amount": "float",
+     "description": "string",
+     "fiscal_year": "int",
+     "number": "string",
+     "type": "string"
+    },
+    "expands": {}
+   },
+   "subgrant_recipient": {
+    "kind": "object",
+    "fields": {
+     "display_name": "string",
+     "duns": "string",
+     "uei": "string"
+    },
+    "expands": {}
    }
+  }
+ },
+ "assistance_listings": {
+  "fields": {
+   "applicant_eligibility": "string",
+   "archived_date": "date",
+   "benefit_eligibility": "string",
+   "number": "string",
+   "objectives": "string",
+   "popular_name": "string",
+   "published_date": "date",
+   "title": "string"
   },
+  "expands": {}
+ },
+ "budget/accounts": {
   "fields": {
    "account_category": "string",
    "account_narrative_excerpt": "string",
@@ -482,7 +385,7 @@
    "contract_share_capped_flag": "bool",
    "contract_share_of_obligated": "float",
    "contract_share_of_obligated_capped": "float",
-   "created": "string",
+   "created": "datetime",
    "data_through_period": "int",
    "enacted_ba": "float",
    "enacted_ba_5yr_cagr": "float",
@@ -493,7 +396,7 @@
    "federal_account_symbol": "string",
    "fiscal_year": "int",
    "id": "int",
-   "modified": "string",
+   "modified": "datetime",
    "n_contracts": "int",
    "n_grants": "int",
    "n_unique_contract_recipients": "int",
@@ -523,24 +426,81 @@
    "unlinked_obligated": "float",
    "unobligated_balance": "float",
    "unobligated_pct": "float"
+  },
+  "expands": {
+   "appendix": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "appendix_granule_id": "string",
+     "appendix_pdf_url": "string",
+     "federal_account_symbol": "string",
+     "fiscal_year": "int",
+     "has_object_classification": "bool",
+     "has_program_financing": "bool",
+     "n_program_activities": "int",
+     "narrative_length": "int",
+     "on_off_budget": "string",
+     "request": "map",
+     "subfunction_code": "string"
+    },
+    "expands": {}
+   },
+   "narratives": {
+    "kind": "list",
+    "fields": {
+     "account_code": "string",
+     "account_heading": "string",
+     "agency_code": "string",
+     "agency_title": "string",
+     "appropriations_length": "int",
+     "appropriations_text": "string",
+     "budget_year": "int",
+     "bureau_title": "string",
+     "date_issued": "date",
+     "federal_account_symbol": "string",
+     "fiscal_year": "int",
+     "fund_type": "string",
+     "granule_id": "string",
+     "granule_title": "string",
+     "narrative_id": "string",
+     "narrative_length": "int",
+     "narrative_text": "string",
+     "notes": "[]string",
+     "on_off_budget": "string",
+     "source_url": "string",
+     "subaccount_code": "string",
+     "subfunction_code": "string"
+    },
+    "expands": {}
+   },
+   "organization": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "business_types": {
-  "expands": {},
   "fields": {
    "code": "string",
    "name": "string"
-  }
+  },
+  "expands": {}
  },
  "contract_appeals": {
-  "_notes": [
-   "decision_text is enterprise-only"
-  ],
-  "expands": {},
   "fields": {
    "appellant": "string",
    "board": "string",
-   "decision_date": "string",
+   "decision_date": "date",
    "decision_date_raw": "string",
    "decision_date_repaired": "bool",
    "decision_text": "string",
@@ -550,7 +510,7 @@
    "docket_raw": "string",
    "docket_source": "string",
    "document_id": "string",
-   "first_listed_at": "string",
+   "first_listed_at": "datetime",
    "judge": "string",
    "listed": "bool",
    "listing_url": "string",
@@ -559,395 +519,13 @@
    "text_status": "string",
    "url": "string",
    "uuid": "string"
-  }
+  },
+  "expands": {}
  },
  "contracts": {
-  "_notes": [
-   "Bare `transactions` is the raw stored snapshot (leaf bulk builder / `transactions_snapshot`), not promoted: each element is the full stored transaction dict, a superset of the expand's five keys, hence `[]map`.",
-   "Bare `award_type` and `set_aside` are the raw code strings (`set_aside` reads `type_of_set_aside`); only `subawards_summary` is promoted to its expand.",
-   "The 22 premium choice expands (`tradeoff_process` etc.) are object `{code, description}` or null; their bare names are promoted by `SHAPE_LEAF_PROMOTE_NAMES` and never appear as leaves.",
-   "A `select` expand (`recipient`, `place_of_performance`) whose FK id is set but whose row is missing renders `{\"uuid\": \"<fk>\"}` instead of the listed fields."
-  ],
-  "expands": {
-   "award_type": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code"
-   },
-   "awarding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "commercial_item_acquisition_procedures": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "competition": {
-    "expands": {},
-    "fields": {
-     "contract_type": "codedesc",
-     "extent_competed": "codedesc",
-     "number_of_offers_received": "int",
-     "other_than_full_and_open_competition": "codedesc",
-     "solicitation_date": "string",
-     "solicitation_identifier": "string",
-     "solicitation_procedures": "codedesc"
-    },
-    "kind": "object",
-    "note": "The four `map` children are DRF ChoiceFields: null or a fixed `{code, description}` object of strings, not a free-form map."
-   },
-   "consolidated_contract": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "contingency_humanitarian_or_peacekeeping_operation": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "contract_bundling": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "cost_accounting_standards_clause": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "cost_or_pricing_data": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "domestic_or_foreign_entity": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "epa_designated_product": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "evaluated_preference": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "fair_opportunity_limited_sources": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "fed_biz_opps": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "foreign_funding": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "funding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "information_technology_commercial_item_category": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "inherently_governmental_functions": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "legislative_mandates": {
-    "expands": {},
-    "fields": {
-     "clinger_cohen_act_planning": "codedesc",
-     "construction_wage_rate_requirements": "codedesc",
-     "employment_eligibility_verification": "bool",
-     "interagency_contracting_authority": "codedesc",
-     "labor_standards": "codedesc",
-     "materials_supplies_articles_equipment": "codedesc",
-     "other_statutory_authority": "codedesc",
-     "service_contract_inventory": "bool"
-    },
-    "kind": "object",
-    "note": "The six `map` children are DRF ChoiceFields: null or a fixed `{code, description}` object of strings; the two `bool` ones are BooleanFields."
-   },
-   "naics": {
-    "expands": {},
-    "fields": {
-     "code": "int",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "obligations_by_fiscal_year": {
-    "expands": {},
-    "fields": {
-     "fiscal_year": "int",
-     "obligated": "float"
-    },
-    "kind": "list",
-    "note": "Builder returns null, not [], when no transaction carries a date."
-   },
-   "officers": {
-    "expands": {},
-    "fields": {
-     "highly_compensated_officer_1_amount": "float",
-     "highly_compensated_officer_1_name": "string",
-     "highly_compensated_officer_2_amount": "float",
-     "highly_compensated_officer_2_name": "string",
-     "highly_compensated_officer_3_amount": "float",
-     "highly_compensated_officer_3_name": "string",
-     "highly_compensated_officer_4_amount": "float",
-     "highly_compensated_officer_4_name": "string",
-     "highly_compensated_officer_5_amount": "float",
-     "highly_compensated_officer_5_name": "string"
-    },
-    "kind": "object",
-    "note": "null when there is no officers row or every officer field is null."
-   },
-   "parent_award": {
-    "expands": {},
-    "fields": {
-     "key": "string",
-     "piid": "string"
-    },
-    "kind": "object"
-   },
-   "performance_based_service_acquisition": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "period_of_performance": {
-    "expands": {},
-    "fields": {
-     "current_end_date": "string",
-     "start_date": "string",
-     "ultimate_completion_date": "string"
-    },
-    "kind": "object"
-   },
-   "place_of_manufacture": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "place_of_performance": {
-    "expands": {},
-    "fields": {
-     "city_name": "string",
-     "country_code": "string",
-     "country_name": "string",
-     "state_code": "string",
-     "state_name": "string",
-     "zip_code": "string"
-    },
-    "kind": "object"
-   },
-   "psc": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "recipient": {
-    "expands": {},
-    "fields": {
-     "cage": "string",
-     "cage_code": "string",
-     "display_name": "string",
-     "legal_business_name": "string",
-     "uei": "string"
-    },
-    "kind": "object"
-   },
-   "recovered_materials_sustainability": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "research": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "sam_exception": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "set_aside": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code"
-   },
-   "subawards_summary": {
-    "expands": {},
-    "fields": {
-     "count": "int",
-     "total_amount": "float"
-    },
-    "kind": "object",
-    "note": "null when the award has no subawards."
-   },
-   "subcontracting_plan": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "tradeoff_process": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "transactions": {
-    "expands": {},
-    "fields": {
-     "action_type": "string",
-     "description": "string",
-     "modification_number": "string",
-     "obligated": "float",
-     "transaction_date": "string"
-    },
-    "kind": "list"
-   },
-   "undefinitized_action": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "vehicle": {
-    "expands": {},
-    "fields": {
-     "agency_id": "string",
-     "award_date": "string",
-     "contract_type": "string",
-     "description": "[]string",
-     "fiscal_year": "int",
-     "last_date_to_order": "string",
-     "naics_code": "int",
-     "psc_code": "string",
-     "set_aside": "string",
-     "solicitation_date": "string",
-     "solicitation_description": "string",
-     "solicitation_identifier": "string",
-     "solicitation_title": "string",
-     "type_of_idc": "string",
-     "uuid": "string",
-     "vehicle_type": "string",
-     "who_can_use": "string"
-    },
-    "kind": "object",
-    "note": "`description` reads `Vehicle.descriptions`, an ArrayField(TextField), so it is a list of strings."
-   }
-  },
   "fields": {
-   "award_date": "string",
-   "award_type": "string",
+   "award_date": "date",
+   "award_type": "same",
    "base_and_exercised_options_value": "float",
    "contract_financing": "string",
    "description": "string",
@@ -966,21 +544,388 @@
    "price_evaluation_percent_difference": "string",
    "psc_code": "string",
    "purchase_card_as_payment_method": "string",
-   "set_aside": "string",
+   "set_aside": "same",
    "simplified_procedures_for_certain_commercial_items": "string",
    "small_business_competitiveness_demonstration_program": "string",
    "solicitation_identifier": "string",
    "subawards_summary": "same",
    "total_contract_value": "float",
-   "transactions": "[]map",
+   "transactions": "same",
    "type_of_set_aside_source": "string"
+  },
+  "expands": {
+   "award_type": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "awarding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "commercial_item_acquisition_procedures": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "competition": {
+    "kind": "object",
+    "fields": {
+     "contract_type": "codedesc",
+     "extent_competed": "codedesc",
+     "number_of_offers_received": "int",
+     "other_than_full_and_open_competition": "codedesc",
+     "solicitation_date": "date",
+     "solicitation_identifier": "string",
+     "solicitation_procedures": "codedesc"
+    },
+    "expands": {}
+   },
+   "consolidated_contract": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "contingency_humanitarian_or_peacekeeping_operation": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "contract_bundling": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "cost_accounting_standards_clause": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "cost_or_pricing_data": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "domestic_or_foreign_entity": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "epa_designated_product": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "evaluated_preference": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "fair_opportunity_limited_sources": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "fed_biz_opps": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "foreign_funding": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "funding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "information_technology_commercial_item_category": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "inherently_governmental_functions": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "legislative_mandates": {
+    "kind": "object",
+    "fields": {
+     "clinger_cohen_act_planning": "codedesc",
+     "construction_wage_rate_requirements": "codedesc",
+     "employment_eligibility_verification": "bool",
+     "interagency_contracting_authority": "codedesc",
+     "labor_standards": "codedesc",
+     "materials_supplies_articles_equipment": "codedesc",
+     "other_statutory_authority": "codedesc",
+     "service_contract_inventory": "bool"
+    },
+    "expands": {}
+   },
+   "naics": {
+    "kind": "object",
+    "fields": {
+     "code": "int",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "obligations_by_fiscal_year": {
+    "kind": "list",
+    "fields": {
+     "fiscal_year": "int",
+     "obligated": "float"
+    },
+    "expands": {}
+   },
+   "officers": {
+    "kind": "object",
+    "fields": {
+     "highly_compensated_officer_1_amount": "float",
+     "highly_compensated_officer_1_name": "string",
+     "highly_compensated_officer_2_amount": "float",
+     "highly_compensated_officer_2_name": "string",
+     "highly_compensated_officer_3_amount": "float",
+     "highly_compensated_officer_3_name": "string",
+     "highly_compensated_officer_4_amount": "float",
+     "highly_compensated_officer_4_name": "string",
+     "highly_compensated_officer_5_amount": "float",
+     "highly_compensated_officer_5_name": "string"
+    },
+    "expands": {}
+   },
+   "parent_award": {
+    "kind": "object",
+    "fields": {
+     "key": "string",
+     "piid": "string"
+    },
+    "expands": {}
+   },
+   "performance_based_service_acquisition": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "period_of_performance": {
+    "kind": "object",
+    "fields": {
+     "current_end_date": "date",
+     "start_date": "date",
+     "ultimate_completion_date": "date"
+    },
+    "expands": {}
+   },
+   "place_of_manufacture": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "place_of_performance": {
+    "kind": "object",
+    "fields": {
+     "city_name": "string",
+     "country_code": "string",
+     "country_name": "string",
+     "state_code": "string",
+     "state_name": "string",
+     "zip_code": "string"
+    },
+    "expands": {}
+   },
+   "psc": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "recipient": {
+    "kind": "object",
+    "fields": {
+     "cage": "string",
+     "cage_code": "string",
+     "display_name": "string",
+     "legal_business_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   },
+   "recovered_materials_sustainability": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "research": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "sam_exception": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "set_aside": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "subawards_summary": {
+    "kind": "object",
+    "fields": {
+     "count": "int",
+     "total_amount": "float"
+    },
+    "expands": {}
+   },
+   "subcontracting_plan": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "tradeoff_process": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "transactions": {
+    "kind": "list",
+    "fields": {
+     "action_type": "string",
+     "description": "string",
+     "modification_number": "string",
+     "obligated": "float",
+     "transaction_date": "date"
+    },
+    "expands": {}
+   },
+   "undefinitized_action": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "vehicle": {
+    "kind": "object",
+    "fields": {
+     "agency_id": "string",
+     "award_date": "date",
+     "contract_type": "string",
+     "description": "[]string",
+     "fiscal_year": "int",
+     "last_date_to_order": "date",
+     "naics_code": "int",
+     "psc_code": "string",
+     "set_aside": "string",
+     "solicitation_date": "date",
+     "solicitation_description": "string",
+     "solicitation_identifier": "string",
+     "solicitation_title": "string",
+     "type_of_idc": "string",
+     "uuid": "string",
+     "vehicle_type": "string",
+     "who_can_use": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "departments": {
-  "_notes": [
-   "code is an integer (Department's IntegerField primary key)."
-  ],
-  "expands": {},
   "fields": {
    "abbreviation": "string",
    "cgac": "string",
@@ -989,62 +934,39 @@
    "description": "string",
    "name": "string",
    "website": "string"
-  }
+  },
+  "expands": {}
  },
  "dibbs/awards": {
-  "_notes": [
-   "total_contract_price is order-scoped and repeated on every line item; never sum it"
-  ],
-  "expands": {
-   "awardee": {
-    "expands": {},
-    "fields": {
-     "cage_code": "string",
-     "legal_business_name": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "null when unlinked; a dangling `entity_id` (db_constraint=False) renders `{\"uuid\": ...}` instead"
-   },
-   "organization": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   }
-  },
   "fields": {
-   "award_date": "string",
+   "award_date": "date",
    "award_number": "string",
    "awardee_cage": "string",
    "delivery_order_counter": "string",
    "delivery_order_number": "string",
-   "last_mod_posting_date": "string",
+   "last_mod_posting_date": "date",
    "nomenclature": "string",
    "nsn": "string",
    "part_number": "string",
-   "posted_date": "string",
+   "posted_date": "date",
    "purchase_request": "string",
    "solicitation": "string",
    "total_contract_price": "float",
    "total_contract_price_text": "string",
    "uuid": "string"
-  }
- },
- "dibbs/rfps": {
-  "_notes": [
-   "is_open is a @property, never null (false when closes_date is null)"
-  ],
+  },
   "expands": {
+   "awardee": {
+    "kind": "object",
+    "fields": {
+     "cage_code": "string",
+     "legal_business_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   },
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -1054,30 +976,27 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object"
+    "expands": {}
    }
-  },
+  }
+ },
+ "dibbs/rfps": {
   "fields": {
    "buyer_code": "string",
-   "closes_date": "string",
+   "closes_date": "date",
    "document_url": "string",
    "is_open": "bool",
-   "issued_date": "string",
+   "issued_date": "date",
    "nomenclature": "string",
    "nsn": "string",
    "part_number": "string",
    "solicitation": "string",
    "tech_docs_url": "string",
    "uuid": "string"
-  }
- },
- "dibbs/rfqs": {
-  "_notes": [
-   "is_open is a @property, never null (false when return_by_date is null)"
-  ],
+  },
   "expands": {
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -1087,48 +1006,31 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object"
+    "expands": {}
    }
-  },
+  }
+ },
+ "dibbs/rfqs": {
   "fields": {
    "document_url": "string",
    "is_open": "bool",
-   "issue_date": "string",
+   "issue_date": "date",
    "nomenclature": "string",
    "nsn": "string",
    "part_number": "string",
    "purchase_request": "string",
    "quantity": "int",
-   "return_by_date": "string",
+   "return_by_date": "date",
    "set_aside": "string",
    "solicitation": "string",
    "solicitation_formatted": "string",
    "status_code": "string",
    "unit_of_issue": "string",
    "uuid": "string"
-  }
- },
- "ebuy/requests": {
-  "_notes": [
-   "addresses / amendments / line_items are raw eBuy JSON arrays of camelCase objects"
-  ],
+  },
   "expands": {
-   "attachments": {
-    "expands": {},
-    "fields": {
-     "doc_name": "string",
-     "doc_path": "string",
-     "doc_seq_num": "int",
-     "doc_session_date": "string",
-     "doc_type": "int",
-     "extracted_text": "string",
-     "is_link": "bool"
-    },
-    "kind": "list",
-    "note": "`extracted_text` only when named (wildcard_exclude); key absent rather than null when no text"
-   },
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -1138,10 +1040,11 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object",
-    "note": "null when `buyer_organization_id` is null or unresolved"
+    "expands": {}
    }
-  },
+  }
+ },
+ "ebuy/requests": {
   "fields": {
    "addresses": "[]map",
    "amendment_count": "int",
@@ -1153,17 +1056,17 @@
    "buyer_email": "string",
    "buyer_name": "string",
    "buyer_user_id": "string",
-   "cancel_date": "string",
-   "close_date": "string",
+   "cancel_date": "datetime",
+   "close_date": "datetime",
    "commercial_type": "string",
    "contract_type": "string",
    "description": "string",
    "detail_fetched": "bool",
-   "first_seen": "string",
+   "first_seen": "datetime",
    "follow_on": "bool",
-   "issue_date": "string",
-   "last_mod_date": "string",
-   "last_seen": "string",
+   "issue_date": "datetime",
+   "last_mod_date": "datetime",
+   "last_seen": "datetime",
    "line_items": "[]map",
    "link_count": "int",
    "mod_version": "int",
@@ -1177,8 +1080,8 @@
    "ocs_name": "string",
    "ocs_phone": "string",
    "ocs_title": "string",
-   "pop_end_date": "string",
-   "pop_start_date": "string",
+   "pop_end_date": "datetime",
+   "pop_start_date": "datetime",
    "qa_document_count": "int",
    "reference_number": "string",
    "request_type": "string",
@@ -1188,213 +1091,40 @@
    "source_sought": "bool",
    "status": "string",
    "title": "string"
+  },
+  "expands": {
+   "attachments": {
+    "kind": "list",
+    "fields": {
+     "doc_name": "string",
+     "doc_path": "string",
+     "doc_seq_num": "int",
+     "doc_session_date": "datetime",
+     "doc_type": "int",
+     "extracted_text": "string",
+     "is_link": "bool"
+    },
+    "expands": {}
+   },
+   "organization": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "entities": {
-  "_notes": [
-   "Tier gate: free keys cannot request past_performance or relationships, as leaves or expands.",
-   "business_types and sba_business_types requested bare return the raw JSON column, not the normalized expand: the lake writes a list of {code[, entry_date, exit_date]} objects, but recorded responses also show the legacy DSBS {\"2X\": true} dict form, so both are `any`.",
-   "physical_address and mailing_address requested bare return the raw stored JSON with source key spelling (SAM/DSBS write camelCase addressLine1, zipCode, ...); only the expand normalizes to snake_case.",
-   "registered, registration_status, uei_status, and public_display_flag are booleans (the public data dictionary still calls them Y/N strings; it is stale).",
-   "g2x_about, g2x_ai_summary, and g2x_employee_count are null when the entity has no G2X profile; g2x_employee_count is a text bucket, not a number.",
-   "Code/description expands (entity_structure, entity_type, profit_structure, organization_structure, state_of_incorporation, country_of_incorporation, purpose_of_registration) are expand-only; there is no bare leaf."
-  ],
-  "expands": {
-   "business_types": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "list",
-    "note": "Builder normalizes the raw column (list of {code} objects, or a legacy {code: true} dict) to [{code, description}]; description falls back to the code itself. Null when the column is null."
-   },
-   "country_of_incorporation": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "Null when the code is null; description from the GENC country table, may be null."
-   },
-   "entity_structure": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "Null when the code is null; description null when the lookup map has no entry."
-   },
-   "entity_type": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "Null when the code is null."
-   },
-   "federal_obligations": {
-    "expands": {},
-    "fields": {
-     "active": "map",
-     "total": "map"
-    },
-    "kind": "object",
-    "note": "Fixed-key objects, never null (zeros when the UEI has no row). total = {awards_obligated float, awards_count int, subawards_obligated float, subawards_count int, idv_count int}; active = {awards_obligated float, awards_count int, idv_count int}."
-   },
-   "highest_owner": {
-    "expands": {},
-    "fields": {
-     "cage_code": "string",
-     "legal_business_name": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "dict_filter_builder over the raw JSON column; any key may be absent (the producer drops empty ones)."
-   },
-   "immediate_owner": {
-    "expands": {},
-    "fields": {
-     "cage_code": "string",
-     "legal_business_name": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "dict_filter_builder over the raw JSON column; any key may be absent (the producer drops empty ones)."
-   },
-   "mailing_address": {
-    "expands": {},
-    "fields": {
-     "address_line1": "string",
-     "address_line2": "string",
-     "city": "string",
-     "country_code": "string",
-     "country_name": "string",
-     "county": "string",
-     "county_code": "string",
-     "fips_code": "string",
-     "state_or_province_code": "string",
-     "zip_code": "string",
-     "zip_code_plus4": "string"
-    },
-    "kind": "object",
-    "note": "Keys normalized to snake_case; only keys present in the stored JSON are emitted."
-   },
-   "naics_codes": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "sba_small_business": "string"
-    },
-    "kind": "list",
-    "note": "Null when the column is null or not a list; sba_small_business is often null."
-   },
-   "organization_structure": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "Null when the code is null."
-   },
-   "past_performance": {
-    "expands": {},
-    "fields": {
-     "summary": "map",
-     "top_agencies": "[]map"
-    },
-    "kind": "object",
-    "note": "Pro+ only; takes a `top` param. summary = {total_obligated float, total_awards int, agency_count int, naics_count int, psc_count int} (total_obligated is the integer 0 when there are no rows); each top_agencies item = {agency_code string, agency_name string, department_code string, department_name string, obligations float, awards_count int, top_naics []int, top_psc []string}."
-   },
-   "physical_address": {
-    "expands": {},
-    "fields": {
-     "address_line1": "string",
-     "address_line2": "string",
-     "city": "string",
-     "country_code": "string",
-     "country_name": "string",
-     "county": "string",
-     "county_code": "string",
-     "fips_code": "string",
-     "state_or_province_code": "string",
-     "zip_code": "string",
-     "zip_code_plus4": "string"
-    },
-    "kind": "object",
-    "note": "Keys normalized to snake_case; only keys present in the stored JSON are emitted."
-   },
-   "profit_structure": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "Null when the code is null."
-   },
-   "purpose_of_registration": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "Null when the code is null."
-   },
-   "relationships": {
-    "expands": {},
-    "fields": {
-     "confidence": "string",
-     "display_name": "string",
-     "relation": "string",
-     "source": "string",
-     "type": "string",
-     "uei": "string",
-     "verification_method": "string"
-    },
-    "kind": "list",
-    "note": "Pro+ only. Never null ([] when none); confidence and verification_method are null on asserted types."
-   },
-   "sba_business_types": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string",
-     "entry_date": "string",
-     "exit_date": "string"
-    },
-    "kind": "list",
-    "note": "Normalized like business_types; entry_date/exit_date are YYYYMMDD strings or null."
-   },
-   "state_of_incorporation": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "Null when the code is null; description is always null (no lookup map is wired for this expand)."
-   },
-   "workforce": {
-    "expands": {},
-    "fields": {
-     "last_verified": "string",
-     "location_count": "int",
-     "locations": "[]string",
-     "number_of_employees": "string"
-    },
-    "kind": "object",
-    "note": "Null when the entity has no EntityWorkforce row or the row is suppressed."
-   }
-  },
   "fields": {
    "additional_website": "string",
-   "business_types": "any",
+   "business_types": "same",
    "cage_code": "string",
    "capabilities": "string",
    "capabilities_link": "string",
@@ -1408,7 +1138,7 @@
    "email_address": "string",
    "entity_division_name": "string",
    "entity_division_number": "string",
-   "entity_start_date": "string",
+   "entity_start_date": "date",
    "entity_url": "string",
    "evs_source": "string",
    "exclusion_status_flag": "string",
@@ -1417,74 +1147,216 @@
    "g2x_about": "string",
    "g2x_ai_summary": "string",
    "g2x_employee_count": "string",
-   "highest_owner": "map",
-   "immediate_owner": "map",
+   "highest_owner": "same",
+   "immediate_owner": "same",
    "keywords": "string",
-   "last_update_date": "string",
+   "last_update_date": "date",
    "legal_business_name": "string",
-   "mailing_address": "map",
-   "naics_codes": "[]map",
+   "mailing_address": "same",
+   "naics_codes": "same",
    "naics_small_codes": "[]string",
    "non_fed_govt_certifications": "string",
    "past_performance": "same",
-   "physical_address": "map",
+   "physical_address": "same",
    "primary_naics": "string",
    "psc_codes": "[]string",
    "public_display_flag": "bool",
    "registered": "bool",
    "registration_status": "bool",
    "relationships": "same",
-   "sam_activation_date": "string",
-   "sam_expiration_date": "string",
-   "sam_registration_date": "string",
-   "sba_business_types": "any",
+   "sam_activation_date": "date",
+   "sam_expiration_date": "date",
+   "sam_registration_date": "date",
+   "sba_business_types": "same",
    "special_equip_material": "string",
-   "submission_date": "string",
+   "submission_date": "date",
    "uei": "string",
-   "uei_creation_date": "string",
-   "uei_expiration_date": "string",
+   "uei_creation_date": "date",
+   "uei_expiration_date": "date",
    "uei_status": "bool",
    "uuid": "string"
-  }
- },
- "entities_lcats": {
-  "_notes": [
-   "Tier-gated: `idv` and `recipient` expands need pro; free tier gets only `business_size`.",
-   "`current_price` is a DecimalField(12,2), rendered as a JSON number."
-  ],
+  },
   "expands": {
-   "business_size": {
-    "expands": {},
+   "business_types": {
+    "kind": "list",
     "fields": {
      "code": "string",
      "description": "string"
     },
+    "expands": {}
+   },
+   "country_of_incorporation": {
     "kind": "object",
-    "note": "builder ignores the child field list (always both keys); column is NOT NULL default '', so a blank code renders {code: \"\", description: \"Unknown\"}, never null"
-   },
-   "idv": {
-    "expands": {},
     "fields": {
-     "award_date": "string",
-     "key": "string",
-     "piid": "string"
+     "code": "string",
+     "description": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
-   "recipient": {
-    "expands": {},
+   "entity_structure": {
+    "kind": "object",
     "fields": {
-     "display_name": "string",
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "entity_type": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "federal_obligations": {
+    "kind": "object",
+    "fields": {
+     "active": "map",
+     "total": "map"
+    },
+    "expands": {}
+   },
+   "highest_owner": {
+    "kind": "object",
+    "fields": {
+     "cage_code": "string",
+     "legal_business_name": "string",
      "uei": "string"
     },
+    "expands": {}
+   },
+   "immediate_owner": {
     "kind": "object",
-    "note": "null when the IDV has no recipient_uei or no SAM entity matches"
+    "fields": {
+     "cage_code": "string",
+     "legal_business_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   },
+   "mailing_address": {
+    "kind": "object",
+    "fields": {
+     "address_line1": "string",
+     "address_line2": "string",
+     "city": "string",
+     "country_code": "string",
+     "country_name": "string",
+     "county": "string",
+     "county_code": "string",
+     "fips_code": "string",
+     "state_or_province_code": "string",
+     "zip_code": "string",
+     "zip_code_plus4": "string"
+    },
+    "expands": {}
+   },
+   "naics_codes": {
+    "kind": "list",
+    "fields": {
+     "code": "string",
+     "sba_small_business": "string"
+    },
+    "expands": {}
+   },
+   "organization_structure": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "past_performance": {
+    "kind": "object",
+    "fields": {
+     "summary": "map",
+     "top_agencies": "[]map"
+    },
+    "expands": {}
+   },
+   "physical_address": {
+    "kind": "object",
+    "fields": {
+     "address_line1": "string",
+     "address_line2": "string",
+     "city": "string",
+     "country_code": "string",
+     "country_name": "string",
+     "county": "string",
+     "county_code": "string",
+     "fips_code": "string",
+     "state_or_province_code": "string",
+     "zip_code": "string",
+     "zip_code_plus4": "string"
+    },
+    "expands": {}
+   },
+   "profit_structure": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "purpose_of_registration": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "relationships": {
+    "kind": "list",
+    "fields": {
+     "confidence": "string",
+     "display_name": "string",
+     "relation": "string",
+     "source": "string",
+     "type": "string",
+     "uei": "string",
+     "verification_method": "string"
+    },
+    "expands": {}
+   },
+   "sba_business_types": {
+    "kind": "list",
+    "fields": {
+     "code": "string",
+     "description": "string",
+     "entry_date": "date",
+     "exit_date": "date"
+    },
+    "expands": {}
+   },
+   "state_of_incorporation": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "workforce": {
+    "kind": "object",
+    "fields": {
+     "last_verified": "date",
+     "location_count": "int",
+     "locations": "[]string",
+     "number_of_employees": "string"
+    },
+    "expands": {}
    }
-  },
+  }
+ },
+ "entities_lcats": {
   "fields": {
    "category": "string",
-   "contract_end": "string",
-   "contract_start": "string",
+   "contract_end": "date",
+   "contract_start": "date",
    "current_price": "float",
    "education_level": "string",
    "experience_range": "string",
@@ -1496,38 +1368,44 @@
    "subcategory": "string",
    "uuid": "string",
    "worksite": "string"
+  },
+  "expands": {
+   "business_size": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "idv": {
+    "kind": "object",
+    "fields": {
+     "award_date": "date",
+     "key": "string",
+     "piid": "string"
+    },
+    "expands": {}
+   },
+   "recipient": {
+    "kind": "object",
+    "fields": {
+     "display_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "exclusions": {
-  "_notes": [
-   "primary_address, secondary_address, more_locations, and references are each one flat JSON object (camelCase keys, string values, null members dropped) or null when the whole group is empty; more_locations is a single object, not a list.",
-   "references reads the exclusion_references column.",
-   "is_currently_excluded and display_name are computed at read time, not stored."
-  ],
-  "expands": {
-   "organization": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object",
-    "note": "Builder resolves organization_id to the canonical 7-key office payload; null when organization_id is null or unresolved. department_code is the CGAC string."
-   }
-  },
   "fields": {
-   "activate_date": "string",
+   "activate_date": "date",
    "additional_comments": "string",
    "cage_code": "string",
    "classification_type": "string",
-   "create_date": "string",
+   "create_date": "date",
    "ct_code": "string",
-   "delisted_at": "string",
+   "delisted_at": "date",
    "display_name": "string",
    "dnb_open_data": "string",
    "entity_name": "string",
@@ -1551,24 +1429,34 @@
    "references": "map",
    "secondary_address": "map",
    "suffix": "string",
-   "termination_date": "string",
+   "termination_date": "date",
    "termination_type": "string",
    "uei": "string",
-   "update_date": "string",
+   "update_date": "date",
    "vessel_call_sign": "string",
    "vessel_flag": "string",
    "vessel_grt": "string",
    "vessel_owner": "string",
    "vessel_tonnage": "string",
    "vessel_type": "string"
+  },
+  "expands": {
+   "organization": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "federal_register": {
-  "_notes": [
-   "JSON columns are the Federal Register's own structures; `cfr_references[].part` is a number, string, or null",
-   "regulation_id_number_info is keyed by RIN (values may be null); regulations_dot_gov_info is `{}` when absent"
-  ],
-  "expands": {},
   "fields": {
    "abstract": "string",
    "action": "string",
@@ -1577,7 +1465,7 @@
    "cfr_references": "[]map",
    "citation": "string",
    "comment_url": "string",
-   "comments_close_on": "string",
+   "comments_close_on": "date",
    "correction_of": "string",
    "corrections": "[]string",
    "dates": "string",
@@ -1585,7 +1473,7 @@
    "docket_ids": "[]string",
    "dockets": "[]map",
    "document_number": "string",
-   "effective_on": "string",
+   "effective_on": "date",
    "end_page": "int",
    "executive_order_notes": "string",
    "executive_order_number": "string",
@@ -1596,14 +1484,14 @@
    "presidential_document_number": "string",
    "proclamation_number": "string",
    "public_inspection_pdf_url": "string",
-   "publication_date": "string",
+   "publication_date": "date",
    "raw_text_url": "string",
    "regulation_id_number_info": "map",
    "regulation_id_numbers": "[]string",
    "regulations_dot_gov_info": "map",
    "regulations_dot_gov_url": "string",
    "significant": "bool",
-   "signing_date": "string",
+   "signing_date": "date",
    "start_page": "int",
    "subtype": "string",
    "title": "string",
@@ -1613,19 +1501,38 @@
    "type": "string",
    "uuid": "string",
    "volume": "int"
-  }
+  },
+  "expands": {}
  },
  "forecasts": {
-  "_notes": [
-   "primary_contact (leaf and display child) is the ContactInfo dump {name, email, phone, title} or null; typed map.",
-   "raw_data is promoted when bare (relation none, path *), so same; the expand is a free-form object whose only contract field is the `*` wildcard."
-  ],
+  "fields": {
+   "agency": "string",
+   "anticipated_award_date": "date",
+   "contract_vehicle": "string",
+   "created": "datetime",
+   "description": "string",
+   "estimated_period": "string",
+   "external_id": "string",
+   "fiscal_year": "int",
+   "id": "int",
+   "is_active": "bool",
+   "modified": "datetime",
+   "naics_code": "string",
+   "organization_id": "string",
+   "place_of_performance": "string",
+   "primary_contact": "map",
+   "raw_data": "same",
+   "set_aside": "string",
+   "source_system": "string",
+   "status": "string",
+   "title": "string"
+  },
   "expands": {
    "display": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency": "string",
-     "anticipated_award_date": "string",
+     "anticipated_award_date": "date",
      "contract_vehicle": "string",
      "description": "string",
      "estimated_period": "string",
@@ -1637,10 +1544,10 @@
      "status": "string",
      "title": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -1650,161 +1557,16 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
    "raw_data": {
-    "expands": {},
-    "fields": {},
     "kind": "object",
-    "note": "The source system's raw record; keys and value types vary by source_system. Decode as a free-form map."
+    "fields": {},
+    "expands": {}
    }
-  },
-  "fields": {
-   "agency": "string",
-   "anticipated_award_date": "string",
-   "contract_vehicle": "string",
-   "created": "string",
-   "description": "string",
-   "estimated_period": "string",
-   "external_id": "string",
-   "fiscal_year": "int",
-   "id": "int",
-   "is_active": "bool",
-   "modified": "string",
-   "naics_code": "string",
-   "organization_id": "string",
-   "place_of_performance": "string",
-   "primary_contact": "map",
-   "raw_data": "same",
-   "set_aside": "string",
-   "source_system": "string",
-   "status": "string",
-   "title": "string"
   }
  },
  "grants": {
-  "_notes": [
-   "status bare is the opportunity_status code (field_map, so not promoted); the expand's leaf_into is code.",
-   "forecast and synopsis are Grants.gov's raw detail objects, opportunity_history its raw list of history objects.",
-   "applicant_types, funding_categories, and funding_instruments ignore the requested child fields (list_choice_builder), so both keys always come back."
-  ],
-  "expands": {
-   "additional_info": {
-    "expands": {},
-    "fields": {
-     "description": "string",
-     "link": "string"
-    },
-    "kind": "object"
-   },
-   "applicant_types": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "list"
-   },
-   "attachments": {
-    "expands": {},
-    "fields": {
-     "mime_type": "string",
-     "name": "string",
-     "posted_date": "string",
-     "resource_id": "string",
-     "type": "string",
-     "url": "string"
-    },
-    "kind": "list"
-   },
-   "category": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "cfda_numbers": {
-    "expands": {},
-    "fields": {
-     "number": "string",
-     "title": "string"
-    },
-    "kind": "list"
-   },
-   "funding_categories": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "list"
-   },
-   "funding_details": {
-    "expands": {},
-    "fields": {
-     "award_ceiling": "int",
-     "award_floor": "int",
-     "estimated_total_funding": "int",
-     "expected_number_of_awards": "int"
-    },
-    "kind": "object"
-   },
-   "funding_instruments": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "list"
-   },
-   "grantor_contact": {
-    "expands": {},
-    "fields": {
-     "email": "string",
-     "name": "string",
-     "phone": "string"
-    },
-    "kind": "object"
-   },
-   "important_dates": {
-    "expands": {},
-    "fields": {
-     "estimated_application_response_date": "string",
-     "estimated_application_response_date_description": "string",
-     "estimated_project_start_date": "string",
-     "estimated_synopsis_post_date": "string",
-     "posted_date": "string",
-     "response_date": "string",
-     "response_date_description": "string"
-    },
-    "kind": "object",
-    "note": "Keys depend on status: forecasted rows carry the four estimated_* keys, posted rows posted_date, response_date, response_date_description, and estimated_project_start_date; the rest are absent."
-   },
-   "organization": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "status": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code"
-   }
-  },
   "fields": {
    "agency_code": "string",
    "applicant_eligibility_description": "string",
@@ -1813,40 +1575,132 @@
    "funding_activity_category_description": "string",
    "grant_id": "int",
    "grantor_contact": "same",
-   "last_updated": "string",
+   "last_updated": "datetime",
    "opportunity_history": "[]map",
    "opportunity_number": "string",
    "organization_id": "string",
-   "status": "string",
+   "status": "same",
    "synopsis": "map",
    "title": "string"
+  },
+  "expands": {
+   "additional_info": {
+    "kind": "object",
+    "fields": {
+     "description": "string",
+     "link": "string"
+    },
+    "expands": {}
+   },
+   "applicant_types": {
+    "kind": "list",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "attachments": {
+    "kind": "list",
+    "fields": {
+     "mime_type": "string",
+     "name": "string",
+     "posted_date": "datetime",
+     "resource_id": "string",
+     "type": "string",
+     "url": "string"
+    },
+    "expands": {}
+   },
+   "category": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "cfda_numbers": {
+    "kind": "list",
+    "fields": {
+     "number": "string",
+     "title": "string"
+    },
+    "expands": {}
+   },
+   "funding_categories": {
+    "kind": "list",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "funding_details": {
+    "kind": "object",
+    "fields": {
+     "award_ceiling": "int",
+     "award_floor": "int",
+     "estimated_total_funding": "int",
+     "expected_number_of_awards": "int"
+    },
+    "expands": {}
+   },
+   "funding_instruments": {
+    "kind": "list",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "grantor_contact": {
+    "kind": "object",
+    "fields": {
+     "email": "string",
+     "name": "string",
+     "phone": "string"
+    },
+    "expands": {}
+   },
+   "important_dates": {
+    "kind": "object",
+    "fields": {
+     "estimated_application_response_date": "date",
+     "estimated_application_response_date_description": "string",
+     "estimated_project_start_date": "date",
+     "estimated_synopsis_post_date": "date",
+     "posted_date": "date",
+     "response_date": "date",
+     "response_date_description": "string"
+    },
+    "expands": {}
+   },
+   "organization": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "status": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "gsa_elibrary_contracts": {
-  "_notes": [
-   "`uei` is a property over source_data['_gsa_elibrary']['uei'] doing `str(uei).strip() or None`: when that key is absent it returns the literal string \"None\" (and the recipient expand then looks up UEI \"None\"). Null only when source_data or its _gsa_elibrary entry is not a dict.",
-   "`sins` reads sin_codes (ArrayField of text)."
-  ],
-  "expands": {
-   "idv": {
-    "expands": {},
-    "fields": {
-     "award_date": "string",
-     "key": "string"
-    },
-    "kind": "object",
-    "note": "relation select with an unenforced FK: a dangling idv_id renders {\"uuid\": ...} instead of these fields"
-   },
-   "recipient": {
-    "expands": {},
-    "fields": {
-     "display_name": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "null when no SAM entity matches the UEI"
-   }
-  },
   "fields": {
    "contract_number": "string",
    "cooperative_purchasing": "bool",
@@ -1856,261 +1710,29 @@
    "sins": "[]string",
    "uei": "string",
    "uuid": "string"
+  },
+  "expands": {
+   "idv": {
+    "kind": "object",
+    "fields": {
+     "award_date": "date",
+     "key": "string"
+    },
+    "expands": {}
+   },
+   "recipient": {
+    "kind": "object",
+    "fields": {
+     "display_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "idvs": {
-  "_notes": [
-   "Bare `transactions` is NOT promoted (it is in field_map): it renders the raw stored snapshot list, every key the lake wrote, unfiltered; `transactions(...)` is the 5-key projection.",
-   "Bare idv_type, multiple_or_single_award_idv, type_of_idc and set_aside are the code strings (path is a real column); `name(*)` gives {code, description}.",
-   "Defect: awards[].transactions is always null (Contract has no `transactions` attribute; the child config lacks the transactions_snapshot field_map).",
-   "Defect: gsa_elibrary.uei is the literal string \"None\" when the row's source_data carries no UEI (`str(None).strip() or None` in GsaELibraryContract.uei).",
-   "obligations_by_fiscal_year is always null for IDVs by design (running lifetime totals have no per-year split).",
-   "ChoiceField objects ({code, description}) in competition and legislative_mandates are typed `map` for lack of a fixed-object leaf type."
-  ],
-  "expands": {
-   "awarding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object",
-    "note": "null when awarding_organization_id is null or unresolved"
-   },
-   "awards": {
-    "expands": {},
-    "fields": {
-     "award_date": "string",
-     "base_and_exercised_options_value": "float",
-     "description": "string",
-     "fiscal_year": "int",
-     "key": "string",
-     "naics_code": "int",
-     "obligated": "float",
-     "piid": "string",
-     "psc_code": "string",
-     "total_contract_value": "float",
-     "transactions": "[]map"
-    },
-    "kind": "list",
-    "note": "prefetch of the IDV's child Contracts, each shaped by a plain child config; transactions is always null here (Contract has no `transactions` attribute and this config has no field_map to transactions_snapshot), typed as the parent's bare snapshot list"
-   },
-   "competition": {
-    "expands": {},
-    "fields": {
-     "contract_type": "codedesc",
-     "extent_competed": "codedesc",
-     "number_of_offers_received": "int",
-     "other_than_full_and_open_competition": "codedesc",
-     "solicitation_date": "string",
-     "solicitation_identifier": "string",
-     "solicitation_procedures": "codedesc"
-    },
-    "kind": "object",
-    "note": "ContractOrIDVCompetitionSerializer over the IDV row; the map-typed keys are DRF ChoiceField {code, description} objects or null"
-   },
-   "funding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object",
-    "note": "null when funding_organization_id is null or unresolved"
-   },
-   "gsa_elibrary": {
-    "expands": {},
-    "fields": {
-     "contract_number": "string",
-     "cooperative_purchasing": "bool",
-     "disaster_recovery_purchasing": "bool",
-     "external_id": "string",
-     "extracted_text": "string",
-     "file_urls": "[]string",
-     "schedule": "string",
-     "sins": "[]string",
-     "source_data": "map",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "null when the IDV has no eLibrary row; `gsa_elibrary(*)` omits extracted_text and source_data (wildcard_exclude)"
-   },
-   "idv_type": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code",
-    "note": "choice_builder ignores the child field list, so a subset request still returns both code and description; null when the column is null"
-   },
-   "legislative_mandates": {
-    "expands": {},
-    "fields": {
-     "clinger_cohen_act_planning": "codedesc",
-     "construction_wage_rate_requirements": "codedesc",
-     "employment_eligibility_verification": "bool",
-     "interagency_contracting_authority": "codedesc",
-     "labor_standards": "codedesc",
-     "materials_supplies_articles_equipment": "codedesc",
-     "other_statutory_authority": "codedesc",
-     "service_contract_inventory": "bool"
-    },
-    "kind": "object",
-    "note": "LegislativeMandatesSerializer over the cached dict; map-typed keys are ChoiceField {code, description} objects or null, the two BooleanFields are bool or null"
-   },
-   "multiple_or_single_award_idv": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code",
-    "note": "choice_builder ignores the child field list, so a subset request still returns both code and description; null when the column is null"
-   },
-   "naics": {
-    "expands": {},
-    "fields": {
-     "code": "int",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "code is NaicsCode.code / IDV.naics_code, both IntegerField; null when naics_code is null"
-   },
-   "obligations_by_fiscal_year": {
-    "expands": {},
-    "fields": {
-     "fiscal_year": "int",
-     "obligated": "float"
-    },
-    "kind": "list",
-    "note": "always null for IDVs: idv is in _NO_FISCAL_YEAR_SPLIT, so both builders return None"
-   },
-   "officers": {
-    "expands": {},
-    "fields": {
-     "highly_compensated_officer_1_amount": "float",
-     "highly_compensated_officer_1_name": "string",
-     "highly_compensated_officer_2_amount": "float",
-     "highly_compensated_officer_2_name": "string",
-     "highly_compensated_officer_3_amount": "float",
-     "highly_compensated_officer_3_name": "string",
-     "highly_compensated_officer_4_amount": "float",
-     "highly_compensated_officer_4_name": "string",
-     "highly_compensated_officer_5_amount": "float",
-     "highly_compensated_officer_5_name": "string"
-    },
-    "kind": "object",
-    "note": "null when there is no IDVOfficers row or every slot is null"
-   },
-   "parent_award": {
-    "expands": {},
-    "fields": {
-     "key": "string",
-     "piid": "string"
-    },
-    "kind": "object",
-    "note": "select relation; null when parent_award_id is null, but `{\"uuid\": <parent_award_id>}` when the FK (db_constraint=False) points at a missing IDV row"
-   },
-   "period_of_performance": {
-    "expands": {},
-    "fields": {
-     "last_date_to_order": "string",
-     "start_date": "string"
-    },
-    "kind": "object",
-    "note": "builder returns raw dates, rendered as ISO strings by DRF's JSON encoder; always an object"
-   },
-   "place_of_performance": {
-    "expands": {},
-    "fields": {
-     "city_name": "string",
-     "country_code": "string",
-     "country_name": "string",
-     "state_code": "string",
-     "state_name": "string",
-     "zip_code": "string"
-    },
-    "kind": "object",
-    "note": "PlaceOfPerformanceSerializer; null when the FK is null"
-   },
-   "psc": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "note": "null when psc_code is null; description null when the PSC row is missing"
-   },
-   "recipient": {
-    "expands": {},
-    "fields": {
-     "cage": "string",
-     "cage_code": "string",
-     "display_name": "string",
-     "legal_business_name": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "RecipientSerializer; `cage` is an alias of cage_code and is not in `recipient(*)`"
-   },
-   "set_aside": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code",
-    "note": "choice_builder ignores the child field list, so a subset request still returns both code and description; null when the column is null (reads type_of_set_aside)"
-   },
-   "subawards_summary": {
-    "expands": {},
-    "fields": {
-     "count": "int",
-     "total_amount": "float"
-    },
-    "kind": "object",
-    "note": "null when the IDV has no subawards"
-   },
-   "transactions": {
-    "expands": {},
-    "fields": {
-     "action_type": "string",
-     "description": "string",
-     "modification_number": "string",
-     "obligated": "float",
-     "transaction_date": "string"
-    },
-    "kind": "list",
-    "note": "transactions_builder over the stored snapshot; [] when there is no snapshot row"
-   },
-   "type_of_idc": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code",
-    "note": "choice_builder ignores the child field list, so a subset request still returns both code and description; null when the column is null"
-   }
-  },
   "fields": {
-   "award_date": "string",
+   "award_date": "date",
    "commercial_item_acquisition_procedures": "string",
    "consolidated_contract": "string",
    "contingency_humanitarian_or_peacekeeping_operation": "string",
@@ -2133,13 +1755,13 @@
    "fixed_fee_value": "float",
    "foreign_funding": "string",
    "government_furnished_property": "string",
-   "idv_type": "string",
+   "idv_type": "same",
    "idv_website": "string",
    "inherently_governmental_functions": "string",
    "key": "string",
    "local_area_set_aside": "string",
    "major_program": "string",
-   "multiple_or_single_award_idv": "string",
+   "multiple_or_single_award_idv": "same",
    "naics_code": "int",
    "number_of_actions": "int",
    "number_of_offers_source": "string",
@@ -2152,7 +1774,7 @@
    "recovered_materials_sustainability": "string",
    "research": "string",
    "sam_exception": "string",
-   "set_aside": "string",
+   "set_aside": "same",
    "simplified_procedures_for_certain_commercial_items": "string",
    "small_business_competitiveness_demonstration_program": "string",
    "solicitation_identifier": "string",
@@ -2161,47 +1783,264 @@
    "total_contract_value": "float",
    "total_estimated_order_value": "float",
    "tradeoff_process": "string",
-   "transactions": "[]map",
+   "transactions": "same",
    "type_of_fee_for_use_of_service": "string",
-   "type_of_idc": "string",
+   "type_of_idc": "same",
    "undefinitized_action": "string",
    "vehicle_uuid": "string",
    "who_can_use": "string"
+  },
+  "expands": {
+   "awarding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "awards": {
+    "kind": "list",
+    "fields": {},
+    "expands": {}
+   },
+   "competition": {
+    "kind": "object",
+    "fields": {
+     "contract_type": "codedesc",
+     "extent_competed": "codedesc",
+     "number_of_offers_received": "int",
+     "other_than_full_and_open_competition": "codedesc",
+     "solicitation_date": "date",
+     "solicitation_identifier": "string",
+     "solicitation_procedures": "codedesc"
+    },
+    "expands": {}
+   },
+   "funding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "gsa_elibrary": {
+    "kind": "object",
+    "fields": {
+     "contract_number": "string",
+     "cooperative_purchasing": "bool",
+     "disaster_recovery_purchasing": "bool",
+     "external_id": "string",
+     "extracted_text": "string",
+     "file_urls": "[]string",
+     "schedule": "string",
+     "sins": "[]string",
+     "source_data": "map",
+     "uei": "string"
+    },
+    "expands": {}
+   },
+   "idv_type": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "legislative_mandates": {
+    "kind": "object",
+    "fields": {
+     "clinger_cohen_act_planning": "codedesc",
+     "construction_wage_rate_requirements": "codedesc",
+     "employment_eligibility_verification": "bool",
+     "interagency_contracting_authority": "codedesc",
+     "labor_standards": "codedesc",
+     "materials_supplies_articles_equipment": "codedesc",
+     "other_statutory_authority": "codedesc",
+     "service_contract_inventory": "bool"
+    },
+    "expands": {}
+   },
+   "multiple_or_single_award_idv": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "naics": {
+    "kind": "object",
+    "fields": {
+     "code": "int",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "obligations_by_fiscal_year": {
+    "kind": "list",
+    "fields": {
+     "fiscal_year": "int",
+     "obligated": "float"
+    },
+    "expands": {}
+   },
+   "officers": {
+    "kind": "object",
+    "fields": {
+     "highly_compensated_officer_1_amount": "float",
+     "highly_compensated_officer_1_name": "string",
+     "highly_compensated_officer_2_amount": "float",
+     "highly_compensated_officer_2_name": "string",
+     "highly_compensated_officer_3_amount": "float",
+     "highly_compensated_officer_3_name": "string",
+     "highly_compensated_officer_4_amount": "float",
+     "highly_compensated_officer_4_name": "string",
+     "highly_compensated_officer_5_amount": "float",
+     "highly_compensated_officer_5_name": "string"
+    },
+    "expands": {}
+   },
+   "parent_award": {
+    "kind": "object",
+    "fields": {
+     "key": "string",
+     "piid": "string"
+    },
+    "expands": {}
+   },
+   "period_of_performance": {
+    "kind": "object",
+    "fields": {
+     "last_date_to_order": "date",
+     "start_date": "date"
+    },
+    "expands": {}
+   },
+   "place_of_performance": {
+    "kind": "object",
+    "fields": {
+     "city_name": "string",
+     "country_code": "string",
+     "country_name": "string",
+     "state_code": "string",
+     "state_name": "string",
+     "zip_code": "string"
+    },
+    "expands": {}
+   },
+   "psc": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "recipient": {
+    "kind": "object",
+    "fields": {
+     "cage": "string",
+     "cage_code": "string",
+     "display_name": "string",
+     "legal_business_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   },
+   "set_aside": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "subawards_summary": {
+    "kind": "object",
+    "fields": {
+     "count": "int",
+     "total_amount": "float"
+    },
+    "expands": {}
+   },
+   "transactions": {
+    "kind": "list",
+    "fields": {
+     "action_type": "string",
+     "description": "string",
+     "modification_number": "string",
+     "obligated": "float",
+     "transaction_date": "date"
+    },
+    "expands": {}
+   },
+   "type_of_idc": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "itdashboard": {
-  "_notes": [
-   "Tier gate: business_case_html is Business+ only; free and pro keys cannot request it.",
-   "agency_code and bureau_code are integers."
-  ],
+  "fields": {
+   "agency_code": "int",
+   "agency_name": "string",
+   "bureau_code": "int",
+   "bureau_name": "string",
+   "business_case_html": "string",
+   "investment_title": "string",
+   "organization_id": "string",
+   "part_of_it_portfolio": "string",
+   "type_of_investment": "string",
+   "uii": "string",
+   "updated_time": "datetime",
+   "url": "string"
+  },
   "expands": {
    "cio_evaluation": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    },
    "contracts": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    },
    "cost_pools_towers": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    },
    "details": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "business_case_url": "string",
      "change_in_status": "string",
      "current_uii": "string",
      "investment_description": "string",
      "it_infrastructure_and_management_type": "int",
-     "last_updated": "string",
+     "last_updated": "datetime",
      "mission_delivery_and_management_support_area": "int",
      "mission_support_investment_categories": "string",
      "national_security_system_identifier": "int",
@@ -2210,11 +2049,10 @@
      "shared_services_category": "string",
      "shared_services_identifier": "string"
     },
-    "kind": "object",
-    "note": "dict_filter_builder over the details JSON column; values pass through from the source scrape and are documented as strings (often null)."
+    "expands": {}
    },
    "funding": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "fy2020_contribution": "float",
      "fy2020_internal_funding": "float",
@@ -2229,23 +2067,20 @@
      "fy2025_contribution": "float",
      "fy2025_internal_funding": "float"
     },
-    "kind": "object",
-    "note": "dict_filter_builder over the funding JSON column; values nullable."
+    "expands": {}
    },
    "funding_sources": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    },
    "operational_analysis": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    },
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -2255,51 +2090,29 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object",
-    "note": "Builder resolves organization_id to the canonical 7-key office payload; null when organization_id is null or unresolved. department_code is the CGAC string."
+    "expands": {}
    },
    "performance_actual": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    },
    "performance_metrics": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    },
    "projects": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "list_filter_builder over a JSON list column; [] when empty. Items are objects keyed by the source's own camelCase names, with mixed value types (strings, numbers, booleans), so `*` is any."
+    "fields": {},
+    "expands": {}
    }
-  },
-  "fields": {
-   "agency_code": "int",
-   "agency_name": "string",
-   "bureau_code": "int",
-   "bureau_name": "string",
-   "business_case_html": "string",
-   "investment_title": "string",
-   "organization_id": "string",
-   "part_of_it_portfolio": "string",
-   "type_of_investment": "string",
-   "uii": "string",
-   "updated_time": "string",
-   "url": "string"
   }
  },
  "mas_sins": {
-  "_notes": [
-   "`naics_codes` is a JSONField; prod sends it as a list of code strings."
-  ],
-  "expands": {},
   "fields": {
    "description": "string",
-   "expiration_date": "string",
+   "expiration_date": "date",
    "large_category_code": "string",
    "large_category_name": "string",
    "naics_codes": "[]string",
@@ -2313,70 +2126,39 @@
    "sub_category_name": "string",
    "tdr": "bool",
    "title": "string"
-  }
+  },
+  "expands": {}
  },
  "naics": {
+  "fields": {
+   "code": "int",
+   "description": "string"
+  },
   "expands": {
    "federal_obligations": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "active": "map",
      "total": "map"
     },
-    "kind": "object",
-    "note": "each of total/active is a fixed-key object {awards_obligated: float, awards_count: int}; awards_obligated renders as integer 0 when the code has no aggregates row"
+    "expands": {}
    },
    "size_standards": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "employee_limit": "int",
      "revenue_limit": "int"
     },
-    "kind": "object",
-    "note": "revenue_limit is int(revenue_limit_millions * 1_000_000), whole dollars; null when unset or zero; the expand is null when the NAICS has no size-standard row"
+    "expands": {}
    }
-  },
-  "fields": {
-   "code": "int",
-   "description": "string"
   }
  },
  "news/award_announcements": {
-  "_notes": [
-   "corrections is null when none applied, else objects `{article_id, position, publish_date, text, changes[]}`"
-  ],
-  "expands": {
-   "awardees": {
-    "expands": {},
-    "fields": {
-     "location": "string",
-     "name": "string",
-     "small_business": "bool",
-     "uei": "string"
-    },
-    "kind": "list",
-    "note": "list_filter_builder over the `awardees` JSON column; `[]` (not null) when empty"
-   },
-   "organization": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object",
-    "note": "relation=select: null when unset; a dangling organization_id (db_constraint=False) renders `{\"key\": ...}`"
-   }
-  },
   "fields": {
    "action_type": "string",
    "amount": "float",
    "announcement_type": "string",
-   "award_date": "string",
+   "award_date": "date",
    "award_kind": "string",
    "award_uuids": "[]string",
    "awardee_count": "int",
@@ -2389,7 +2171,7 @@
    "is_withdrawn": "bool",
    "obligated_at_award": "float",
    "piids": "[]string",
-   "published_date": "string",
+   "published_date": "date",
    "source": "string",
    "source_name": "string",
    "source_record_id": "string",
@@ -2398,74 +2180,20 @@
    "title": "string",
    "uuid": "string",
    "value_kind": "string"
-  }
- },
- "notices": {
-  "_notes": [
-   "last_updated, psc_code, and sam_url are always null: OpportunityNotice has no attribute by those names and the view adds none, so the runtime's getattr returns None. Typed string, their intended type.",
-   "office is promoted when bare by NoticeViewSet.SHAPE_LEAF_PROMOTE_NAMES, so same.",
-   "set_aside bare is the description string (OpportunityNotice.set_aside property); hence leaf_into description."
-  ],
+  },
   "expands": {
-   "address": {
-    "expands": {},
-    "fields": {
-     "city": "string",
-     "country": "string",
-     "state": "string",
-     "zip": "string"
-    },
-    "kind": "object"
-   },
-   "archive": {
-    "expands": {},
-    "fields": {
-     "date": "string",
-     "type": "string"
-    },
-    "kind": "object"
-   },
-   "attachments": {
-    "expands": {},
-    "fields": {
-     "attachment_id": "string",
-     "doc_role": "string",
-     "doc_role_alt": "string",
-     "extracted_text": "string",
-     "extraction_status": "string",
-     "file_size": "int",
-     "mime_type": "string",
-     "name": "string",
-     "posted_date": "string",
-     "resource_id": "string",
-     "type": "string",
-     "url": "string"
-    },
+   "awardees": {
     "kind": "list",
-    "note": "Same tiering as opportunities: extracted_text, doc_role, doc_role_alt Pro+; those and extraction_status named-only and absent when unresolved."
-   },
-   "meta": {
-    "expands": {
-     "notice_type": {
-      "expands": {},
-      "fields": {
-       "code": "string",
-       "type": "string"
-      },
-      "kind": "object",
-      "note": "Unreachable as an expand (400 not_expandable, as on opportunities). The bare meta leaf is always this object, with null members when notice_type_code is null."
-     }
-    },
     "fields": {
-     "link": "string",
-     "notice_type": "same",
-     "parent_notice_id": "string",
-     "related_notice_id": "string"
+     "location": "string",
+     "name": "string",
+     "small_business": "bool",
+     "uei": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
-   "office": {
-    "expands": {},
+   "organization": {
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -2475,59 +2203,11 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object"
-   },
-   "opportunity": {
-    "expands": {},
-    "fields": {
-     "link": "string",
-     "opportunity_id": "string"
-    },
-    "kind": "object"
-   },
-   "place_of_performance": {
-    "expands": {},
-    "fields": {
-     "city": "string",
-     "country": "string",
-     "state": "string",
-     "street_address": "string",
-     "zip": "string"
-    },
-    "kind": "object"
-   },
-   "primary_contact": {
-    "expands": {},
-    "fields": {
-     "email": "string",
-     "fax": "string",
-     "full_name": "string",
-     "phone": "string",
-     "title": "string"
-    },
-    "kind": "object"
-   },
-   "secondary_contact": {
-    "expands": {},
-    "fields": {
-     "email": "string",
-     "fax": "string",
-     "full_name": "string",
-     "phone": "string",
-     "title": "string"
-    },
-    "kind": "object"
-   },
-   "set_aside": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "description"
+    "expands": {}
    }
-  },
+  }
+ },
+ "notices": {
   "fields": {
    "active": "bool",
    "address": "same",
@@ -2535,13 +2215,13 @@
    "attachment_count": "int",
    "attachments": "same",
    "award_amount": "string",
-   "award_date": "string",
+   "award_date": "date",
    "award_number": "string",
    "awardee": "string",
    "awardee_uei": "string",
    "description": "string",
    "file_count": "int",
-   "last_updated": "string",
+   "last_updated": "datetime",
    "link_count": "int",
    "meta": "same",
    "naics_code": "string",
@@ -2550,77 +2230,35 @@
    "opportunity": "same",
    "opportunity_id": "string",
    "place_of_performance": "same",
-   "posted_date": "string",
+   "posted_date": "datetime",
    "psc_code": "string",
-   "response_deadline": "string",
+   "response_deadline": "datetime",
    "sam_url": "string",
-   "set_aside": "string",
+   "set_aside": "same",
    "solicitation_number": "string",
    "title": "string"
-  }
- },
- "offices": {
-  "_notes": [
-   "department_code (leaf) and department.code (expand) are integers; agency_code is a string."
-  ],
-  "expands": {
-   "agency": {
-    "expands": {},
-    "fields": {
-     "abbreviation": "string",
-     "code": "string",
-     "name": "string"
-    },
-    "kind": "object"
-   },
-   "department": {
-    "expands": {},
-    "fields": {
-     "abbreviation": "string",
-     "cgac": "string",
-     "code": "int",
-     "congressional_justification": "string",
-     "description": "string",
-     "name": "string",
-     "website": "string"
-    },
-    "kind": "object",
-    "note": "Reached through the office's agency; code is an integer."
-   }
   },
-  "fields": {
-   "agency_code": "string",
-   "agency_name": "string",
-   "code": "string",
-   "department_code": "int",
-   "department_name": "string",
-   "name": "string",
-   "office_code": "string",
-   "office_name": "string"
-  }
- },
- "opportunities": {
-  "_notes": [
-   "office is promoted when bare by OpportunityViewSet.SHAPE_LEAF_PROMOTE_NAMES, so same.",
-   "office.department_code: the recorded response (March 2026) showed an int and no organization_id, from the old Office-FK builder; at 530ed705d office is the org payload and department_code is a string.",
-   "place_of_performance is not promoted when bare (expand path is the real column), so the bare leaf is the raw JSON column: typed map. tango-etl's serialize_pop_json writes zip_code/country_code (since 2026-06; migration 0021's FTS index reads those keys), but the expand only allows zip/country, so place_of_performance(*) never returns zip or country for lake-era rows. That is a live defect.",
-   "set_aside bare is the description string (Opportunity.set_aside property), not the code; hence leaf_into description.",
-   "meta(notice_type(...)) is advertised by the Allowed spec and the docs but returns 400 not_expandable (validate_shape_against_config).",
-   "department_id is an int (Department.code); the public docs say string.",
-   "snippet is null unless ?search= matched attachment text and the shape includes opportunity_id; the view injects it after shaping."
-  ],
   "expands": {
-   "agency": {
-    "expands": {},
+   "address": {
+    "kind": "object",
     "fields": {
-     "abbreviation": "string",
-     "code": "string",
-     "name": "string"
+     "city": "string",
+     "country": "string",
+     "state": "string",
+     "zip": "string"
     },
-    "kind": "object"
+    "expands": {}
+   },
+   "archive": {
+    "kind": "object",
+    "fields": {
+     "date": "date",
+     "type": "string"
+    },
+    "expands": {}
    },
    "attachments": {
-    "expands": {},
+    "kind": "list",
     "fields": {
      "attachment_id": "string",
      "doc_role": "string",
@@ -2630,29 +2268,206 @@
      "file_size": "int",
      "mime_type": "string",
      "name": "string",
-     "posted_date": "string",
+     "posted_date": "datetime",
      "resource_id": "string",
      "type": "string",
      "url": "string"
     },
+    "expands": {}
+   },
+   "meta": {
+    "kind": "object",
+    "fields": {
+     "link": "string",
+     "notice_type": "same",
+     "parent_notice_id": "string",
+     "related_notice_id": "string"
+    },
+    "expands": {
+     "notice_type": {
+      "kind": "object",
+      "fields": {
+       "code": "string",
+       "type": "string"
+      },
+      "expands": {}
+     }
+    }
+   },
+   "office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "opportunity": {
+    "kind": "object",
+    "fields": {
+     "link": "string",
+     "opportunity_id": "string"
+    },
+    "expands": {}
+   },
+   "place_of_performance": {
+    "kind": "object",
+    "fields": {
+     "city": "string",
+     "country": "string",
+     "state": "string",
+     "street_address": "string",
+     "zip": "string"
+    },
+    "expands": {}
+   },
+   "primary_contact": {
+    "kind": "object",
+    "fields": {
+     "email": "string",
+     "fax": "string",
+     "full_name": "string",
+     "phone": "string",
+     "title": "string"
+    },
+    "expands": {}
+   },
+   "secondary_contact": {
+    "kind": "object",
+    "fields": {
+     "email": "string",
+     "fax": "string",
+     "full_name": "string",
+     "phone": "string",
+     "title": "string"
+    },
+    "expands": {}
+   },
+   "set_aside": {
+    "kind": "object",
+    "leaf_into": "description",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   }
+  }
+ },
+ "offices": {
+  "fields": {
+   "agency_code": "string",
+   "agency_name": "string",
+   "code": "string",
+   "department_code": "int",
+   "department_name": "string",
+   "name": "string",
+   "office_code": "string",
+   "office_name": "string"
+  },
+  "expands": {
+   "agency": {
+    "kind": "object",
+    "fields": {
+     "abbreviation": "string",
+     "code": "string",
+     "name": "string"
+    },
+    "expands": {}
+   },
+   "department": {
+    "kind": "object",
+    "fields": {},
+    "expands": {}
+   }
+  }
+ },
+ "opportunities": {
+  "fields": {
+   "active": "bool",
+   "agency": "same",
+   "agency_id": "string",
+   "archive_date": "date",
+   "attachments": "same",
+   "award_amount": "string",
+   "award_count": "int",
+   "award_date": "date",
+   "award_number": "string",
+   "awarded": "bool",
+   "awardee": "string",
+   "awardee_uei": "string",
+   "department": "same",
+   "department_id": "int",
+   "description": "string",
+   "first_notice_date": "datetime",
+   "last_notice_date": "datetime",
+   "latest_notice": "same",
+   "latest_notice_id": "string",
+   "meta": "same",
+   "naics_code": "int",
+   "office": "same",
+   "office_id": "string",
+   "opportunity_id": "string",
+   "place_of_performance": "same",
+   "primary_contact": "same",
+   "psc_code": "string",
+   "response_deadline": "datetime",
+   "sam_url": "string",
+   "secondary_contact": "same",
+   "set_aside": "same",
+   "snippet": "string",
+   "solicitation_number": "string",
+   "solicitation_opportunity_id": "string",
+   "title": "string"
+  },
+  "expands": {
+   "agency": {
+    "kind": "object",
+    "fields": {
+     "abbreviation": "string",
+     "code": "string",
+     "name": "string"
+    },
+    "expands": {}
+   },
+   "attachments": {
     "kind": "list",
-    "note": "extracted_text, doc_role, and doc_role_alt are Pro+; those three and extraction_status are named-only (never on attachments(*)) and absent, not null, when unresolved."
+    "fields": {
+     "attachment_id": "string",
+     "doc_role": "string",
+     "doc_role_alt": "string",
+     "extracted_text": "string",
+     "extraction_status": "string",
+     "file_size": "int",
+     "mime_type": "string",
+     "name": "string",
+     "posted_date": "datetime",
+     "resource_id": "string",
+     "type": "string",
+     "url": "string"
+    },
+    "expands": {}
    },
    "awards": {
-    "expands": {},
+    "kind": "list",
     "fields": {
      "award_amount": "string",
-     "award_date": "string",
+     "award_date": "date",
      "award_number": "string",
      "awardee": "string",
      "awardee_uei": "string",
      "notice_id": "string",
      "opportunity_id": "string"
     },
-    "kind": "list"
+    "expands": {}
    },
    "department": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "abbreviation": "string",
      "cgac": "string",
@@ -2662,28 +2477,18 @@
      "name": "string",
      "website": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
    "latest_notice": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "link": "string",
      "notice_id": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
    "meta": {
-    "expands": {
-     "notice_type": {
-      "expands": {},
-      "fields": {
-       "code": "string",
-       "type": "string"
-      },
-      "kind": "object",
-      "note": "Unreachable as an expand: meta(notice_type(...)) returns 400 not_expandable because meta's runtime child ResourceConfig has no expand_map. The bare meta leaf carries this {code, type} object, or null when notice_type_code is null."
-     }
-    },
+    "kind": "object",
     "fields": {
      "attachments_count": "int",
      "files_count": "int",
@@ -2691,10 +2496,19 @@
      "notice_type": "same",
      "notices_count": "int"
     },
-    "kind": "object"
+    "expands": {
+     "notice_type": {
+      "kind": "object",
+      "fields": {
+       "code": "string",
+       "type": "string"
+      },
+      "expands": {}
+     }
+    }
    },
    "notice_history": {
-    "expands": {},
+    "kind": "list",
     "fields": {
      "deleted": "bool",
      "index": "string",
@@ -2707,11 +2521,10 @@
      "solicitation_number": "string",
      "title": "string"
     },
-    "kind": "list",
-    "note": "index is SAM's raw history value, a numeric string such as \"1\"; deleted and latest are converted from \"1\"/\"0\"."
+    "expands": {}
    },
    "office": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -2721,11 +2534,10 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object",
-    "note": "Funding-side org payload; department_code is Organization.cgac, a string."
+    "expands": {}
    },
    "place_of_performance": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "city": "string",
      "country": "string",
@@ -2733,11 +2545,10 @@
      "street_address": "string",
      "zip": "string"
     },
-    "kind": "object",
-    "note": "Filtered from the raw JSON column, which the lake keys zip_code/country_code, so zip and country are absent on lake-era rows."
+    "expands": {}
    },
    "primary_contact": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "email": "string",
      "fax": "string",
@@ -2745,11 +2556,10 @@
      "phone": "string",
      "title": "string"
     },
-    "kind": "object",
-    "note": "The lake omits empty keys, so any child may be absent; {} or null when there is no contact."
+    "expands": {}
    },
    "secondary_contact": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "email": "string",
      "fax": "string",
@@ -2757,158 +2567,27 @@
      "phone": "string",
      "title": "string"
     },
-    "kind": "object",
-    "note": "Same as primary_contact."
+    "expands": {}
    },
    "set_aside": {
-    "expands": {},
+    "kind": "object",
+    "leaf_into": "description",
     "fields": {
      "code": "string",
      "description": "string"
     },
-    "kind": "object",
-    "leaf_into": "description"
+    "expands": {}
    }
-  },
-  "fields": {
-   "active": "bool",
-   "agency": "same",
-   "agency_id": "string",
-   "archive_date": "string",
-   "attachments": "same",
-   "award_amount": "string",
-   "award_count": "int",
-   "award_date": "string",
-   "award_number": "string",
-   "awarded": "bool",
-   "awardee": "string",
-   "awardee_uei": "string",
-   "department": "same",
-   "department_id": "int",
-   "description": "string",
-   "first_notice_date": "string",
-   "last_notice_date": "string",
-   "latest_notice": "same",
-   "latest_notice_id": "string",
-   "meta": "same",
-   "naics_code": "int",
-   "office": "same",
-   "office_id": "string",
-   "opportunity_id": "string",
-   "place_of_performance": "map",
-   "primary_contact": "same",
-   "psc_code": "string",
-   "response_deadline": "string",
-   "sam_url": "string",
-   "secondary_contact": "same",
-   "set_aside": "string",
-   "snippet": "string",
-   "solicitation_number": "string",
-   "solicitation_opportunity_id": "string",
-   "title": "string"
   }
  },
  "organizations": {
-  "_notes": [
-   "Every fh_key-style value (fh_key, parent_fh_key, l1-l8_fh_key, and fh_key inside parent/children/ancestors) is a zero-padded 9-character string, not a number.",
-   "obligations is an alias of tree_obligations."
-  ],
-  "expands": {
-   "agency": {
-    "expands": {},
-    "fields": {
-     "abbreviation": "string",
-     "code": "string",
-     "name": "string"
-    },
-    "kind": "object",
-    "note": "Null for level 1-2 orgs. code is the org's fpds_code."
-   },
-   "ancestors": {
-    "expands": {},
-    "fields": {
-     "fh_key": "string",
-     "level": "int",
-     "name": "string",
-     "short_name": "string"
-    },
-    "kind": "list",
-    "note": "Never null; [] for a level-1 org."
-   },
-   "budget_appropriation": {
-    "expands": {},
-    "fields": {
-     "cgac": "string",
-     "fiscal_year": "int",
-     "n_accounts": "int",
-     "scope": "string",
-     "summary": "map",
-     "top_accounts": "[]map"
-    },
-    "kind": "object",
-    "note": "Null when the org has no CGAC. fiscal_year and summary are null when there is no budget data; top_accounts is [] then. Takes a fiscal_year param."
-   },
-   "budget_spending": {
-    "expands": {},
-    "fields": {
-     "fiscal_year": "int",
-     "n_orgs_in_rollup": "int",
-     "organization_id": "string",
-     "summary": "map",
-     "top_accounts": "[]map"
-    },
-    "kind": "object",
-    "note": "Null when the org's subtree has no recipient activity. summary null and top_accounts [] when the year has no flows. Takes a fiscal_year param."
-   },
-   "children": {
-    "expands": {},
-    "fields": {
-     "cgac": "string",
-     "code": "string",
-     "fh_key": "string",
-     "is_active": "bool",
-     "key": "string",
-     "level": "int",
-     "name": "string",
-     "short_name": "string",
-     "type": "string"
-    },
-    "kind": "list"
-   },
-   "department": {
-    "expands": {},
-    "fields": {
-     "abbreviation": "string",
-     "code": "string",
-     "name": "string"
-    },
-    "kind": "object",
-    "note": "Null for level-1 orgs. code is the CGAC string."
-   },
-   "parent": {
-    "expands": {},
-    "fields": {
-     "cgac": "string",
-     "code": "string",
-     "fh_key": "string",
-     "is_active": "bool",
-     "key": "string",
-     "level": "int",
-     "name": "string",
-     "short_name": "string",
-     "type": "string"
-    },
-    "kind": "object",
-    "note": "Null when there is no parent; a dangling parent FK renders as {\"key\": \"<uuid>\"} via the runtime's missing-row fallback."
-   }
-  },
   "fields": {
    "aac_code": "string",
    "canonical_code": "string",
    "cgac": "string",
    "code": "string",
    "description": "string",
-   "end_date": "string",
+   "end_date": "datetime",
    "fh_key": "string",
    "fpds_code": "string",
    "fpds_org_id": "string",
@@ -2931,154 +2610,106 @@
    "obligations": "float",
    "parent_fh_key": "string",
    "short_name": "string",
-   "start_date": "string",
+   "start_date": "datetime",
    "summary": "string",
    "total_obligations": "float",
    "tree_obligations": "float",
    "type": "string"
+  },
+  "expands": {
+   "agency": {
+    "kind": "object",
+    "fields": {
+     "abbreviation": "string",
+     "code": "string",
+     "name": "string"
+    },
+    "expands": {}
+   },
+   "ancestors": {
+    "kind": "list",
+    "fields": {
+     "fh_key": "string",
+     "level": "int",
+     "name": "string",
+     "short_name": "string"
+    },
+    "expands": {}
+   },
+   "budget_appropriation": {
+    "kind": "object",
+    "fields": {
+     "cgac": "string",
+     "fiscal_year": "int",
+     "n_accounts": "int",
+     "scope": "string",
+     "summary": "map",
+     "top_accounts": "[]map"
+    },
+    "expands": {}
+   },
+   "budget_spending": {
+    "kind": "object",
+    "fields": {
+     "fiscal_year": "int",
+     "n_orgs_in_rollup": "int",
+     "organization_id": "string",
+     "summary": "map",
+     "top_accounts": "[]map"
+    },
+    "expands": {}
+   },
+   "children": {
+    "kind": "list",
+    "fields": {
+     "cgac": "string",
+     "code": "string",
+     "fh_key": "string",
+     "is_active": "bool",
+     "key": "string",
+     "level": "int",
+     "name": "string",
+     "short_name": "string",
+     "type": "string"
+    },
+    "expands": {}
+   },
+   "department": {
+    "kind": "object",
+    "fields": {
+     "abbreviation": "string",
+     "code": "string",
+     "name": "string"
+    },
+    "expands": {}
+   },
+   "parent": {
+    "kind": "object",
+    "fields": {
+     "cgac": "string",
+     "code": "string",
+     "fh_key": "string",
+     "is_active": "bool",
+     "key": "string",
+     "level": "int",
+     "name": "string",
+     "short_name": "string",
+     "type": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "otas": {
-  "_notes": [
-   "`place_of_performance.country_code`, `.country_name` and `.state_name` are always null for OTAs (the contract serializer computes them; the OTA expand has none).",
-   "Bare `transactions` is the raw stored snapshot, a list of full transaction dicts (`[]map`), not the expand's five-key list.",
-   "`consortia` is a single-character code string, despite the model's `# Booleans` comment.",
-   "A `select` expand (`recipient`, `place_of_performance`, `parent_award`) whose FK id is set but whose row is missing renders `{\"uuid\": \"<fk>\"}` instead of the listed fields; `parent_award` has `db_constraint=False`, so it can dangle."
-  ],
-  "expands": {
-   "award_type": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code"
-   },
-   "awarding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "extent_competed": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code"
-   },
-   "funding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "obligations_by_fiscal_year": {
-    "expands": {},
-    "fields": {
-     "fiscal_year": "int",
-     "obligated": "float"
-    },
-    "kind": "list",
-    "note": "Builder returns null, not [], when no transaction carries a date."
-   },
-   "parent_award": {
-    "expands": {},
-    "fields": {
-     "key": "string",
-     "piid": "string"
-    },
-    "kind": "object"
-   },
-   "period_of_performance": {
-    "expands": {},
-    "fields": {
-     "current_end_date": "string",
-     "start_date": "string",
-     "ultimate_completion_date": "string"
-    },
-    "kind": "object"
-   },
-   "place_of_performance": {
-    "expands": {},
-    "fields": {
-     "city_name": "string",
-     "country_code": "string",
-     "country_name": "string",
-     "state_code": "string",
-     "state_name": "string",
-     "zip_code": "string"
-    },
-    "kind": "object",
-    "note": "No serializer here: shaped straight off `PlaceOfPerformance`, which has no `country_code`, `country_name` or `state_name` attribute, so those three are always null."
-   },
-   "psc": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object"
-   },
-   "recipient": {
-    "expands": {},
-    "fields": {
-     "cage": "string",
-     "cage_code": "string",
-     "display_name": "string",
-     "legal_business_name": "string",
-     "uei": "string"
-    },
-    "kind": "object"
-   },
-   "transactions": {
-    "expands": {},
-    "fields": {
-     "action_type": "string",
-     "description": "string",
-     "modification_number": "string",
-     "obligated": "float",
-     "transaction_date": "string"
-    },
-    "kind": "list"
-   },
-   "type_of_ot_agreement": {
-    "expands": {},
-    "fields": {
-     "code": "string",
-     "description": "string"
-    },
-    "kind": "object",
-    "leaf_into": "code",
-    "note": "Free text, not a choices enum: `description` mirrors `code`."
-   }
-  },
   "fields": {
-   "award_date": "string",
-   "award_type": "string",
+   "award_date": "date",
+   "award_type": "same",
    "base_and_exercised_options_value": "float",
    "consortia": "string",
    "consortia_uei": "string",
    "description": "string",
    "dod_acquisition_program": "string",
-   "extent_competed": "string",
+   "extent_competed": "same",
    "fiscal_year": "int",
    "key": "string",
    "non_governmental_dollars": "float",
@@ -3088,44 +2719,21 @@
    "piid": "string",
    "psc_code": "string",
    "total_contract_value": "float",
-   "transactions": "[]map",
-   "type_of_ot_agreement": "string"
-  }
- },
- "otidvs": {
-  "_notes": [
-   "Bare `transactions` is NOT promoted (it is in field_map): it renders the raw stored snapshot list, unfiltered; `transactions(...)` is the 5-key projection.",
-   "idv_type has no expand on otidvs; it is the bare code string (the public data dictionary's 'Object' is stale).",
-   "Defect: place_of_performance.country_code, country_name and state_name are always null on otidvs (no serializer; the model has `country`, not those names).",
-   "obligations_by_fiscal_year is always null for OT IDVs by design."
-  ],
+   "transactions": "same",
+   "type_of_ot_agreement": "same"
+  },
   "expands": {
-   "awarding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
+   "award_type": {
     "kind": "object",
-    "note": "null when awarding_organization_id is null or unresolved"
-   },
-   "extent_competed": {
-    "expands": {},
+    "leaf_into": "code",
     "fields": {
      "code": "string",
      "description": "string"
     },
-    "kind": "object",
-    "leaf_into": "code",
-    "note": "choice_builder over EXTENT_COMPETED_CHOICES; null when the column is null"
+    "expands": {}
    },
-   "funding_office": {
-    "expands": {},
+   "awarding_office": {
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -3135,30 +2743,57 @@
      "office_name": "string",
      "organization_id": "string"
     },
+    "expands": {}
+   },
+   "extent_competed": {
     "kind": "object",
-    "note": "null when funding_organization_id is null or unresolved"
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "funding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
    },
    "obligations_by_fiscal_year": {
-    "expands": {},
+    "kind": "list",
     "fields": {
      "fiscal_year": "int",
      "obligated": "float"
     },
-    "kind": "list",
-    "note": "always null for OT IDVs: otidv is in _NO_FISCAL_YEAR_SPLIT, so both builders return None"
+    "expands": {}
+   },
+   "parent_award": {
+    "kind": "object",
+    "fields": {
+     "key": "string",
+     "piid": "string"
+    },
+    "expands": {}
    },
    "period_of_performance": {
-    "expands": {},
-    "fields": {
-     "current_end_date": "string",
-     "start_date": "string",
-     "ultimate_completion_date": "string"
-    },
     "kind": "object",
-    "note": "builder returns raw dates, rendered as ISO strings; always an object"
+    "fields": {
+     "current_end_date": "date",
+     "start_date": "date",
+     "ultimate_completion_date": "date"
+    },
+    "expands": {}
    },
    "place_of_performance": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "city_name": "string",
      "country_code": "string",
@@ -3167,20 +2802,18 @@
      "state_name": "string",
      "zip_code": "string"
     },
-    "kind": "object",
-    "note": "no serializer: shaped straight off PlaceOfPerformance, which has no country_code/country_name/state_name attributes, so those three are always null (idvs gets them from PlaceOfPerformanceSerializer)"
+    "expands": {}
    },
    "psc": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "code": "string",
      "description": "string"
     },
-    "kind": "object",
-    "note": "null when psc_code is null"
+    "expands": {}
    },
    "recipient": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "cage": "string",
      "cage_code": "string",
@@ -3188,40 +2821,39 @@
      "legal_business_name": "string",
      "uei": "string"
     },
-    "kind": "object",
-    "note": "RecipientSerializer; `cage` is an alias of cage_code"
+    "expands": {}
    },
    "transactions": {
-    "expands": {},
+    "kind": "list",
     "fields": {
      "action_type": "string",
      "description": "string",
      "modification_number": "string",
      "obligated": "float",
-     "transaction_date": "string"
+     "transaction_date": "date"
     },
-    "kind": "list",
-    "note": "transactions_builder over the stored snapshot; [] when there is no snapshot row"
+    "expands": {}
    },
    "type_of_ot_agreement": {
-    "expands": {},
+    "kind": "object",
+    "leaf_into": "code",
     "fields": {
      "code": "string",
      "description": "string"
     },
-    "kind": "object",
-    "leaf_into": "code",
-    "note": "ot_agreement_type_builder: free text, description mirrors code; null when the column is null"
+    "expands": {}
    }
-  },
+  }
+ },
+ "otidvs": {
   "fields": {
-   "award_date": "string",
+   "award_date": "date",
    "base_and_exercised_options_value": "float",
    "consortia": "string",
    "consortia_uei": "string",
    "description": "string",
    "dod_acquisition_program": "string",
-   "extent_competed": "string",
+   "extent_competed": "same",
    "fiscal_year": "int",
    "idv_type": "string",
    "key": "string",
@@ -3231,78 +2863,12 @@
    "piid": "string",
    "psc_code": "string",
    "total_contract_value": "float",
-   "transactions": "[]map",
-   "type_of_ot_agreement": "string"
-  }
- },
- "protests": {
-  "_notes": [
-   "bare `dockets` / `organization` are promoted to `(*)` by the viewset's SHAPE_LEAF_PROMOTE_NAMES, not the runtime",
-   "bare `resolved_agency` / `resolved_protester` are not promoted, but the leaf is the same dict the expand renders (or null); free tier cannot request either",
-   "bare `decisions` is not promoted and always renders `[]`: documents are fetched only when `decisions(...)` is an expand",
-   "`dockets(*)` (and bare `dockets`) fans out to PROTEST_CONFIG.model_fields: emits an extra `base_case_number`, omits `docket_number` and `digest`, and includes `decision_text` at every tier (the free spec's `dockets` Allowed lists it)",
-   "decision_text is enterprise-only at case level"
-  ],
+   "transactions": "same",
+   "type_of_ot_agreement": "same"
+  },
   "expands": {
-   "decisions": {
-    "expands": {},
-    "fields": {
-     "courtlistener_url": "string",
-     "decision_date": "string",
-     "document_type": "string",
-     "document_url": "string",
-     "judges": "string",
-     "outcome": "string",
-     "title": "string"
-    },
-    "kind": "list"
-   },
-   "dockets": {
-    "expands": {
-     "organization": {
-      "expands": {},
-      "fields": {
-       "agency_code": "string",
-       "agency_name": "string",
-       "department_code": "string",
-       "department_name": "string",
-       "office_code": "string",
-       "office_name": "string",
-       "organization_id": "string"
-      },
-      "kind": "object"
-     }
-    },
-    "fields": {
-     "agency": "string",
-     "base_case_number": "string",
-     "case_number": "string",
-     "case_type": "string",
-     "challenged_party": "string",
-     "decision_date": "string",
-     "decision_text": "string",
-     "decision_url": "string",
-     "digest": "string",
-     "docket_number": "string",
-     "docket_url": "string",
-     "due_date": "string",
-     "filed_date": "string",
-     "judge": "string",
-     "naics_code": "string",
-     "outcome": "string",
-     "outcome_reason": "string",
-     "posted_date": "string",
-     "protester": "string",
-     "size_standard": "string",
-     "solicitation_number": "string",
-     "source_system": "string",
-     "title": "string"
-    },
-    "kind": "list",
-    "note": "each docket is a BidProtest row shaped by PROTEST_CONFIG"
-   },
-   "organization": {
-    "expands": {},
+   "awarding_office": {
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -3312,50 +2878,122 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
-   "resolved_agency": {
-    "expands": {},
+   "extent_competed": {
+    "kind": "object",
+    "leaf_into": "code",
     "fields": {
-     "key": "string",
-     "match_confidence": "string",
-     "name": "string",
-     "rationale": "string"
+     "code": "string",
+     "description": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
-   "resolved_protester": {
-    "expands": {},
+   "funding_office": {
+    "kind": "object",
     "fields": {
-     "match_confidence": "string",
-     "name": "string",
-     "rationale": "string",
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "obligations_by_fiscal_year": {
+    "kind": "list",
+    "fields": {
+     "fiscal_year": "int",
+     "obligated": "float"
+    },
+    "expands": {}
+   },
+   "period_of_performance": {
+    "kind": "object",
+    "fields": {
+     "current_end_date": "date",
+     "start_date": "date",
+     "ultimate_completion_date": "date"
+    },
+    "expands": {}
+   },
+   "place_of_performance": {
+    "kind": "object",
+    "fields": {
+     "city_name": "string",
+     "country_code": "string",
+     "country_name": "string",
+     "state_code": "string",
+     "state_name": "string",
+     "zip_code": "string"
+    },
+    "expands": {}
+   },
+   "psc": {
+    "kind": "object",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
+   },
+   "recipient": {
+    "kind": "object",
+    "fields": {
+     "cage": "string",
+     "cage_code": "string",
+     "display_name": "string",
+     "legal_business_name": "string",
      "uei": "string"
     },
-    "kind": "object"
+    "expands": {}
+   },
+   "transactions": {
+    "kind": "list",
+    "fields": {
+     "action_type": "string",
+     "description": "string",
+     "modification_number": "string",
+     "obligated": "float",
+     "transaction_date": "date"
+    },
+    "expands": {}
+   },
+   "type_of_ot_agreement": {
+    "kind": "object",
+    "leaf_into": "code",
+    "fields": {
+     "code": "string",
+     "description": "string"
+    },
+    "expands": {}
    }
-  },
+  }
+ },
+ "protests": {
   "fields": {
    "agency": "string",
    "case_id": "string",
    "case_number": "string",
    "case_type": "string",
    "challenged_party": "string",
-   "decision_date": "string",
+   "decision_date": "date",
    "decision_text": "string",
    "decision_url": "string",
-   "decisions": "[]any",
+   "decisions": "same",
    "digest": "string",
    "docket_url": "string",
    "dockets": "same",
-   "due_date": "string",
-   "filed_date": "string",
+   "due_date": "date",
+   "filed_date": "date",
    "judge": "string",
    "naics_code": "string",
    "organization": "same",
    "outcome": "string",
    "outcome_reason": "string",
-   "posted_date": "string",
+   "posted_date": "date",
    "protester": "string",
    "resolved_agency": "same",
    "resolved_protester": "same",
@@ -3363,38 +3001,100 @@
    "solicitation_number": "string",
    "source_system": "string",
    "title": "string"
+  },
+  "expands": {
+   "decisions": {
+    "kind": "list",
+    "fields": {
+     "courtlistener_url": "string",
+     "decision_date": "date",
+     "document_type": "string",
+     "document_url": "string",
+     "judges": "string",
+     "outcome": "string",
+     "title": "string"
+    },
+    "expands": {}
+   },
+   "dockets": {
+    "kind": "list",
+    "fields": {
+     "agency": "string",
+     "base_case_number": "string",
+     "case_number": "string",
+     "case_type": "string",
+     "challenged_party": "string",
+     "decision_date": "date",
+     "decision_text": "string",
+     "decision_url": "string",
+     "digest": "string",
+     "docket_number": "string",
+     "docket_url": "string",
+     "due_date": "date",
+     "filed_date": "date",
+     "judge": "string",
+     "naics_code": "string",
+     "outcome": "string",
+     "outcome_reason": "string",
+     "posted_date": "date",
+     "protester": "string",
+     "size_standard": "string",
+     "solicitation_number": "string",
+     "source_system": "string",
+     "title": "string"
+    },
+    "expands": {
+     "organization": {
+      "kind": "object",
+      "fields": {
+       "agency_code": "string",
+       "agency_name": "string",
+       "department_code": "string",
+       "department_name": "string",
+       "office_code": "string",
+       "office_name": "string",
+       "organization_id": "string"
+      },
+      "expands": {}
+     }
+    }
+   },
+   "organization": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "resolved_agency": {
+    "kind": "object",
+    "fields": {
+     "key": "string",
+     "match_confidence": "string",
+     "name": "string",
+     "rationale": "string"
+    },
+    "expands": {}
+   },
+   "resolved_protester": {
+    "kind": "object",
+    "fields": {
+     "match_confidence": "string",
+     "name": "string",
+     "rationale": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "psc": {
-  "expands": {
-   "current": {
-    "expands": {},
-    "fields": {
-     "active": "bool",
-     "description": "string",
-     "end_date": "string",
-     "excludes": "string",
-     "includes": "string",
-     "name": "string",
-     "start_date": "string"
-    },
-    "kind": "object",
-    "note": "builder returns ONE description dict (active one, else latest end_date), not a list; null when the code has no descriptions"
-   },
-   "historical": {
-    "expands": {},
-    "fields": {
-     "active": "bool",
-     "description": "string",
-     "end_date": "string",
-     "excludes": "string",
-     "includes": "string",
-     "name": "string",
-     "start_date": "string"
-    },
-    "kind": "list"
-   }
-  },
   "fields": {
    "category": "string",
    "code": "string",
@@ -3403,15 +3103,57 @@
    "level_2_category": "string",
    "level_2_category_code": "string",
    "parent": "string"
+  },
+  "expands": {
+   "current": {
+    "kind": "object",
+    "fields": {
+     "active": "bool",
+     "description": "string",
+     "end_date": "date",
+     "excludes": "string",
+     "includes": "string",
+     "name": "string",
+     "start_date": "date"
+    },
+    "expands": {}
+   },
+   "historical": {
+    "kind": "list",
+    "fields": {
+     "active": "bool",
+     "description": "string",
+     "end_date": "date",
+     "excludes": "string",
+     "includes": "string",
+     "name": "string",
+     "start_date": "date"
+    },
+    "expands": {}
+   }
   }
  },
  "sbir/solicitations": {
-  "_notes": [
-   "activity is a queryset annotation: `open` / `closed`"
-  ],
+  "fields": {
+   "activity": "string",
+   "cycle": "string",
+   "cycle_name": "string",
+   "end_date": "date",
+   "out_of_cycle": "bool",
+   "program": "string",
+   "sol_download_url": "string",
+   "solicitation_cycle_id": "int",
+   "solicitation_id": "string",
+   "solicitation_number": "string",
+   "solicitation_status": "string",
+   "source_last_updated": "datetime",
+   "start_date": "date",
+   "title": "string",
+   "year": "int"
+  },
   "expands": {
    "documents": {
-    "expands": {},
+    "kind": "list",
     "fields": {
      "cycle_name": "string",
      "document_id": "string",
@@ -3422,10 +3164,10 @@
      "n_pages": "int",
      "s3_key": "string"
     },
-    "kind": "list"
+    "expands": {}
    },
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -3435,275 +3177,173 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
    "topics": {
-    "expands": {},
+    "kind": "list",
     "fields": {
      "agency": "string",
-     "close_date": "string",
+     "close_date": "date",
      "title": "string",
      "topic_id": "string",
      "topic_number": "string",
      "topic_url": "string"
     },
-    "kind": "list"
+    "expands": {}
    }
-  },
-  "fields": {
-   "activity": "string",
-   "cycle": "string",
-   "cycle_name": "string",
-   "end_date": "string",
-   "out_of_cycle": "bool",
-   "program": "string",
-   "sol_download_url": "string",
-   "solicitation_cycle_id": "int",
-   "solicitation_id": "string",
-   "solicitation_number": "string",
-   "solicitation_status": "string",
-   "source_last_updated": "string",
-   "start_date": "string",
-   "title": "string",
-   "year": "int"
   }
  },
  "sbir/topics": {
-  "_notes": [
-   "activity is a queryset annotation: `unknown` / `open` / `closed`",
-   "solicitation / opportunity / grant are db_constraint=False FKs: a dangling id renders `{<pk name>: id}` only"
-  ],
-  "expands": {
-   "grant": {
-    "expands": {},
-    "fields": {
-     "grant_id": "int",
-     "opportunity_number": "string",
-     "response_date": "string",
-     "title": "string"
-    },
-    "kind": "object"
-   },
-   "opportunity": {
-    "expands": {},
-    "fields": {
-     "opportunity_id": "string",
-     "response_deadline": "string",
-     "solicitation_number": "string",
-     "title": "string"
-    },
-    "kind": "object"
-   },
-   "organization": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string",
-     "organization_id": "string"
-    },
-    "kind": "object"
-   },
-   "solicitation": {
-    "expands": {},
-    "fields": {
-     "cycle_name": "string",
-     "end_date": "string",
-     "out_of_cycle": "bool",
-     "program": "string",
-     "solicitation_id": "string",
-     "solicitation_number": "string",
-     "solicitation_status": "string",
-     "start_date": "string",
-     "title": "string",
-     "year": "int"
-    },
-    "kind": "object"
-   }
-  },
   "fields": {
    "activity": "string",
    "agency": "string",
-   "close_date": "string",
+   "close_date": "date",
    "cycle_name": "string",
    "description": "string",
    "doc_source": "string",
    "due_dates_text": "string",
    "listed_open": "bool",
    "official_solicitation_url": "string",
-   "open_date": "string",
-   "release_date": "string",
+   "open_date": "date",
+   "release_date": "date",
    "solicitation_number": "string",
    "solicitation_status": "string",
-   "source_last_updated": "string",
+   "source_last_updated": "datetime",
    "title": "string",
    "topic_id": "string",
    "topic_node_id": "string",
    "topic_number": "string",
    "topic_url": "string",
    "year": "int"
+  },
+  "expands": {
+   "grant": {
+    "kind": "object",
+    "fields": {
+     "grant_id": "int",
+     "opportunity_number": "string",
+     "response_date": "date",
+     "title": "string"
+    },
+    "expands": {}
+   },
+   "opportunity": {
+    "kind": "object",
+    "fields": {
+     "opportunity_id": "string",
+     "response_deadline": "datetime",
+     "solicitation_number": "string",
+     "title": "string"
+    },
+    "expands": {}
+   },
+   "organization": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string",
+     "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "solicitation": {
+    "kind": "object",
+    "fields": {
+     "cycle_name": "string",
+     "end_date": "date",
+     "out_of_cycle": "bool",
+     "program": "string",
+     "solicitation_id": "string",
+     "solicitation_number": "string",
+     "solicitation_status": "string",
+     "start_date": "date",
+     "title": "string",
+     "year": "int"
+    },
+    "expands": {}
+   }
   }
  },
  "sled/forecasts": {
-  "_notes": [
-   "organization.level is `jurisdiction_level` text (state/local/education), not an int"
-  ],
-  "expands": {
-   "contact": {
-    "expands": {},
-    "fields": {
-     "email": "string",
-     "name": "string",
-     "phone": "string"
-    },
-    "kind": "object"
-   },
-   "estimated_value": {
-    "expands": {},
-    "fields": {
-     "max": "float",
-     "min": "float",
-     "raw": "string"
-    },
-    "kind": "object",
-    "note": "min/max are floats parsed at serve time from `estimated_award_band`; max is null when the band carries one number"
-   },
-   "organization": {
-    "expands": {},
-    "fields": {
-     "agency": "string",
-     "level": "string",
-     "state": "string"
-    },
-    "kind": "object"
-   },
-   "raw": {
-    "expands": {},
-    "fields": {},
-    "kind": "object",
-    "note": "raw_builder returns the platform's free-form JSON object (keys vary by portal platform, values of any type); null below Pro via `_show_paid_shape`"
-   }
-  },
   "fields": {
    "agency": "string",
    "contract_number": "string",
    "contract_term": "string",
    "delivery_location": "string",
    "description": "string",
-   "estimated_advertisement_date": "string",
+   "estimated_advertisement_date": "datetime",
    "estimated_advertisement_raw": "string",
-   "first_seen_at": "string",
+   "first_seen_at": "datetime",
    "forecast_id": "string",
    "has_documents": "bool",
    "incumbent_name": "string",
-   "last_seen_at": "string",
+   "last_seen_at": "datetime",
    "mbe_dbe_goal": "string",
-   "modified": "string",
+   "modified": "datetime",
    "procurement_category": "string",
    "procurement_method": "string",
    "source_status": "string",
    "source_url": "string",
    "state": "string",
    "title": "string"
-  }
- },
- "sled/opportunities": {
-  "_notes": [
-   "category_codes is mid-migration: elements are `{scheme, code}` objects or bare legacy code strings, so `[]any`",
-   "snippet is only filled when `search=` matched the description; null otherwise",
-   "organization.level and `jurisdiction` are `jurisdiction_level` text, not ints"
-  ],
+  },
   "expands": {
-   "attachments": {
-    "expands": {},
-    "fields": {
-     "char_count": "int",
-     "checksum": "string",
-     "download_status": "string",
-     "extension": "string",
-     "extracted_text": "string",
-     "extraction_status": "string",
-     "first_seen_at": "string",
-     "is_contested": "bool",
-     "is_generated_summary": "bool",
-     "mime_type": "string",
-     "name": "string",
-     "pages": "int",
-     "size_bytes": "int",
-     "word_count": "int"
-    },
-    "kind": "list",
-    "note": "`extracted_text` key is absent (not null) unless named explicitly, Pro+, flag on, and resolved from Turbopuffer; `attachments(*)` never carries it"
-   },
    "contact": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "email": "string",
      "name": "string",
      "phone": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
-   "meta": {
-    "expands": {},
+   "estimated_value": {
+    "kind": "object",
     "fields": {
-     "attachment_count": "int",
-     "jurisdiction_declared": "bool",
-     "last_change_source_declared": "bool",
-     "last_revision_kind": "string",
-     "revision_count": "int"
+     "max": "float",
+     "min": "float",
+     "raw": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency": "string",
      "level": "string",
      "state": "string"
     },
-    "kind": "object"
+    "expands": {}
    },
    "raw": {
-    "expands": {},
-    "fields": {},
     "kind": "object",
-    "note": "raw_builder returns the platform's free-form JSON object (keys vary by portal platform, values of any type); null below Pro via `_show_paid_shape`"
-   },
-   "revisions": {
-    "expands": {},
-    "fields": {
-     "changed_fields": "[]string",
-     "changes": "map",
-     "kind": "string",
-     "observed_at": "string",
-     "sequence": "int",
-     "source_declared": "bool"
-    },
-    "kind": "list",
-    "note": "`changes` is a map keyed by field name -> {from, to}; key absent (not null) below Pro"
+    "fields": {},
+    "expands": {}
    }
-  },
+  }
+ },
+ "sled/opportunities": {
   "fields": {
    "agency": "string",
-   "bid_opening_date": "string",
+   "bid_opening_date": "datetime",
    "bid_opening_raw": "string",
-   "category_codes": "[]any",
-   "delisted_at": "string",
+   "category_codes": "[]map",
+   "delisted_at": "datetime",
    "description": "string",
-   "first_seen_at": "string",
+   "first_seen_at": "datetime",
    "has_documents": "bool",
    "jurisdiction": "string",
-   "last_change_seen_at": "string",
-   "last_seen_at": "string",
-   "modified": "string",
+   "last_change_seen_at": "datetime",
+   "last_seen_at": "datetime",
+   "modified": "datetime",
    "opportunity_id": "string",
-   "posted_date": "string",
-   "response_deadline": "string",
-   "response_deadline_original": "string",
+   "posted_date": "datetime",
+   "response_deadline": "datetime",
+   "response_deadline_original": "datetime",
    "snippet": "string",
    "solicitation_number": "string",
    "solicitation_type": "string",
@@ -3712,106 +3352,80 @@
    "source_url": "string",
    "state": "string",
    "status": "string",
-   "status_computed_at": "string",
+   "status_computed_at": "datetime",
    "status_reason": "string",
    "title": "string"
+  },
+  "expands": {
+   "attachments": {
+    "kind": "list",
+    "fields": {
+     "char_count": "int",
+     "checksum": "string",
+     "download_status": "string",
+     "extension": "string",
+     "extracted_text": "string",
+     "extraction_status": "string",
+     "first_seen_at": "datetime",
+     "is_contested": "bool",
+     "is_generated_summary": "bool",
+     "mime_type": "string",
+     "name": "string",
+     "pages": "int",
+     "size_bytes": "int",
+     "word_count": "int"
+    },
+    "expands": {}
+   },
+   "contact": {
+    "kind": "object",
+    "fields": {
+     "email": "string",
+     "name": "string",
+     "phone": "string"
+    },
+    "expands": {}
+   },
+   "meta": {
+    "kind": "object",
+    "fields": {
+     "attachment_count": "int",
+     "jurisdiction_declared": "bool",
+     "last_change_source_declared": "bool",
+     "last_revision_kind": "string",
+     "revision_count": "int"
+    },
+    "expands": {}
+   },
+   "organization": {
+    "kind": "object",
+    "fields": {
+     "agency": "string",
+     "level": "string",
+     "state": "string"
+    },
+    "expands": {}
+   },
+   "raw": {
+    "kind": "object",
+    "fields": {},
+    "expands": {}
+   },
+   "revisions": {
+    "kind": "list",
+    "fields": {
+     "changed_fields": "[]string",
+     "changes": "map",
+     "kind": "string",
+     "observed_at": "datetime",
+     "sequence": "int",
+     "source_declared": "bool"
+    },
+    "expands": {}
+   }
   }
  },
  "subawards": {
-  "_notes": [
-   "`fsrs_report_id` is the deprecated pre-5.15.0 spelling of `key` (uppercased UUID string), excluded from wildcard expansion.",
-   "`subaward_recipient.duns` is always null or absent."
-  ],
-  "expands": {
-   "awarding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string"
-    },
-    "kind": "object",
-    "note": "Never null: an unresolved office renders all six keys null."
-   },
-   "fsrs_details": {
-    "expands": {},
-    "fields": {
-     "id": "string",
-     "last_modified_date": "string",
-     "month": "int",
-     "year": "int"
-    },
-    "kind": "object"
-   },
-   "funding_office": {
-    "expands": {},
-    "fields": {
-     "agency_code": "string",
-     "agency_name": "string",
-     "department_code": "string",
-     "department_name": "string",
-     "office_code": "string",
-     "office_name": "string"
-    },
-    "kind": "object",
-    "note": "Never null: an unresolved office renders all six keys null."
-   },
-   "highly_compensated_officers": {
-    "expands": {},
-    "fields": {
-     "amount": "float",
-     "name": "string"
-    },
-    "kind": "list",
-    "note": "Always five slots; a report naming no officers gives five `{name: null, amount: null}`."
-   },
-   "place_of_performance": {
-    "expands": {},
-    "fields": {
-     "city": "string",
-     "country_code": "string",
-     "state": "string",
-     "zip": "string"
-    },
-    "kind": "object",
-    "note": "Never null: no place gives four nulls."
-   },
-   "prime_recipient": {
-    "expands": {},
-    "fields": {
-     "display_name": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "Never null; `display_name` is null for an unregistered UEI."
-   },
-   "subaward_details": {
-    "expands": {},
-    "fields": {
-     "action_date": "string",
-     "amount": "float",
-     "description": "string",
-     "fiscal_year": "int",
-     "number": "string",
-     "type": "string"
-    },
-    "kind": "object",
-    "note": "`action_date` is a datetime, so a full ISO timestamp, not a date."
-   },
-   "subaward_recipient": {
-    "expands": {},
-    "fields": {
-     "display_name": "string",
-     "duns": "string",
-     "uei": "string"
-    },
-    "kind": "object",
-    "note": "`duns` is always null on the detail path and absent on list pages (the bulk builder never emits it)."
-   }
-  },
   "fields": {
    "amount_suspect": "bool",
    "award_key": "string",
@@ -3827,62 +3441,169 @@
    "recipient_parent_id": "string",
    "recipient_parent_uei": "string",
    "recipient_uei": "string",
-   "retired_at": "string",
+   "retired_at": "datetime",
    "usaspending_permalink": "string"
+  },
+  "expands": {
+   "awarding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string"
+    },
+    "expands": {}
+   },
+   "fsrs_details": {
+    "kind": "object",
+    "fields": {
+     "id": "string",
+     "last_modified_date": "datetime",
+     "month": "int",
+     "year": "int"
+    },
+    "expands": {}
+   },
+   "funding_office": {
+    "kind": "object",
+    "fields": {
+     "agency_code": "string",
+     "agency_name": "string",
+     "department_code": "string",
+     "department_name": "string",
+     "office_code": "string",
+     "office_name": "string"
+    },
+    "expands": {}
+   },
+   "highly_compensated_officers": {
+    "kind": "list",
+    "fields": {
+     "amount": "float",
+     "name": "string"
+    },
+    "expands": {}
+   },
+   "place_of_performance": {
+    "kind": "object",
+    "fields": {
+     "city": "string",
+     "country_code": "string",
+     "state": "string",
+     "zip": "string"
+    },
+    "expands": {}
+   },
+   "prime_recipient": {
+    "kind": "object",
+    "fields": {
+     "display_name": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   },
+   "subaward_details": {
+    "kind": "object",
+    "fields": {
+     "action_date": "datetime",
+     "amount": "float",
+     "description": "string",
+     "fiscal_year": "int",
+     "number": "string",
+     "type": "string"
+    },
+    "expands": {}
+   },
+   "subaward_recipient": {
+    "kind": "object",
+    "fields": {
+     "display_name": "string",
+     "duns": "string",
+     "uei": "string"
+    },
+    "expands": {}
+   }
   }
  },
  "vehicle_awardees": {
-  "_notes": [
-   "order_count / idv_obligations / idv_contracts_value are annotations from awards_vehicle_award (IntegerField, DecimalField(20,2), DecimalField(20,2)); the base query joins that row, so they are never null.",
-   "`orders` is relation prefetch on IDV.contracts with no builder: always a JSON array of contract objects shaped by CONTRACT_CONFIG."
-  ],
-  "expands": {
-   "orders": {
-    "expands": {},
-    "fields": {},
-    "kind": "list"
-   }
-  },
   "fields": {
    "idv_contracts_value": "float",
    "idv_obligations": "float",
    "order_count": "int",
    "title": "string",
    "uuid": "string"
+  },
+  "expands": {
+   "orders": {
+    "kind": "list",
+    "fields": {},
+    "expands": {}
+   }
   }
  },
  "vehicles": {
-  "_notes": [
-   "`*` in agency_details, competition_details, and metrics is the wildcard selector the contract lists as an allowed field, never an emitted key; typed any.",
-   "agency_details and organization are not promoted when bare (agency_details is identity-mapped in field_map; organization's expand path is organization_id), but the Vehicle properties return the expand's structure, so both are typed same. Bare agency_details always has funding_office null.",
-   "vehicle_type, who_can_use, type_of_idc, and contract_type are {code, description} objects or null (the *_choice properties via field_map); typed map because they are leaves.",
-   "opportunity(office) with office as a bare child leaf renders the raw agencies.Office instance: the embed calls shape_to_dict directly, so OpportunityViewSet.SHAPE_LEAF_PROMOTE_NAMES never applies and the JSON renderer gets a model object. Found by reading the code, not by running it."
-  ],
+  "fields": {
+   "agency_details": "same",
+   "agency_id": "string",
+   "award_date": "date",
+   "awardee_count": "int",
+   "contract_type": "codedesc",
+   "description": "[]string",
+   "descriptions": "[]string",
+   "fiscal_year": "int",
+   "holder_count": "int",
+   "idv_count": "int",
+   "is_synthetic_solicitation": "bool",
+   "last_date_to_order": "date",
+   "latest_award_date": "date",
+   "naics_code": "int",
+   "name": "string",
+   "opportunity_id": "string",
+   "order_count": "int",
+   "order_winner_count": "int",
+   "organization": "same",
+   "organization_id": "string",
+   "program_acronym": "string",
+   "psc_code": "string",
+   "set_aside": "string",
+   "solicitation_date": "date",
+   "solicitation_description": "string",
+   "solicitation_identifier": "string",
+   "solicitation_title": "string",
+   "total_obligated": "float",
+   "type_of_idc": "codedesc",
+   "uuid": "string",
+   "vehicle_contracts_value": "float",
+   "vehicle_obligations": "float",
+   "vehicle_type": "codedesc",
+   "who_can_use": "codedesc"
+  },
   "expands": {
    "agency_details": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "awarding_office": "map",
      "funding_office": "map"
     },
-    "kind": "object",
-    "note": "Each office is get_office_details jsonb (6 keys, department_code an integer) or, when the IDV recompute finds no awarding office, the 7-key org payload (department_code a string, plus organization_id); funding_office is null on the bare leaf."
+    "expands": {}
    },
    "awardees": {
-    "expands": {},
-    "fields": {},
     "kind": "list",
-    "note": "Subtree skipped per brief (reuses the idvs model plus an orders list of contracts)."
+    "fields": {},
+    "expands": {}
    },
    "competition_details": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "commercial_item_acquisition_procedures": "string",
      "evaluated_preference": "string",
      "extent_competed": "string",
-     "most_recent_solicitation_date": "string",
+     "most_recent_solicitation_date": "date",
      "number_of_offers_received": "int",
-     "original_solicitation_date": "string",
+     "original_solicitation_date": "date",
      "other_than_full_and_open_competition": "string",
      "set_aside": "string",
      "simplified_procedures_for_certain_commercial_items": "string",
@@ -3890,11 +3611,10 @@
      "solicitation_identifier": "string",
      "solicitation_procedures": "string"
     },
-    "kind": "object",
-    "note": "Modal aggregates over member IDVs (awards/lib/vehicles_legacy.py); number_of_offers_received is mode() of an IntegerField. Every key is null for a vehicle with no IDVs."
+    "expands": {}
    },
    "metrics": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "avg_offers_received": "float",
      "avg_order_value": "float",
@@ -3909,17 +3629,15 @@
      "top_recipient_share": "float",
      "using_agency_count": "int"
     },
-    "kind": "object",
-    "note": "Always an object; every key null when the vehicle has no VehicleStats row."
+    "expands": {}
    },
    "opportunity": {
-    "expands": {},
-    "fields": {},
     "kind": "object",
-    "note": "Subtree skipped per brief (reuses the opportunities model). Null when the vehicle has no SAM match."
+    "fields": {},
+    "expands": {}
    },
    "organization": {
-    "expands": {},
+    "kind": "object",
     "fields": {
      "agency_code": "string",
      "agency_name": "string",
@@ -3929,44 +3647,8 @@
      "office_name": "string",
      "organization_id": "string"
     },
-    "kind": "object"
+    "expands": {}
    }
-  },
-  "fields": {
-   "agency_details": "same",
-   "agency_id": "string",
-   "award_date": "string",
-   "awardee_count": "int",
-   "contract_type": "codedesc",
-   "description": "[]string",
-   "descriptions": "[]string",
-   "fiscal_year": "int",
-   "holder_count": "int",
-   "idv_count": "int",
-   "is_synthetic_solicitation": "bool",
-   "last_date_to_order": "string",
-   "latest_award_date": "string",
-   "naics_code": "int",
-   "name": "string",
-   "opportunity_id": "string",
-   "order_count": "int",
-   "order_winner_count": "int",
-   "organization": "same",
-   "organization_id": "string",
-   "program_acronym": "string",
-   "psc_code": "string",
-   "set_aside": "string",
-   "solicitation_date": "string",
-   "solicitation_description": "string",
-   "solicitation_identifier": "string",
-   "solicitation_title": "string",
-   "total_obligated": "float",
-   "type_of_idc": "codedesc",
-   "uuid": "string",
-   "vehicle_contracts_value": "float",
-   "vehicle_obligations": "float",
-   "vehicle_type": "codedesc",
-   "who_can_use": "codedesc"
   }
  }
 }

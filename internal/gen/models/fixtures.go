@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
-// fixtures builds one row per record from the contract's shape tree, every key filled with a value shaped like what the API sends for it.
+// fixtures builds two rows per record from the contract's shape tree, every key filled with a value shaped like what the API sends for it.
+// decoded holds each value in its field's one form, the one the model re-encodes it as; sent holds the other form the API may send it in, where its concept has one: a code as a JSON number, a count or an amount as a string, a flag as "Y" or "N", a date as YYYYMMDD, and a datetime without its UTC offset.
 // Keys come from contract.json, never from the Go structs, and values from the field's name and its JSON type in types.json, never from the Go type.
 func (g *generator) fixtures() ([]byte, error) {
 	out := map[string]any{}
@@ -20,7 +22,7 @@ func (g *generator) fixtures() ([]byte, error) {
 		if err != nil {
 			return nil, err
 		}
-		out[r.name] = row
+		out[r.name] = map[string]any{"sent": row.sent, "decoded": row.decoded}
 	}
 	var b bytes.Buffer
 	enc := json.NewEncoder(&b)
@@ -32,8 +34,16 @@ func (g *generator) fixtures() ([]byte, error) {
 	return b.Bytes(), nil
 }
 
-func (g *generator) row(key string, n *node, s *shape, path string, routeOnly []string) (map[string]any, error) {
-	out := map[string]any{}
+// pair is one value in the form the API may send it and the form the model re-encodes it as.
+type pair struct {
+	sent, decoded any
+}
+
+func same(v any) pair { return pair{v, v} }
+
+func (g *generator) row(key string, n *node, s *shape, path string, routeOnly []string) (pair, error) {
+	sent, decoded := map[string]any{}, map[string]any{}
+	set := func(k string, p pair) { sent[k], decoded[k] = p.sent, p.decoded }
 	keys := append([]string{}, s.Fields...)
 	keys = append(keys, routeOnly...)
 	keys = append(keys, prodOnly[[2]string{key, path}]...)
@@ -51,16 +61,16 @@ func (g *generator) row(key string, n *node, s *shape, path string, routeOnly []
 		if override, ok := fieldOverride[[2]string{key, p}]; ok {
 			v, err := overrideSample(override)
 			if err != nil {
-				return nil, fmt.Errorf("%s:%s: %w", key, p, err)
+				return pair{}, fmt.Errorf("%s:%s: %w", key, p, err)
 			}
-			out[f] = v
+			set(f, v)
 			continue
 		}
 		t, ok := n.Fields[f]
 		if !ok {
-			return nil, fmt.Errorf("%s:%s: no type for a contract field", key, p)
+			return pair{}, fmt.Errorf("%s:%s: no type for a contract field", key, p)
 		}
-		out[f] = sample(f, t)
+		set(f, sample(f, t))
 	}
 	for _, e := range sortedKeys(s.Expands) {
 		p := join(path, e)
@@ -72,34 +82,34 @@ func (g *generator) row(key string, n *node, s *shape, path string, routeOnly []
 			}
 			child, err := g.row(rec, g.types[rec], sub, "", routeOnly)
 			if err != nil {
-				return nil, err
+				return pair{}, err
 			}
-			out[e] = wrap(c.Kind, child)
+			set(e, wrap(c.Kind, child))
 			continue
 		}
 		child, err := g.row(key, c, sub, p, nil)
 		if err != nil {
-			return nil, err
+			return pair{}, err
 		}
-		out[e] = wrap(c.Kind, child)
+		set(e, wrap(c.Kind, child))
 	}
-	return out, nil
+	return pair{sent, decoded}, nil
 }
 
-func wrap(kind string, child map[string]any) any {
+func wrap(kind string, child pair) pair {
 	if kind == "list" {
-		return []any{child}
+		return pair{[]any{child.sent}, []any{child.decoded}}
 	}
 	return child
 }
 
 // overrideSample fills a leaf typed by fieldOverride with a value of the struct the tango writer produces.
-func overrideSample(goType string) (any, error) {
+func overrideSample(goType string) (pair, error) {
 	base := strings.TrimLeft(goType, "*[]")
-	var v map[string]any
+	var v pair
 	switch base {
 	case "BudgetSourceAnomaly":
-		v = map[string]any{
+		v = same(map[string]any{
 			"code": "contract_exceeds_obligations", "field": "contract_obligated", "bound_field": "obligated_total", "action": "capped",
 			"reported_value": 73470455401.8, "served_value": 4748670061.77, "likely_cause": "single_row_outlier",
 			"affected_fields": []any{"contract_obligated", "contract_share_of_obligated"},
@@ -107,75 +117,103 @@ func overrideSample(goType string) (any, error) {
 				"fiscal_period": 12, "piid": "70Z02324C93210001", "parent_piid": "70Z02319D93200001", "tas": "020-X-4159-000",
 				"reporting_agency_id": "020", "transaction_obligated_amount": 68721785340.03, "file_c_source": "award",
 			}}},
-		}
+		})
 	case "AssistanceRecipientOwner":
-		v = map[string]any{"uei": "PARENT12345A", "duns": "080037479", "legal_business_name": "HAMMER HOLDINGS", "legal_business_name_raw": "Hammer Holdings"}
+		v = same(map[string]any{"uei": "PARENT12345A", "duns": "080037479", "legal_business_name": "HAMMER HOLDINGS", "legal_business_name_raw": "Hammer Holdings"})
 	case "AssistanceRecipientBusinessType":
-		v = map[string]any{"code": "R", "description": "Small Business"}
+		v = same(map[string]any{"code": "R", "description": "Small Business"})
 	case "AwardOffice":
-		v = map[string]any{"office_code": "W91CRB", "office_name": "W6QK ACC-APG", "agency_code": "2100", "agency_name": "Department of the Army", "department_code": "9700", "department_name": "Department of Defense", "organization_id": "7c1f9e3a-0f0b-5a54-9a7d-1f2e3d4c5b6a"}
+		v = same(map[string]any{"office_code": "W91CRB", "office_name": "W6QK ACC-APG", "agency_code": "2100", "agency_name": "Department of the Army", "department_code": "9700", "department_name": "Department of Defense", "organization_id": "7c1f9e3a-0f0b-5a54-9a7d-1f2e3d4c5b6a"})
 	default:
 		for _, ls := range leafStructs {
 			if ls.name == base {
 				v = leafSample(ls)
 			}
 		}
-		if v == nil {
-			return nil, fmt.Errorf("no sample for %s", goType)
+		if v.decoded == nil {
+			return pair{}, fmt.Errorf("no sample for %s", goType)
 		}
 	}
 	if strings.HasPrefix(goType, "[]") {
-		return []any{v}, nil
+		return pair{[]any{v.sent}, []any{v.decoded}}, nil
 	}
 	return v, nil
 }
 
-func leafSample(ls leafStruct) map[string]any {
-	out := map[string]any{}
+func leafSample(ls leafStruct) pair {
+	sent, decoded := map[string]any{}, map[string]any{}
 	for f, t := range ls.fields {
 		if _, scalar := scalarTypes[t]; scalar {
-			out[f] = sample(f, t)
+			p := sample(f, t)
+			sent[f], decoded[f] = p.sent, p.decoded
 			continue
 		}
 		for _, inner := range leafStructs {
 			if "[]"+inner.name == t {
-				out[f] = []any{leafSample(inner)}
+				p := leafSample(inner)
+				sent[f], decoded[f] = []any{p.sent}, []any{p.decoded}
 			}
 		}
 	}
-	return out
+	return pair{sent, decoded}
 }
 
-// sample is a value of JSON type t shaped like what the API sends under a key named name.
-func sample(name, t string) any {
+// sample is a value of JSON type t shaped like what the API sends under a key named name, with the other form the API may send it in.
+func sample(name, t string) pair {
 	n := strings.ToLower(name)
 	switch t {
 	case "string":
-		return sampleString(n)
+		return codeForm(sampleString(n))
+	case "date":
+		return pair{"20250314", "2025-03-14"}
+	case "datetime":
+		return pair{"2025-03-14T15:04:05", "2025-03-14T15:04:05Z"}
 	case "int":
-		return sampleInt(n)
+		i := sampleInt(n)
+		return pair{strconv.Itoa(i), i}
 	case "float":
-		return sampleFloat(n)
+		f := sampleFloat(n)
+		return pair{strconv.FormatFloat(f, 'f', -1, 64), f}
 	case "bool":
-		return !strings.HasPrefix(n, "is_excluded") && !strings.Contains(n, "deleted")
+		b := !strings.HasPrefix(n, "is_excluded") && !strings.Contains(n, "deleted")
+		return pair{map[bool]string{true: "Y", false: "N"}[b], b}
 	case "codedesc":
-		return map[string]any{"code": "J", "description": "Firm Fixed Price"}
+		return same(map[string]any{"code": "J", "description": "Firm Fixed Price"})
 	case "map":
-		return map[string]any{"source": "upstream", "count": 2.0}
+		return same(map[string]any{"source": "upstream", "count": 2.0})
 	case "any":
-		return "2025-03-14"
+		return same("2025-03-14")
 	case "[]string":
-		return []any{sampleString(singular(n)), sampleString(singular(n)) + "-2"}
+		return list(codeForm(sampleString(singular(n))), codeForm(sampleString(singular(n))+"-2"))
 	case "[]int":
-		return []any{sampleInt(singular(n)), sampleInt(singular(n)) + 1}
+		i := sampleInt(singular(n))
+		return list(pair{strconv.Itoa(i), i}, pair{strconv.Itoa(i + 1), i + 1})
 	case "[]float":
-		return []any{sampleFloat(n), 250.5}
+		f := sampleFloat(n)
+		return list(pair{strconv.FormatFloat(f, 'f', -1, 64), f}, pair{"250.5", 250.5})
 	case "[]map":
-		return []any{map[string]any{"name": "Office of Acquisition Management", "amount": 1250.75}}
+		return same([]any{map[string]any{"name": "Office of Acquisition Management", "amount": 1250.75}})
 	case "[]any":
-		return []any{"D302", map[string]any{"scheme": "NIGP", "code": "92045"}}
+		return same([]any{"D302", map[string]any{"scheme": "NIGP", "code": "92045"}})
 	}
-	return nil
+	return pair{}
+}
+
+// codeForm sends a string of digits with no leading zero as the JSON number a source can send a code as.
+func codeForm(s string) pair {
+	if s != "" && s[0] != '0' && strings.Trim(s, "0123456789") == "" {
+		return pair{json.Number(s), s}
+	}
+	return same(s)
+}
+
+func list(items ...pair) pair {
+	var sent, decoded []any
+	for _, p := range items {
+		sent = append(sent, p.sent)
+		decoded = append(decoded, p.decoded)
+	}
+	return pair{sent, decoded}
 }
 
 func has(n string, parts ...string) bool {

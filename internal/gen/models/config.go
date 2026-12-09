@@ -96,9 +96,9 @@ var curated = map[[2]string]string{
 	{"contracts", "parent_award"}:                "ParentAward",
 	{"subawards", "prime_recipient"}:             "RecipientRef",
 	{"opportunities", "primary_contact"}:         "OpportunityContact",
+	{"contracts", "naics"}:                       "NAICSRef",
 	{"contracts", "competition"}:                 "AwardCompetition",
 	{"contracts", "legislative_mandates"}:        "AwardLegislativeMandates",
-	{"contracts", "naics"}:                       "NAICSRef",
 	{"contracts", "period_of_performance"}:       "AwardPeriodOfPerformance",
 	{"contracts", "subawards_summary"}:           "SubawardsSummary",
 	{"opportunities", "agency"}:                  "AgencyRef",
@@ -215,7 +215,7 @@ var leafStructs = []leafStruct{
 	{"ExclusionLocation", "an exclusion's `more_locations` block, keyed as SAM.gov sends it; an empty part is left out.", map[string]string{"addressLine1": "string", "addressLine2": "string", "cageCode": "string", "city": "string", "countryCode": "string", "exclusionName": "string", "npi": "string", "stateOrProvinceCode": "string", "ueiSAM": "string", "zipCode": "string", "zipCodePlus4": "string"}, ""},
 	{"ExclusionReference", "an exclusion's `references` block, keyed as SAM.gov sends it.", map[string]string{"exclusionName": "string", "type": "string"}, ""},
 	{"EbuyRequestAmendment", "one of an eBuy request's `amendments`.", map[string]string{"identifier": "string", "note": "string", "time": "string", "version": "int"}, ""},
-	{"AwardAnnouncementCorrection", "one of an announcement's `corrections`.", map[string]string{"article_id": "string", "changes": "[]AwardAnnouncementCorrectionChange", "position": "int", "publish_date": "string", "text": "string"}, ""},
+	{"AwardAnnouncementCorrection", "one of an announcement's `corrections`.", map[string]string{"article_id": "string", "changes": "[]AwardAnnouncementCorrectionChange", "position": "int", "publish_date": "date", "text": "string"}, ""},
 	{"AwardAnnouncementCorrectionChange", "one field a correction changed; Previous and Corrected keep whatever JSON value the release printed.", map[string]string{"corrected": "any", "field": "string", "previous": "any"}, ""},
 	{"FederalRegisterAgency", "one of a document's `agencies`, as the Federal Register lists it; ParentID is nil for a top-level agency.", map[string]string{"id": "int", "json_url": "string", "name": "string", "parent_id": "int", "raw_name": "string", "slug": "string", "url": "string"}, ""},
 	{"SledCategoryCode", "one of a SLED opportunity's `category_codes`, a code tagged with its scheme (`nigp`, `unspsc`, `naics`, `text`, or `unknown`); a legacy row's bare code string lands in Code.", map[string]string{"code": "string", "scheme": "string"}, "code"},
@@ -228,4 +228,49 @@ var initialisms = map[string]string{
 	"gsa": "GSA", "sam": "SAM", "cage": "CAGE", "fpds": "FPDS", "cgac": "CGAC", "aac": "AAC", "fh": "FH", "fsrs": "FSRS", "hhi": "HHI", "epa": "EPA", "g2x": "G2X", "sai": "SAI",
 	"uii": "UII", "nsn": "NSN", "dba": "DBA", "s3": "S3", "bea": "BEA", "iija": "IIJA", "ai": "AI", "cagr": "CAGR", "sin": "SIN", "sins": "SINs", "api": "API", "json": "JSON",
 	"dod": "DoD", "yoy": "YoY", "qa": "QA", "toc": "TOC", "ip": "IP", "ui": "UI", "dodaac": "DoDAAC",
+}
+
+// source is one observed-types.json resource that returns a record's payload, at prefix inside each row ("" for the row itself).
+type source struct {
+	resource string
+	prefix   string
+}
+
+// observedSources lists, for a record more than one route returns, every observed resource that returns it; a record not listed reads the resource of its own key.
+var observedSources = map[string][]source{
+	"contracts":            {{"contracts", ""}, {"entities_contracts", ""}, {"idvs_awards", ""}, {"vehicles_orders", ""}},
+	"idvs":                 {{"idvs", ""}, {"entities_idvs", ""}, {"idvs_idvs", ""}},
+	"otas":                 {{"otas", ""}, {"entities_otas", ""}, {"otidvs_awards", ""}},
+	"otidvs":               {{"otidvs", ""}, {"entities_otidvs", ""}},
+	"subawards":            {{"subawards", ""}, {"contracts_subawards", ""}, {"entities_subawards", ""}},
+	"assistance/subgrants": {{"assistance/subgrants", ""}, {"entities_subgrants", ""}},
+	"assistance/grants":    {{"assistance/grants", ""}, {"assistance/direct_payments", ""}, {"assistance/loans", ""}, {"assistance/other", ""}},
+	"entities_lcats":       {{"entities_lcats", ""}, {"idvs_lcats", ""}},
+	"vehicle_awardees":     {{"vehicles", "awardees[]"}},
+}
+
+func observedSourcesOf(key string) []source {
+	if s, ok := observedSources[key]; ok {
+		return s
+	}
+	return []source{{key, ""}}
+}
+
+// jsonText lists objects a source sends as JSON text on some rows; the field is typed as the object and its model parses the text.
+var jsonText = map[[2]string]bool{
+	{"vehicles", "agency_details.awarding_office"}: true,
+	{"vehicles", "agency_details.funding_office"}:  true,
+}
+
+// bareLeaf names the field a bare leaf's string decodes into, for an expand whose leaf, named without parentheses, returns a string instead of the object.
+// An expand prod sent both ways decodes the bare string into code without being listed here; the entries are the expands whose leaf sends the label, and the ones tango's shaping lists as both a leaf and an expand that no recorded response sent bare.
+var bareLeaf = map[[2]string]string{
+	{"opportunities", "set_aside"}:           "description",
+	{"notices", "set_aside"}:                 "description",
+	{"contracts", "award_type"}:              "code",
+	{"idvs", "idv_type"}:                     "code",
+	{"idvs", "multiple_or_single_award_idv"}: "code",
+	{"idvs", "type_of_idc"}:                  "code",
+	{"grants", "status"}:                     "code",
+	{"assistance/grants", "assistance_type"}: "code",
 }

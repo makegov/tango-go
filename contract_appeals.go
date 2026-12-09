@@ -33,7 +33,7 @@ type ContractAppealRecord struct {
 
 	// DecisionDate is the parsed date (YYYY-MM-DD).
 	// DecisionDateRaw keeps the board's published wording, and DecisionDateRepaired is true when the parsed date came from a repair pass rather than straight from the listing.
-	DecisionDate         *string `json:"decision_date,omitempty"`
+	DecisionDate         *string `json:"decision_date,omitempty" tango:"date"`
 	DecisionDateRaw      *string `json:"decision_date_raw,omitempty"`
 	DecisionDateRepaired *bool   `json:"decision_date_repaired,omitempty"`
 
@@ -55,7 +55,7 @@ type ContractAppealRecord struct {
 
 	// FirstListedAt is when the decision was first observed on a board listing, and Listed reports whether it is still on one.
 	// A board rebuilds its index in place, so a decision can drop off a listing without being withdrawn.
-	FirstListedAt *string `json:"first_listed_at,omitempty"`
+	FirstListedAt *string `json:"first_listed_at,omitempty" tango:"datetime"`
 	Listed        *bool   `json:"listed,omitempty"`
 
 	// TextStatus and TextCharCount describe the extracted decision text without serving it.

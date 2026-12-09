@@ -21,7 +21,7 @@ type EntityRecord struct {
 	EmailAddress             *string                 `json:"email_address,omitempty"`
 	EntityDivisionName       *string                 `json:"entity_division_name,omitempty"`
 	EntityDivisionNumber     *string                 `json:"entity_division_number,omitempty"`
-	EntityStartDate          *string                 `json:"entity_start_date,omitempty"`
+	EntityStartDate          *string                 `json:"entity_start_date,omitempty" tango:"date"`
 	EntityStructure          *CodeDescription        `json:"entity_structure,omitempty"`
 	EntityType               *CodeDescription        `json:"entity_type,omitempty"`
 	EntityURL                *string                 `json:"entity_url,omitempty"`
@@ -36,7 +36,7 @@ type EntityRecord struct {
 	HighestOwner             *EntityRef              `json:"highest_owner,omitempty"`
 	ImmediateOwner           *EntityRef              `json:"immediate_owner,omitempty"`
 	Keywords                 *string                 `json:"keywords,omitempty"`
-	LastUpdateDate           *string                 `json:"last_update_date,omitempty"`
+	LastUpdateDate           *string                 `json:"last_update_date,omitempty" tango:"date"`
 	LegalBusinessName        *string                 `json:"legal_business_name,omitempty"`
 	MailingAddress           *EntityAddress          `json:"mailing_address,omitempty"`
 	NAICSCodes               []EntityNAICSCode       `json:"naics_codes,omitempty"`
@@ -53,16 +53,16 @@ type EntityRecord struct {
 	Registered               *bool                   `json:"registered,omitempty"`
 	RegistrationStatus       *bool                   `json:"registration_status,omitempty"`
 	Relationships            []EntityRelationship    `json:"relationships,omitempty"`
-	SAMActivationDate        *string                 `json:"sam_activation_date,omitempty"`
-	SAMExpirationDate        *string                 `json:"sam_expiration_date,omitempty"`
-	SAMRegistrationDate      *string                 `json:"sam_registration_date,omitempty"`
+	SAMActivationDate        *string                 `json:"sam_activation_date,omitempty" tango:"date"`
+	SAMExpirationDate        *string                 `json:"sam_expiration_date,omitempty" tango:"date"`
+	SAMRegistrationDate      *string                 `json:"sam_registration_date,omitempty" tango:"date"`
 	SBABusinessTypes         []EntitySBABusinessType `json:"sba_business_types,omitempty"`
 	SpecialEquipMaterial     *string                 `json:"special_equip_material,omitempty"`
 	StateOfIncorporation     *CodeDescription        `json:"state_of_incorporation,omitempty"`
-	SubmissionDate           *string                 `json:"submission_date,omitempty"`
+	SubmissionDate           *string                 `json:"submission_date,omitempty" tango:"date"`
 	UEI                      *string                 `json:"uei,omitempty"`
-	UEICreationDate          *string                 `json:"uei_creation_date,omitempty"`
-	UEIExpirationDate        *string                 `json:"uei_expiration_date,omitempty"`
+	UEICreationDate          *string                 `json:"uei_creation_date,omitempty" tango:"date"`
+	UEIExpirationDate        *string                 `json:"uei_expiration_date,omitempty" tango:"date"`
 	UEIStatus                *bool                   `json:"uei_status,omitempty"`
 	UUID                     *string                 `json:"uuid,omitempty"`
 	Workforce                *EntityWorkforce        `json:"workforce,omitempty"`
@@ -90,7 +90,7 @@ type OrganizationRecord struct {
 	Code                *string                          `json:"code,omitempty"`
 	Department          *AgencyRef                       `json:"department,omitempty"`
 	Description         *string                          `json:"description,omitempty"`
-	EndDate             *string                          `json:"end_date,omitempty"`
+	EndDate             *string                          `json:"end_date,omitempty" tango:"datetime"`
 	FHKey               *string                          `json:"fh_key,omitempty"`
 	FPDSCode            *string                          `json:"fpds_code,omitempty"`
 	FPDSOrgID           *string                          `json:"fpds_org_id,omitempty"`
@@ -114,7 +114,7 @@ type OrganizationRecord struct {
 	Parent              *OrganizationRef                 `json:"parent,omitempty"`
 	ParentFHKey         *string                          `json:"parent_fh_key,omitempty"`
 	ShortName           *string                          `json:"short_name,omitempty"`
-	StartDate           *string                          `json:"start_date,omitempty"`
+	StartDate           *string                          `json:"start_date,omitempty" tango:"datetime"`
 	Summary             *string                          `json:"summary,omitempty"`
 	TotalObligations    *float64                         `json:"total_obligations,omitempty"`
 	TreeObligations     *float64                         `json:"tree_obligations,omitempty"`
@@ -188,7 +188,7 @@ type BudgetAccountRecord struct {
 	ContractShareCappedFlag             *bool                    `json:"contract_share_capped_flag,omitempty"`
 	ContractShareOfObligated            *float64                 `json:"contract_share_of_obligated,omitempty"`
 	ContractShareOfObligatedCapped      *float64                 `json:"contract_share_of_obligated_capped,omitempty"`
-	Created                             *string                  `json:"created,omitempty"`
+	Created                             *string                  `json:"created,omitempty" tango:"datetime"`
 	DataThroughPeriod                   *int                     `json:"data_through_period,omitempty"`
 	EnactedBa                           *float64                 `json:"enacted_ba,omitempty"`
 	EnactedBa5yrCAGR                    *float64                 `json:"enacted_ba_5yr_cagr,omitempty"`
@@ -199,7 +199,7 @@ type BudgetAccountRecord struct {
 	FederalAccountSymbol                *string                  `json:"federal_account_symbol,omitempty"`
 	FiscalYear                          *int                     `json:"fiscal_year,omitempty"`
 	ID                                  *int                     `json:"id,omitempty"`
-	Modified                            *string                  `json:"modified,omitempty"`
+	Modified                            *string                  `json:"modified,omitempty" tango:"datetime"`
 	NContracts                          *int                     `json:"n_contracts,omitempty"`
 	NGrants                             *int                     `json:"n_grants,omitempty"`
 	NUniqueContractRecipients           *int                     `json:"n_unique_contract_recipients,omitempty"`
@@ -265,7 +265,7 @@ type ItDashboardInvestmentRecord struct {
 	Projects            []map[string]any              `json:"projects,omitempty"`
 	TypeOfInvestment    *string                       `json:"type_of_investment,omitempty"`
 	UII                 *string                       `json:"uii,omitempty"`
-	UpdatedTime         *string                       `json:"updated_time,omitempty"`
+	UpdatedTime         *string                       `json:"updated_time,omitempty" tango:"datetime"`
 	URL                 *string                       `json:"url,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -282,13 +282,13 @@ func (i ItDashboardInvestmentRecord) MarshalJSON() ([]byte, error) { return mars
 // ExclusionRecord is one SAM.gov exclusion, as ListExclusions and GetExclusion return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type ExclusionRecord struct {
-	ActivateDate           *string             `json:"activate_date,omitempty"`
+	ActivateDate           *string             `json:"activate_date,omitempty" tango:"date"`
 	AdditionalComments     *string             `json:"additional_comments,omitempty"`
 	CAGECode               *string             `json:"cage_code,omitempty"`
 	ClassificationType     *string             `json:"classification_type,omitempty"`
-	CreateDate             *string             `json:"create_date,omitempty"`
+	CreateDate             *string             `json:"create_date,omitempty" tango:"date"`
 	CtCode                 *string             `json:"ct_code,omitempty"`
-	DelistedAt             *string             `json:"delisted_at,omitempty"`
+	DelistedAt             *string             `json:"delisted_at,omitempty" tango:"date"`
 	DisplayName            *string             `json:"display_name,omitempty"`
 	DnbOpenData            *string             `json:"dnb_open_data,omitempty"`
 	EntityName             *string             `json:"entity_name,omitempty"`
@@ -313,10 +313,10 @@ type ExclusionRecord struct {
 	References             *ExclusionReference `json:"references,omitempty"`
 	SecondaryAddress       *ExclusionAddress   `json:"secondary_address,omitempty"`
 	Suffix                 *string             `json:"suffix,omitempty"`
-	TerminationDate        *string             `json:"termination_date,omitempty"`
+	TerminationDate        *string             `json:"termination_date,omitempty" tango:"date"`
 	TerminationType        *string             `json:"termination_type,omitempty"`
 	UEI                    *string             `json:"uei,omitempty"`
-	UpdateDate             *string             `json:"update_date,omitempty"`
+	UpdateDate             *string             `json:"update_date,omitempty" tango:"date"`
 	VesselCallSign         *string             `json:"vessel_call_sign,omitempty"`
 	VesselFlag             *string             `json:"vessel_flag,omitempty"`
 	VesselGrt              *string             `json:"vessel_grt,omitempty"`
@@ -343,7 +343,7 @@ type FederalRegisterDocumentRecord struct {
 	CFRReferences              []map[string]any        `json:"cfr_references,omitempty"`
 	Citation                   *string                 `json:"citation,omitempty"`
 	CommentURL                 *string                 `json:"comment_url,omitempty"`
-	CommentsCloseOn            *string                 `json:"comments_close_on,omitempty"`
+	CommentsCloseOn            *string                 `json:"comments_close_on,omitempty" tango:"date"`
 	CorrectionOf               *string                 `json:"correction_of,omitempty"`
 	Corrections                []string                `json:"corrections,omitempty"`
 	Dates                      *string                 `json:"dates,omitempty"`
@@ -351,7 +351,7 @@ type FederalRegisterDocumentRecord struct {
 	DocketIDs                  []string                `json:"docket_ids,omitempty"`
 	Dockets                    []map[string]any        `json:"dockets,omitempty"`
 	DocumentNumber             *string                 `json:"document_number,omitempty"`
-	EffectiveOn                *string                 `json:"effective_on,omitempty"`
+	EffectiveOn                *string                 `json:"effective_on,omitempty" tango:"date"`
 	EndPage                    *int                    `json:"end_page,omitempty"`
 	ExecutiveOrderNotes        *string                 `json:"executive_order_notes,omitempty"`
 	ExecutiveOrderNumber       *string                 `json:"executive_order_number,omitempty"`
@@ -362,14 +362,14 @@ type FederalRegisterDocumentRecord struct {
 	PresidentialDocumentNumber *string                 `json:"presidential_document_number,omitempty"`
 	ProclamationNumber         *string                 `json:"proclamation_number,omitempty"`
 	PublicInspectionPDFURL     *string                 `json:"public_inspection_pdf_url,omitempty"`
-	PublicationDate            *string                 `json:"publication_date,omitempty"`
+	PublicationDate            *string                 `json:"publication_date,omitempty" tango:"date"`
 	RawTextURL                 *string                 `json:"raw_text_url,omitempty"`
 	RegulationIDNumberInfo     map[string]any          `json:"regulation_id_number_info,omitempty"`
 	RegulationIDNumbers        []string                `json:"regulation_id_numbers,omitempty"`
 	RegulationsDotGovInfo      map[string]any          `json:"regulations_dot_gov_info,omitempty"`
 	RegulationsDotGovURL       *string                 `json:"regulations_dot_gov_url,omitempty"`
 	Significant                *bool                   `json:"significant,omitempty"`
-	SigningDate                *string                 `json:"signing_date,omitempty"`
+	SigningDate                *string                 `json:"signing_date,omitempty" tango:"date"`
 	StartPage                  *int                    `json:"start_page,omitempty"`
 	Subtype                    *string                 `json:"subtype,omitempty"`
 	Title                      *string                 `json:"title,omitempty"`
@@ -397,7 +397,7 @@ type AwardAnnouncementRecord struct {
 	ActionType          *string                       `json:"action_type,omitempty"`
 	Amount              *float64                      `json:"amount,omitempty"`
 	AnnouncementType    *string                       `json:"announcement_type,omitempty"`
-	AwardDate           *string                       `json:"award_date,omitempty"`
+	AwardDate           *string                       `json:"award_date,omitempty" tango:"date"`
 	AwardKind           *string                       `json:"award_kind,omitempty"`
 	AwardUUIDs          []string                      `json:"award_uuids,omitempty"`
 	AwardeeCount        *int                          `json:"awardee_count,omitempty"`
@@ -412,7 +412,7 @@ type AwardAnnouncementRecord struct {
 	ObligatedAtAward    *float64                      `json:"obligated_at_award,omitempty"`
 	Organization        *AwardOffice                  `json:"organization,omitempty"`
 	PIIDs               []string                      `json:"piids,omitempty"`
-	PublishedDate       *string                       `json:"published_date,omitempty"`
+	PublishedDate       *string                       `json:"published_date,omitempty" tango:"date"`
 	Source              *string                       `json:"source,omitempty"`
 	SourceName          *string                       `json:"source_name,omitempty"`
 	SourceRecordID      *string                       `json:"source_record_id,omitempty"`
@@ -452,7 +452,7 @@ type AwardAnnouncementCorrection struct {
 	ArticleID   *string                             `json:"article_id,omitempty"`
 	Changes     []AwardAnnouncementCorrectionChange `json:"changes,omitempty"`
 	Position    *int                                `json:"position,omitempty"`
-	PublishDate *string                             `json:"publish_date,omitempty"`
+	PublishDate *string                             `json:"publish_date,omitempty" tango:"date"`
 	Text        *string                             `json:"text,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -517,7 +517,7 @@ type BudgetAccountNarrative struct {
 	AppropriationsText   *string  `json:"appropriations_text,omitempty"`
 	BudgetYear           *int     `json:"budget_year,omitempty"`
 	BureauTitle          *string  `json:"bureau_title,omitempty"`
-	DateIssued           *string  `json:"date_issued,omitempty"`
+	DateIssued           *string  `json:"date_issued,omitempty" tango:"date"`
 	FederalAccountSymbol *string  `json:"federal_account_symbol,omitempty"`
 	FiscalYear           *int     `json:"fiscal_year,omitempty"`
 	FundType             *string  `json:"fund_type,omitempty"`
@@ -684,8 +684,8 @@ func (e EntityRelationship) MarshalJSON() ([]byte, error) { return marshalShaped
 type EntitySBABusinessType struct {
 	Code        *string `json:"code,omitempty"`
 	Description *string `json:"description,omitempty"`
-	EntryDate   *string `json:"entry_date,omitempty"`
-	ExitDate    *string `json:"exit_date,omitempty"`
+	EntryDate   *string `json:"entry_date,omitempty" tango:"date"`
+	ExitDate    *string `json:"exit_date,omitempty" tango:"date"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -698,7 +698,7 @@ func (e EntitySBABusinessType) MarshalJSON() ([]byte, error) { return marshalSha
 
 // EntityWorkforce is the `workforce` expand of EntityRecord.
 type EntityWorkforce struct {
-	LastVerified      *string  `json:"last_verified,omitempty"`
+	LastVerified      *string  `json:"last_verified,omitempty" tango:"date"`
 	LocationCount     *int     `json:"location_count,omitempty"`
 	Locations         []string `json:"locations,omitempty"`
 	NumberOfEmployees *string  `json:"number_of_employees,omitempty"`
@@ -794,7 +794,7 @@ type ItDashboardInvestmentDetails struct {
 	CurrentUII                              *string `json:"current_uii,omitempty"`
 	InvestmentDescription                   *string `json:"investment_description,omitempty"`
 	ITInfrastructureAndManagementType       *int    `json:"it_infrastructure_and_management_type,omitempty"`
-	LastUpdated                             *string `json:"last_updated,omitempty"`
+	LastUpdated                             *string `json:"last_updated,omitempty" tango:"datetime"`
 	MissionDeliveryAndManagementSupportArea *int    `json:"mission_delivery_and_management_support_area,omitempty"`
 	MissionSupportInvestmentCategories      *string `json:"mission_support_investment_categories,omitempty"`
 	NationalSecuritySystemIdentifier        *int    `json:"national_security_system_identifier,omitempty"`
@@ -1011,7 +1011,7 @@ func (o OrganizationSpendingSummary) MarshalJSON() ([]byte, error) { return mars
 // ProtestDecision is the `decisions` expand of ProtestRecord.
 type ProtestDecision struct {
 	CourtlistenerURL *string `json:"courtlistener_url,omitempty"`
-	DecisionDate     *string `json:"decision_date,omitempty"`
+	DecisionDate     *string `json:"decision_date,omitempty" tango:"date"`
 	DocumentType     *string `json:"document_type,omitempty"`
 	DocumentURL      *string `json:"document_url,omitempty"`
 	Judges           *string `json:"judges,omitempty"`
@@ -1034,20 +1034,20 @@ type ProtestDocket struct {
 	CaseNumber         *string      `json:"case_number,omitempty"`
 	CaseType           *string      `json:"case_type,omitempty"`
 	ChallengedParty    *string      `json:"challenged_party,omitempty"`
-	DecisionDate       *string      `json:"decision_date,omitempty"`
+	DecisionDate       *string      `json:"decision_date,omitempty" tango:"date"`
 	DecisionText       *string      `json:"decision_text,omitempty"`
 	DecisionURL        *string      `json:"decision_url,omitempty"`
 	Digest             *string      `json:"digest,omitempty"`
 	DocketNumber       *string      `json:"docket_number,omitempty"`
 	DocketURL          *string      `json:"docket_url,omitempty"`
-	DueDate            *string      `json:"due_date,omitempty"`
-	FiledDate          *string      `json:"filed_date,omitempty"`
+	DueDate            *string      `json:"due_date,omitempty" tango:"date"`
+	FiledDate          *string      `json:"filed_date,omitempty" tango:"date"`
 	Judge              *string      `json:"judge,omitempty"`
 	NAICSCode          *string      `json:"naics_code,omitempty"`
 	Organization       *AwardOffice `json:"organization,omitempty"`
 	Outcome            *string      `json:"outcome,omitempty"`
 	OutcomeReason      *string      `json:"outcome_reason,omitempty"`
-	PostedDate         *string      `json:"posted_date,omitempty"`
+	PostedDate         *string      `json:"posted_date,omitempty" tango:"date"`
 	Protester          *string      `json:"protester,omitempty"`
 	SizeStandard       *string      `json:"size_standard,omitempty"`
 	SolicitationNumber *string      `json:"solicitation_number,omitempty"`

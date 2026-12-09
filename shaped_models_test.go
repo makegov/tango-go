@@ -10,18 +10,28 @@ import (
 	"testing"
 )
 
-// shapedModelFixtures holds one row per model with every field and expand of the prod shape contract filled.
-func shapedModelFixtures(t *testing.T) map[string]map[string]any {
+// shapedModelRows reads the generated fixture: per model, the row as the API may send it ("sent") and as the model re-encodes it ("decoded"), every field and expand of the prod shape contract filled.
+func shapedModelRows(t *testing.T) map[string]map[string]map[string]any {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/shaped_models.json")
 	if err != nil {
 		t.Fatalf("read fixtures: %v", err)
 	}
-	var fx map[string]map[string]any
+	var fx map[string]map[string]map[string]any
 	if err := json.Unmarshal(raw, &fx); err != nil {
 		t.Fatalf("parse fixtures: %v", err)
 	}
 	return fx
+}
+
+// shapedModelFixtures holds one decoded row per model.
+func shapedModelFixtures(t *testing.T) map[string]map[string]any {
+	t.Helper()
+	out := map[string]map[string]any{}
+	for model, rows := range shapedModelRows(t) {
+		out[model] = rows["decoded"]
+	}
+	return out
 }
 
 var shapedModels = map[string]func() any{
@@ -239,17 +249,18 @@ func TestShapedModelFixturesCoverEveryModel(t *testing.T) {
 }
 
 func TestShapedModelsDecodeEveryContractField(t *testing.T) {
-	fx := shapedModelFixtures(t)
-	for model, row := range fx {
-		t.Run(model, func(t *testing.T) {
-			rec, got := roundTrip(t, model, row)
-			if !reflect.DeepEqual(got, row) {
-				t.Errorf("fields lost in decode; Extra = %v", extraOfModel(rec))
-			}
-			if extra := extraOfModel(rec); extra != nil {
-				t.Errorf("Extra: want nil for a contract-only row, got %v", extra)
-			}
-		})
+	for model, rows := range shapedModelRows(t) {
+		for _, form := range []string{"sent", "decoded"} {
+			t.Run(model+"/"+form, func(t *testing.T) {
+				rec, got := roundTrip(t, model, rows[form])
+				if !reflect.DeepEqual(got, rows["decoded"]) {
+					t.Errorf("fields lost or misread in decode; Extra = %v\n got %v\nwant %v", extraOfModel(rec), got, rows["decoded"])
+				}
+				if extra := extraOfModel(rec); extra != nil {
+					t.Errorf("Extra: want nil for a contract-only row, got %v", extra)
+				}
+			})
+		}
 	}
 }
 

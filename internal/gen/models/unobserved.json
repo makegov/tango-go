@@ -1,0 +1,258 @@
+{
+ "assistance/grants": {
+  "covid19_obligated": "FloatField src/assistance/models/award_base.py:253",
+  "covid19_outlayed": "FloatField src/assistance/models/award_base.py:254",
+  "iija_obligated": "FloatField src/assistance/models/award_base.py:255",
+  "iija_outlayed": "FloatField src/assistance/models/award_base.py:256",
+  "recipient.duns": "TextField src/entities/models/recipients.py:36",
+  "transactions.correction_delete_indicator": "CharField src/assistance/serializers.py:48"
+ },
+ "assistance/subgrants": {
+  "retired_at": "DateTimeField src/assistance/models/subgrants.py:66",
+  "subgrant_recipient.duns": "TextField src/entities/models/recipients.py:36"
+ },
+ "budget/accounts": {
+  "unlinked_obligated": "FloatField src/budget/models/budget_account.py:74"
+ },
+ "contracts": {
+  "dod_transaction_number": "SmallIntegerField src/awards/models/contracts.py:114",
+  "evaluated_preference": "object src/awards/models/shaping/contracts.py:118",
+  "evaluated_preference.code": "string src/awards/models/shaping/contracts.py:118",
+  "evaluated_preference.description": "string src/awards/models/shaping/contracts.py:118",
+  "sam_exception": "object src/awards/models/shaping/contracts.py:128",
+  "sam_exception.code": "string src/awards/models/shaping/contracts.py:128",
+  "sam_exception.description": "string src/awards/models/shaping/contracts.py:128"
+ },
+ "departments": {
+  "cgac": "CharField src/agencies/models/agencies.py:33"
+ },
+ "dibbs/rfps": {
+  "document_url": "TextField src/dibbs/models/dibbs.py:257"
+ },
+ "ebuy/requests": {
+  "addresses": "[]map src/ebuy/models/ebuy.py:112",
+  "amendment_count": "IntegerField src/ebuy/models/ebuy.py:100",
+  "amendments": "[]map src/ebuy/models/ebuy.py:110",
+  "attachment_count": "IntegerField src/ebuy/models/ebuy.py:107",
+  "attachments": "list src/ebuy/models/shaping/ebuy.py:179",
+  "attachments.doc_name": "TextField src/ebuy/models/ebuy.py:245",
+  "attachments.doc_path": "TextField src/ebuy/models/ebuy.py:246",
+  "attachments.doc_seq_num": "BigIntegerField src/ebuy/models/ebuy.py:242",
+  "attachments.doc_session_date": "DateTimeField src/ebuy/models/ebuy.py:254",
+  "attachments.doc_type": "IntegerField src/ebuy/models/ebuy.py:247",
+  "attachments.extracted_text": "TextField src/ebuy/models/ebuy.py:301",
+  "attachments.is_link": "BooleanField src/ebuy/models/ebuy.py:250",
+  "award_method": "CharField src/ebuy/models/ebuy.py:80",
+  "buyer_agency": "TextField src/ebuy/models/ebuy.py:44",
+  "buyer_agency_code": "CharField src/ebuy/models/ebuy.py:49",
+  "buyer_email": "TextField src/ebuy/models/ebuy.py:55",
+  "buyer_name": "TextField src/ebuy/models/ebuy.py:43",
+  "buyer_user_id": "CharField src/ebuy/models/ebuy.py:56",
+  "cancel_date": "DateTimeField src/ebuy/models/ebuy.py:76",
+  "close_date": "DateTimeField src/ebuy/models/ebuy.py:75",
+  "commercial_type": "CharField src/ebuy/models/ebuy.py:82",
+  "contract_type": "CharField src/ebuy/models/ebuy.py:81",
+  "description": "TextField src/ebuy/models/ebuy.py:33",
+  "detail_fetched": "BooleanField src/ebuy/models/ebuy.py:114",
+  "first_seen": "DateTimeField src/ebuy/models/ebuy.py:120",
+  "follow_on": "BooleanField src/ebuy/models/ebuy.py:83",
+  "issue_date": "DateTimeField src/ebuy/models/ebuy.py:74",
+  "last_mod_date": "DateTimeField src/ebuy/models/ebuy.py:77",
+  "last_seen": "DateTimeField src/ebuy/models/ebuy.py:125",
+  "line_items": "[]map src/ebuy/models/ebuy.py:111",
+  "link_count": "IntegerField src/ebuy/models/ebuy.py:108",
+  "mod_version": "IntegerField src/ebuy/models/ebuy.py:101",
+  "oco_aac": "CharField src/ebuy/models/ebuy.py:93",
+  "oco_agency": "TextField src/ebuy/models/ebuy.py:91",
+  "oco_name": "TextField src/ebuy/models/ebuy.py:89",
+  "oco_phone": "CharField src/ebuy/models/ebuy.py:92",
+  "oco_title": "TextField src/ebuy/models/ebuy.py:90",
+  "ocs_aac": "CharField src/ebuy/models/ebuy.py:98",
+  "ocs_agency": "TextField src/ebuy/models/ebuy.py:96",
+  "ocs_name": "TextField src/ebuy/models/ebuy.py:94",
+  "ocs_phone": "CharField src/ebuy/models/ebuy.py:97",
+  "ocs_title": "TextField src/ebuy/models/ebuy.py:95",
+  "organization": "object src/ebuy/models/shaping/ebuy.py:178",
+  "organization.agency_code": "string src/agencies/models/shaping/office_payload.py:38",
+  "organization.agency_name": "string src/agencies/models/shaping/office_payload.py:38",
+  "organization.department_code": "string src/agencies/models/shaping/office_payload.py:38",
+  "organization.department_name": "string src/agencies/models/shaping/office_payload.py:38",
+  "organization.office_code": "string src/agencies/models/shaping/office_payload.py:38",
+  "organization.office_name": "string src/agencies/models/shaping/office_payload.py:38",
+  "organization.organization_id": "string src/agencies/models/shaping/office_payload.py:38",
+  "pop_end_date": "DateTimeField src/ebuy/models/ebuy.py:87",
+  "pop_start_date": "DateTimeField src/ebuy/models/ebuy.py:86",
+  "qa_document_count": "IntegerField src/ebuy/models/ebuy.py:106",
+  "reference_number": "TextField src/ebuy/models/ebuy.py:79",
+  "request_type": "CharField src/ebuy/models/ebuy.py:31",
+  "rfq_id": "TextField src/ebuy/models/ebuy.py:26",
+  "schedule": "CharField src/ebuy/models/ebuy.py:34",
+  "sin": "CharField src/ebuy/models/ebuy.py:35",
+  "source_sought": "BooleanField src/ebuy/models/ebuy.py:84",
+  "status": "CharField src/ebuy/models/ebuy.py:36",
+  "title": "TextField src/ebuy/models/ebuy.py:32"
+ },
+ "entities": {
+  "description": "TextField src/entities/models/entities.py:66",
+  "exclusion_url": "URLField src/entities/models/entities.py:101",
+  "g2x_about": "TextField src/g2x/models/company.py:19",
+  "g2x_ai_summary": "TextField src/g2x/models/company.py:20",
+  "g2x_employee_count": "CharField src/g2x/models/company.py:18",
+  "immediate_owner.uei": "string src/entities/models/shaping/entities.py:793",
+  "mailing_address.country_name": "string src/entities/models/shaping/entities.py:25",
+  "mailing_address.county": "string src/entities/models/shaping/entities.py:25",
+  "mailing_address.county_code": "string src/entities/models/shaping/entities.py:25",
+  "mailing_address.fips_code": "string src/entities/models/shaping/entities.py:25",
+  "physical_address.county": "string src/entities/models/shaping/entities.py:25",
+  "physical_address.county_code": "string src/entities/models/shaping/entities.py:25",
+  "physical_address.fips_code": "string src/entities/models/shaping/entities.py:25",
+  "relationships.confidence": "CharField src/entities/models/relationships.py:140",
+  "relationships.verification_method": "CharField src/entities/models/relationships.py:127",
+  "state_of_incorporation.description": "string src/entities/models/shaping/entities.py:793",
+  "uei_expiration_date": "DateField src/entities/models/entities.py:89"
+ },
+ "exclusions": {
+  "more_locations": "JSONField src/exclusions/models.py:103"
+ },
+ "federal_register": {
+  "corrections": "[]string src/federal_register/models/document.py:138",
+  "disposition_notes": "TextField src/federal_register/models/document.py:84",
+  "executive_order_notes": "TextField src/federal_register/models/document.py:85",
+  "executive_order_number": "TextField src/federal_register/models/document.py:86",
+  "not_received_for_publication": "TextField src/federal_register/models/document.py:89"
+ },
+ "forecasts": {
+  "organization.agency_name": "TextField src/agencies/models/organization.py:161"
+ },
+ "grants": {
+  "attachments.mime_type": "TextField src/grants/models/grants.py:209",
+  "attachments.name": "TextField src/grants/models/grants.py:205",
+  "attachments.posted_date": "DateTimeField src/grants/models/grants.py:208",
+  "attachments.resource_id": "TextField src/grants/models/grants.py:195",
+  "attachments.type": "CharField src/grants/models/grants.py:207",
+  "attachments.url": "URLField src/grants/models/grants.py:211"
+ },
+ "idvs": {
+  "dod_transaction_number": "SmallIntegerField src/awards/models/idvs.py:93",
+  "epa_designated_product": "SingleByteCharField src/awards/models/idvs.py:73",
+  "evaluated_preference": "TextField src/awards/models/idvs.py:116",
+  "gsa_elibrary.extracted_text": "TextField src/awards/models/gsa_elibrary.py:53",
+  "gsa_elibrary.source_data": "JSONField src/awards/models/gsa_elibrary.py:56",
+  "obligations_by_fiscal_year": "list src/awards/models/shaping/idvs.py:325",
+  "obligations_by_fiscal_year.fiscal_year": "SmallIntegerField src/awards/models/award_base.py:143",
+  "obligations_by_fiscal_year.obligated": "FloatField src/awards/models/award_base.py:149",
+  "place_of_performance": "ForeignKey src/awards/models/award_base.py:91",
+  "place_of_performance.city_name": "TextField src/awards/models/award_base.py:43",
+  "place_of_performance.country_code": "string src/awards/models/shaping/shared.py:83",
+  "place_of_performance.country_name": "string src/awards/models/shaping/shared.py:83",
+  "place_of_performance.state_code": "TextField src/awards/models/award_base.py:44",
+  "place_of_performance.state_name": "string src/awards/models/shaping/shared.py:83",
+  "place_of_performance.zip_code": "TextField src/awards/models/award_base.py:45",
+  "recipient.cage": "string src/awards/models/shaping/shared.py:72",
+  "research": "TextField src/awards/models/idvs.py:117",
+  "subawards_summary.count": "int src/awards/models/shaping/contracts.py:157",
+  "subawards_summary.total_amount": "float src/awards/models/shaping/contracts.py:157"
+ },
+ "news/award_announcements": {
+  "awardees.small_business": "BooleanField src/dod_contracts/models/awardee.py:40",
+  "component": "TextField src/news/models/award_announcement.py:63",
+  "contracting_activity": "TextField src/news/models/award_announcement.py:64",
+  "corrections": "[]map src/news/models/award_announcement.py:68",
+  "is_modification": "BooleanField src/news/models/award_announcement.py:65",
+  "is_withdrawn": "BooleanField src/news/models/award_announcement.py:69",
+  "source_url": "TextField src/news/models/award_announcement.py:27"
+ },
+ "notices": {
+  "attachments.doc_role": "CharField src/opportunities/models/attachment_card.py:42",
+  "attachments.doc_role_alt": "CharField src/opportunities/models/attachment_card.py:46",
+  "attachments.extracted_text": "string src/opportunities/models/shaping/shared.py:66",
+  "attachments.extraction_status": "CharField src/opportunities/models/attachment_content.py:59",
+  "last_updated": "DateTimeField src/opportunities/serializers.py:172",
+  "psc_code": "CharField src/opportunities/models/opportunities.py:130",
+  "sam_url": "string src/opportunities/models/shaping/notices.py:99"
+ },
+ "opportunities": {
+  "attachments.doc_role": "CharField src/opportunities/models/attachment_card.py:42",
+  "attachments.doc_role_alt": "CharField src/opportunities/models/attachment_card.py:46",
+  "attachments.extracted_text": "string src/opportunities/models/shaping/shared.py:66",
+  "attachments.extraction_status": "CharField src/opportunities/models/attachment_content.py:59",
+  "award_count": "IntegerField src/opportunities/models/opportunities.py:179",
+  "awards.award_amount": "TextField src/opportunities/models/opportunities.py:434",
+  "awards.award_date": "DateField src/opportunities/models/opportunities.py:433",
+  "awards.award_number": "TextField src/opportunities/models/opportunities.py:432",
+  "awards.awardee": "TextField src/opportunities/models/opportunities.py:435",
+  "awards.awardee_uei": "TextField src/opportunities/models/opportunities.py:436",
+  "awards.notice_id": "UUIDField src/opportunities/models/opportunities.py:384",
+  "awards.opportunity_id": "UUIDField src/opportunities/models/opportunities.py:78",
+  "department.cgac": "CharField src/agencies/models/agencies.py:33",
+  "place_of_performance.country": "string src/opportunities/models/shaping/opportunities.py:186",
+  "place_of_performance.zip": "string src/opportunities/models/shaping/opportunities.py:185",
+  "snippet": "string src/opportunities/views.py:646"
+ },
+ "organizations": {
+  "end_date": "DateTimeField src/agencies/models/organization.py:137",
+  "l4_fh_key": "string src/agencies/models/organization.py:32",
+  "l5_fh_key": "string src/agencies/models/organization.py:32",
+  "l6_fh_key": "string src/agencies/models/organization.py:32",
+  "l7_fh_key": "string src/agencies/models/organization.py:32",
+  "l8_fh_key": "string src/agencies/models/organization.py:32",
+  "logo": "URLField src/agencies/models/organization.py:175",
+  "obligation_rank": "IntegerField src/agencies/models/organization.py:192"
+ },
+ "otas": {
+  "place_of_performance.country_code": "string src/awards/models/shaping/shared.py:83",
+  "place_of_performance.country_name": "string src/awards/models/shaping/shared.py:83",
+  "place_of_performance.state_name": "string src/awards/models/shaping/shared.py:83",
+  "recipient.cage": "string src/awards/models/shaping/shared.py:72"
+ },
+ "otidvs": {
+  "dod_acquisition_program": "TextField src/awards/models/ota_idvs.py:38",
+  "obligations_by_fiscal_year": "list src/awards/models/shaping/idvs.py:325",
+  "obligations_by_fiscal_year.fiscal_year": "SmallIntegerField src/awards/models/award_base.py:143",
+  "obligations_by_fiscal_year.obligated": "FloatField src/awards/models/award_base.py:149",
+  "place_of_performance.country_code": "string src/awards/models/shaping/shared.py:83",
+  "place_of_performance.country_name": "string src/awards/models/shaping/shared.py:83",
+  "place_of_performance.state_name": "string src/awards/models/shaping/shared.py:83",
+  "recipient.cage": "string src/awards/models/shaping/shared.py:72"
+ },
+ "protests": {
+  "decisions.courtlistener_url": "TextField src/protests/models/documents.py:69",
+  "decisions.document_type": "TextField src/protests/models/documents.py:57",
+  "dockets.digest": "string src/protests/models/protests.py:253",
+  "dockets.docket_number": "TextField src/protests/models/protests.py:51"
+ },
+ "psc": {
+  "current.end_date": "DateField src/shared/models/models.py:169"
+ },
+ "sbir/solicitations": {
+  "documents.n_chars": "IntegerField src/sbir/models/dsip.py:193",
+  "documents.n_pages": "IntegerField src/sbir/models/dsip.py:192",
+  "organization.agency_name": "TextField src/agencies/models/organization.py:161"
+ },
+ "sbir/topics": {
+  "organization.agency_name": "TextField src/agencies/models/organization.py:161",
+  "solicitation.out_of_cycle": "BooleanField src/sbir/models/dsip.py:38"
+ },
+ "sled/forecasts": {
+  "contract_term": "TextField src/sled/models/opportunities.py:354",
+  "incumbent_name": "TextField src/sled/models/opportunities.py:349",
+  "mbe_dbe_goal": "TextField src/sled/models/opportunities.py:355"
+ },
+ "sled/opportunities": {
+  "attachments.extracted_text": "string src/sled/shaping/sled.py:184",
+  "delisted_at": "DateTimeField src/sled/models/opportunities.py:184",
+  "snippet": "string src/sled/search.py:78"
+ },
+ "subawards": {
+  "retired_at": "DateTimeField src/awards/models/subawards.py:82",
+  "subaward_recipient.duns": "string src/awards/models/shaping/subawards.py:61"
+ },
+ "vehicle_awardees": {
+  "idv_contracts_value": "DecimalField src/awards/models/vehicles.py:321",
+  "idv_obligations": "DecimalField src/awards/models/vehicles.py:320",
+  "order_count": "IntegerField src/awards/models/vehicles.py:319"
+ },
+ "vehicles": {
+  "competition_details.evaluated_preference": "TextField src/awards/models/idvs.py:116"
+ }
+}

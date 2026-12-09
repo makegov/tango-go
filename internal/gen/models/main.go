@@ -22,8 +22,6 @@ import (
 type node struct {
 	Kind     string            `json:"kind,omitempty"`
 	LeafInto string            `json:"leaf_into,omitempty"`
-	Note     string            `json:"note,omitempty"`
-	Notes    []string          `json:"_notes,omitempty"`
 	Fields   map[string]string `json:"fields"`
 	Expands  map[string]*node  `json:"expands"`
 }
@@ -40,7 +38,7 @@ type contract struct {
 }
 
 var scalarTypes = map[string]string{
-	"string": "*string", "int": "*int", "float": "*float64", "bool": "*bool", "map": "map[string]any", "any": "any",
+	"string": "*string", "date": "*string", "datetime": "*string", "int": "*int", "float": "*float64", "bool": "*bool", "map": "map[string]any", "any": "any",
 	"[]string": "[]string", "[]int": "[]int", "[]float": "[]float64", "[]map": "[]map[string]any", "[]any": "[]any", "codedesc": "*CodeDescription",
 }
 
@@ -50,10 +48,24 @@ func main() {
 		root = os.Args[1]
 	}
 	dir := filepath.Join(root, "internal", "gen", "models")
-	var types map[string]*node
 	var con contract
-	must(readJSON(filepath.Join(dir, "types.json"), &types))
+	var obs observedTypes
+	var fallback map[string]map[string]string
 	must(readJSON(filepath.Join(dir, "contract.json"), &con))
+	must(readJSON(filepath.Join(dir, "observed-types.json"), &obs))
+	must(readJSON(filepath.Join(dir, "unobserved.json"), &fallback))
+
+	types, errs := deriveTypes(con, obs, fallback)
+	if len(errs) > 0 {
+		for _, e := range errs {
+			fmt.Fprintln(os.Stderr, e)
+		}
+		fmt.Fprintf(os.Stderr, "models: %d fields observed-types.json and unobserved.json can't type\n", len(errs))
+		os.Exit(1)
+	}
+	typeMap, err := json.MarshalIndent(types, "", " ")
+	must(err)
+	must(os.WriteFile(filepath.Join(dir, "types.json"), append(typeMap, '\n'), 0o644))
 
 	g := newGenerator(types, con)
 	if errs := g.checkContract(); len(errs) > 0 {
@@ -88,9 +100,9 @@ func readJSON(path string, v any) error {
 	return json.Unmarshal(raw, v)
 }
 
-// member is one field of a generated struct.
+// member is one field of a generated struct; tag is its `tango` struct tag, which tells the decoder a string holds a date or a datetime.
 type member struct {
-	json, goName, goType string
+	json, goName, goType, tag string
 }
 
 // def is one generated struct: its fields, the field a bare leaf decodes into, the families that use it, and its first path.
@@ -417,10 +429,10 @@ func (g *generator) members(key string, n *node, path string) []member {
 		if !ok {
 			must(fmt.Errorf("%s:%s: unknown type %q", key, join(path, f), t))
 		}
-		out = append(out, member{f, goName(f), goType})
+		out = append(out, member{json: f, goName: goName(f), goType: goType, tag: dateTag(t)})
 	}
 	for e, c := range n.Expands {
-		out = append(out, member{e, goName(e), g.expandType(key, path, e, c)})
+		out = append(out, member{json: e, goName: goName(e), goType: g.expandType(key, path, e, c)})
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].json < out[j].json })
 	for i := 1; i < len(out); i++ {
@@ -471,7 +483,7 @@ func (g *generator) defineAll() {
 			if !ok {
 				goType = t
 			}
-			d.members = append(d.members, member{f, goName(f), goType})
+			d.members = append(d.members, member{json: f, goName: goName(f), goType: goType, tag: dateTag(t)})
 		}
 		sort.Slice(d.members, func(i, j int) bool { return d.members[i].json < d.members[j].json })
 		g.defs[ls.name] = d
@@ -533,7 +545,11 @@ func (g *generator) emitType(b *bytes.Buffer, name string, d *def) {
 	b.WriteString(g.typeDoc(name, d))
 	fmt.Fprintf(b, "type %s struct {\n", name)
 	for _, m := range d.members {
-		fmt.Fprintf(b, "\t%s %s `json:\"%s,omitempty\"`\n", m.goName, m.goType, m.json)
+		tag := fmt.Sprintf("json:\"%s,omitempty\"", m.json)
+		if m.tag != "" {
+			tag += fmt.Sprintf(" tango:\"%s\"", m.tag)
+		}
+		fmt.Fprintf(b, "\t%s %s `%s`\n", m.goName, m.goType, tag)
 	}
 	b.WriteString("\n\tExtra map[string]any `json:\"-\"`\n}\n\n")
 	recv := strings.ToLower(name[:1])
@@ -554,6 +570,14 @@ func (g *generator) emitType(b *bytes.Buffer, name string, d *def) {
 		fmt.Fprintf(b, "// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.\nfunc (%s *%s) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, %s) }\n\n", recv, name, recv)
 	}
 	fmt.Fprintf(b, "// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.\nfunc (%s %s) MarshalJSON() ([]byte, error) { return marshalShaped(%s) }\n\n", recv, name, recv)
+}
+
+// dateTag is the `tango` tag a field of type t carries: its decoder normalizes a date or a datetime, and nothing else.
+func dateTag(t string) string {
+	if t == "date" || t == "datetime" {
+		return t
+	}
+	return ""
 }
 
 func isLeafStruct(name string) bool {

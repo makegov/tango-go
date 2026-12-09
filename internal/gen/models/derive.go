@@ -1,0 +1,370 @@
+package main
+
+import (
+	"fmt"
+	"regexp"
+	"slices"
+	"sort"
+	"strings"
+)
+
+// observedPath is one path's entry in observed-types.json: the JSON types prod sent there and, for strings, what they looked like.
+type observedPath struct {
+	Types        []string            `json:"types"`
+	NonNull      int                 `json:"non_null"`
+	StringKind   any                 `json:"string_kind"`
+	TypesByShape map[string][]string `json:"types_by_shape"`
+}
+
+type observedTypes struct {
+	Source    string                             `json:"source"`
+	Resources map[string]map[string]observedPath `json:"resources"`
+}
+
+// deriver builds types.json: each field's type comes from the JSON types prod sent for it (observed-types.json), and from tango's model field (unobserved.json) where prod never sent a value.
+type deriver struct {
+	con      contract
+	obs      observedTypes
+	fallback map[string]map[string]string
+	used     map[[2]string]bool
+	errs     []string
+}
+
+// seen is what every source of a record sent at one path.
+type seen struct {
+	types        map[string]bool
+	kinds        map[string]bool
+	bareOrObject bool
+	present      bool
+}
+
+func (s seen) only(types ...string) bool {
+	if len(s.types) == 0 {
+		return false
+	}
+	for t := range s.types {
+		if !slices.Contains(types, t) {
+			return false
+		}
+	}
+	return true
+}
+
+func deriveTypes(con contract, obs observedTypes, fallback map[string]map[string]string) (map[string]*node, []string) {
+	d := &deriver{con: con, obs: obs, fallback: fallback, used: map[[2]string]bool{}}
+	out := map[string]*node{}
+	for _, r := range records {
+		if _, ok := synthetic[r.key]; ok {
+			continue
+		}
+		s := con.Resources[r.key]
+		if s == nil {
+			d.errs = append(d.errs, fmt.Sprintf("%s: not in contract.json", r.key))
+			continue
+		}
+		out[r.key] = d.build(r.key, s, "", "")
+	}
+	for key, syn := range synthetic {
+		out[key] = d.buildSynthetic(key, syn.base, con.Resources[syn.contractKey].Expands[syn.contractPath], syn.routeOnly)
+	}
+	for key, paths := range fallback {
+		for path := range paths {
+			if !d.used[[2]string{key, path}] {
+				d.errs = append(d.errs, fmt.Sprintf("%s:%s: unobserved.json types a path the derivation never reads", key, path))
+			}
+		}
+	}
+	d.errs = append(d.errs, d.checkLeafStructs(out)...)
+	sort.Strings(d.errs)
+	return out, d.errs
+}
+
+// look merges what every source of key sent at opath, an observed path with [] after each list.
+func (d *deriver) look(key, opath string) seen {
+	s := seen{types: map[string]bool{}, kinds: map[string]bool{}}
+	for _, src := range observedSourcesOf(key) {
+		res := d.obs.Resources[src.resource]
+		full := opath
+		if src.prefix != "" {
+			full = src.prefix + "." + opath
+		}
+		p, ok := res[full]
+		if !ok {
+			continue
+		}
+		s.present = true
+		for _, t := range p.Types {
+			if t != "null" {
+				s.types[t] = true
+			}
+		}
+		switch k := p.StringKind.(type) {
+		case string:
+			s.kinds[k] = true
+		case []any:
+			for _, x := range k {
+				s.kinds[x.(string)] = true
+			}
+		}
+		if slices.Contains(p.TypesByShape["default"], "string") && slices.Contains(p.TypesByShape["full"], "object") {
+			s.bareOrObject = true
+		}
+	}
+	return s
+}
+
+// children lists the keys every source sent under the object at opath.
+func (d *deriver) children(key, opath string) map[string]bool {
+	out := map[string]bool{}
+	for _, src := range observedSourcesOf(key) {
+		full := opath
+		if src.prefix != "" {
+			full = src.prefix + "." + opath
+		}
+		for p := range d.obs.Resources[src.resource] {
+			if rest, ok := strings.CutPrefix(p, full+"."); ok {
+				out[regexp.MustCompile(`[.\[]`).Split(rest, 2)[0]] = true
+			}
+		}
+	}
+	return out
+}
+
+func (d *deriver) build(key string, s *shape, cpath, opath string) *node {
+	n := &node{Fields: map[string]string{}, Expands: map[string]*node{}}
+	fields := append(slices.Clone(s.Fields), prodOnly[[2]string{key, strings.TrimSuffix(cpath, ".")}]...)
+	for _, f := range fields {
+		switch {
+		case f == "*":
+		case s.Expands[f] != nil:
+			n.Fields[f] = "same"
+		default:
+			n.Fields[f] = d.leaf(key, cpath+f, opath+f)
+		}
+	}
+	for _, e := range sortedKeys(s.Expands) {
+		n.Expands[e] = d.expand(key, s.Expands[e], cpath+e, opath+e)
+	}
+	return n
+}
+
+func (d *deriver) expand(key string, s *shape, cpath, opath string) *node {
+	at := d.look(key, opath)
+	var kind string
+	switch {
+	case at.types["array"]:
+		kind = "list"
+	case at.types["object"]:
+		kind = "object"
+	default:
+		switch t := d.fromModel(key, cpath); t {
+		case "list", "object":
+			kind = t
+		default:
+			d.errs = append(d.errs, fmt.Sprintf("%s:%s: prod never sent this expand; unobserved.json must name its model field as object or list, not %q", key, cpath, t))
+			kind = "object"
+		}
+	}
+	var c *node
+	if rec, ok := reuseRecord[reuse[[2]string{key, cpath}]]; ok && rec != key {
+		c = &node{Fields: map[string]string{}, Expands: map[string]*node{}}
+	} else {
+		sub := opath
+		if kind == "list" {
+			sub += "[]"
+		}
+		c = d.build(key, s, cpath+".", sub+".")
+	}
+	c.Kind = kind
+	if label, ok := bareLeaf[[2]string{key, cpath}]; ok {
+		c.LeafInto = label
+	} else if at.bareOrObject {
+		c.LeafInto = "code"
+	}
+	return c
+}
+
+// leaf types one field: from what prod sent when it sent a value, else from tango's model field.
+func (d *deriver) leaf(key, cpath, opath string) string {
+	at := d.look(key, opath)
+	if len(at.types) == 0 {
+		return d.fromModel(key, cpath)
+	}
+	switch {
+	case jsonText[[2]string{key, cpath}]:
+		return "map"
+	case at.types["array"]:
+		return d.list(key, cpath, opath)
+	case at.types["object"]:
+		if ch := d.children(key, opath); len(ch) > 0 && !slices.ContainsFunc(sortedKeys(ch), func(c string) bool { return c != "code" && c != "description" }) {
+			return "codedesc"
+		}
+		return "map"
+	case at.only("boolean"):
+		return "bool"
+	case at.only("integer"):
+		return "int"
+	case at.only("integer", "number"):
+		return "float"
+	case at.only("string"):
+		return stringKind(at.kinds)
+	case at.only("string", "integer", "number"):
+		return "string"
+	}
+	d.errs = append(d.errs, fmt.Sprintf("%s:%s: prod sent %v, which no rule types", key, cpath, sortedKeys(at.types)))
+	return "any"
+}
+
+func (d *deriver) list(key, cpath, opath string) string {
+	el := d.look(key, opath+"[]")
+	switch {
+	case len(el.types) == 0:
+		return d.fromModel(key, cpath)
+	case el.only("object"):
+		return "[]map"
+	case el.types["object"] || el.types["array"]:
+		return "[]any"
+	case el.only("string"):
+		return "[]string"
+	case el.only("integer"):
+		return "[]int"
+	case el.only("integer", "number"):
+		return "[]float"
+	}
+	return "[]string"
+}
+
+// stringKind types a string field by what its values looked like: a date, a datetime, or text.
+func stringKind(kinds map[string]bool) string {
+	switch {
+	case len(kinds) == 1 && kinds["datetime"]:
+		return "datetime"
+	case len(kinds) > 0 && !slices.ContainsFunc(sortedKeys(kinds), func(k string) bool { return k != "date" && k != "compact_date" }):
+		return "date"
+	}
+	return "string"
+}
+
+// djangoTypes maps a tango model field class to its JSON type; the class names in unobserved.json that aren't model fields name what a serializer or shaping builder writes.
+var djangoTypes = map[string]string{
+	"CharField": "string", "SingleByteCharField": "string", "TextField": "string", "URLField": "string", "UUIDField": "string", "EmailField": "string", "SlugField": "string",
+	"IntegerField": "int", "SmallIntegerField": "int", "BigIntegerField": "int", "PositiveIntegerField": "int", "PositiveSmallIntegerField": "int",
+	"FloatField": "float", "DecimalField": "float",
+	"DateField": "date", "DateTimeField": "datetime", "BooleanField": "bool",
+	"JSONField": "map", "ArrayField[CharField]": "[]string", "ArrayField[TextField]": "[]string",
+	"ForeignKey": "object", "OneToOneField": "object",
+	"object": "object", "list": "list", "codedesc": "codedesc", "map": "map", "[]map": "[]map", "[]string": "[]string",
+	"string": "string", "int": "int", "float": "float", "bool": "bool", "date": "date", "datetime": "datetime",
+}
+
+// fromModel reads the type unobserved.json records for a path prod never sent a value at.
+func (d *deriver) fromModel(key, cpath string) string {
+	d.used[[2]string{key, cpath}] = true
+	entry, ok := d.fallback[key][cpath]
+	if !ok {
+		d.errs = append(d.errs, fmt.Sprintf("%s:%s: prod never sent a value here; add tango's model field to unobserved.json", key, cpath))
+		return "string"
+	}
+	class, source, _ := strings.Cut(entry, " ")
+	t, ok := djangoTypes[class]
+	if !ok || source == "" {
+		d.errs = append(d.errs, fmt.Sprintf("%s:%s: unobserved.json entry %q needs a known class and its tango source", key, cpath, entry))
+		return "string"
+	}
+	return t
+}
+
+// buildSynthetic types only the keys a synthetic record adds to its base record: the fields and expands its contract subtree has and the base's lacks, and the route-only fields.
+func (d *deriver) buildSynthetic(key, base string, s *shape, routeOnly []string) *node {
+	n := &node{Fields: map[string]string{}, Expands: map[string]*node{}}
+	for _, f := range append(slices.Clone(s.Fields), routeOnly...) {
+		if !slices.Contains(d.con.Resources[base].Fields, f) && s.Expands[f] == nil {
+			n.Fields[f] = d.leaf(key, f, f)
+		}
+	}
+	for _, e := range sortedKeys(s.Expands) {
+		if d.con.Resources[base].Expands[e] == nil {
+			n.Expands[e] = d.expand(key, s.Expands[e], e, e)
+		}
+	}
+	return n
+}
+
+// checkLeafStructs compares every leafStruct field prod sent a value for with the type the derivation gives it there, so a hand-kept leaf type can't drift from observed-types.json.
+func (d *deriver) checkLeafStructs(types map[string]*node) []string {
+	var errs []string
+	for _, k := range sortedFieldOverrides() {
+		ls, ok := leafStructNamed(strings.TrimLeft(fieldOverride[k], "*[]"))
+		if !ok {
+			continue
+		}
+		key, cpath := k[0], k[1]
+		opath, ok := toObservedPath(types[key], cpath)
+		if !ok {
+			errs = append(errs, fmt.Sprintf("%s:%s: fieldOverride path isn't in types.json", key, cpath))
+			continue
+		}
+		if d.look(key, opath).types["array"] {
+			opath += "[]"
+		}
+		errs = append(errs, d.compareLeaf(key, cpath, opath, ls)...)
+	}
+	return errs
+}
+
+func (d *deriver) compareLeaf(key, cpath, opath string, ls leafStruct) []string {
+	var errs []string
+	for _, f := range sortedKeys(ls.fields) {
+		t := ls.fields[f]
+		if inner, ok := leafStructNamed(strings.TrimPrefix(t, "[]")); ok {
+			errs = append(errs, d.compareLeaf(key, cpath+"."+f, opath+"."+f+"[]", inner)...)
+			continue
+		}
+		if len(d.look(key, opath+"."+f).types) == 0 {
+			continue
+		}
+		before := len(d.errs)
+		got := d.leaf(key, cpath+"."+f, opath+"."+f)
+		d.errs = d.errs[:before]
+		if got != t && !(t == "any") {
+			errs = append(errs, fmt.Sprintf("%s:%s.%s: leafStruct %s types it %s, but prod's values make it %s", key, cpath, f, ls.name, t, got))
+		}
+	}
+	return errs
+}
+
+// toObservedPath turns a types.json path into its observed-types.json path, adding [] after each list expand.
+func toObservedPath(n *node, cpath string) (string, bool) {
+	segs := strings.Split(cpath, ".")
+	var out []string
+	for _, s := range segs[:len(segs)-1] {
+		c, ok := n.Expands[s]
+		if !ok {
+			return "", false
+		}
+		if c.Kind == "list" {
+			s += "[]"
+		}
+		out = append(out, s)
+		n = c
+	}
+	return strings.Join(append(out, segs[len(segs)-1]), "."), true
+}
+
+func leafStructNamed(name string) (leafStruct, bool) {
+	for _, ls := range leafStructs {
+		if ls.name == name {
+			return ls, true
+		}
+	}
+	return leafStruct{}, false
+}
+
+func sortedFieldOverrides() [][2]string {
+	keys := make([][2]string, 0, len(fieldOverride))
+	for k := range fieldOverride {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool { return keys[i][0]+keys[i][1] < keys[j][0]+keys[j][1] })
+	return keys
+}
