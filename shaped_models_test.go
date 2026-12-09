@@ -423,3 +423,43 @@ func TestMarshalShapedKeepsEmptyListsAndMaps(t *testing.T) {
 		t.Errorf("re-encoded %s, want the empty map kept and the nil one left out", got)
 	}
 }
+
+// typeCovers reports every key of row, at any depth, that typ has no json field for.
+func typeCovers(typ reflect.Type, row map[string]any, path string) []string {
+	for typ.Kind() == reflect.Pointer || typ.Kind() == reflect.Slice {
+		typ = typ.Elem()
+	}
+	if typ.Kind() != reflect.Struct {
+		return nil
+	}
+	fields := shapedFields(typ)
+	var missing []string
+	for _, key := range slices.Sorted(maps.Keys(row)) {
+		i, ok := fields[key]
+		if !ok {
+			missing = append(missing, path+key)
+			continue
+		}
+		switch v := row[key].(type) {
+		case map[string]any:
+			missing = append(missing, typeCovers(typ.Field(i).Type, v, path+key+".")...)
+		case []any:
+			for _, el := range v {
+				if m, ok := el.(map[string]any); ok {
+					missing = append(missing, typeCovers(typ.Field(i).Type, m, path+key+".")...)
+				}
+			}
+		}
+	}
+	return missing
+}
+
+func TestShapedModelsTypeEveryContractKeyAtEveryDepth(t *testing.T) {
+	for model, row := range shapedModelFixtures(t) {
+		t.Run(model, func(t *testing.T) {
+			if missing := typeCovers(reflect.TypeOf(shapedModels[model]()), row, ""); len(missing) > 0 {
+				t.Errorf("contract keys with no typed field: %v", missing)
+			}
+		})
+	}
+}

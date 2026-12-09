@@ -81,6 +81,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **`IsRetryable` treated failures raised before a request was sent**, such as an unbuildable URL or body, as retryable; it now retries only errors from a sent request.
 - **`Extra` sent an empty string** for a value of any type but string, int, int64, float64, or bool; every integer and float width now encodes, and any other type returns `*ValidationError` without a request.
 
+### Internal / Infra
+
+- **The typed models are generated from a pinned shape contract.** `go generate ./...` runs `internal/gen/models` over tango's contract snapshot and a type map, refuses to run when they disagree, and writes the models and their decode fixtures; CI fails on a stale regeneration (see `docs/ARCHITECTURE.md#generated-models`).
+- **Decode fixtures come from the contract with realistic values,** such as dates and codes as strings and amounts as decimals, rather than values derived from each Go type, and a test requires every contract key at every depth to land in a typed field.
+
 ## [0.4.0] - 2026-10-29
 
 ### Added

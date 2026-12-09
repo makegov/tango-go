@@ -15,11 +15,14 @@ github.com/makegov/tango-go            (package tango)
 ├── shapes.go              # Shape* preset constants, DefaultShapeMode, and DefaultBaseURL
 ├── version.go             # const Version
 ├── models.go              # AgencyRecord, the webhook models, and unmarshalWithExtra
-├── shaped_models.go       # unmarshalShaped, marshalShaped, CodeDescription, and nested types several families share
-├── award_models.go        # Contract, IDV, OTA, OTIDV, vehicle, subaward, subgrant, GSA eLibrary, and LCAT models
-├── opportunity_models.go  # Opportunity, notice, forecast, grant, SLED, eBuy, SBIR, and DIBBS models
-├── entity_models.go       # Entity, organization, office, budget, IT Dashboard, exclusion, Federal Register, announcement, and protest models
-├── reference_models.go    # NAICS, PSC, MAS SIN, business type, and assistance listing models
+├── shaped_models.go       # unmarshalShaped, marshalShaped, and CodeDescription
+├── generate.go            # the go:generate line for the models below
+├── award_models.go        # generated: contract, IDV, OTA, OTIDV, vehicle, subaward, subgrant, GSA eLibrary, and LCAT models
+├── opportunity_models.go  # generated: opportunity, notice, forecast, grant, SLED, eBuy, SBIR, and DIBBS models
+├── entity_models.go       # generated: entity, organization, office, budget, IT Dashboard, exclusion, Federal Register, announcement, and protest models
+├── reference_models.go    # generated: NAICS, PSC, MAS SIN, business type, and assistance listing models
+├── shared_models.go       # generated: nested types several families share
+├── assistance_models.go   # generated: nested assistance-award types
 ├── contracts.go           # ListContracts + GetContract + IterateContracts + contract sub-routes
 ├── entities.go            # ListEntities + GetEntity + IterateEntities
 ├── entity_subresources.go # ListEntityContracts / IDVs / OTAs / OTIDVs / Subawards / Lcats + GetEntityBudgetFlows
@@ -36,7 +39,7 @@ github.com/makegov/tango-go            (package tango)
 ├── mas_sins.go            # ListMasSins + GetMasSin
 ├── assistance_listings.go # ListAssistanceListings + GetAssistanceListing
 ├── assistance_awards.go   # Assistance grants / loans / direct payments / other + transactions + listings
-├── assistance_award_models.go # AssistanceAwardRecord, AssistanceTransaction, AssistanceAwardListing
+├── assistance_award_models.go # AssistanceAwardRecord, AssistanceTransaction, AssistanceAwardListing, and their hand-written nested types
 ├── subgrants.go           # Subgrants: ListSubgrants + GetSubgrant + per-award and entity subgrant lists
 ├── otas.go                # OTAs / OTIDVs / OTIDV Awards (+ iterators)
 ├── protests.go            # Protests and ProtestRecord
@@ -78,6 +81,16 @@ Every method on a shaped resource returns that resource's typed model: `ListCont
 Shaped models decode through `unmarshalShaped` (`shaped_models.go`), one field at a time. A key the model doesn't name (a field the API adds later, or the dotted keys of a `Flat` response) lands in the model's `Extra map[string]any`, and so does a value whose JSON type doesn't fit its field, so a custom shape or a server-side type change never fails the call. Where a name is both a leaf and an expand, such as `set_aside`, the expand's model also accepts the bare value the leaf returns. Encoding runs the other way through `marshalShaped`: `json.Marshal` on a model, or on any nested model, writes its typed fields plus every `Extra` key, and a typed field wins when both name a key. It leaves out only a field the response didn't send (a nil pointer, slice, or map), so an empty list such as a clean row's `source_anomalies: []` stays `[]`, and a decoded `Flat` row or custom-shape row re-encodes with nothing dropped.
 
 The endpoints that return no shaped resource keep `Record` (`map[string]any`): transactions, metrics, version, SLED coverage and revisions, budget quarters and recipients, and entity budget flows. Fixed-schema endpoints return their own typed structs: `ListAPIKeys` (`[]APIKey`), `Resolve` (`*ResolveResult`), `Validate` (`*ValidateResult`), `GetEbuyAccess`, the assistance transaction and listing sub-routes, and the webhook endpoint, alert, event-type, sample-payload, and test-delivery methods.
+
+### Generated models
+
+`go generate ./...` runs `internal/gen/models`, which writes the `*_models.go` files marked generated and `testdata/shaped_models.json`. Its inputs are pinned in that directory:
+
+- `contract.json` is tango's `contracts/filter_shape_contract.json` at the commit its `meta.source` names, trimmed to each resource's `runtime.shape` tree.
+- `types.json` gives the JSON type of every field in those trees, read from tango's shaping code, models, and recorded responses.
+- `config.go` names the records and nested types, and holds the cases the trees can't express: an expand that reuses another model, a leaf with a fixed payload, and a route that adds keys.
+
+The generator refuses to run when `types.json` and `contract.json` disagree on any key, so a contract change has to be typed before the models change. The fixture fills every contract key with a value shaped like what the API sends (dates and codes as strings, amounts as decimals), never one derived from a Go type. The decode tests import each model and require every key, at every depth, to land in a typed field. CI regenerates and fails on any diff. To pick up a new contract, replace the trees in `contract.json`, type the new fields in `types.json`, and regenerate. `AgencyRecord`, `DepartmentRecord`, `ProtestRecord`, `ContractAppealRecord`, and `AssistanceAwardRecord` stay hand-written for their field docs; the generator still types their nested expands, and the same decode tests cover them.
 
 ## Major components
 
@@ -200,7 +213,7 @@ A few details worth knowing:
 If you're adding a new resource method, the pattern is:
 
 1. **Define `List<Resource>Options` and a `toQuery(r route) (url.Values, string, error)` method** that maps your typed fields to the canonical wire keys and returns the route preset `ListOptions.applyTo` hands back. Embed `ListOptions` for pagination + shape control unless the endpoint doesn't support it, and finish with `applyExtra` if the struct has `Extra`. A route that reads only `page` and `limit` gets its own small options struct instead of `ListOptions`.
-2. **Define the public `Client.List<Resource>` (and `Get<Resource>` if applicable)** as thin wrappers over `listGeneric[T]` / `getShaped[*T]` / `getGeneric[*T]` in `internal.go`, passing the preset as its own argument (`""` for an unshaped route), where `T` is the resource's typed model (add one to the matching `*_models.go` file from the prod shape contract, decoding with `unmarshalShaped`) or `Record` for an unshaped endpoint. Pass the route's paging mode and defaults as `pageRoute(ShapeX)` or `cursorRoute(ShapeX)` (`""` for an unshaped default), and a retrieve's default shape to `getShaped`. The preset never goes into the query; `Client.do` applies the client's `DefaultShapeMode` to it. Validation of required path segments goes here, before the network call.
+2. **Define the public `Client.List<Resource>` (and `Get<Resource>` if applicable)** as thin wrappers over `listGeneric[T]` / `getShaped[*T]` / `getGeneric[*T]` in `internal.go`, passing the preset as its own argument (`""` for an unshaped route), where `T` is the resource's typed model (add the resource to `internal/gen/models`, then `go generate ./...`; see [Generated models](#generated-models)) or `Record` for an unshaped endpoint. Pass the route's paging mode and defaults as `pageRoute(ShapeX)` or `cursorRoute(ShapeX)` (`""` for an unshaped default), and a retrieve's default shape to `getShaped`. The preset never goes into the query; `Client.do` applies the client's `DefaultShapeMode` to it. Validation of required path segments goes here, before the network call.
 3. **Add `Iterate<Resource>`** beside every paged list with `iterate(ctx, opts, list)` in `pagination.go`; an options struct that doesn't embed `ListOptions` needs a `setPage` method.
 4. **Don't add a new file unless the resource is large.** Sub-resources of an existing resource live next to it (e.g. `idv_subresources.go` next to `idvs.go`). Aim for files to stay under ~400 lines.
 5. **Godoc every export.** Start the comment with the symbol name; mention the endpoint path in parens for `*Client` methods.

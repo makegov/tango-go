@@ -1,0 +1,4236 @@
+{
+ "meta": {
+  "api_version": "5.20.0",
+  "schema_version": 2,
+  "source": "makegov/tango contracts/filter_shape_contract.json at commit 530ed705d"
+ },
+ "resources": {
+  "agencies": {
+   "expands": {
+    "department": {
+     "expands": {},
+     "fields": [
+      "abbreviation",
+      "cgac",
+      "code",
+      "congressional_justification",
+      "description",
+      "name",
+      "website"
+     ]
+    }
+   },
+   "fields": [
+    "abbreviation",
+    "code",
+    "name"
+   ]
+  },
+  "assistance/grants": {
+   "expands": {
+    "assistance_listing": {
+     "expands": {},
+     "fields": [
+      "number",
+      "title"
+     ]
+    },
+    "assistance_type": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "awarding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "funding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "listings": {
+     "expands": {},
+     "fields": [
+      "cfda_number",
+      "face_value_of_loan",
+      "first_action_date",
+      "indirect_cost_federal_share_amount",
+      "is_primary",
+      "last_action_date",
+      "loan_subsidy_cost",
+      "non_federal_funding_amount",
+      "obligated",
+      "pragmatic_obligations",
+      "transactions_count"
+     ]
+    },
+    "obligations_by_fiscal_year": {
+     "expands": {},
+     "fields": [
+      "fiscal_year",
+      "obligated"
+     ]
+    },
+    "officers": {
+     "expands": {},
+     "fields": [
+      "highly_compensated_officer_1_amount",
+      "highly_compensated_officer_1_name",
+      "highly_compensated_officer_2_amount",
+      "highly_compensated_officer_2_name",
+      "highly_compensated_officer_3_amount",
+      "highly_compensated_officer_3_name",
+      "highly_compensated_officer_4_amount",
+      "highly_compensated_officer_4_name",
+      "highly_compensated_officer_5_amount",
+      "highly_compensated_officer_5_name"
+     ]
+    },
+    "period_of_performance": {
+     "expands": {},
+     "fields": [
+      "current_end_date",
+      "start_date"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city_name",
+      "code",
+      "country",
+      "county_fips",
+      "county_name",
+      "foreign_location",
+      "scope",
+      "state_code",
+      "state_fips",
+      "state_name",
+      "zip_code",
+      "zip_plus_four"
+     ]
+    },
+    "recipient": {
+     "expands": {},
+     "fields": [
+      "business_types",
+      "congressional_district",
+      "congressional_district_original",
+      "county",
+      "duns",
+      "highest_owner",
+      "legal_business_name",
+      "legal_business_name_raw",
+      "uei",
+      "uuid"
+     ]
+    },
+    "recipient_address": {
+     "expands": {},
+     "fields": [
+      "address_line1",
+      "address_line2",
+      "city",
+      "congressional_district_current",
+      "congressional_district_original",
+      "country_code",
+      "county_fips",
+      "foreign_city_name",
+      "foreign_postal_code",
+      "foreign_province_name",
+      "state_fips",
+      "state_or_province_code",
+      "zip_code",
+      "zip_code_plus4"
+     ]
+    },
+    "transactions": {
+     "expands": {},
+     "fields": [
+      "action_date_fiscal_year",
+      "action_type",
+      "assistance_type_code",
+      "award_amount_basis",
+      "award_recipient_basis",
+      "cfda_number",
+      "correction_delete_indicator",
+      "face_value_of_loan",
+      "indirect_cost_federal_share_amount",
+      "initial_report_date",
+      "key",
+      "last_modified_date",
+      "loan_subsidy_cost",
+      "modification_number",
+      "non_federal_funding_amount",
+      "obligated",
+      "pragmatic_obligations",
+      "transaction_date"
+     ]
+    }
+   },
+   "fields": [
+    "assistance_type",
+    "assistance_types_count",
+    "award_amount_basis",
+    "award_date",
+    "award_recipient_basis",
+    "award_total_face_value_of_loan",
+    "award_total_loan_subsidy_cost",
+    "award_total_non_federal_funding",
+    "award_total_obligated",
+    "award_total_outlayed",
+    "business_funds_indicator",
+    "cfda_number",
+    "covid19_obligated",
+    "covid19_outlayed",
+    "disaster_emergency_fund_codes",
+    "face_value_of_loan",
+    "fain",
+    "federal_accounts_funding_this_award",
+    "fiscal_year",
+    "former_award_keys",
+    "funding_opportunity_goals_text",
+    "funding_opportunity_number",
+    "iija_obligated",
+    "iija_outlayed",
+    "indirect_cost_federal_share_amount",
+    "insurance_coverage_amount",
+    "key",
+    "last_action_date",
+    "last_modified_date",
+    "listings_count",
+    "loan_subsidy_cost",
+    "non_federal_funding_amount",
+    "object_classes_funding_this_award",
+    "obligated",
+    "pragmatic_obligations",
+    "program_activities_funding_this_award",
+    "purposes_differ",
+    "record_type",
+    "sai_number",
+    "summary",
+    "title",
+    "transactions",
+    "transactions_count",
+    "treasury_accounts_funding_this_award",
+    "uri"
+   ]
+  },
+  "assistance/subgrants": {
+   "expands": {
+    "awarding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name"
+     ]
+    },
+    "fsrs_details": {
+     "expands": {},
+     "fields": [
+      "id",
+      "last_modified_date",
+      "month",
+      "year"
+     ]
+    },
+    "funding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name"
+     ]
+    },
+    "highly_compensated_officers": {
+     "expands": {},
+     "fields": [
+      "amount",
+      "name"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city",
+      "country_code",
+      "state",
+      "zip"
+     ]
+    },
+    "prime_recipient": {
+     "expands": {},
+     "fields": [
+      "display_name",
+      "uei"
+     ]
+    },
+    "subgrant_details": {
+     "expands": {},
+     "fields": [
+      "action_date",
+      "amount",
+      "description",
+      "fiscal_year",
+      "number",
+      "type"
+     ]
+    },
+    "subgrant_recipient": {
+     "expands": {},
+     "fields": [
+      "display_name",
+      "duns",
+      "uei"
+     ]
+    }
+   },
+   "fields": [
+    "amount_suspect",
+    "assistance_listings",
+    "award_key",
+    "fain",
+    "key",
+    "place_of_performance_id",
+    "pop_cd_current",
+    "pop_cd_original",
+    "prime_assistance_group",
+    "prime_awardee_uei",
+    "prime_recipient_id",
+    "recipient_id",
+    "recipient_parent_id",
+    "recipient_parent_uei",
+    "recipient_uei",
+    "retired_at",
+    "usaspending_permalink"
+   ]
+  },
+  "assistance_listings": {
+   "expands": {},
+   "fields": [
+    "applicant_eligibility",
+    "archived_date",
+    "benefit_eligibility",
+    "number",
+    "objectives",
+    "popular_name",
+    "published_date",
+    "title"
+   ]
+  },
+  "budget/accounts": {
+   "expands": {
+    "appendix": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "appendix_granule_id",
+      "appendix_pdf_url",
+      "federal_account_symbol",
+      "fiscal_year",
+      "has_object_classification",
+      "has_program_financing",
+      "n_program_activities",
+      "narrative_length",
+      "on_off_budget",
+      "request",
+      "subfunction_code"
+     ]
+    },
+    "narratives": {
+     "expands": {},
+     "fields": [
+      "account_code",
+      "account_heading",
+      "agency_code",
+      "agency_title",
+      "appropriations_length",
+      "appropriations_text",
+      "budget_year",
+      "bureau_title",
+      "date_issued",
+      "federal_account_symbol",
+      "fiscal_year",
+      "fund_type",
+      "granule_id",
+      "granule_title",
+      "narrative_id",
+      "narrative_length",
+      "narrative_text",
+      "notes",
+      "on_off_budget",
+      "source_url",
+      "subaccount_code",
+      "subfunction_code"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "account_category",
+    "account_narrative_excerpt",
+    "account_title",
+    "actual_vs_requested_contract",
+    "actual_vs_requested_contract_capped",
+    "actual_vs_requested_contract_capped_flag",
+    "agency_code",
+    "agency_name",
+    "appendix_pdf_url",
+    "apportioned",
+    "apportioned_to_enacted_pct",
+    "apportioned_to_enacted_pct_capped",
+    "apportioned_to_enacted_pct_capped_flag",
+    "assistance_obligated",
+    "assistance_outlayed",
+    "assistance_share_capped_flag",
+    "assistance_share_of_obligated",
+    "assistance_share_of_obligated_capped",
+    "attribution_confidence",
+    "attribution_status",
+    "ba_growth_next_year",
+    "ba_growth_next_year_pct",
+    "bea_category",
+    "bureau_name",
+    "contract_obligated",
+    "contract_obligated_5yr_cagr",
+    "contract_obligated_estimated",
+    "contract_obligated_yoy_pct",
+    "contract_outlayed",
+    "contract_share_capped_flag",
+    "contract_share_of_obligated",
+    "contract_share_of_obligated_capped",
+    "created",
+    "data_through_period",
+    "enacted_ba",
+    "enacted_ba_5yr_cagr",
+    "enacted_ba_yoy_pct",
+    "enacted_to_requested_pct",
+    "enacted_to_requested_pct_capped",
+    "enacted_to_requested_pct_capped_flag",
+    "federal_account_symbol",
+    "fiscal_year",
+    "id",
+    "modified",
+    "n_contracts",
+    "n_grants",
+    "n_unique_contract_recipients",
+    "n_unique_grant_recipients",
+    "next_year_requested_ba",
+    "obligated_to_apportioned_pct",
+    "obligated_to_apportioned_pct_capped",
+    "obligated_to_apportioned_pct_capped_flag",
+    "obligated_to_enacted_pct",
+    "obligated_to_enacted_pct_capped",
+    "obligated_to_enacted_pct_capped_flag",
+    "obligated_total",
+    "obligated_yoy_pct",
+    "on_off_budget",
+    "organization_id",
+    "outlayed_to_obligated_pct",
+    "outlayed_to_obligated_pct_capped",
+    "outlayed_to_obligated_pct_capped_flag",
+    "outlayed_total",
+    "requested_ba",
+    "requested_contractual_services",
+    "requested_personnel_share",
+    "source_anomalies",
+    "subfunction_code",
+    "top_contract_recipients",
+    "top_grant_recipients",
+    "unlinked_obligated",
+    "unobligated_balance",
+    "unobligated_pct"
+   ]
+  },
+  "business_types": {
+   "expands": {},
+   "fields": [
+    "code",
+    "name"
+   ]
+  },
+  "contract_appeals": {
+   "expands": {},
+   "fields": [
+    "appellant",
+    "board",
+    "decision_date",
+    "decision_date_raw",
+    "decision_date_repaired",
+    "decision_text",
+    "decision_type",
+    "decision_type_raw",
+    "docket_numbers",
+    "docket_raw",
+    "docket_source",
+    "document_id",
+    "first_listed_at",
+    "judge",
+    "listed",
+    "listing_url",
+    "listing_year",
+    "text_char_count",
+    "text_status",
+    "url",
+    "uuid"
+   ]
+  },
+  "contracts": {
+   "expands": {
+    "award_type": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "awarding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "commercial_item_acquisition_procedures": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "competition": {
+     "expands": {},
+     "fields": [
+      "contract_type",
+      "extent_competed",
+      "number_of_offers_received",
+      "other_than_full_and_open_competition",
+      "solicitation_date",
+      "solicitation_identifier",
+      "solicitation_procedures"
+     ]
+    },
+    "consolidated_contract": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "contingency_humanitarian_or_peacekeeping_operation": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "contract_bundling": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "cost_accounting_standards_clause": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "cost_or_pricing_data": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "domestic_or_foreign_entity": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "epa_designated_product": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "evaluated_preference": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "fair_opportunity_limited_sources": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "fed_biz_opps": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "foreign_funding": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "funding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "information_technology_commercial_item_category": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "inherently_governmental_functions": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "legislative_mandates": {
+     "expands": {},
+     "fields": [
+      "clinger_cohen_act_planning",
+      "construction_wage_rate_requirements",
+      "employment_eligibility_verification",
+      "interagency_contracting_authority",
+      "labor_standards",
+      "materials_supplies_articles_equipment",
+      "other_statutory_authority",
+      "service_contract_inventory"
+     ]
+    },
+    "naics": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "obligations_by_fiscal_year": {
+     "expands": {},
+     "fields": [
+      "fiscal_year",
+      "obligated"
+     ]
+    },
+    "officers": {
+     "expands": {},
+     "fields": [
+      "highly_compensated_officer_1_amount",
+      "highly_compensated_officer_1_name",
+      "highly_compensated_officer_2_amount",
+      "highly_compensated_officer_2_name",
+      "highly_compensated_officer_3_amount",
+      "highly_compensated_officer_3_name",
+      "highly_compensated_officer_4_amount",
+      "highly_compensated_officer_4_name",
+      "highly_compensated_officer_5_amount",
+      "highly_compensated_officer_5_name"
+     ]
+    },
+    "parent_award": {
+     "expands": {},
+     "fields": [
+      "key",
+      "piid"
+     ]
+    },
+    "performance_based_service_acquisition": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "period_of_performance": {
+     "expands": {},
+     "fields": [
+      "current_end_date",
+      "start_date",
+      "ultimate_completion_date"
+     ]
+    },
+    "place_of_manufacture": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city_name",
+      "country_code",
+      "country_name",
+      "state_code",
+      "state_name",
+      "zip_code"
+     ]
+    },
+    "psc": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "recipient": {
+     "expands": {},
+     "fields": [
+      "cage",
+      "cage_code",
+      "display_name",
+      "legal_business_name",
+      "uei"
+     ]
+    },
+    "recovered_materials_sustainability": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "research": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "sam_exception": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "set_aside": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "subawards_summary": {
+     "expands": {},
+     "fields": [
+      "count",
+      "total_amount"
+     ]
+    },
+    "subcontracting_plan": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "tradeoff_process": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "transactions": {
+     "expands": {},
+     "fields": [
+      "action_type",
+      "description",
+      "modification_number",
+      "obligated",
+      "transaction_date"
+     ]
+    },
+    "undefinitized_action": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "vehicle": {
+     "expands": {},
+     "fields": [
+      "agency_id",
+      "award_date",
+      "contract_type",
+      "description",
+      "fiscal_year",
+      "last_date_to_order",
+      "naics_code",
+      "psc_code",
+      "set_aside",
+      "solicitation_date",
+      "solicitation_description",
+      "solicitation_identifier",
+      "solicitation_title",
+      "type_of_idc",
+      "uuid",
+      "vehicle_type",
+      "who_can_use"
+     ]
+    }
+   },
+   "fields": [
+    "award_date",
+    "award_type",
+    "base_and_exercised_options_value",
+    "contract_financing",
+    "description",
+    "dod_acquisition_program",
+    "dod_transaction_number",
+    "fiscal_year",
+    "government_furnished_property",
+    "key",
+    "local_area_set_aside",
+    "major_program",
+    "naics_code",
+    "number_of_actions",
+    "number_of_offers_source",
+    "obligated",
+    "piid",
+    "price_evaluation_percent_difference",
+    "psc_code",
+    "purchase_card_as_payment_method",
+    "set_aside",
+    "simplified_procedures_for_certain_commercial_items",
+    "small_business_competitiveness_demonstration_program",
+    "solicitation_identifier",
+    "subawards_summary",
+    "total_contract_value",
+    "transactions",
+    "type_of_set_aside_source"
+   ]
+  },
+  "departments": {
+   "expands": {},
+   "fields": [
+    "abbreviation",
+    "cgac",
+    "code",
+    "congressional_justification",
+    "description",
+    "name",
+    "website"
+   ]
+  },
+  "dibbs/awards": {
+   "expands": {
+    "awardee": {
+     "expands": {},
+     "fields": [
+      "cage_code",
+      "legal_business_name",
+      "uei"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "award_date",
+    "award_number",
+    "awardee_cage",
+    "delivery_order_counter",
+    "delivery_order_number",
+    "last_mod_posting_date",
+    "nomenclature",
+    "nsn",
+    "part_number",
+    "posted_date",
+    "purchase_request",
+    "solicitation",
+    "total_contract_price",
+    "total_contract_price_text",
+    "uuid"
+   ]
+  },
+  "dibbs/rfps": {
+   "expands": {
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "buyer_code",
+    "closes_date",
+    "document_url",
+    "is_open",
+    "issued_date",
+    "nomenclature",
+    "nsn",
+    "part_number",
+    "solicitation",
+    "tech_docs_url",
+    "uuid"
+   ]
+  },
+  "dibbs/rfqs": {
+   "expands": {
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "document_url",
+    "is_open",
+    "issue_date",
+    "nomenclature",
+    "nsn",
+    "part_number",
+    "purchase_request",
+    "quantity",
+    "return_by_date",
+    "set_aside",
+    "solicitation",
+    "solicitation_formatted",
+    "status_code",
+    "unit_of_issue",
+    "uuid"
+   ]
+  },
+  "ebuy/requests": {
+   "expands": {
+    "attachments": {
+     "expands": {},
+     "fields": [
+      "doc_name",
+      "doc_path",
+      "doc_seq_num",
+      "doc_session_date",
+      "doc_type",
+      "extracted_text",
+      "is_link"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "addresses",
+    "amendment_count",
+    "amendments",
+    "attachment_count",
+    "award_method",
+    "buyer_agency",
+    "buyer_agency_code",
+    "buyer_email",
+    "buyer_name",
+    "buyer_user_id",
+    "cancel_date",
+    "close_date",
+    "commercial_type",
+    "contract_type",
+    "description",
+    "detail_fetched",
+    "first_seen",
+    "follow_on",
+    "issue_date",
+    "last_mod_date",
+    "last_seen",
+    "line_items",
+    "link_count",
+    "mod_version",
+    "oco_aac",
+    "oco_agency",
+    "oco_name",
+    "oco_phone",
+    "oco_title",
+    "ocs_aac",
+    "ocs_agency",
+    "ocs_name",
+    "ocs_phone",
+    "ocs_title",
+    "pop_end_date",
+    "pop_start_date",
+    "qa_document_count",
+    "reference_number",
+    "request_type",
+    "rfq_id",
+    "schedule",
+    "sin",
+    "source_sought",
+    "status",
+    "title"
+   ]
+  },
+  "entities": {
+   "expands": {
+    "business_types": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "country_of_incorporation": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "entity_structure": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "entity_type": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "federal_obligations": {
+     "expands": {},
+     "fields": [
+      "active",
+      "total"
+     ]
+    },
+    "highest_owner": {
+     "expands": {},
+     "fields": [
+      "cage_code",
+      "legal_business_name",
+      "uei"
+     ]
+    },
+    "immediate_owner": {
+     "expands": {},
+     "fields": [
+      "cage_code",
+      "legal_business_name",
+      "uei"
+     ]
+    },
+    "mailing_address": {
+     "expands": {},
+     "fields": [
+      "address_line1",
+      "address_line2",
+      "city",
+      "country_code",
+      "country_name",
+      "county",
+      "county_code",
+      "fips_code",
+      "state_or_province_code",
+      "zip_code",
+      "zip_code_plus4"
+     ]
+    },
+    "naics_codes": {
+     "expands": {},
+     "fields": [
+      "code",
+      "sba_small_business"
+     ]
+    },
+    "organization_structure": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "past_performance": {
+     "expands": {},
+     "fields": [
+      "summary",
+      "top_agencies"
+     ]
+    },
+    "physical_address": {
+     "expands": {},
+     "fields": [
+      "address_line1",
+      "address_line2",
+      "city",
+      "country_code",
+      "country_name",
+      "county",
+      "county_code",
+      "fips_code",
+      "state_or_province_code",
+      "zip_code",
+      "zip_code_plus4"
+     ]
+    },
+    "profit_structure": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "purpose_of_registration": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "relationships": {
+     "expands": {},
+     "fields": [
+      "confidence",
+      "display_name",
+      "relation",
+      "source",
+      "type",
+      "uei",
+      "verification_method"
+     ]
+    },
+    "sba_business_types": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description",
+      "entry_date",
+      "exit_date"
+     ]
+    },
+    "state_of_incorporation": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "workforce": {
+     "expands": {},
+     "fields": [
+      "last_verified",
+      "location_count",
+      "locations",
+      "number_of_employees"
+     ]
+    }
+   },
+   "fields": [
+    "additional_website",
+    "business_types",
+    "cage_code",
+    "capabilities",
+    "capabilities_link",
+    "congressional_district",
+    "county",
+    "current_principals",
+    "dba_name",
+    "description",
+    "display_name",
+    "dodaac",
+    "email_address",
+    "entity_division_name",
+    "entity_division_number",
+    "entity_start_date",
+    "entity_url",
+    "evs_source",
+    "exclusion_status_flag",
+    "exclusion_url",
+    "fiscal_year_end_close_date",
+    "g2x_about",
+    "g2x_ai_summary",
+    "g2x_employee_count",
+    "highest_owner",
+    "immediate_owner",
+    "keywords",
+    "last_update_date",
+    "legal_business_name",
+    "mailing_address",
+    "naics_codes",
+    "naics_small_codes",
+    "non_fed_govt_certifications",
+    "past_performance",
+    "physical_address",
+    "primary_naics",
+    "psc_codes",
+    "public_display_flag",
+    "registered",
+    "registration_status",
+    "relationships",
+    "sam_activation_date",
+    "sam_expiration_date",
+    "sam_registration_date",
+    "sba_business_types",
+    "special_equip_material",
+    "submission_date",
+    "uei",
+    "uei_creation_date",
+    "uei_expiration_date",
+    "uei_status",
+    "uuid"
+   ]
+  },
+  "entities_lcats": {
+   "expands": {
+    "business_size": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "idv": {
+     "expands": {},
+     "fields": [
+      "award_date",
+      "key",
+      "piid"
+     ]
+    },
+    "recipient": {
+     "expands": {},
+     "fields": [
+      "display_name",
+      "uei"
+     ]
+    }
+   },
+   "fields": [
+    "category",
+    "contract_end",
+    "contract_start",
+    "current_price",
+    "education_level",
+    "experience_range",
+    "labor_category",
+    "min_years_experience",
+    "schedule",
+    "security_clearance",
+    "sin",
+    "subcategory",
+    "uuid",
+    "worksite"
+   ]
+  },
+  "exclusions": {
+   "expands": {
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "activate_date",
+    "additional_comments",
+    "cage_code",
+    "classification_type",
+    "create_date",
+    "ct_code",
+    "delisted_at",
+    "display_name",
+    "dnb_open_data",
+    "entity_name",
+    "entity_uei",
+    "evs_investigation_status",
+    "excluding_agency_code",
+    "excluding_agency_name",
+    "exclusion_key",
+    "exclusion_program",
+    "exclusion_type",
+    "first_name",
+    "is_currently_excluded",
+    "is_fascsa_order",
+    "last_name",
+    "middle_name",
+    "more_locations",
+    "npi",
+    "organization_id",
+    "prefix",
+    "primary_address",
+    "references",
+    "secondary_address",
+    "suffix",
+    "termination_date",
+    "termination_type",
+    "uei",
+    "update_date",
+    "vessel_call_sign",
+    "vessel_flag",
+    "vessel_grt",
+    "vessel_owner",
+    "vessel_tonnage",
+    "vessel_type"
+   ]
+  },
+  "federal_register": {
+   "expands": {},
+   "fields": [
+    "abstract",
+    "action",
+    "agencies",
+    "body_html_url",
+    "cfr_references",
+    "citation",
+    "comment_url",
+    "comments_close_on",
+    "correction_of",
+    "corrections",
+    "dates",
+    "disposition_notes",
+    "docket_ids",
+    "dockets",
+    "document_number",
+    "effective_on",
+    "end_page",
+    "executive_order_notes",
+    "executive_order_number",
+    "html_url",
+    "not_received_for_publication",
+    "page_length",
+    "pdf_url",
+    "presidential_document_number",
+    "proclamation_number",
+    "public_inspection_pdf_url",
+    "publication_date",
+    "raw_text_url",
+    "regulation_id_number_info",
+    "regulation_id_numbers",
+    "regulations_dot_gov_info",
+    "regulations_dot_gov_url",
+    "significant",
+    "signing_date",
+    "start_page",
+    "subtype",
+    "title",
+    "toc_doc",
+    "toc_subject",
+    "topics",
+    "type",
+    "uuid",
+    "volume"
+   ]
+  },
+  "forecasts": {
+   "expands": {
+    "display": {
+     "expands": {},
+     "fields": [
+      "agency",
+      "anticipated_award_date",
+      "contract_vehicle",
+      "description",
+      "estimated_period",
+      "fiscal_year",
+      "naics_code",
+      "place_of_performance",
+      "primary_contact",
+      "set_aside",
+      "status",
+      "title"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "raw_data": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    }
+   },
+   "fields": [
+    "agency",
+    "anticipated_award_date",
+    "contract_vehicle",
+    "created",
+    "description",
+    "estimated_period",
+    "external_id",
+    "fiscal_year",
+    "id",
+    "is_active",
+    "modified",
+    "naics_code",
+    "organization_id",
+    "place_of_performance",
+    "primary_contact",
+    "raw_data",
+    "set_aside",
+    "source_system",
+    "status",
+    "title"
+   ]
+  },
+  "grants": {
+   "expands": {
+    "additional_info": {
+     "expands": {},
+     "fields": [
+      "description",
+      "link"
+     ]
+    },
+    "applicant_types": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "attachments": {
+     "expands": {},
+     "fields": [
+      "mime_type",
+      "name",
+      "posted_date",
+      "resource_id",
+      "type",
+      "url"
+     ]
+    },
+    "category": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "cfda_numbers": {
+     "expands": {},
+     "fields": [
+      "number",
+      "title"
+     ]
+    },
+    "funding_categories": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "funding_details": {
+     "expands": {},
+     "fields": [
+      "award_ceiling",
+      "award_floor",
+      "estimated_total_funding",
+      "expected_number_of_awards"
+     ]
+    },
+    "funding_instruments": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "grantor_contact": {
+     "expands": {},
+     "fields": [
+      "email",
+      "name",
+      "phone"
+     ]
+    },
+    "important_dates": {
+     "expands": {},
+     "fields": [
+      "estimated_application_response_date",
+      "estimated_application_response_date_description",
+      "estimated_project_start_date",
+      "estimated_synopsis_post_date",
+      "posted_date",
+      "response_date",
+      "response_date_description"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "status": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    }
+   },
+   "fields": [
+    "agency_code",
+    "applicant_eligibility_description",
+    "description",
+    "forecast",
+    "funding_activity_category_description",
+    "grant_id",
+    "grantor_contact",
+    "last_updated",
+    "opportunity_history",
+    "opportunity_number",
+    "organization_id",
+    "status",
+    "synopsis",
+    "title"
+   ]
+  },
+  "gsa_elibrary_contracts": {
+   "expands": {
+    "idv": {
+     "expands": {},
+     "fields": [
+      "award_date",
+      "key"
+     ]
+    },
+    "recipient": {
+     "expands": {},
+     "fields": [
+      "display_name",
+      "uei"
+     ]
+    }
+   },
+   "fields": [
+    "contract_number",
+    "cooperative_purchasing",
+    "disaster_recovery_purchasing",
+    "file_urls",
+    "schedule",
+    "sins",
+    "uei",
+    "uuid"
+   ]
+  },
+  "idvs": {
+   "expands": {
+    "awarding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "awards": {
+     "expands": {},
+     "fields": [
+      "award_date",
+      "base_and_exercised_options_value",
+      "description",
+      "fiscal_year",
+      "key",
+      "naics_code",
+      "obligated",
+      "piid",
+      "psc_code",
+      "total_contract_value",
+      "transactions"
+     ]
+    },
+    "competition": {
+     "expands": {},
+     "fields": [
+      "contract_type",
+      "extent_competed",
+      "number_of_offers_received",
+      "other_than_full_and_open_competition",
+      "solicitation_date",
+      "solicitation_identifier",
+      "solicitation_procedures"
+     ]
+    },
+    "funding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "gsa_elibrary": {
+     "expands": {},
+     "fields": [
+      "contract_number",
+      "cooperative_purchasing",
+      "disaster_recovery_purchasing",
+      "external_id",
+      "extracted_text",
+      "file_urls",
+      "schedule",
+      "sins",
+      "source_data",
+      "uei"
+     ]
+    },
+    "idv_type": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "legislative_mandates": {
+     "expands": {},
+     "fields": [
+      "clinger_cohen_act_planning",
+      "construction_wage_rate_requirements",
+      "employment_eligibility_verification",
+      "interagency_contracting_authority",
+      "labor_standards",
+      "materials_supplies_articles_equipment",
+      "other_statutory_authority",
+      "service_contract_inventory"
+     ]
+    },
+    "multiple_or_single_award_idv": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "naics": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "obligations_by_fiscal_year": {
+     "expands": {},
+     "fields": [
+      "fiscal_year",
+      "obligated"
+     ]
+    },
+    "officers": {
+     "expands": {},
+     "fields": [
+      "highly_compensated_officer_1_amount",
+      "highly_compensated_officer_1_name",
+      "highly_compensated_officer_2_amount",
+      "highly_compensated_officer_2_name",
+      "highly_compensated_officer_3_amount",
+      "highly_compensated_officer_3_name",
+      "highly_compensated_officer_4_amount",
+      "highly_compensated_officer_4_name",
+      "highly_compensated_officer_5_amount",
+      "highly_compensated_officer_5_name"
+     ]
+    },
+    "parent_award": {
+     "expands": {},
+     "fields": [
+      "key",
+      "piid"
+     ]
+    },
+    "period_of_performance": {
+     "expands": {},
+     "fields": [
+      "last_date_to_order",
+      "start_date"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city_name",
+      "country_code",
+      "country_name",
+      "state_code",
+      "state_name",
+      "zip_code"
+     ]
+    },
+    "psc": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "recipient": {
+     "expands": {},
+     "fields": [
+      "cage",
+      "cage_code",
+      "display_name",
+      "legal_business_name",
+      "uei"
+     ]
+    },
+    "set_aside": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "subawards_summary": {
+     "expands": {},
+     "fields": [
+      "count",
+      "total_amount"
+     ]
+    },
+    "transactions": {
+     "expands": {},
+     "fields": [
+      "action_type",
+      "description",
+      "modification_number",
+      "obligated",
+      "transaction_date"
+     ]
+    },
+    "type_of_idc": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    }
+   },
+   "fields": [
+    "award_date",
+    "commercial_item_acquisition_procedures",
+    "consolidated_contract",
+    "contingency_humanitarian_or_peacekeeping_operation",
+    "contract_bundling",
+    "contract_financing",
+    "cost_accounting_standards_clause",
+    "cost_or_pricing_data",
+    "description",
+    "dod_acquisition_program",
+    "dod_transaction_number",
+    "domestic_or_foreign_entity",
+    "email_address",
+    "epa_designated_product",
+    "evaluated_preference",
+    "fair_opportunity_limited_sources",
+    "fed_biz_opps",
+    "fee_range_lower_value",
+    "fee_range_upper_value",
+    "fiscal_year",
+    "fixed_fee_value",
+    "foreign_funding",
+    "government_furnished_property",
+    "idv_type",
+    "idv_website",
+    "inherently_governmental_functions",
+    "key",
+    "local_area_set_aside",
+    "major_program",
+    "multiple_or_single_award_idv",
+    "naics_code",
+    "number_of_actions",
+    "number_of_offers_source",
+    "obligated",
+    "ordering_procedure",
+    "performance_based_service_acquisition",
+    "piid",
+    "program_acronym",
+    "psc_code",
+    "recovered_materials_sustainability",
+    "research",
+    "sam_exception",
+    "set_aside",
+    "simplified_procedures_for_certain_commercial_items",
+    "small_business_competitiveness_demonstration_program",
+    "solicitation_identifier",
+    "subawards_summary",
+    "subcontracting_plan",
+    "total_contract_value",
+    "total_estimated_order_value",
+    "tradeoff_process",
+    "transactions",
+    "type_of_fee_for_use_of_service",
+    "type_of_idc",
+    "undefinitized_action",
+    "vehicle_uuid",
+    "who_can_use"
+   ]
+  },
+  "itdashboard": {
+   "expands": {
+    "cio_evaluation": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "contracts": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "cost_pools_towers": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "details": {
+     "expands": {},
+     "fields": [
+      "business_case_url",
+      "change_in_status",
+      "current_uii",
+      "investment_description",
+      "it_infrastructure_and_management_type",
+      "last_updated",
+      "mission_delivery_and_management_support_area",
+      "mission_support_investment_categories",
+      "national_security_system_identifier",
+      "previous_uii",
+      "public_urls",
+      "shared_services_category",
+      "shared_services_identifier"
+     ]
+    },
+    "funding": {
+     "expands": {},
+     "fields": [
+      "fy2020_contribution",
+      "fy2020_internal_funding",
+      "fy2021_contribution",
+      "fy2021_internal_funding",
+      "fy2022_contribution",
+      "fy2022_internal_funding",
+      "fy2023_contribution",
+      "fy2023_internal_funding",
+      "fy2024_contribution",
+      "fy2024_internal_funding",
+      "fy2025_contribution",
+      "fy2025_internal_funding"
+     ]
+    },
+    "funding_sources": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "operational_analysis": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "performance_actual": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "performance_metrics": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "projects": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    }
+   },
+   "fields": [
+    "agency_code",
+    "agency_name",
+    "bureau_code",
+    "bureau_name",
+    "business_case_html",
+    "investment_title",
+    "organization_id",
+    "part_of_it_portfolio",
+    "type_of_investment",
+    "uii",
+    "updated_time",
+    "url"
+   ]
+  },
+  "mas_sins": {
+   "expands": {},
+   "fields": [
+    "description",
+    "expiration_date",
+    "large_category_code",
+    "large_category_name",
+    "naics_codes",
+    "olm",
+    "psc_code",
+    "service_comm_code",
+    "set_aside_code",
+    "sin",
+    "state_local",
+    "sub_category_code",
+    "sub_category_name",
+    "tdr",
+    "title"
+   ]
+  },
+  "naics": {
+   "expands": {
+    "federal_obligations": {
+     "expands": {},
+     "fields": [
+      "active",
+      "total"
+     ]
+    },
+    "size_standards": {
+     "expands": {},
+     "fields": [
+      "employee_limit",
+      "revenue_limit"
+     ]
+    }
+   },
+   "fields": [
+    "code",
+    "description"
+   ]
+  },
+  "news/award_announcements": {
+   "expands": {
+    "awardees": {
+     "expands": {},
+     "fields": [
+      "location",
+      "name",
+      "small_business",
+      "uei"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "action_type",
+    "amount",
+    "announcement_type",
+    "award_date",
+    "award_kind",
+    "award_uuids",
+    "awardee_count",
+    "civilian",
+    "component",
+    "contracting_activity",
+    "corrections",
+    "is_modification",
+    "is_multiple_award",
+    "is_withdrawn",
+    "obligated_at_award",
+    "piids",
+    "published_date",
+    "source",
+    "source_name",
+    "source_record_id",
+    "source_url",
+    "text",
+    "title",
+    "uuid",
+    "value_kind"
+   ]
+  },
+  "notices": {
+   "expands": {
+    "address": {
+     "expands": {},
+     "fields": [
+      "city",
+      "country",
+      "state",
+      "zip"
+     ]
+    },
+    "archive": {
+     "expands": {},
+     "fields": [
+      "date",
+      "type"
+     ]
+    },
+    "attachments": {
+     "expands": {},
+     "fields": [
+      "attachment_id",
+      "doc_role",
+      "doc_role_alt",
+      "extracted_text",
+      "extraction_status",
+      "file_size",
+      "mime_type",
+      "name",
+      "posted_date",
+      "resource_id",
+      "type",
+      "url"
+     ]
+    },
+    "meta": {
+     "expands": {
+      "notice_type": {
+       "expands": {},
+       "fields": [
+        "code",
+        "type"
+       ]
+      }
+     },
+     "fields": [
+      "link",
+      "notice_type",
+      "parent_notice_id",
+      "related_notice_id"
+     ]
+    },
+    "office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "opportunity": {
+     "expands": {},
+     "fields": [
+      "link",
+      "opportunity_id"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city",
+      "country",
+      "state",
+      "street_address",
+      "zip"
+     ]
+    },
+    "primary_contact": {
+     "expands": {},
+     "fields": [
+      "email",
+      "fax",
+      "full_name",
+      "phone",
+      "title"
+     ]
+    },
+    "secondary_contact": {
+     "expands": {},
+     "fields": [
+      "email",
+      "fax",
+      "full_name",
+      "phone",
+      "title"
+     ]
+    },
+    "set_aside": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    }
+   },
+   "fields": [
+    "active",
+    "address",
+    "archive",
+    "attachment_count",
+    "attachments",
+    "award_amount",
+    "award_date",
+    "award_number",
+    "awardee",
+    "awardee_uei",
+    "description",
+    "file_count",
+    "last_updated",
+    "link_count",
+    "meta",
+    "naics_code",
+    "notice_id",
+    "office",
+    "opportunity",
+    "opportunity_id",
+    "place_of_performance",
+    "posted_date",
+    "psc_code",
+    "response_deadline",
+    "sam_url",
+    "set_aside",
+    "solicitation_number",
+    "title"
+   ]
+  },
+  "offices": {
+   "expands": {
+    "agency": {
+     "expands": {},
+     "fields": [
+      "abbreviation",
+      "code",
+      "name"
+     ]
+    },
+    "department": {
+     "expands": {},
+     "fields": [
+      "abbreviation",
+      "cgac",
+      "code",
+      "congressional_justification",
+      "description",
+      "name",
+      "website"
+     ]
+    }
+   },
+   "fields": [
+    "agency_code",
+    "agency_name",
+    "code",
+    "department_code",
+    "department_name",
+    "name",
+    "office_code",
+    "office_name"
+   ]
+  },
+  "opportunities": {
+   "expands": {
+    "agency": {
+     "expands": {},
+     "fields": [
+      "abbreviation",
+      "code",
+      "name"
+     ]
+    },
+    "attachments": {
+     "expands": {},
+     "fields": [
+      "attachment_id",
+      "doc_role",
+      "doc_role_alt",
+      "extracted_text",
+      "extraction_status",
+      "file_size",
+      "mime_type",
+      "name",
+      "posted_date",
+      "resource_id",
+      "type",
+      "url"
+     ]
+    },
+    "awards": {
+     "expands": {},
+     "fields": [
+      "award_amount",
+      "award_date",
+      "award_number",
+      "awardee",
+      "awardee_uei",
+      "notice_id",
+      "opportunity_id"
+     ]
+    },
+    "department": {
+     "expands": {},
+     "fields": [
+      "abbreviation",
+      "cgac",
+      "code",
+      "congressional_justification",
+      "description",
+      "name",
+      "website"
+     ]
+    },
+    "latest_notice": {
+     "expands": {},
+     "fields": [
+      "link",
+      "notice_id"
+     ]
+    },
+    "meta": {
+     "expands": {
+      "notice_type": {
+       "expands": {},
+       "fields": [
+        "code",
+        "type"
+       ]
+      }
+     },
+     "fields": [
+      "attachments_count",
+      "files_count",
+      "links_count",
+      "notice_type",
+      "notices_count"
+     ]
+    },
+    "notice_history": {
+     "expands": {},
+     "fields": [
+      "deleted",
+      "index",
+      "latest",
+      "notice_id",
+      "notice_type_code",
+      "parent_notice_id",
+      "posted_date",
+      "related_notice_id",
+      "solicitation_number",
+      "title"
+     ]
+    },
+    "office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city",
+      "country",
+      "state",
+      "street_address",
+      "zip"
+     ]
+    },
+    "primary_contact": {
+     "expands": {},
+     "fields": [
+      "email",
+      "fax",
+      "full_name",
+      "phone",
+      "title"
+     ]
+    },
+    "secondary_contact": {
+     "expands": {},
+     "fields": [
+      "email",
+      "fax",
+      "full_name",
+      "phone",
+      "title"
+     ]
+    },
+    "set_aside": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    }
+   },
+   "fields": [
+    "active",
+    "agency",
+    "agency_id",
+    "archive_date",
+    "attachments",
+    "award_amount",
+    "award_count",
+    "award_date",
+    "award_number",
+    "awarded",
+    "awardee",
+    "awardee_uei",
+    "department",
+    "department_id",
+    "description",
+    "first_notice_date",
+    "last_notice_date",
+    "latest_notice",
+    "latest_notice_id",
+    "meta",
+    "naics_code",
+    "office",
+    "office_id",
+    "opportunity_id",
+    "place_of_performance",
+    "primary_contact",
+    "psc_code",
+    "response_deadline",
+    "sam_url",
+    "secondary_contact",
+    "set_aside",
+    "snippet",
+    "solicitation_number",
+    "solicitation_opportunity_id",
+    "title"
+   ]
+  },
+  "organizations": {
+   "expands": {
+    "agency": {
+     "expands": {},
+     "fields": [
+      "abbreviation",
+      "code",
+      "name"
+     ]
+    },
+    "ancestors": {
+     "expands": {},
+     "fields": [
+      "fh_key",
+      "level",
+      "name",
+      "short_name"
+     ]
+    },
+    "budget_appropriation": {
+     "expands": {},
+     "fields": [
+      "cgac",
+      "fiscal_year",
+      "n_accounts",
+      "scope",
+      "summary",
+      "top_accounts"
+     ]
+    },
+    "budget_spending": {
+     "expands": {},
+     "fields": [
+      "fiscal_year",
+      "n_orgs_in_rollup",
+      "organization_id",
+      "summary",
+      "top_accounts"
+     ]
+    },
+    "children": {
+     "expands": {},
+     "fields": [
+      "cgac",
+      "code",
+      "fh_key",
+      "is_active",
+      "key",
+      "level",
+      "name",
+      "short_name",
+      "type"
+     ]
+    },
+    "department": {
+     "expands": {},
+     "fields": [
+      "abbreviation",
+      "code",
+      "name"
+     ]
+    },
+    "parent": {
+     "expands": {},
+     "fields": [
+      "cgac",
+      "code",
+      "fh_key",
+      "is_active",
+      "key",
+      "level",
+      "name",
+      "short_name",
+      "type"
+     ]
+    }
+   },
+   "fields": [
+    "aac_code",
+    "canonical_code",
+    "cgac",
+    "code",
+    "description",
+    "end_date",
+    "fh_key",
+    "fpds_code",
+    "fpds_org_id",
+    "full_parent_path_name",
+    "is_active",
+    "key",
+    "l1_fh_key",
+    "l2_fh_key",
+    "l3_fh_key",
+    "l4_fh_key",
+    "l5_fh_key",
+    "l6_fh_key",
+    "l7_fh_key",
+    "l8_fh_key",
+    "level",
+    "logo",
+    "mod_status",
+    "name",
+    "obligation_rank",
+    "obligations",
+    "parent_fh_key",
+    "short_name",
+    "start_date",
+    "summary",
+    "total_obligations",
+    "tree_obligations",
+    "type"
+   ]
+  },
+  "otas": {
+   "expands": {
+    "award_type": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "awarding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "extent_competed": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "funding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "obligations_by_fiscal_year": {
+     "expands": {},
+     "fields": [
+      "fiscal_year",
+      "obligated"
+     ]
+    },
+    "parent_award": {
+     "expands": {},
+     "fields": [
+      "key",
+      "piid"
+     ]
+    },
+    "period_of_performance": {
+     "expands": {},
+     "fields": [
+      "current_end_date",
+      "start_date",
+      "ultimate_completion_date"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city_name",
+      "country_code",
+      "country_name",
+      "state_code",
+      "state_name",
+      "zip_code"
+     ]
+    },
+    "psc": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "recipient": {
+     "expands": {},
+     "fields": [
+      "cage",
+      "cage_code",
+      "display_name",
+      "legal_business_name",
+      "uei"
+     ]
+    },
+    "transactions": {
+     "expands": {},
+     "fields": [
+      "action_type",
+      "description",
+      "modification_number",
+      "obligated",
+      "transaction_date"
+     ]
+    },
+    "type_of_ot_agreement": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    }
+   },
+   "fields": [
+    "award_date",
+    "award_type",
+    "base_and_exercised_options_value",
+    "consortia",
+    "consortia_uei",
+    "description",
+    "dod_acquisition_program",
+    "extent_competed",
+    "fiscal_year",
+    "key",
+    "non_governmental_dollars",
+    "non_traditional_government_contractor_participation",
+    "obligated",
+    "parent_award_modification_number",
+    "piid",
+    "psc_code",
+    "total_contract_value",
+    "transactions",
+    "type_of_ot_agreement"
+   ]
+  },
+  "otidvs": {
+   "expands": {
+    "awarding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "extent_competed": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "funding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "obligations_by_fiscal_year": {
+     "expands": {},
+     "fields": [
+      "fiscal_year",
+      "obligated"
+     ]
+    },
+    "period_of_performance": {
+     "expands": {},
+     "fields": [
+      "current_end_date",
+      "start_date",
+      "ultimate_completion_date"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city_name",
+      "country_code",
+      "country_name",
+      "state_code",
+      "state_name",
+      "zip_code"
+     ]
+    },
+    "psc": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    },
+    "recipient": {
+     "expands": {},
+     "fields": [
+      "cage",
+      "cage_code",
+      "display_name",
+      "legal_business_name",
+      "uei"
+     ]
+    },
+    "transactions": {
+     "expands": {},
+     "fields": [
+      "action_type",
+      "description",
+      "modification_number",
+      "obligated",
+      "transaction_date"
+     ]
+    },
+    "type_of_ot_agreement": {
+     "expands": {},
+     "fields": [
+      "code",
+      "description"
+     ]
+    }
+   },
+   "fields": [
+    "award_date",
+    "base_and_exercised_options_value",
+    "consortia",
+    "consortia_uei",
+    "description",
+    "dod_acquisition_program",
+    "extent_competed",
+    "fiscal_year",
+    "idv_type",
+    "key",
+    "non_governmental_dollars",
+    "non_traditional_government_contractor_participation",
+    "obligated",
+    "piid",
+    "psc_code",
+    "total_contract_value",
+    "transactions",
+    "type_of_ot_agreement"
+   ]
+  },
+  "protests": {
+   "expands": {
+    "decisions": {
+     "expands": {},
+     "fields": [
+      "courtlistener_url",
+      "decision_date",
+      "document_type",
+      "document_url",
+      "judges",
+      "outcome",
+      "title"
+     ]
+    },
+    "dockets": {
+     "expands": {
+      "organization": {
+       "expands": {},
+       "fields": [
+        "agency_code",
+        "agency_name",
+        "department_code",
+        "department_name",
+        "office_code",
+        "office_name",
+        "organization_id"
+       ]
+      }
+     },
+     "fields": [
+      "agency",
+      "case_number",
+      "case_type",
+      "challenged_party",
+      "decision_date",
+      "decision_text",
+      "decision_url",
+      "digest",
+      "docket_number",
+      "docket_url",
+      "due_date",
+      "filed_date",
+      "judge",
+      "naics_code",
+      "outcome",
+      "outcome_reason",
+      "posted_date",
+      "protester",
+      "size_standard",
+      "solicitation_number",
+      "source_system",
+      "title"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "resolved_agency": {
+     "expands": {},
+     "fields": [
+      "key",
+      "match_confidence",
+      "name",
+      "rationale"
+     ]
+    },
+    "resolved_protester": {
+     "expands": {},
+     "fields": [
+      "match_confidence",
+      "name",
+      "rationale",
+      "uei"
+     ]
+    }
+   },
+   "fields": [
+    "agency",
+    "case_id",
+    "case_number",
+    "case_type",
+    "challenged_party",
+    "decision_date",
+    "decision_text",
+    "decision_url",
+    "decisions",
+    "digest",
+    "docket_url",
+    "dockets",
+    "due_date",
+    "filed_date",
+    "judge",
+    "naics_code",
+    "organization",
+    "outcome",
+    "outcome_reason",
+    "posted_date",
+    "protester",
+    "resolved_agency",
+    "resolved_protester",
+    "size_standard",
+    "solicitation_number",
+    "source_system",
+    "title"
+   ]
+  },
+  "psc": {
+   "expands": {
+    "current": {
+     "expands": {},
+     "fields": [
+      "active",
+      "description",
+      "end_date",
+      "excludes",
+      "includes",
+      "name",
+      "start_date"
+     ]
+    },
+    "historical": {
+     "expands": {},
+     "fields": [
+      "active",
+      "description",
+      "end_date",
+      "excludes",
+      "includes",
+      "name",
+      "start_date"
+     ]
+    }
+   },
+   "fields": [
+    "category",
+    "code",
+    "level_1_category",
+    "level_1_category_code",
+    "level_2_category",
+    "level_2_category_code",
+    "parent"
+   ]
+  },
+  "sbir/solicitations": {
+   "expands": {
+    "documents": {
+     "expands": {},
+     "fields": [
+      "cycle_name",
+      "document_id",
+      "extraction_status",
+      "file_size",
+      "filename",
+      "n_chars",
+      "n_pages",
+      "s3_key"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "topics": {
+     "expands": {},
+     "fields": [
+      "agency",
+      "close_date",
+      "title",
+      "topic_id",
+      "topic_number",
+      "topic_url"
+     ]
+    }
+   },
+   "fields": [
+    "activity",
+    "cycle",
+    "cycle_name",
+    "end_date",
+    "out_of_cycle",
+    "program",
+    "sol_download_url",
+    "solicitation_cycle_id",
+    "solicitation_id",
+    "solicitation_number",
+    "solicitation_status",
+    "source_last_updated",
+    "start_date",
+    "title",
+    "year"
+   ]
+  },
+  "sbir/topics": {
+   "expands": {
+    "grant": {
+     "expands": {},
+     "fields": [
+      "grant_id",
+      "opportunity_number",
+      "response_date",
+      "title"
+     ]
+    },
+    "opportunity": {
+     "expands": {},
+     "fields": [
+      "opportunity_id",
+      "response_deadline",
+      "solicitation_number",
+      "title"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    },
+    "solicitation": {
+     "expands": {},
+     "fields": [
+      "cycle_name",
+      "end_date",
+      "out_of_cycle",
+      "program",
+      "solicitation_id",
+      "solicitation_number",
+      "solicitation_status",
+      "start_date",
+      "title",
+      "year"
+     ]
+    }
+   },
+   "fields": [
+    "activity",
+    "agency",
+    "close_date",
+    "cycle_name",
+    "description",
+    "doc_source",
+    "due_dates_text",
+    "listed_open",
+    "official_solicitation_url",
+    "open_date",
+    "release_date",
+    "solicitation_number",
+    "solicitation_status",
+    "source_last_updated",
+    "title",
+    "topic_id",
+    "topic_node_id",
+    "topic_number",
+    "topic_url",
+    "year"
+   ]
+  },
+  "sled/forecasts": {
+   "expands": {
+    "contact": {
+     "expands": {},
+     "fields": [
+      "email",
+      "name",
+      "phone"
+     ]
+    },
+    "estimated_value": {
+     "expands": {},
+     "fields": [
+      "max",
+      "min",
+      "raw"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency",
+      "level",
+      "state"
+     ]
+    },
+    "raw": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    }
+   },
+   "fields": [
+    "agency",
+    "contract_number",
+    "contract_term",
+    "delivery_location",
+    "description",
+    "estimated_advertisement_date",
+    "estimated_advertisement_raw",
+    "first_seen_at",
+    "forecast_id",
+    "has_documents",
+    "incumbent_name",
+    "last_seen_at",
+    "mbe_dbe_goal",
+    "modified",
+    "procurement_category",
+    "procurement_method",
+    "source_status",
+    "source_url",
+    "state",
+    "title"
+   ]
+  },
+  "sled/opportunities": {
+   "expands": {
+    "attachments": {
+     "expands": {},
+     "fields": [
+      "char_count",
+      "checksum",
+      "download_status",
+      "extension",
+      "extracted_text",
+      "extraction_status",
+      "first_seen_at",
+      "is_contested",
+      "is_generated_summary",
+      "mime_type",
+      "name",
+      "pages",
+      "size_bytes",
+      "word_count"
+     ]
+    },
+    "contact": {
+     "expands": {},
+     "fields": [
+      "email",
+      "name",
+      "phone"
+     ]
+    },
+    "meta": {
+     "expands": {},
+     "fields": [
+      "attachment_count",
+      "jurisdiction_declared",
+      "last_change_source_declared",
+      "last_revision_kind",
+      "revision_count"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency",
+      "level",
+      "state"
+     ]
+    },
+    "raw": {
+     "expands": {},
+     "fields": [
+      "*"
+     ]
+    },
+    "revisions": {
+     "expands": {},
+     "fields": [
+      "changed_fields",
+      "changes",
+      "kind",
+      "observed_at",
+      "sequence",
+      "source_declared"
+     ]
+    }
+   },
+   "fields": [
+    "agency",
+    "bid_opening_date",
+    "bid_opening_raw",
+    "category_codes",
+    "delisted_at",
+    "description",
+    "first_seen_at",
+    "has_documents",
+    "jurisdiction",
+    "last_change_seen_at",
+    "last_seen_at",
+    "modified",
+    "opportunity_id",
+    "posted_date",
+    "response_deadline",
+    "response_deadline_original",
+    "snippet",
+    "solicitation_number",
+    "solicitation_type",
+    "solicitation_type_source",
+    "source_status",
+    "source_url",
+    "state",
+    "status",
+    "status_computed_at",
+    "status_reason",
+    "title"
+   ]
+  },
+  "subawards": {
+   "expands": {
+    "awarding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name"
+     ]
+    },
+    "fsrs_details": {
+     "expands": {},
+     "fields": [
+      "id",
+      "last_modified_date",
+      "month",
+      "year"
+     ]
+    },
+    "funding_office": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name"
+     ]
+    },
+    "highly_compensated_officers": {
+     "expands": {},
+     "fields": [
+      "amount",
+      "name"
+     ]
+    },
+    "place_of_performance": {
+     "expands": {},
+     "fields": [
+      "city",
+      "country_code",
+      "state",
+      "zip"
+     ]
+    },
+    "prime_recipient": {
+     "expands": {},
+     "fields": [
+      "display_name",
+      "uei"
+     ]
+    },
+    "subaward_details": {
+     "expands": {},
+     "fields": [
+      "action_date",
+      "amount",
+      "description",
+      "fiscal_year",
+      "number",
+      "type"
+     ]
+    },
+    "subaward_recipient": {
+     "expands": {},
+     "fields": [
+      "display_name",
+      "duns",
+      "uei"
+     ]
+    }
+   },
+   "fields": [
+    "amount_suspect",
+    "award_key",
+    "fsrs_report_id",
+    "key",
+    "piid",
+    "place_of_performance_id",
+    "pop_cd_current",
+    "pop_cd_original",
+    "prime_awardee_uei",
+    "prime_recipient_id",
+    "recipient_id",
+    "recipient_parent_id",
+    "recipient_parent_uei",
+    "recipient_uei",
+    "retired_at",
+    "usaspending_permalink"
+   ]
+  },
+  "vehicles": {
+   "expands": {
+    "agency_details": {
+     "expands": {},
+     "fields": [
+      "*",
+      "awarding_office",
+      "funding_office"
+     ]
+    },
+    "awardees": {
+     "expands": {
+      "awarding_office": {
+       "expands": {},
+       "fields": [
+        "agency_code",
+        "agency_name",
+        "department_code",
+        "department_name",
+        "office_code",
+        "office_name",
+        "organization_id"
+       ]
+      },
+      "awards": {
+       "expands": {},
+       "fields": [
+        "award_date",
+        "base_and_exercised_options_value",
+        "description",
+        "fiscal_year",
+        "key",
+        "naics_code",
+        "obligated",
+        "piid",
+        "psc_code",
+        "total_contract_value",
+        "transactions"
+       ]
+      },
+      "competition": {
+       "expands": {},
+       "fields": [
+        "contract_type",
+        "extent_competed",
+        "number_of_offers_received",
+        "other_than_full_and_open_competition",
+        "solicitation_date",
+        "solicitation_identifier",
+        "solicitation_procedures"
+       ]
+      },
+      "funding_office": {
+       "expands": {},
+       "fields": [
+        "agency_code",
+        "agency_name",
+        "department_code",
+        "department_name",
+        "office_code",
+        "office_name",
+        "organization_id"
+       ]
+      },
+      "gsa_elibrary": {
+       "expands": {},
+       "fields": [
+        "contract_number",
+        "cooperative_purchasing",
+        "disaster_recovery_purchasing",
+        "external_id",
+        "extracted_text",
+        "file_urls",
+        "schedule",
+        "sins",
+        "source_data",
+        "uei"
+       ]
+      },
+      "idv_type": {
+       "expands": {},
+       "fields": [
+        "code",
+        "description"
+       ]
+      },
+      "legislative_mandates": {
+       "expands": {},
+       "fields": [
+        "clinger_cohen_act_planning",
+        "construction_wage_rate_requirements",
+        "employment_eligibility_verification",
+        "interagency_contracting_authority",
+        "labor_standards",
+        "materials_supplies_articles_equipment",
+        "other_statutory_authority",
+        "service_contract_inventory"
+       ]
+      },
+      "multiple_or_single_award_idv": {
+       "expands": {},
+       "fields": [
+        "code",
+        "description"
+       ]
+      },
+      "naics": {
+       "expands": {},
+       "fields": [
+        "code",
+        "description"
+       ]
+      },
+      "obligations_by_fiscal_year": {
+       "expands": {},
+       "fields": [
+        "fiscal_year",
+        "obligated"
+       ]
+      },
+      "officers": {
+       "expands": {},
+       "fields": [
+        "highly_compensated_officer_1_amount",
+        "highly_compensated_officer_1_name",
+        "highly_compensated_officer_2_amount",
+        "highly_compensated_officer_2_name",
+        "highly_compensated_officer_3_amount",
+        "highly_compensated_officer_3_name",
+        "highly_compensated_officer_4_amount",
+        "highly_compensated_officer_4_name",
+        "highly_compensated_officer_5_amount",
+        "highly_compensated_officer_5_name"
+       ]
+      },
+      "orders": {
+       "expands": {
+        "award_type": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "awarding_office": {
+         "expands": {},
+         "fields": [
+          "agency_code",
+          "agency_name",
+          "department_code",
+          "department_name",
+          "office_code",
+          "office_name",
+          "organization_id"
+         ]
+        },
+        "commercial_item_acquisition_procedures": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "competition": {
+         "expands": {},
+         "fields": [
+          "contract_type",
+          "extent_competed",
+          "number_of_offers_received",
+          "other_than_full_and_open_competition",
+          "solicitation_date",
+          "solicitation_identifier",
+          "solicitation_procedures"
+         ]
+        },
+        "consolidated_contract": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "contingency_humanitarian_or_peacekeeping_operation": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "contract_bundling": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "cost_accounting_standards_clause": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "cost_or_pricing_data": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "domestic_or_foreign_entity": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "epa_designated_product": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "evaluated_preference": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "fair_opportunity_limited_sources": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "fed_biz_opps": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "foreign_funding": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "funding_office": {
+         "expands": {},
+         "fields": [
+          "agency_code",
+          "agency_name",
+          "department_code",
+          "department_name",
+          "office_code",
+          "office_name",
+          "organization_id"
+         ]
+        },
+        "information_technology_commercial_item_category": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "inherently_governmental_functions": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "legislative_mandates": {
+         "expands": {},
+         "fields": [
+          "clinger_cohen_act_planning",
+          "construction_wage_rate_requirements",
+          "employment_eligibility_verification",
+          "interagency_contracting_authority",
+          "labor_standards",
+          "materials_supplies_articles_equipment",
+          "other_statutory_authority",
+          "service_contract_inventory"
+         ]
+        },
+        "naics": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "obligations_by_fiscal_year": {
+         "expands": {},
+         "fields": [
+          "fiscal_year",
+          "obligated"
+         ]
+        },
+        "officers": {
+         "expands": {},
+         "fields": [
+          "highly_compensated_officer_1_amount",
+          "highly_compensated_officer_1_name",
+          "highly_compensated_officer_2_amount",
+          "highly_compensated_officer_2_name",
+          "highly_compensated_officer_3_amount",
+          "highly_compensated_officer_3_name",
+          "highly_compensated_officer_4_amount",
+          "highly_compensated_officer_4_name",
+          "highly_compensated_officer_5_amount",
+          "highly_compensated_officer_5_name"
+         ]
+        },
+        "parent_award": {
+         "expands": {},
+         "fields": [
+          "key",
+          "piid"
+         ]
+        },
+        "performance_based_service_acquisition": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "period_of_performance": {
+         "expands": {},
+         "fields": [
+          "current_end_date",
+          "start_date",
+          "ultimate_completion_date"
+         ]
+        },
+        "place_of_manufacture": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "place_of_performance": {
+         "expands": {},
+         "fields": [
+          "city_name",
+          "country_code",
+          "country_name",
+          "state_code",
+          "state_name",
+          "zip_code"
+         ]
+        },
+        "psc": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "recipient": {
+         "expands": {},
+         "fields": [
+          "cage",
+          "cage_code",
+          "display_name",
+          "legal_business_name",
+          "uei"
+         ]
+        },
+        "recovered_materials_sustainability": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "research": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "sam_exception": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "set_aside": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "subawards_summary": {
+         "expands": {},
+         "fields": [
+          "count",
+          "total_amount"
+         ]
+        },
+        "subcontracting_plan": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "tradeoff_process": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "transactions": {
+         "expands": {},
+         "fields": [
+          "action_type",
+          "description",
+          "modification_number",
+          "obligated",
+          "transaction_date"
+         ]
+        },
+        "undefinitized_action": {
+         "expands": {},
+         "fields": [
+          "code",
+          "description"
+         ]
+        },
+        "vehicle": {
+         "expands": {},
+         "fields": [
+          "agency_id",
+          "award_date",
+          "contract_type",
+          "description",
+          "fiscal_year",
+          "last_date_to_order",
+          "naics_code",
+          "psc_code",
+          "set_aside",
+          "solicitation_date",
+          "solicitation_description",
+          "solicitation_identifier",
+          "solicitation_title",
+          "type_of_idc",
+          "uuid",
+          "vehicle_type",
+          "who_can_use"
+         ]
+        }
+       },
+       "fields": [
+        "award_date",
+        "award_type",
+        "base_and_exercised_options_value",
+        "contract_financing",
+        "description",
+        "dod_acquisition_program",
+        "dod_transaction_number",
+        "fiscal_year",
+        "government_furnished_property",
+        "key",
+        "local_area_set_aside",
+        "major_program",
+        "naics_code",
+        "number_of_actions",
+        "number_of_offers_source",
+        "obligated",
+        "piid",
+        "price_evaluation_percent_difference",
+        "psc_code",
+        "purchase_card_as_payment_method",
+        "set_aside",
+        "simplified_procedures_for_certain_commercial_items",
+        "small_business_competitiveness_demonstration_program",
+        "solicitation_identifier",
+        "subawards_summary",
+        "total_contract_value",
+        "transactions",
+        "type_of_set_aside_source"
+       ]
+      },
+      "parent_award": {
+       "expands": {},
+       "fields": [
+        "key",
+        "piid"
+       ]
+      },
+      "period_of_performance": {
+       "expands": {},
+       "fields": [
+        "last_date_to_order",
+        "start_date"
+       ]
+      },
+      "place_of_performance": {
+       "expands": {},
+       "fields": [
+        "city_name",
+        "country_code",
+        "country_name",
+        "state_code",
+        "state_name",
+        "zip_code"
+       ]
+      },
+      "psc": {
+       "expands": {},
+       "fields": [
+        "code",
+        "description"
+       ]
+      },
+      "recipient": {
+       "expands": {},
+       "fields": [
+        "cage",
+        "cage_code",
+        "display_name",
+        "legal_business_name",
+        "uei"
+       ]
+      },
+      "set_aside": {
+       "expands": {},
+       "fields": [
+        "code",
+        "description"
+       ]
+      },
+      "subawards_summary": {
+       "expands": {},
+       "fields": [
+        "count",
+        "total_amount"
+       ]
+      },
+      "transactions": {
+       "expands": {},
+       "fields": [
+        "action_type",
+        "description",
+        "modification_number",
+        "obligated",
+        "transaction_date"
+       ]
+      },
+      "type_of_idc": {
+       "expands": {},
+       "fields": [
+        "code",
+        "description"
+       ]
+      }
+     },
+     "fields": [
+      "award_date",
+      "commercial_item_acquisition_procedures",
+      "consolidated_contract",
+      "contingency_humanitarian_or_peacekeeping_operation",
+      "contract_bundling",
+      "contract_financing",
+      "cost_accounting_standards_clause",
+      "cost_or_pricing_data",
+      "description",
+      "dod_acquisition_program",
+      "dod_transaction_number",
+      "domestic_or_foreign_entity",
+      "email_address",
+      "epa_designated_product",
+      "evaluated_preference",
+      "fair_opportunity_limited_sources",
+      "fed_biz_opps",
+      "fee_range_lower_value",
+      "fee_range_upper_value",
+      "fiscal_year",
+      "fixed_fee_value",
+      "foreign_funding",
+      "government_furnished_property",
+      "idv_type",
+      "idv_website",
+      "inherently_governmental_functions",
+      "key",
+      "local_area_set_aside",
+      "major_program",
+      "multiple_or_single_award_idv",
+      "naics_code",
+      "number_of_actions",
+      "number_of_offers_source",
+      "obligated",
+      "ordering_procedure",
+      "performance_based_service_acquisition",
+      "piid",
+      "program_acronym",
+      "psc_code",
+      "recovered_materials_sustainability",
+      "research",
+      "sam_exception",
+      "set_aside",
+      "simplified_procedures_for_certain_commercial_items",
+      "small_business_competitiveness_demonstration_program",
+      "solicitation_identifier",
+      "subawards_summary",
+      "subcontracting_plan",
+      "title",
+      "total_contract_value",
+      "total_estimated_order_value",
+      "tradeoff_process",
+      "transactions",
+      "type_of_fee_for_use_of_service",
+      "type_of_idc",
+      "undefinitized_action",
+      "uuid",
+      "vehicle_uuid",
+      "who_can_use"
+     ]
+    },
+    "competition_details": {
+     "expands": {},
+     "fields": [
+      "*",
+      "commercial_item_acquisition_procedures",
+      "evaluated_preference",
+      "extent_competed",
+      "most_recent_solicitation_date",
+      "number_of_offers_received",
+      "original_solicitation_date",
+      "other_than_full_and_open_competition",
+      "set_aside",
+      "simplified_procedures_for_certain_commercial_items",
+      "small_business_competitiveness_demonstration_program",
+      "solicitation_identifier",
+      "solicitation_procedures"
+     ]
+    },
+    "metrics": {
+     "expands": {},
+     "fields": [
+      "*",
+      "avg_offers_received",
+      "avg_order_value",
+      "award_concentration_hhi",
+      "competed_rate",
+      "days_since_last_order",
+      "max_order_value",
+      "obligation_to_ceiling_ratio",
+      "order_concentration_hhi",
+      "recent_obligations_24mo",
+      "recent_orders_24mo",
+      "top_recipient_share",
+      "using_agency_count"
+     ]
+    },
+    "opportunity": {
+     "expands": {
+      "agency": {
+       "expands": {},
+       "fields": [
+        "abbreviation",
+        "code",
+        "name"
+       ]
+      },
+      "attachments": {
+       "expands": {},
+       "fields": [
+        "attachment_id",
+        "extraction_status",
+        "file_size",
+        "mime_type",
+        "name",
+        "posted_date",
+        "resource_id",
+        "type",
+        "url"
+       ]
+      },
+      "awards": {
+       "expands": {},
+       "fields": [
+        "award_amount",
+        "award_date",
+        "award_number",
+        "awardee",
+        "awardee_uei",
+        "notice_id",
+        "opportunity_id"
+       ]
+      },
+      "department": {
+       "expands": {},
+       "fields": [
+        "abbreviation",
+        "cgac",
+        "code",
+        "congressional_justification",
+        "description",
+        "name",
+        "website"
+       ]
+      },
+      "latest_notice": {
+       "expands": {},
+       "fields": [
+        "link",
+        "notice_id"
+       ]
+      },
+      "meta": {
+       "expands": {
+        "notice_type": {
+         "expands": {},
+         "fields": [
+          "code",
+          "type"
+         ]
+        }
+       },
+       "fields": [
+        "attachments_count",
+        "files_count",
+        "links_count",
+        "notice_type",
+        "notices_count"
+       ]
+      },
+      "notice_history": {
+       "expands": {},
+       "fields": [
+        "deleted",
+        "index",
+        "latest",
+        "notice_id",
+        "notice_type_code",
+        "parent_notice_id",
+        "posted_date",
+        "related_notice_id",
+        "solicitation_number",
+        "title"
+       ]
+      },
+      "office": {
+       "expands": {},
+       "fields": [
+        "agency_code",
+        "agency_name",
+        "department_code",
+        "department_name",
+        "office_code",
+        "office_name",
+        "organization_id"
+       ]
+      },
+      "place_of_performance": {
+       "expands": {},
+       "fields": [
+        "city",
+        "country",
+        "state",
+        "street_address",
+        "zip"
+       ]
+      },
+      "primary_contact": {
+       "expands": {},
+       "fields": [
+        "email",
+        "fax",
+        "full_name",
+        "phone",
+        "title"
+       ]
+      },
+      "secondary_contact": {
+       "expands": {},
+       "fields": [
+        "email",
+        "fax",
+        "full_name",
+        "phone",
+        "title"
+       ]
+      },
+      "set_aside": {
+       "expands": {},
+       "fields": [
+        "code",
+        "description"
+       ]
+      }
+     },
+     "fields": [
+      "active",
+      "agency",
+      "agency_id",
+      "archive_date",
+      "attachments",
+      "award_amount",
+      "award_count",
+      "award_date",
+      "award_number",
+      "awarded",
+      "awardee",
+      "awardee_uei",
+      "department",
+      "department_id",
+      "description",
+      "first_notice_date",
+      "last_notice_date",
+      "latest_notice",
+      "latest_notice_id",
+      "meta",
+      "naics_code",
+      "office",
+      "office_id",
+      "opportunity_id",
+      "place_of_performance",
+      "primary_contact",
+      "psc_code",
+      "response_deadline",
+      "sam_url",
+      "secondary_contact",
+      "set_aside",
+      "snippet",
+      "solicitation_number",
+      "solicitation_opportunity_id",
+      "title"
+     ]
+    },
+    "organization": {
+     "expands": {},
+     "fields": [
+      "agency_code",
+      "agency_name",
+      "department_code",
+      "department_name",
+      "office_code",
+      "office_name",
+      "organization_id"
+     ]
+    }
+   },
+   "fields": [
+    "agency_details",
+    "agency_id",
+    "award_date",
+    "awardee_count",
+    "contract_type",
+    "description",
+    "descriptions",
+    "fiscal_year",
+    "holder_count",
+    "idv_count",
+    "is_synthetic_solicitation",
+    "last_date_to_order",
+    "latest_award_date",
+    "naics_code",
+    "name",
+    "opportunity_id",
+    "order_count",
+    "order_winner_count",
+    "organization",
+    "organization_id",
+    "program_acronym",
+    "psc_code",
+    "set_aside",
+    "solicitation_date",
+    "solicitation_description",
+    "solicitation_identifier",
+    "solicitation_title",
+    "total_obligated",
+    "type_of_idc",
+    "uuid",
+    "vehicle_contracts_value",
+    "vehicle_obligations",
+    "vehicle_type",
+    "who_can_use"
+   ]
+  }
+ }
+}

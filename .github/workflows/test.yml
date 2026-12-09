@@ -38,6 +38,13 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      # The typed models and their fixtures are generated from internal/gen/models; a hand edit or a stale regeneration fails here.
+      - name: Generated models are current
+        run: |
+          go generate ./...
+          git add --intent-to-add .
+          git diff --exit-code
+
       - name: Test (race + coverage)
         run: go test -race -coverprofile=coverage.out ./...
 
