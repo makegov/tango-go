@@ -52,7 +52,11 @@ func (o *ListOptions) setPage(page int, cursor string) {
 	o.Cursor = cursor
 }
 
+func (o *ListOptions) startPage() (int, string) { return o.Page, o.Cursor }
+
 func (o *PageOptions) setPage(page int, _ string) { o.Page = page }
+
+func (o *PageOptions) startPage() (int, string) { return o.Page, "" }
 
 // pagingMode is how a list route pages: by page number or by keyset cursor.
 type pagingMode int

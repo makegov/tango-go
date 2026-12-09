@@ -120,6 +120,8 @@ type ListWebhookAlertsOptions struct {
 
 func (o *ListWebhookAlertsOptions) setPage(page int, _ string) { o.Page = page }
 
+func (o *ListWebhookAlertsOptions) startPage() (int, string) { return o.Page, "" }
+
 func (o *ListWebhookAlertsOptions) toQuery() url.Values {
 	q := url.Values{}
 	if o == nil {

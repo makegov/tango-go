@@ -288,7 +288,7 @@ client := tango.NewClient(
 
 ## Iterator surface
 
-Every `List*` method that paginates has a sibling `Iterate*` method that returns `*tango.Iterator[T]` over the same model the list returns. The iterator walks every page automatically — it auto-detects whether the endpoint uses `?page=` or `?cursor=` pagination from the server's `next` URL.
+Every `List*` method that paginates has a sibling `Iterate*` method that returns `*tango.Iterator[T]` over the same model the list returns. The iterator walks every page automatically, starting at the `Page` or `Cursor` you set (so it can resume where an earlier walk stopped) and then following the server's `next` URL by `?page=` or `?cursor=`.
 
 ### Classic loop (works on any Go 1.22+)
 

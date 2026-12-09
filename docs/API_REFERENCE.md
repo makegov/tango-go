@@ -44,7 +44,7 @@ if page.CountType == "approximate" {
 
 **Errors before sending.** An `Extra` value that isn't a string, number, bool, or `[]string` returns `*ValidationError` without a request; a `[]string` is joined with `|`.
 
-**Iterators.** Every paged list has an `Iterate…` twin that returns `*Iterator[T]`, follows `next` by cursor or page, and keeps the caller's filters, shape, and limit on every page. The ones not shown beside their list below:
+**Iterators.** Every paged list has an `Iterate…` twin that returns `*Iterator[T]`, starts at the caller's own `Page` or `Cursor` (the first page when neither is set), follows `next` by cursor or page after that, and keeps the caller's filters, shape, and limit on every page. The ones not shown beside their list below:
 
 | Iterator | Walks |
 | --- | --- |

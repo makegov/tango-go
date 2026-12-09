@@ -224,8 +224,8 @@ func extractCursor(raw string) string {
 type Iterator[T any] struct {
 	ctx     context.Context
 	fetch   func(ctx context.Context, page int, cursor string) (*PaginatedResponse[T], error)
-	page    int    // 0 means "haven't set"
-	cursor  string // empty means "haven't set"
+	page    int    // the page the next fetch asks for; 0 sends none
+	cursor  string // the cursor the next fetch asks for; "" sends none
 	buf     []T
 	idx     int
 	current T
@@ -328,20 +328,25 @@ func (it *Iterator[T]) Seq() iter.Seq2[T, error] {
 	}
 }
 
-// pager is an options struct the iterator can point at the next page.
+// pager is an options struct the iterator starts where the caller asked and points at each next page.
 type pager[O any] interface {
 	*O
+	startPage() (page int, cursor string)
 	setPage(page int, cursor string)
 }
 
-// iterate builds an Iterator that re-runs list with a copy of opts pointed at each next page, keeping the caller's filters, shape, and limit.
+// iterate builds an Iterator that re-runs list with a copy of opts: the first fetch at the caller's own Page or Cursor, each later one at the page the previous response names.
+// The caller's filters, shape, and limit go with every fetch.
 func iterate[O any, P pager[O], T any](ctx context.Context, opts *O, list func(context.Context, *O) (*PaginatedResponse[T], error)) *Iterator[T] {
 	var base O
 	if opts != nil {
 		base = *opts
 	}
+	page, cursor := P(&base).startPage()
 	return &Iterator[T]{
-		ctx: ctx,
+		ctx:    ctx,
+		page:   page,
+		cursor: cursor,
 		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[T], error) {
 			next := base
 			P(&next).setPage(page, cursor)

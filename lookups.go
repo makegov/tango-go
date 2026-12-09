@@ -27,6 +27,8 @@ func (c *Client) ListAgencies(ctx context.Context, opts *ListAgenciesOptions) (*
 
 func (o *ListAgenciesOptions) setPage(page int, _ string) { o.Page = page }
 
+func (o *ListAgenciesOptions) startPage() (int, string) { return o.Page, "" }
+
 // IterateAgencies walks every agency matching opts.
 func (c *Client) IterateAgencies(ctx context.Context, opts *ListAgenciesOptions) *Iterator[AgencyRecord] {
 	return iterate(ctx, opts, c.ListAgencies)

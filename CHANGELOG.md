@@ -68,6 +68,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Iterators start at the caller's `Page` or `Cursor`.** Every iterator fetched the first page, so resuming from a saved cursor or page started over; the first fetch now uses the one the options set.
 - **`ListContractTransactions` and `ListIDVTransactions` no longer send `Cursor`.** Both routes page by page number only, so the API ignored `cursor` and, because `Cursor` wins over `Page` in `ListOptions`, a caller setting both got page 1; the API now returns 400 for it. `Page` is sent instead.
 - **Breaking: `ListAPIKeys` failed on every call.** The API returns a bare array, which the SDK decoded into a map; it now returns `[]APIKey` (`Name`, `Key`, `Created`, `IsActive`).
 - **Breaking: `Validate` failed on a PIID with errors.** `ValidateResult.Errors` is now `[]string`, as the API sends it, and `Result` is documented as `valid`, `not_valid`, or `low_confidence`.

@@ -314,3 +314,58 @@ func TestDecodePaginatedUpstreamWarnings(t *testing.T) {
 		})
 	}
 }
+
+func TestIteratorsResumeWhereTheCallerAsked(t *testing.T) {
+	cases := []struct {
+		name     string
+		param    string
+		wantSent []string
+		iterate  func(c *Client) ([]string, error)
+	}{
+		{"cursor", "cursor", []string{"RESUME", "NEXT"}, func(c *Client) ([]string, error) {
+			var got []string
+			for rec, err := range c.IterateContracts(context.Background(), &ListContractsOptions{ListOptions: ListOptions{Cursor: "RESUME"}}).Seq() {
+				if err != nil {
+					return nil, err
+				}
+				got = append(got, val(rec.Key))
+			}
+			return got, nil
+		}},
+		{"page", "page", []string{"5", "6"}, func(c *Client) ([]string, error) {
+			var got []string
+			for rec, err := range c.IterateEntities(context.Background(), &ListEntitiesOptions{ListOptions: ListOptions{Page: 5}}).Seq() {
+				if err != nil {
+					return nil, err
+				}
+				got = append(got, val(rec.UEI))
+			}
+			return got, nil
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var sent []string
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				sent = append(sent, r.URL.Query().Get(tc.param))
+				w.Header().Set("Content-Type", "application/json")
+				if len(sent) == 1 {
+					next := "https://tango.makegov.com/api/contracts/?cursor=NEXT"
+					if tc.param == "page" {
+						next = "https://tango.makegov.com/api/entities/?page=6"
+					}
+					w.Write([]byte(`{"count":2,"next":"` + next + `","results":[{"key":"CONT_AWD_1","uei":"ZQGGHJH74DW7"}]}`))
+					return
+				}
+				w.Write([]byte(`{"count":2,"next":null,"results":[{"key":"CONT_AWD_2","uei":"J7M9HPTGJ1S9"}]}`))
+			})
+			got, err := tc.iterate(c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Join(sent, ",") != strings.Join(tc.wantSent, ",") || len(got) != 2 {
+				t.Errorf("sent %s=%v and got %v, want %v and two rows", tc.param, sent, got, tc.wantSent)
+			}
+		})
+	}
+}
