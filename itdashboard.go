@@ -73,7 +73,7 @@ func (o *ListItDashboardOptions) toQuery(r route) (url.Values, error) {
 
 // ListItDashboard queries /api/itdashboard/ — federal IT investments.
 func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeItdashboardInvestmentsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -102,5 +102,5 @@ func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntity
 	if uii == "" {
 		return nil, &ValidationError{&APIError{Message: "IT Dashboard UII is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", opts.toQuery(ShapeItdashboardInvestmentsComprehensive))
 }

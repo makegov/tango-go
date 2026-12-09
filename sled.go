@@ -193,7 +193,7 @@ func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 type ListSledOpportunityRevisionsOptions struct {
 	// Page is the 1-based page number.
 	Page int
-	// Limit is the page size; 0 means "use the server default".
+	// Limit is the page size; 0 sends 25.
 	Limit int
 
 	// Kind is a revision kind plus "enrichment" — which the revisions(*) expand
@@ -219,7 +219,7 @@ func (o *ListSledOpportunityRevisionsOptions) toQuery() (url.Values, error) {
 	}
 	q := url.Values{}
 	setIfNonZeroInt(q, "page", o.Page)
-	setIfNonZeroInt(q, "limit", o.Limit)
+	setLimit(q, "limit", o.Limit, defaultPageSize)
 	setIfNotEmpty(q, "kind", o.Kind)
 	setIfNotNilBool(q, "source_declared", o.SourceDeclared)
 	setIfNotEmpty(q, "observed_after", o.ObservedAfter)
@@ -314,7 +314,7 @@ func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, error) {
 // default is the API's, and this method deliberately does not synthesize one:
 // sending status=open here would make Active=false unreachable.
 func (c *Client) ListSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeSledOpportunitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -355,7 +355,7 @@ func (c *Client) GetSledOpportunity(ctx context.Context, opportunityID string, o
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeSledOpportunitiesComprehensive))
 }
 
 // ListSledOpportunityRevisions queries one solicitation's observed revision
@@ -405,7 +405,7 @@ func (c *Client) GetSledCoverage(ctx context.Context) (Record, error) {
 
 // ListSledForecasts queries /api/sled/forecasts/ — planned state procurements.
 func (c *Client) ListSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeSledForecastsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -433,5 +433,5 @@ func (c *Client) GetSledForecast(ctx context.Context, forecastID string, opts *G
 	if forecastID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled forecast_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/sled/forecasts/"+pathEscape(forecastID)+"/", opts.toQuery(ShapeSledForecastsComprehensive))
 }

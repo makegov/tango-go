@@ -55,7 +55,7 @@ func (o *ListEntitiesOptions) toQuery(r route) (url.Values, error) {
 
 // ListEntities queries /api/entities/.
 func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeEntitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -64,18 +64,17 @@ func (c *Client) ListEntities(ctx context.Context, opts *ListEntitiesOptions) (*
 
 // GetEntity fetches a single entity by UEI or CAGE code.
 //
-// When shape is empty, the API returns its comprehensive default. Pass
-// ShapeEntitiesMinimal (or your own) for a slimmer payload.
+// With no Shape it sends ShapeEntitiesComprehensive; pass ShapeEntitiesMinimal (or your own) for a slimmer payload.
 func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "entity key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/entities/"+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/entities/"+pathEscape(key)+"/", opts.toQuery(ShapeEntitiesComprehensive))
 }
 
 // GetEntityOptions controls shaping for GetEntity and every other shaped detail GET.
 type GetEntityOptions struct {
-	// Shape is the comma-separated field selector; empty means "use the API default".
+	// Shape is the comma-separated field selector. Empty sends the SDK's default shape for the route; ShapeServerDefault sends none, so the API applies its own default.
 	Shape string
 	// Flat collapses nested objects into joined keys.
 	Flat bool
@@ -101,12 +100,12 @@ func (c *Client) IterateEntities(ctx context.Context, opts *ListEntitiesOptions)
 	}
 }
 
-// toQuery writes the shaping fields a detail GET accepts.
-func (o *GetEntityOptions) toQuery() url.Values {
-	q := url.Values{}
+// toQuery writes the shaping fields a detail GET accepts, sending defaultShape when the caller set no Shape.
+func (o *GetEntityOptions) toQuery(defaultShape string) url.Values {
 	if o == nil {
-		return q
+		o = &GetEntityOptions{}
 	}
-	applyShaping(q, o.Shape, o.Flat, o.FlatLists, o.Joiner)
+	q := url.Values{}
+	applyShaping(q, resolveShape(o.Shape, defaultShape), o.Flat, o.FlatLists, o.Joiner)
 	return q
 }

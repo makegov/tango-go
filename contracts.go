@@ -129,7 +129,7 @@ func (o *ListContractsOptions) toQuery(r route) (url.Values, error) {
 
 // ListContracts queries /api/contracts/.
 func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +174,7 @@ func (c *Client) GetContract(ctx context.Context, key string, opts *GetEntityOpt
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/", opts.toQuery(ShapeContractsMinimal))
 }
 
 // ListContractSubawards lists the subawards reported against one prime contract (/api/contracts/{key}/subawards/).
@@ -182,7 +182,7 @@ func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *En
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeSubawardsMinimal))
 	if err != nil {
 		return nil, err
 	}

@@ -3,7 +3,6 @@ package tango
 import (
 	"context"
 	"net/url"
-	"strconv"
 )
 
 // Financial-assistance awards — /api/assistance/{grants,loans,direct_payments,other}/.
@@ -154,26 +153,24 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, error) {
 type AssistanceSubresourceOptions struct {
 	// Page is 1-based; 0 means the first page.
 	Page int
-	// Limit is the page size; 0 means the server default (100 for transactions, max 500; 10 for listings, max 100).
+	// Limit is the page size; 0 sends 100 for transactions (max 500) and 10 for listings (max 100).
 	Limit int
 }
 
 func (o *AssistanceSubresourceOptions) setPage(page int, _ string) { o.Page = page }
 
-func (o *AssistanceSubresourceOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *AssistanceSubresourceOptions) toQuery(defaultLimit int) url.Values {
 	if o == nil {
-		return q
+		o = &AssistanceSubresourceOptions{}
 	}
-	if o.Page > 0 {
-		q.Set("page", strconv.Itoa(o.Page))
-	}
-	setIfNonZeroInt(q, "limit", o.Limit)
+	q := url.Values{}
+	setIfNonZeroInt(q, "page", o.Page)
+	setLimit(q, "limit", o.Limit, defaultLimit)
 	return q
 }
 
 func (c *Client) listAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeAssistanceAwardsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -199,21 +196,21 @@ func (c *Client) getAssistanceAward(ctx context.Context, path, noun, key string,
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: noun + " key is required"}}
 	}
-	return getGeneric[*AssistanceAwardRecord](ctx, c, path+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[*AssistanceAwardRecord](ctx, c, path+pathEscape(key)+"/", opts.toQuery(ShapeAssistanceAwardsMinimal))
 }
 
 func (c *Client) listAssistanceTransactions(ctx context.Context, path, noun, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: noun + " key is required"}}
 	}
-	return listGeneric[AssistanceTransaction](ctx, c, path+pathEscape(key)+"/transactions/", opts.toQuery())
+	return listGeneric[AssistanceTransaction](ctx, c, path+pathEscape(key)+"/transactions/", opts.toQuery(transactionsPageSize))
 }
 
 func (c *Client) listAssistanceAwardListings(ctx context.Context, path, noun, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: noun + " key is required"}}
 	}
-	return listGeneric[AssistanceAwardListing](ctx, c, path+pathEscape(key)+"/listings/", opts.toQuery())
+	return listGeneric[AssistanceAwardListing](ctx, c, path+pathEscape(key)+"/listings/", opts.toQuery(assistanceListingsPageSize))
 }
 
 // ListAssistanceGrants queries /api/assistance/grants/ — grant and cooperative-agreement awards (F001, F002).

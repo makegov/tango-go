@@ -16,8 +16,8 @@ func TestListMasSinsFilterMapping(t *testing.T) {
 		{
 			name:    "nil opts",
 			opts:    nil,
-			wantQS:  map[string]string{},
-			notInQS: []string{"search", "limit"},
+			wantQS:  map[string]string{"limit": "25"},
+			notInQS: []string{"search", "shape"},
 		},
 		{
 			name: "search and pagination",

@@ -20,17 +20,15 @@ type ListOptions struct {
 	// Page is the 1-based page number. It is sent only to routes that page by page number; a cursor-paginated route ignores it.
 	Page int
 
-	// Limit is the page size. The server caps this at 100 on most
-	// endpoints. 0 means "use the server default".
+	// Limit is the page size. 0 sends the route's default (25 on most lists); the server clamps an oversized value.
 	Limit int
 
 	// Cursor is the keyset cursor for a cursor-paginated route: pass the Cursor field from the previous response.
 	// It is sent only to routes that page by cursor; a page-numbered route ignores it.
 	Cursor string
 
-	// Shape is the comma-separated field selector for dynamic response
-	// shaping. Use one of the Shape* constants or roll your own. Empty
-	// means "use the API default for this endpoint".
+	// Shape is the comma-separated field selector for dynamic response shaping. Use one of the Shape* constants or roll your own.
+	// Empty sends the SDK's default shape for the route (its Shape* preset); ShapeServerDefault sends none, so the API applies its own default.
 	Shape string
 
 	// Flat collapses nested objects into dot-separated keys in the
@@ -60,33 +58,67 @@ const (
 	cursorPaging
 )
 
-// route describes a list route's paging, so a request carries only the paging param the route reads.
-type route struct {
-	paging pagingMode
-}
-
-var (
-	pageRoute   = route{paging: pagePaging}
-	cursorRoute = route{paging: cursorPaging}
+// The page size a list sends when the caller leaves Limit at 0, matching the other Tango SDKs.
+const (
+	defaultPageSize            = 25
+	transactionsPageSize       = 100
+	assistanceListingsPageSize = 10
 )
 
-// applyTo writes the paging and shaping fields into q, respecting "zero means absent" and sending only the paging param r reads.
+// route describes a list route: how it pages, and the limit and shape the SDK sends when the caller sets none.
+type route struct {
+	paging pagingMode
+	limit  int
+	shape  string
+}
+
+// pageRoute is a page-numbered list with the default page size and the given default shape ("" sends none).
+func pageRoute(shape string) route {
+	return route{paging: pagePaging, limit: defaultPageSize, shape: shape}
+}
+
+// cursorRoute is a cursor-paginated list with the default page size and the given default shape.
+func cursorRoute(shape string) route {
+	return route{paging: cursorPaging, limit: defaultPageSize, shape: shape}
+}
+
+// applyTo writes the paging and shaping fields into q, sending only the paging param r reads and r's defaults for an unset Limit or Shape; a nil o sends just the defaults.
 func (o *ListOptions) applyTo(q url.Values, r route) {
-	if o == nil {
-		return
+	var lo ListOptions
+	if o != nil {
+		lo = *o
 	}
 	switch r.paging {
 	case cursorPaging:
-		setIfNotEmpty(q, "cursor", o.Cursor)
+		setIfNotEmpty(q, "cursor", lo.Cursor)
 	default:
-		if o.Page > 0 {
-			q.Set("page", strconv.Itoa(o.Page))
+		if lo.Page > 0 {
+			q.Set("page", strconv.Itoa(lo.Page))
 		}
 	}
-	if o.Limit > 0 {
-		q.Set("limit", strconv.Itoa(o.Limit))
+	setLimit(q, "limit", lo.Limit, r.limit)
+	applyShaping(q, resolveShape(lo.Shape, r.shape), lo.Flat, lo.FlatLists, lo.Joiner)
+}
+
+// resolveShape picks the shape to send: the caller's, else the route's default, and none for ShapeServerDefault.
+func resolveShape(shape, defaultShape string) string {
+	switch shape {
+	case "":
+		return defaultShape
+	case ShapeServerDefault:
+		return ""
 	}
-	applyShaping(q, o.Shape, o.Flat, o.FlatLists, o.Joiner)
+	return shape
+}
+
+// setLimit writes the caller's page size, or the route's default when the caller set none.
+func setLimit(q url.Values, key string, limit, defaultLimit int) {
+	if limit <= 0 {
+		limit = defaultLimit
+	}
+	if limit > 0 {
+		q.Set(key, strconv.Itoa(limit))
+	}
 }
 
 // applyShaping writes the shape, flat, flat_lists, and joiner params; joiner goes only with flat, since the API reads it only there.
@@ -105,17 +137,17 @@ func applyShaping(q url.Values, shape string, flat, flatLists bool, joiner strin
 type TransactionsOptions struct {
 	// Page is the 1-based page number.
 	Page int
-	// Limit is the page size; 0 means "use the server default".
+	// Limit is the page size; 0 sends 100.
 	Limit int
 }
 
 func (o *TransactionsOptions) toQuery() url.Values {
-	q := url.Values{}
 	if o == nil {
-		return q
+		o = &TransactionsOptions{}
 	}
+	q := url.Values{}
 	setIfNonZeroInt(q, "page", o.Page)
-	setIfNonZeroInt(q, "limit", o.Limit)
+	setLimit(q, "limit", o.Limit, transactionsPageSize)
 	return q
 }
 

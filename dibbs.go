@@ -78,7 +78,7 @@ func (o *ListDibbsRfqsOptions) toQuery(r route) (url.Values, error) {
 
 // ListDibbsRfqs queries /api/dibbs/rfqs/.
 func (c *Client) ListDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeDibbsRfqsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -106,7 +106,7 @@ func (c *Client) GetDibbsRfq(ctx context.Context, uuid string, opts *GetEntityOp
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS RFQ uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/dibbs/rfqs/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/dibbs/rfqs/"+pathEscape(uuid)+"/", opts.toQuery(ShapeDibbsRfqsMinimal))
 }
 
 // ListDibbsRfpsOptions filters /api/dibbs/rfps/ — DLA requests for proposal.
@@ -165,7 +165,7 @@ func (o *ListDibbsRfpsOptions) toQuery(r route) (url.Values, error) {
 
 // ListDibbsRfps queries /api/dibbs/rfps/.
 func (c *Client) ListDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeDibbsRfpsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -193,7 +193,7 @@ func (c *Client) GetDibbsRfp(ctx context.Context, uuid string, opts *GetEntityOp
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS RFP uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/dibbs/rfps/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/dibbs/rfps/"+pathEscape(uuid)+"/", opts.toQuery(ShapeDibbsRfpsMinimal))
 }
 
 // ListDibbsAwardsOptions filters /api/dibbs/awards/ — DLA award line items.
@@ -266,7 +266,7 @@ func (o *ListDibbsAwardsOptions) toQuery(r route) (url.Values, error) {
 
 // ListDibbsAwards queries /api/dibbs/awards/.
 func (c *Client) ListDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeDibbsAwardsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -294,5 +294,5 @@ func (c *Client) GetDibbsAward(ctx context.Context, uuid string, opts *GetEntity
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS award uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/dibbs/awards/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/dibbs/awards/"+pathEscape(uuid)+"/", opts.toQuery(ShapeDibbsAwardsMinimal))
 }

@@ -114,7 +114,7 @@ func (o *ListProtestsOptions) toQuery(r route) (url.Values, error) {
 
 // ListProtests queries /api/protests/ — bid protests from GAO, COFC and SBA OHA.
 func (c *Client) ListProtests(ctx context.Context, opts *ListProtestsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeProtestsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -146,5 +146,5 @@ func (c *Client) GetProtest(ctx context.Context, caseID string, opts *GetEntityO
 	if caseID == "" {
 		return nil, &ValidationError{&APIError{Message: "protest case_id is required"}}
 	}
-	return getGeneric[*ProtestRecord](ctx, c, "/api/protests/"+pathEscape(caseID)+"/", opts.toQuery())
+	return getGeneric[*ProtestRecord](ctx, c, "/api/protests/"+pathEscape(caseID)+"/", opts.toQuery(ShapeProtestsMinimal))
 }

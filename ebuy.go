@@ -94,7 +94,7 @@ func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, error) {
 //
 // An empty page can mean either no matches or no linked contract; GetEbuyAccess distinguishes the two.
 func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeEbuyRequestsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -131,7 +131,7 @@ func (c *Client) GetEbuyRequest(ctx context.Context, rfqID string, opts *GetEnti
 	if rfqID == "" {
 		return nil, &ValidationError{&APIError{Message: "eBuy request id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts.toQuery(ShapeEbuyRequestsComprehensive))
 }
 
 // EbuyLinkAttachmentError is returned by GetEbuyAttachmentURL when the attachment is an outbound link (is_link=true) rather than a stored document.

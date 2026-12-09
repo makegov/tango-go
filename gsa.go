@@ -46,7 +46,7 @@ func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, error) {
 // ListGsaElibraryContracts queries /api/gsa_elibrary_contracts/ — GSA
 // eLibrary contract listings.
 func (c *Client) ListGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeGsaElibraryContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -78,5 +78,5 @@ func (c *Client) GetGsaElibraryContract(ctx context.Context, uuid string, opts *
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "GSA eLibrary contract UUID is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/gsa_elibrary_contracts/"+pathEscape(uuid)+"/", opts.toQuery(ShapeGsaElibraryContractsMinimal))
 }

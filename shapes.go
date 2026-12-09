@@ -3,11 +3,13 @@ package tango
 // DefaultBaseURL is the public Tango SaaS endpoint.
 const DefaultBaseURL = "https://tango.makegov.com"
 
+// ShapeServerDefault, passed as Shape, sends no shape at all, so the API applies its own default for the route instead of the SDK's preset.
+const ShapeServerDefault = "(server-default)"
+
 // Shape presets mirror the canonical defaults in tango-node and tango-python.
-// Pass any of these (or a custom comma-separated field list) via the Shape
-// option on a list/get call to control which fields the API returns.
+// A list or detail call with no Shape sends the preset named "default for" it below; pass another preset, a custom comma-separated field list, or ShapeServerDefault to change that.
 const (
-	// ShapeContractsMinimal — default for ListContracts.
+	// ShapeContractsMinimal — default for ListContracts, GetContract, ListIDVAwards, ListOTIDVAwards, ListEntityContracts, and the agency contract lists.
 	ShapeContractsMinimal = "key,piid,award_date,recipient(display_name),description,total_contract_value"
 
 	// ShapeBudgetAccountsMinimal — default for ListBudgetAccounts and GetBudgetAccount; equal to the API's own default shape.
@@ -29,22 +31,22 @@ const (
 		"physical_address,mailing_address," +
 		"federal_obligations(*),congressional_district"
 
-	// ShapeForecastsMinimal — default for ListForecasts.
+	// ShapeForecastsMinimal — default for ListForecasts and GetForecast.
 	ShapeForecastsMinimal = "id,title,anticipated_award_date,fiscal_year,naics_code,status"
 
-	// ShapeOpportunitiesMinimal — default for ListOpportunities.
+	// ShapeOpportunitiesMinimal — default for ListOpportunities and GetOpportunity.
 	ShapeOpportunitiesMinimal = "opportunity_id,title,solicitation_number,response_deadline,active"
 
-	// ShapeNoticesMinimal — default for ListNotices.
+	// ShapeNoticesMinimal — default for ListNotices and GetNotice.
 	ShapeNoticesMinimal = "notice_id,title,solicitation_number,posted_date"
 
-	// ShapeProtestsMinimal — default for ListProtests.
+	// ShapeProtestsMinimal — default for ListProtests and GetProtest.
 	ShapeProtestsMinimal = "case_id,case_number,title,source_system,outcome,filed_date"
 
-	// ShapeContractAppealsMinimal — suggested list shape for ListContractAppeals.
+	// ShapeContractAppealsMinimal — default for ListContractAppeals; equal to the API's default list shape.
 	ShapeContractAppealsMinimal = "uuid,board,docket_numbers,decision_date,appellant,judge,decision_type,url"
 
-	// ShapeContractAppealsComprehensive — suggested detail shape for GetContractAppeal.
+	// ShapeContractAppealsComprehensive — default for GetContractAppeal; equal to the API's default detail shape.
 	//
 	// Deliberately does not name decision_text.
 	// The full decision body is served on the Enterprise plan only, so a default shape carrying it would make every detail fetch ask for something most callers cannot read.
@@ -55,19 +57,19 @@ const (
 		"docket_raw,docket_source,decision_date_repaired,decision_type_raw," +
 		"listing_year,first_listed_at,listed,text_status,text_char_count"
 
-	// ShapeAwardAnnouncementsMinimal — the API's default list shape for ListAwardAnnouncements.
+	// ShapeAwardAnnouncementsMinimal — default for ListAwardAnnouncements; equal to the API's default list shape.
 	//
 	// Deliberately does not name text, which can run past 16,000 characters.
 	ShapeAwardAnnouncementsMinimal = "uuid,source,source_name,source_url,published_date,award_date,title,amount," +
 		"value_kind,action_type,announcement_type,awardee_count,piids,is_modification," +
 		"is_multiple_award,is_withdrawn,awardees(*)"
 
-	// ShapeAwardAnnouncementsComprehensive — the API's default detail shape for GetAwardAnnouncement.
+	// ShapeAwardAnnouncementsComprehensive — default for GetAwardAnnouncement; equal to the API's default detail shape.
 	ShapeAwardAnnouncementsComprehensive = ShapeAwardAnnouncementsMinimal +
 		",source_record_id,text,obligated_at_award,award_kind,award_uuids,civilian," +
 		"component,contracting_activity,corrections,organization(*)"
 
-	// ShapeEbuyRequestsMinimal — the API's default shape for ListEbuyRequests.
+	// ShapeEbuyRequestsMinimal — default for ListEbuyRequests; equal to the API's default shape.
 	ShapeEbuyRequestsMinimal = "rfq_id,request_type,title,schedule,sin,status,buyer_name,buyer_agency," +
 		"buyer_agency_code,reference_number,issue_date,close_date,attachment_count,link_count,last_seen"
 
@@ -113,12 +115,12 @@ const (
 	ShapeSbirSolicitationsMinimal = "solicitation_id,solicitation_number,title,program,activity," +
 		"cycle_name,solicitation_status,year,start_date,end_date"
 
-	// ShapeFederalRegisterMinimal — the API's default list shape for ListFederalRegisterDocuments.
+	// ShapeFederalRegisterMinimal — default for ListFederalRegisterDocuments; equal to the API's default list shape.
 	ShapeFederalRegisterMinimal = "uuid,document_number,publication_date,type,subtype,title,abstract,action," +
 		"agencies,cfr_references,citation,significant,comments_close_on,effective_on," +
 		"html_url,pdf_url"
 
-	// ShapeFederalRegisterComprehensive — the API's default detail shape for GetFederalRegisterDocument.
+	// ShapeFederalRegisterComprehensive — default for GetFederalRegisterDocument; equal to the API's default detail shape.
 	//
 	// Deliberately does not name full_text, which can run to several MB; name it explicitly when you want the document's text.
 	ShapeFederalRegisterComprehensive = "uuid,document_number,publication_date,type,subtype,title,abstract,action," +
@@ -128,10 +130,10 @@ const (
 		"executive_order_number,presidential_document_number,proclamation_number," +
 		"comment_url,regulations_dot_gov_url,raw_text_url,body_html_url"
 
-	// ShapeGrantsMinimal — default for ListGrants.
+	// ShapeGrantsMinimal — default for ListGrants and GetGrant.
 	ShapeGrantsMinimal = "grant_id,opportunity_number,title,status(*),agency_code"
 
-	// ShapeIDVsMinimal — default for ListIDVs.
+	// ShapeIDVsMinimal — default for ListIDVs, ListIDVChildIDVs, and ListEntityIDVs.
 	ShapeIDVsMinimal = "key,piid,award_date,recipient(display_name,uei),description,total_contract_value,obligated,idv_type"
 
 	// ShapeIDVsComprehensive — default for GetIDV.
@@ -164,45 +166,41 @@ const (
 	// ShapeVehicleOrdersMinimal — default for ListVehicleOrders.
 	ShapeVehicleOrdersMinimal = "key,piid,award_date,obligated,total_contract_value,description,recipient(display_name,uei)"
 
-	// ShapeOrganizationsMinimal — default for ListOrganizations.
+	// ShapeOrganizationsMinimal — default for ListOrganizations and GetOrganization.
 	ShapeOrganizationsMinimal = "key,fh_key,name,level,type,short_name"
 
-	// ShapeOTAsMinimal — default for ListOTAs.
+	// ShapeOTAsMinimal — default for ListOTAs, GetOTA, and ListEntityOTAs.
 	ShapeOTAsMinimal = "key,piid,award_date,recipient(display_name,uei),description,total_contract_value,obligated"
 
-	// ShapeOTIDVsMinimal — default for ListOTIDVs.
+	// ShapeOTIDVsMinimal — default for ListOTIDVs, GetOTIDV, and ListEntityOTIDVs.
 	ShapeOTIDVsMinimal = "key,piid,award_date,recipient(display_name,uei),description,total_contract_value,obligated,idv_type"
 
-	// ShapeSubawardsMinimal — default for ListSubawards. The API rejects "id"
-	// and "amount" in subaward shapes; stick to the canonical fields.
+	// ShapeSubawardsMinimal — default for ListSubawards, GetSubaward, ListContractSubawards, and ListEntitySubawards.
+	// The API rejects "id" and "amount" in subaward shapes; stick to the canonical fields.
 	ShapeSubawardsMinimal = "award_key,prime_recipient(uei,display_name),subaward_recipient(uei,display_name)"
 
 	// ShapeSubgrantsMinimal — default for the subgrant lists and GetSubgrant; the subgrant twin of ShapeSubawardsMinimal.
 	ShapeSubgrantsMinimal = "award_key,prime_recipient(uei,display_name),subgrant_recipient(uei,display_name)"
 
-	// ShapeGsaElibraryContractsMinimal — default for ListGsaElibraryContracts.
+	// ShapeGsaElibraryContractsMinimal — default for ListGsaElibraryContracts and GetGsaElibraryContract.
 	ShapeGsaElibraryContractsMinimal = "uuid,contract_number,schedule,recipient(display_name,uei),idv(key,award_date)"
 
-	// ShapeItdashboardInvestmentsMinimal — default for ListItdashboardInvestments.
-	// Matches the API's INVESTMENT_LIST_DEFAULT_SHAPE.
+	// ShapeItdashboardInvestmentsMinimal — default for ListItDashboard; equal to the API's default list shape.
 	ShapeItdashboardInvestmentsMinimal = "uii,agency_name,bureau_name,investment_title," +
 		"type_of_investment,part_of_it_portfolio,updated_time,url"
 
-	// ShapeItdashboardInvestmentsComprehensive — default for GetItdashboardInvestment.
-	// Matches the API's INVESTMENT_RETRIEVE_DEFAULT_SHAPE.
+	// ShapeItdashboardInvestmentsComprehensive — default for GetItDashboard; equal to the API's default detail shape.
 	ShapeItdashboardInvestmentsComprehensive = "uii,agency_code,agency_name,bureau_code,bureau_name," +
 		"investment_title,type_of_investment,part_of_it_portfolio," +
 		"updated_time,url"
 
-	// ShapeSledOpportunitiesMinimal — suggested list shape for
-	// ListSledOpportunities. `description` is detail-only on the API (median
-	// ~550 chars, tail past 120k), so it is deliberately absent.
+	// ShapeSledOpportunitiesMinimal — default for ListSledOpportunities.
+	// It leaves out description, which is detail-only on the API because its longest values run past 120,000 characters.
 	ShapeSledOpportunitiesMinimal = "opportunity_id,solicitation_number,solicitation_type,title,state," +
 		"jurisdiction,agency,status,status_reason,delisted_at,posted_date,response_deadline," +
 		"source_url,has_documents,first_seen_at,last_change_seen_at"
 
-	// ShapeSledOpportunitiesComprehensive — suggested detail shape for
-	// GetSledOpportunity.
+	// ShapeSledOpportunitiesComprehensive — default for GetSledOpportunity.
 	//
 	// Deliberately does not name attachments(extracted_text). The document body
 	// needs a Small plan and the API resolves it only for a caller who names the
@@ -224,13 +222,12 @@ const (
 	// one. `changed_fields` is available at every plan.
 	ShapeSledRevisionsMinimal = "observed_at,sequence,kind,changed_fields,source_declared"
 
-	// ShapeSledForecastsMinimal — suggested list shape for ListSledForecasts.
+	// ShapeSledForecastsMinimal — default for ListSledForecasts.
 	ShapeSledForecastsMinimal = "forecast_id,state,agency,title,estimated_advertisement_date," +
 		"estimated_advertisement_raw,procurement_category,procurement_method," +
 		"contract_number,incumbent_name,source_url,estimated_value(*)"
 
-	// ShapeSledForecastsComprehensive — suggested detail shape for
-	// GetSledForecast.
+	// ShapeSledForecastsComprehensive — default for GetSledForecast.
 	ShapeSledForecastsComprehensive = "forecast_id,state,agency,title,description," +
 		"estimated_advertisement_date,estimated_advertisement_raw," +
 		"procurement_category,procurement_method,contract_term,contract_number," +

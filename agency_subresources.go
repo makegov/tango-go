@@ -53,7 +53,7 @@ func (c *Client) listAgencyContracts(ctx context.Context, code, which string, op
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
 	if err != nil {
 		return nil, err
 	}

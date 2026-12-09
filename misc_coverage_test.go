@@ -53,11 +53,11 @@ func TestGetOTIDVWithFlatOptions(t *testing.T) {
 // ListPSC nil opts (covers the nil short-circuit branch)
 // ---------------------------------------------------------------------------
 
-func TestListPSCNilOptsNoQueryParams(t *testing.T) {
+func TestListPSCNilOptsSendsOnlyDefaultLimit(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListPSC(context.Background(), nil)
-	assertQueryContains(t, capturedURL, map[string]string{}, []string{"page", "limit"})
+	assertQueryContains(t, capturedURL, map[string]string{"limit": "25"}, []string{"page", "shape"})
 }
 
 // ---------------------------------------------------------------------------

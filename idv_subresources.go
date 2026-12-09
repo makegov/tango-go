@@ -10,7 +10,7 @@ func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListContra
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -30,7 +30,7 @@ func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDV
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeIDVsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +68,7 @@ func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcats
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(""))
 	if err != nil {
 		return nil, err
 	}

@@ -19,11 +19,12 @@ type ListOfficesOptions struct {
 // contracting offices (FPDS-NG hierarchy). Mirrors Node `listOffices`
 // and Python `list_offices`.
 func (c *Client) ListOffices(ctx context.Context, opts *ListOfficesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.ListOptions.applyTo(q, pageRoute)
-		setIfNotEmpty(q, "search", opts.Search)
+	if opts == nil {
+		opts = &ListOfficesOptions{}
 	}
+	q := url.Values{}
+	opts.ListOptions.applyTo(q, pageRoute(""))
+	setIfNotEmpty(q, "search", opts.Search)
 	return listGeneric[Record](ctx, c, "/api/offices/", q)
 }
 

@@ -13,9 +13,7 @@ import (
 // opts may be nil for defaults (server page size).
 func (c *Client) ListBusinessTypes(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q, pageRoute)
-	}
+	opts.applyTo(q, pageRoute(""))
 	return listGeneric[Record](ctx, c, "/api/business_types/", q)
 }
 
@@ -30,5 +28,5 @@ func (c *Client) GetBusinessType(ctx context.Context, code string, opts *GetEnti
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "business type code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/business_types/"+pathEscape(code)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/business_types/"+pathEscape(code)+"/", opts.toQuery(""))
 }

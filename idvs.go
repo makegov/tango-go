@@ -89,7 +89,7 @@ func (o *ListIDVsOptions) toQuery(r route) (url.Values, error) {
 
 // ListIDVs queries /api/idvs/.
 func (c *Client) ListIDVs(ctx context.Context, opts *ListIDVsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeIDVsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -101,7 +101,7 @@ func (c *Client) GetIDV(ctx context.Context, key string, opts *GetEntityOptions)
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/", opts.toQuery(ShapeIDVsComprehensive))
 }
 
 // IterateIDVs walks every IDV matching opts.

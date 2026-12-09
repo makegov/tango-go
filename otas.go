@@ -95,7 +95,7 @@ func (o *ListOTAsOptions) toQuery(r route) (url.Values, error) {
 // ListOTAs queries /api/otas/ — OTA (Other Transaction Authority) award
 // actions.
 func (c *Client) ListOTAs(ctx context.Context, opts *ListOTAsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeOTAsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -123,7 +123,7 @@ func (c *Client) GetOTA(ctx context.Context, key string, opts *GetEntityOptions)
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTA key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/otas/"+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/otas/"+pathEscape(key)+"/", opts.toQuery(ShapeOTAsMinimal))
 }
 
 // ListOTIDVsOptions filters /api/otidvs/ (Other Transaction IDV parents).
@@ -204,7 +204,7 @@ func (o *ListOTIDVsOptions) toQuery(r route) (url.Values, error) {
 
 // ListOTIDVs queries /api/otidvs/ — OTIDV parent records.
 func (c *Client) ListOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeOTIDVsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -232,7 +232,7 @@ func (c *Client) GetOTIDV(ctx context.Context, key string, opts *GetEntityOption
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTIDV key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/otidvs/"+pathEscape(key)+"/", opts.toQuery(ShapeOTIDVsMinimal))
 }
 
 // ListOTIDVAwardsOptions filters /api/otidvs/{key}/awards/. Same filter
@@ -316,7 +316,7 @@ func (c *Client) ListOTIDVAwards(ctx context.Context, key string, opts *ListOTID
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "OTIDV key is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
 	if err != nil {
 		return nil, err
 	}

@@ -83,7 +83,7 @@ func (o *ListExclusionsOptions) toQuery(r route) (url.Values, error) {
 
 // ListExclusions queries /api/exclusions/.
 func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeExclusionsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -111,5 +111,5 @@ func (c *Client) GetExclusion(ctx context.Context, exclusionKey string, opts *Ge
 	if exclusionKey == "" {
 		return nil, &ValidationError{&APIError{Message: "exclusion key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts.toQuery(ShapeExclusionsMinimal))
 }

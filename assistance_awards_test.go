@@ -368,8 +368,8 @@ func TestListAssistanceLoanListingsDecodesTypedRows(t *testing.T) {
 		t.Fatalf("ListAssistanceLoanListings: %v", err)
 	}
 	u, _ := url.Parse(capturedURL)
-	if u.RawQuery != "" {
-		t.Errorf("nil opts should send no query, got %q", u.RawQuery)
+	if u.RawQuery != "limit=10" {
+		t.Errorf("nil opts should send only the default limit=10, got %q", u.RawQuery)
 	}
 	if len(page.Results) != 2 {
 		t.Fatalf("want 2 results, got %d", len(page.Results))

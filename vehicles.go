@@ -80,7 +80,7 @@ func (o *ListVehiclesOptions) toQuery(r route) (url.Values, error) {
 
 // ListVehicles queries /api/vehicles/.
 func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeVehiclesMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -95,11 +95,11 @@ type GetVehicleOptions struct {
 	Search string
 }
 
-func (o *GetVehicleOptions) toQuery() url.Values {
+func (o *GetVehicleOptions) toQuery(defaultShape string) url.Values {
 	if o == nil {
-		return url.Values{}
+		o = &GetVehicleOptions{}
 	}
-	q := o.GetEntityOptions.toQuery()
+	q := o.GetEntityOptions.toQuery(defaultShape)
 	setIfNotEmpty(q, "search", o.Search)
 	return q
 }
@@ -109,7 +109,7 @@ func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetVehicleOp
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", opts.toQuery(ShapeVehiclesComprehensive))
 }
 
 // IterateVehicles walks every vehicle matching opts.

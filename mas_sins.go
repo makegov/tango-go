@@ -19,11 +19,12 @@ type ListMasSinsOptions struct {
 // Multiple Award Schedule (MAS) Special Item Numbers. Mirrors Node
 // `listMasSins` and Python `list_mas_sins`.
 func (c *Client) ListMasSins(ctx context.Context, opts *ListMasSinsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.ListOptions.applyTo(q, pageRoute)
-		setIfNotEmpty(q, "search", opts.Search)
+	if opts == nil {
+		opts = &ListMasSinsOptions{}
 	}
+	q := url.Values{}
+	opts.ListOptions.applyTo(q, pageRoute(""))
+	setIfNotEmpty(q, "search", opts.Search)
 	return listGeneric[Record](ctx, c, "/api/mas_sins/", q)
 }
 
@@ -37,5 +38,5 @@ func (c *Client) GetMasSin(ctx context.Context, sin string, opts *GetEntityOptio
 	if sin == "" {
 		return nil, &ValidationError{&APIError{Message: "MAS SIN is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/mas_sins/"+pathEscape(sin)+"/", opts.toQuery(""))
 }

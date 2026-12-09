@@ -18,8 +18,8 @@ func TestListAgenciesFilterMapping(t *testing.T) {
 		{
 			name:    "nil opts",
 			opts:    nil,
-			wantQS:  map[string]string{},
-			notInQS: []string{"page", "limit", "search"},
+			wantQS:  map[string]string{"limit": "25"},
+			notInQS: []string{"page", "search"},
 		},
 		{
 			name:   "page and limit",

@@ -297,7 +297,7 @@ func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, error) {
 
 // ListBudgetAccounts queries /api/budget/accounts/.
 func (c *Client) ListBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeBudgetAccountsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -325,7 +325,7 @@ func (c *Client) GetBudgetAccount(ctx context.Context, id string, opts *GetEntit
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/", opts.toQuery(ShapeBudgetAccountsMinimal))
 }
 
 // BudgetAccountQuartersOptions controls GetBudgetAccountQuarters.
@@ -343,12 +343,12 @@ type BudgetAccountQuartersOptions struct {
 func (o *BudgetAccountQuartersOptions) setPage(page int, _ string) { o.Page = page }
 
 func (o *BudgetAccountQuartersOptions) toQuery() url.Values {
-	q := url.Values{}
 	if o == nil {
-		return q
+		o = &BudgetAccountQuartersOptions{}
 	}
+	q := url.Values{}
 	setIfNonZeroInt(q, "page", o.Page)
-	setIfNonZeroInt(q, "limit", o.Limit)
+	setLimit(q, "limit", o.Limit, defaultPageSize)
 	setIfNotEmpty(q, "tas", o.TAS)
 	return q
 }
@@ -385,12 +385,12 @@ type BudgetAccountRecipientsOptions struct {
 func (o *BudgetAccountRecipientsOptions) setPage(page int, _ string) { o.Page = page }
 
 func (o *BudgetAccountRecipientsOptions) toQuery() url.Values {
-	q := url.Values{}
 	if o == nil {
-		return q
+		o = &BudgetAccountRecipientsOptions{}
 	}
+	q := url.Values{}
 	setIfNonZeroInt(q, "page", o.Page)
-	setIfNonZeroInt(q, "limit", o.Limit)
+	setLimit(q, "limit", o.Limit, defaultPageSize)
 	setIfNotEmpty(q, "funding_organization_id", o.FundingOrganizationID)
 	return q
 }

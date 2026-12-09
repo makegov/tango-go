@@ -366,8 +366,11 @@ func TestListNoticesOmitsDeprecatedIdentityAndOrgFilters(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse %q: %v", capturedURL, err)
 	}
-	if got := u.RawQuery; got != "agency=DHS" {
-		t.Errorf("query: want %q, got %q", "agency=DHS", got)
+	q := u.Query()
+	q.Del("limit")
+	q.Del("shape")
+	if got := q.Encode(); got != "agency=DHS" {
+		t.Errorf("filters: want %q, got %q", "agency=DHS", got)
 	}
 }
 

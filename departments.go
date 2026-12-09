@@ -14,9 +14,7 @@ import (
 // The standalone /api/departments/ endpoint is retained for backward compatibility and will be removed in a future API version.
 func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q, pageRoute)
-	}
+	opts.applyTo(q, pageRoute(""))
 	return listGeneric[Record](ctx, c, "/api/departments/", q)
 }
 

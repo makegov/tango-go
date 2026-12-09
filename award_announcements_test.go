@@ -66,7 +66,7 @@ func TestListAwardAnnouncementsOmitsUnsetFilters(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListAwardAnnouncements(context.Background(), nil)
-	assertQueryContains(t, capturedURL, nil, []string{"civilian", "small_business", "is_modification", "is_multiple_award", "include_withdrawn", "search", "source", "shape"})
+	assertQueryContains(t, capturedURL, map[string]string{"shape": ShapeAwardAnnouncementsMinimal, "limit": "25"}, []string{"civilian", "small_business", "is_modification", "is_multiple_award", "include_withdrawn", "search", "source"})
 }
 
 func TestListAwardAnnouncementsForwardsExtra(t *testing.T) {

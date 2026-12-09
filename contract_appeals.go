@@ -152,7 +152,7 @@ func (o *ListContractAppealsOptions) toQuery(r route) (url.Values, error) {
 // An unshaped row carries only a core subset of the columns.
 // Pass ShapeContractAppealsComprehensive (or your own field list) when you need the rest.
 func (c *Client) ListContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeContractAppealsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -183,5 +183,5 @@ func (c *Client) GetContractAppeal(ctx context.Context, uuid string, opts *GetEn
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "contract appeal uuid is required"}}
 	}
-	return getGeneric[*ContractAppealRecord](ctx, c, "/api/contract_appeals/"+pathEscape(uuid)+"/", opts.toQuery())
+	return getGeneric[*ContractAppealRecord](ctx, c, "/api/contract_appeals/"+pathEscape(uuid)+"/", opts.toQuery(ShapeContractAppealsComprehensive))
 }

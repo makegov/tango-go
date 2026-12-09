@@ -29,7 +29,7 @@ func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *Lis
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", opts.toQuery(pageRoute))
+	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", opts.toQuery(pageRoute(ShapeVehicleAwardeesMinimal)))
 }
 
 // IterateVehicleAwardees walks every awardee under the vehicle.
@@ -63,7 +63,7 @@ func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListV
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", opts.toQuery(pageRoute))
+	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", opts.toQuery(pageRoute(ShapeVehicleOrdersMinimal)))
 }
 
 // IterateVehicleOrders walks every task order under the vehicle.

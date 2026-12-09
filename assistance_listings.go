@@ -12,9 +12,7 @@ import (
 // opts may be nil for defaults (server page size).
 func (c *Client) ListAssistanceListings(ctx context.Context, opts *ListOptions) (*PaginatedResponse[Record], error) {
 	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q, pageRoute)
-	}
+	opts.applyTo(q, pageRoute(""))
 	return listGeneric[Record](ctx, c, "/api/assistance_listings/", q)
 }
 
@@ -29,5 +27,5 @@ func (c *Client) GetAssistanceListing(ctx context.Context, number string, opts *
 	if number == "" {
 		return nil, &ValidationError{&APIError{Message: "assistance listing number is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/assistance_listings/"+pathEscape(number)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/assistance_listings/"+pathEscape(number)+"/", opts.toQuery(""))
 }

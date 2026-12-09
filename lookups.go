@@ -3,7 +3,6 @@ package tango
 import (
 	"context"
 	"net/url"
-	"strconv"
 )
 
 // ListAgenciesOptions filters /api/agencies/.
@@ -14,16 +13,15 @@ type ListAgenciesOptions struct {
 }
 
 // ListAgencies queries /api/agencies/.
-// Limit is sent as given; the server clamps an oversized page.
+// Limit is sent as given (25 when unset); the server clamps an oversized page.
 func (c *Client) ListAgencies(ctx context.Context, opts *ListAgenciesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		setIfNonZeroInt(q, "page", opts.Page)
-		if opts.Limit > 0 {
-			q.Set("limit", strconv.Itoa(opts.Limit))
-		}
-		setIfNotEmpty(q, "search", opts.Search)
+	if opts == nil {
+		opts = &ListAgenciesOptions{}
 	}
+	q := url.Values{}
+	setIfNonZeroInt(q, "page", opts.Page)
+	setLimit(q, "limit", opts.Limit, defaultPageSize)
+	setIfNotEmpty(q, "search", opts.Search)
 	return listGeneric[Record](ctx, c, "/api/agencies/", q)
 }
 
@@ -44,7 +42,7 @@ func (c *Client) GetAgency(ctx context.Context, code string, opts *GetEntityOpti
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
-	return getGeneric[*AgencyRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/", opts.toQuery())
+	return getGeneric[*AgencyRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/", opts.toQuery(""))
 }
 
 // ListOrganizationsOptions filters /api/organizations/.
@@ -62,20 +60,21 @@ type ListOrganizationsOptions struct {
 
 // ListOrganizations queries /api/organizations/.
 func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.ListOptions.applyTo(q, pageRoute)
-		setIfNotEmpty(q, "search", opts.Search)
-		for _, t := range opts.Type {
-			if t != "" {
-				q.Add("type", t)
-			}
-		}
-		setIfNotEmpty(q, "level", opts.Level)
-		setIfNotEmpty(q, "cgac", opts.CGAC)
-		setIfNotEmpty(q, "parent", opts.Parent)
-		setIfNotNilBool(q, "include_inactive", opts.IncludeInactive)
+	if opts == nil {
+		opts = &ListOrganizationsOptions{}
 	}
+	q := url.Values{}
+	opts.ListOptions.applyTo(q, pageRoute(ShapeOrganizationsMinimal))
+	setIfNotEmpty(q, "search", opts.Search)
+	for _, t := range opts.Type {
+		if t != "" {
+			q.Add("type", t)
+		}
+	}
+	setIfNotEmpty(q, "level", opts.Level)
+	setIfNotEmpty(q, "cgac", opts.CGAC)
+	setIfNotEmpty(q, "parent", opts.Parent)
+	setIfNotNilBool(q, "include_inactive", opts.IncludeInactive)
 	return listGeneric[Record](ctx, c, "/api/organizations/", q)
 }
 
@@ -89,7 +88,7 @@ func (c *Client) GetOrganization(ctx context.Context, key string, opts *GetEntit
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "organization key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/organizations/"+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/organizations/"+pathEscape(key)+"/", opts.toQuery(ShapeOrganizationsMinimal))
 }
 
 // ListNAICSOptions filters /api/naics/.
@@ -106,17 +105,18 @@ type ListNAICSOptions struct {
 
 // ListNAICS queries /api/naics/.
 func (c *Client) ListNAICS(ctx context.Context, opts *ListNAICSOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.ListOptions.applyTo(q, pageRoute)
-		setIfNotEmpty(q, "search", opts.Search)
-		setIfNotEmpty(q, "revenue_limit", opts.RevenueLimit)
-		setIfNotEmpty(q, "employee_limit", opts.EmployeeLimit)
-		setIfNotEmpty(q, "revenue_limit_gte", opts.RevenueLimitGte)
-		setIfNotEmpty(q, "revenue_limit_lte", opts.RevenueLimitLte)
-		setIfNotEmpty(q, "employee_limit_gte", opts.EmployeeLimitGte)
-		setIfNotEmpty(q, "employee_limit_lte", opts.EmployeeLimitLte)
+	if opts == nil {
+		opts = &ListNAICSOptions{}
 	}
+	q := url.Values{}
+	opts.ListOptions.applyTo(q, pageRoute(""))
+	setIfNotEmpty(q, "search", opts.Search)
+	setIfNotEmpty(q, "revenue_limit", opts.RevenueLimit)
+	setIfNotEmpty(q, "employee_limit", opts.EmployeeLimit)
+	setIfNotEmpty(q, "revenue_limit_gte", opts.RevenueLimitGte)
+	setIfNotEmpty(q, "revenue_limit_lte", opts.RevenueLimitLte)
+	setIfNotEmpty(q, "employee_limit_gte", opts.EmployeeLimitGte)
+	setIfNotEmpty(q, "employee_limit_lte", opts.EmployeeLimitLte)
 	return listGeneric[Record](ctx, c, "/api/naics/", q)
 }
 
@@ -130,7 +130,7 @@ func (c *Client) GetNAICS(ctx context.Context, code string, opts *GetEntityOptio
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "NAICS code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/naics/"+pathEscape(code)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/naics/"+pathEscape(code)+"/", opts.toQuery(""))
 }
 
 // ListPSCOptions filters /api/psc/.
@@ -143,11 +143,12 @@ type ListPSCOptions struct {
 
 // ListPSC queries /api/psc/.
 func (c *Client) ListPSC(ctx context.Context, opts *ListPSCOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.ListOptions.applyTo(q, pageRoute)
-		setIfNotNilBool(q, "has_awards", opts.HasAwards)
+	if opts == nil {
+		opts = &ListPSCOptions{}
 	}
+	q := url.Values{}
+	opts.ListOptions.applyTo(q, pageRoute(""))
+	setIfNotNilBool(q, "has_awards", opts.HasAwards)
 	return listGeneric[Record](ctx, c, "/api/psc/", q)
 }
 
@@ -161,7 +162,7 @@ func (c *Client) GetPSC(ctx context.Context, code string, opts *GetEntityOptions
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "PSC code is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/psc/"+pathEscape(code)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/psc/"+pathEscape(code)+"/", opts.toQuery(""))
 }
 
 // ListSubawardsOptions filters /api/subawards/.
@@ -183,20 +184,21 @@ type ListSubawardsOptions struct {
 
 // ListSubawards queries /api/subawards/.
 func (c *Client) ListSubawards(ctx context.Context, opts *ListSubawardsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.ListOptions.applyTo(q, pageRoute)
-		setIfNotEmpty(q, "award_key", opts.AwardKey)
-		setIfNotEmpty(q, "prime_uei", opts.PrimeUEI)
-		setIfNotEmpty(q, "sub_uei", opts.SubUEI)
-		setIfNotEmpty(q, "awarding_agency", opts.AwardingAgency)
-		setIfNotEmpty(q, "funding_agency", opts.FundingAgency)
-		setIfNotEmpty(q, "fiscal_year", opts.FiscalYear)
-		setIfNotEmpty(q, "fiscal_year_gte", opts.FiscalYearGte)
-		setIfNotEmpty(q, "fiscal_year_lte", opts.FiscalYearLte)
-		setIfNotEmpty(q, "recipient", opts.Recipient)
-		setIfNotEmpty(q, "ordering", opts.Ordering)
+	if opts == nil {
+		opts = &ListSubawardsOptions{}
 	}
+	q := url.Values{}
+	opts.ListOptions.applyTo(q, pageRoute(ShapeSubawardsMinimal))
+	setIfNotEmpty(q, "award_key", opts.AwardKey)
+	setIfNotEmpty(q, "prime_uei", opts.PrimeUEI)
+	setIfNotEmpty(q, "sub_uei", opts.SubUEI)
+	setIfNotEmpty(q, "awarding_agency", opts.AwardingAgency)
+	setIfNotEmpty(q, "funding_agency", opts.FundingAgency)
+	setIfNotEmpty(q, "fiscal_year", opts.FiscalYear)
+	setIfNotEmpty(q, "fiscal_year_gte", opts.FiscalYearGte)
+	setIfNotEmpty(q, "fiscal_year_lte", opts.FiscalYearLte)
+	setIfNotEmpty(q, "recipient", opts.Recipient)
+	setIfNotEmpty(q, "ordering", opts.Ordering)
 	return listGeneric[Record](ctx, c, "/api/subawards/", q)
 }
 
@@ -211,7 +213,7 @@ func (c *Client) GetSubaward(ctx context.Context, key string, opts *GetEntityOpt
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "subaward key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/subawards/"+pathEscape(key)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/subawards/"+pathEscape(key)+"/", opts.toQuery(ShapeSubawardsMinimal))
 }
 
 // GetVersion returns the API version metadata.

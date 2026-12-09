@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -57,14 +58,14 @@ func TestListEbuyRequestsFilterMapping(t *testing.T) {
 	}, nil)
 }
 
-func TestListEbuyRequestsNilOptionsSendsNoFilters(t *testing.T) {
-	var capturedURL string
-	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
+func TestListEbuyRequestsNilOptionsSendsOnlyDefaults(t *testing.T) {
+	var q url.Values
+	c, _ := newTestClient(t, captureQuery(&q))
 	if _, err := c.ListEbuyRequests(context.Background(), nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if strings.Contains(capturedURL, "?") {
-		t.Fatalf("expected no query string, got %q", capturedURL)
+	if len(q) != 2 || q.Get("limit") != "25" || q.Get("shape") != ShapeEbuyRequestsMinimal {
+		t.Fatalf("query = %q, want only limit=25 and the minimal shape", q.Encode())
 	}
 }
 

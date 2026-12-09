@@ -99,7 +99,7 @@ func (o *ListFederalRegisterDocumentsOptions) toQuery(r route) (url.Values, erro
 
 // ListFederalRegisterDocuments queries /api/federal_register/.
 func (c *Client) ListFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeFederalRegisterMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -132,5 +132,5 @@ func (c *Client) GetFederalRegisterDocument(ctx context.Context, documentUUID st
 	if documentUUID == "" {
 		return nil, &ValidationError{&APIError{Message: "Federal Register document uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/federal_register/"+pathEscape(documentUUID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/federal_register/"+pathEscape(documentUUID)+"/", opts.toQuery(ShapeFederalRegisterComprehensive))
 }

@@ -87,7 +87,7 @@ func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, error) {
 // A combined "sam,ebuy" listing returns its SAM rows first, each carrying domain "sam" and the API's full unshaped fields (a notice with no parent opportunity carries notice_id instead of opportunity_id), followed by its eBuy rows.
 // A combined listing reports the parts it could not include in this page in UpstreamWarnings, and when it cannot know the total it sends a null count, which Count reports as the number of rows on this page.
 func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeOpportunitiesMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -264,7 +264,7 @@ func (o *ListNoticesOptions) toQuery(r route) (url.Values, error) {
 
 // ListNotices queries /api/notices/.
 func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeNoticesMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -325,7 +325,7 @@ func (o *ListForecastsOptions) toQuery(r route) (url.Values, error) {
 
 // ListForecasts queries /api/forecasts/.
 func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeForecastsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -382,7 +382,7 @@ func (o *ListGrantsOptions) toQuery(r route) (url.Values, error) {
 
 // ListGrants queries /api/grants/.
 func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeGrantsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -443,7 +443,7 @@ func (c *Client) GetOpportunity(ctx context.Context, opportunityID string, opts 
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "opportunity_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery(ShapeOpportunitiesMinimal))
 }
 
 // GetNotice fetches a single notice by its identifier
@@ -452,7 +452,7 @@ func (c *Client) GetNotice(ctx context.Context, noticeID string, opts *GetEntity
 	if noticeID == "" {
 		return nil, &ValidationError{&APIError{Message: "notice_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts.toQuery(ShapeNoticesMinimal))
 }
 
 // GetForecast fetches a single procurement forecast by its identifier
@@ -461,7 +461,7 @@ func (c *Client) GetForecast(ctx context.Context, id string, opts *GetEntityOpti
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "forecast id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts.toQuery(ShapeForecastsMinimal))
 }
 
 // GetGrant fetches a single grant opportunity by its identifier
@@ -470,5 +470,5 @@ func (c *Client) GetGrant(ctx context.Context, grantID string, opts *GetEntityOp
 	if grantID == "" {
 		return nil, &ValidationError{&APIError{Message: "grant_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts.toQuery(ShapeGrantsMinimal))
 }

@@ -35,6 +35,22 @@ func pagedCalls() []pagedCall {
 			_, err := c.ListEntityContracts(ctx, "UEI1", &EntitySubresourceOptions{ListOptions: lo})
 			return err
 		}},
+		{"ListEntityIDVs", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntityIDVs(ctx, "UEI1", &EntitySubresourceOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEntityOTAs", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntityOTAs(ctx, "UEI1", &EntitySubresourceOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListEntityOTIDVs", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListEntityOTIDVs(ctx, "UEI1", &EntitySubresourceOptions{ListOptions: lo})
+			return err
+		}},
+		{"ListAssistanceOther", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListAssistanceOther(ctx, &ListAssistanceAwardsOptions{ListOptions: lo})
+			return err
+		}},
 		{"ListIDVs", true, func(c *Client, lo ListOptions) error {
 			_, err := c.ListIDVs(ctx, &ListIDVsOptions{ListOptions: lo})
 			return err

@@ -122,11 +122,11 @@ func (o *EntityLcatsOptions) toQuery(r route) (url.Values, error) {
 // listEntitySubresource implements the shared path/params plumbing for
 // the family of /api/entities/{uei}/<segment>/ endpoints that take
 // EntitySubresourceOptions.
-func (c *Client) listEntitySubresource(ctx context.Context, uei, segment string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) listEntitySubresource(ctx context.Context, uei, segment, shape string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
-	q, err := opts.toQuery(cursorRoute)
+	q, err := opts.toQuery(cursorRoute(shape))
 	if err != nil {
 		return nil, err
 	}
@@ -136,7 +136,7 @@ func (c *Client) listEntitySubresource(ctx context.Context, uei, segment string,
 // ListEntityContracts lists contracts awarded to an entity
 // (/api/entities/{uei}/contracts/).
 func (c *Client) ListEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "contracts", opts)
+	return c.listEntitySubresource(ctx, uei, "contracts", ShapeContractsMinimal, opts)
 }
 
 // IterateEntityContracts walks every one of the entity's contracts, following the cursor.
@@ -149,7 +149,7 @@ func (c *Client) IterateEntityContracts(ctx context.Context, uei string, opts *E
 // ListEntityIDVs lists IDVs held by an entity
 // (/api/entities/{uei}/idvs/).
 func (c *Client) ListEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "idvs", opts)
+	return c.listEntitySubresource(ctx, uei, "idvs", ShapeIDVsMinimal, opts)
 }
 
 // IterateEntityIDVs walks every one of the entity's idvs, following the cursor.
@@ -162,7 +162,7 @@ func (c *Client) IterateEntityIDVs(ctx context.Context, uei string, opts *Entity
 // ListEntityOTAs lists Other Transaction Awards (OTAs) held by an entity
 // (/api/entities/{uei}/otas/).
 func (c *Client) ListEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "otas", opts)
+	return c.listEntitySubresource(ctx, uei, "otas", ShapeOTAsMinimal, opts)
 }
 
 // IterateEntityOTAs walks every one of the entity's otas, following the cursor.
@@ -175,7 +175,7 @@ func (c *Client) IterateEntityOTAs(ctx context.Context, uei string, opts *Entity
 // ListEntityOTIDVs lists Other Transaction IDVs (OTIDVs) held by an entity
 // (/api/entities/{uei}/otidvs/).
 func (c *Client) ListEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
-	return c.listEntitySubresource(ctx, uei, "otidvs", opts)
+	return c.listEntitySubresource(ctx, uei, "otidvs", ShapeOTIDVsMinimal, opts)
 }
 
 // IterateEntityOTIDVs walks every one of the entity's otidvs, following the cursor.
@@ -191,7 +191,7 @@ func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *Enti
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeSubawardsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -211,7 +211,7 @@ func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLc
 	if uei == "" {
 		return nil, &ValidationError{&APIError{Message: "UEI is required"}}
 	}
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(""))
 	if err != nil {
 		return nil, err
 	}
@@ -232,12 +232,12 @@ type EntityBudgetFlowsOptions struct {
 func (o *EntityBudgetFlowsOptions) setPage(page int, _ string) { o.Page = page }
 
 func (o *EntityBudgetFlowsOptions) toQuery() url.Values {
-	q := url.Values{}
 	if o == nil {
-		return q
+		o = &EntityBudgetFlowsOptions{}
 	}
+	q := url.Values{}
 	setIfNonZeroInt(q, "page", o.Page)
-	setIfNonZeroInt(q, "limit", o.Limit)
+	setLimit(q, "limit", o.Limit, defaultPageSize)
 	setIfNonZeroInt(q, "fiscal_year", o.FiscalYear)
 	return q
 }

@@ -28,19 +28,19 @@ func (c *Client) ListWebhookEventTypes(ctx context.Context) (*WebhookEventTypesR
 type ListWebhookEndpointsOptions struct {
 	// Page is the 1-based page number.
 	Page int
-	// Limit is the page size; 0 means "use the server default".
+	// Limit is the page size; 0 sends 25.
 	Limit int
 }
 
 func (o *ListWebhookEndpointsOptions) setPage(page int, _ string) { o.Page = page }
 
 func (o *ListWebhookEndpointsOptions) toQuery() url.Values {
-	q := url.Values{}
 	if o == nil {
-		return q
+		o = &ListWebhookEndpointsOptions{}
 	}
+	q := url.Values{}
 	setIfNonZeroInt(q, "page", o.Page)
-	setIfNonZeroInt(q, "limit", o.Limit)
+	setLimit(q, "limit", o.Limit, defaultPageSize)
 	return q
 }
 
@@ -134,7 +134,7 @@ func (c *Client) GetWebhookSamplePayload(ctx context.Context, eventType string) 
 type ListWebhookAlertsOptions struct {
 	// Page is the 1-based page number.
 	Page int
-	// PageSize is the page size, sent as page_size: this route ignores limit. The server caps it by plan; 0 means "use the server default".
+	// PageSize is the page size, sent as page_size: this route ignores limit. The server caps it by plan; 0 sends none, so the server's default applies.
 	PageSize int
 }
 

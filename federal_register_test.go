@@ -60,7 +60,7 @@ func TestListFederalRegisterDocumentsOmitsUnsetFilters(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListFederalRegisterDocuments(context.Background(), nil)
-	assertQueryContains(t, capturedURL, nil, []string{"comments_open", "significant", "search", "agency", "shape"})
+	assertQueryContains(t, capturedURL, map[string]string{"shape": ShapeFederalRegisterMinimal, "limit": "25"}, []string{"comments_open", "significant", "search", "agency"})
 }
 
 func TestGetFederalRegisterDocument(t *testing.T) {

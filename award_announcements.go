@@ -121,7 +121,7 @@ func (o *ListAwardAnnouncementsOptions) toQuery(r route) (url.Values, error) {
 
 // ListAwardAnnouncements queries /api/news/award_announcements/.
 func (c *Client) ListAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) (*PaginatedResponse[Record], error) {
-	q, err := opts.toQuery(pageRoute)
+	q, err := opts.toQuery(pageRoute(ShapeAwardAnnouncementsMinimal))
 	if err != nil {
 		return nil, err
 	}
@@ -152,5 +152,5 @@ func (c *Client) GetAwardAnnouncement(ctx context.Context, announcementUUID stri
 	if announcementUUID == "" {
 		return nil, &ValidationError{&APIError{Message: "award announcement uuid is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/news/award_announcements/"+pathEscape(announcementUUID)+"/", opts.toQuery())
+	return getGeneric[Record](ctx, c, "/api/news/award_announcements/"+pathEscape(announcementUUID)+"/", opts.toQuery(ShapeAwardAnnouncementsComprehensive))
 }
