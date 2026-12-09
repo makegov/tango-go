@@ -15,9 +15,6 @@ import (
 type ListOTAsOptions struct {
 	ListOptions
 
-	// Joiner is the separator between nested keys when Flat is true (e.g. "." or "__"); it overrides ListOptions.Joiner and is sent only with Flat.
-	Joiner string
-
 	// Identifiers + agencies
 	AwardingAgency string
 	FundingAgency  string
@@ -60,11 +57,7 @@ func (o *ListOTAsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListOTAsOptions{}
 	}
 	q := url.Values{}
-	lo := o.ListOptions
-	if o.Joiner != "" {
-		lo.Joiner = o.Joiner
-	}
-	lo.applyTo(q, r)
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
@@ -120,9 +113,6 @@ func (c *Client) GetOTA(ctx context.Context, key string, opts *GetEntityOptions)
 type ListOTIDVsOptions struct {
 	ListOptions
 
-	// Joiner is the separator between nested keys when Flat is true; it overrides ListOptions.Joiner and is sent only with Flat.
-	Joiner string
-
 	AwardingAgency string
 	FundingAgency  string
 	PIID           string
@@ -159,11 +149,7 @@ func (o *ListOTIDVsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListOTIDVsOptions{}
 	}
 	q := url.Values{}
-	lo := o.ListOptions
-	if o.Joiner != "" {
-		lo.Joiner = o.Joiner
-	}
-	lo.applyTo(q, r)
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
@@ -218,9 +204,6 @@ func (c *Client) GetOTIDV(ctx context.Context, key string, opts *GetEntityOption
 type ListOTIDVAwardsOptions struct {
 	ListOptions
 
-	// Joiner is the separator between nested keys when Flat is true; it overrides ListOptions.Joiner and is sent only with Flat.
-	Joiner string
-
 	AwardingAgency string
 	FundingAgency  string
 	PIID           string
@@ -256,11 +239,7 @@ func (o *ListOTIDVAwardsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListOTIDVAwardsOptions{}
 	}
 	q := url.Values{}
-	lo := o.ListOptions
-	if o.Joiner != "" {
-		lo.Joiner = o.Joiner
-	}
-	lo.applyTo(q, r)
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
 	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)

@@ -31,9 +31,6 @@ type ListAssistanceAwardsOptions struct {
 	// Exact asks for an exact Count rather than the API's estimate past 1,000 matches; every page pays for a full count.
 	Exact bool
 
-	// Joiner is the separator between nested keys when Flat is true (e.g. "." or "__"); it overrides ListOptions.Joiner and is sent only with Flat.
-	Joiner string
-
 	// Award identifiers. Each matches exactly; join several with "|" for OR.
 	// Key matches the award key the detail endpoint takes.
 	Key string
@@ -104,11 +101,7 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, error) {
 		o = &ListAssistanceAwardsOptions{}
 	}
 	q := url.Values{}
-	lo := o.ListOptions
-	if o.Joiner != "" {
-		lo.Joiner = o.Joiner
-	}
-	lo.applyTo(q, r)
+	o.ListOptions.applyTo(q, r)
 	if o.Exact {
 		q.Set("exact", "true")
 	}

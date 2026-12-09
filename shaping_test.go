@@ -126,16 +126,3 @@ func TestListsSendJoinerOnlyWithFlat(t *testing.T) {
 		})
 	}
 }
-
-func TestStructJoinerOverridesListOptionsJoiner(t *testing.T) {
-	var q url.Values
-	c, _ := newTestClient(t, captureQuery(&q))
-	_, _ = c.ListOTAs(context.Background(), &ListOTAsOptions{ListOptions: ListOptions{Flat: true, Joiner: "."}, Joiner: "__"})
-	if q.Get("joiner") != "__" {
-		t.Errorf("joiner = %q, want the struct's __", q.Get("joiner"))
-	}
-	_, _ = c.ListOTAs(context.Background(), &ListOTAsOptions{Joiner: "__"})
-	if q.Has("joiner") {
-		t.Errorf("joiner without flat sent %q", q.Encode())
-	}
-}

@@ -33,14 +33,13 @@ func TestAgencyContractsOptionsFilterMapping(t *testing.T) {
 		{
 			name: "joiner only sent when Flat=true",
 			opts: &AgencyContractsOptions{
-				ListOptions: ListOptions{Flat: true},
-				Joiner:      ".",
+				ListOptions: ListOptions{Flat: true, Joiner: "."},
 			},
 			wantQS: map[string]string{"flat": "true", "joiner": "."},
 		},
 		{
 			name:    "joiner not sent when Flat=false",
-			opts:    &AgencyContractsOptions{Joiner: "."},
+			opts:    &AgencyContractsOptions{ListOptions: ListOptions{Joiner: "."}},
 			wantQS:  map[string]string{},
 			notInQS: []string{"joiner"},
 		},

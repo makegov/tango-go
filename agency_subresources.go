@@ -14,9 +14,6 @@ import (
 type AgencyContractsOptions struct {
 	ListOptions
 
-	// Joiner is the separator between nested keys when Flat is true; it overrides ListOptions.Joiner and is sent only with Flat.
-	Joiner string
-
 	// Ordering is the server-side sort spec. Endpoint-specific allowlist;
 	// prefix with "-" for descending.
 	Ordering string
@@ -33,11 +30,7 @@ func (o *AgencyContractsOptions) toQuery(r route) (url.Values, error) {
 		o = &AgencyContractsOptions{}
 	}
 	q := url.Values{}
-	lo := o.ListOptions
-	if o.Joiner != "" {
-		lo.Joiner = o.Joiner
-	}
-	lo.applyTo(q, r)
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "search", o.Search)
 	if err := applyExtra(q, o.Extra); err != nil {

@@ -23,8 +23,7 @@ func TestListVehiclesFilterMapping(t *testing.T) {
 		{
 			name: "all string filters",
 			opts: &ListVehiclesOptions{
-				ListOptions:           ListOptions{Flat: true},
-				Joiner:                ".",
+				ListOptions:           ListOptions{Flat: true, Joiner: "."},
 				Search:                "oasis",
 				VehicleType:           "IDC",
 				TypeOfIDC:             "GWAC",

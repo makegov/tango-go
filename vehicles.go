@@ -9,8 +9,6 @@ import (
 type ListVehiclesOptions struct {
 	ListOptions
 
-	// Joiner is the separator between nested keys when Flat is true; it overrides ListOptions.Joiner and is sent only with Flat.
-	Joiner                string
 	Search                string
 	VehicleType           string
 	TypeOfIDC             string
@@ -44,11 +42,7 @@ func (o *ListVehiclesOptions) toQuery(r route) (url.Values, error) {
 		o = &ListVehiclesOptions{}
 	}
 	q := url.Values{}
-	lo := o.ListOptions
-	if o.Joiner != "" {
-		lo.Joiner = o.Joiner
-	}
-	lo.applyTo(q, r)
+	o.ListOptions.applyTo(q, r)
 	setIfNotEmpty(q, "search", o.Search)
 	setIfNotEmpty(q, "vehicle_type", o.VehicleType)
 	setIfNotEmpty(q, "type_of_idc", o.TypeOfIDC)

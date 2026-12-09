@@ -149,7 +149,7 @@ if agency.Name != nil {
 
 `GET /api/agencies/{code}/contracts/funding/`. List contracts where the given agency is the **funding** agency.
 
-Both methods accept `AgencyContractsOptions`: embeds `ListOptions` plus `Joiner` (for `Flat: true`), `Ordering`, `Search`, and `Extra` for unknown filters.
+Both methods accept `AgencyContractsOptions`: embeds `ListOptions` plus `Ordering`, `Search`, and `Extra` for unknown filters.
 
 ---
 
@@ -376,7 +376,7 @@ OTAs (Other Transaction Authority awards) and OTIDVs (umbrella OT agreements wit
 
 ### `ListOTAs(ctx, *ListOTAsOptions) (*PaginatedResponse[OTARecord], error)`
 
-`GET /api/otas/`. Cursor-paginated. Filters: `AwardingAgency`, `FundingAgency`, `PIID`, `Recipient`, `UEI`, `FiscalYear[Gte/Lte]`, `AwardDate[Gte/Lte]`, `ExpiringGte/Lte`, `PopStartDate[Gte/Lte]`, `PopEndDate[Gte/Lte]`, `PSC`, `Search`, `Ordering`, `Joiner` (for `Flat`).
+`GET /api/otas/`. Cursor-paginated. Filters: `AwardingAgency`, `FundingAgency`, `PIID`, `Recipient`, `UEI`, `FiscalYear[Gte/Lte]`, `AwardDate[Gte/Lte]`, `ExpiringGte/Lte`, `PopStartDate[Gte/Lte]`, `PopEndDate[Gte/Lte]`, `PSC`, `Search`, `Ordering`.
 
 ### `GetOTA(ctx, key string, *GetEntityOptions) (*OTARecord, error)`
 
@@ -442,7 +442,7 @@ The list methods share `ListAssistanceAwardsOptions`, which embeds `ListOptions`
 - Dates and fiscal years: `AwardDate[Gte/Lte]`, `FiscalYear[Gte/Lte]`, `PopStartDate[Gte/Lte]`, `PopEndDate[Gte/Lte]` (all wire-format strings).
 - Place of performance: `PopState`, `PopCountry` (ISO 3166 alpha-3), `PopZip`.
 - Dollars: `ObligatedGte`, `ObligatedLte`.
-- `Search`, `Ordering` (`award_date`, `obligated` or `pragmatic_obligations`, `-` for descending; default `-award_date`), `Joiner`, and `Extra` for anything else.
+- `Search`, `Ordering` (`award_date`, `obligated` or `pragmatic_obligations`, `-` for descending; default `-award_date`), and `Extra` for anything else.
 
 Most identifier, program and place filters take several values joined with `|` for OR. The lists page by cursor only, so leave `Page` unset and use the iterator or the response's `Cursor`. The API rejects an unknown query parameter with a `400`.
 
@@ -495,7 +495,7 @@ Vehicles provide a solicitation-centric grouping of related IDVs.
 
 ### `ListVehicles(ctx, *ListVehiclesOptions) (*PaginatedResponse[VehicleRecord], error)`
 
-`GET /api/vehicles/`. Filters: `Search` (full-text), `VehicleType`, `TypeOfIDC`, `ContractType`, `SetAside`, `WhoCanUse`, `NAICSCode`, `PSCCode`, `ProgramAcronym`, `Agency`, `OrganizationID`, dollar/count bounds, fiscal year, award/last-date-to-order date ranges, `Ordering`, `Joiner`.
+`GET /api/vehicles/`. Filters: `Search` (full-text), `VehicleType`, `TypeOfIDC`, `ContractType`, `SetAside`, `WhoCanUse`, `NAICSCode`, `PSCCode`, `ProgramAcronym`, `Agency`, `OrganizationID`, dollar/count bounds, fiscal year, award/last-date-to-order date ranges, `Ordering`.
 
 > **Ordering allowlist.** Server enforces a strict allowlist; other values return `400`.
 
@@ -531,7 +531,7 @@ Vehicles provide a solicitation-centric grouping of related IDVs.
 
 ### Entity sub-resources
 
-All take a UEI plus `*EntitySubresourceOptions` (embeds `ListOptions` + `Joiner` + `Ordering` + `Search` + `Extra`), except `ListEntitySubawards` (uses `EntitySubawardsOptions`) and `ListEntityLcats` (uses `EntityLcatsOptions`).
+All take a UEI plus `*EntitySubresourceOptions` (embeds `ListOptions` + `Ordering` + `Search` + `Extra`), except `ListEntitySubawards` (uses `EntitySubawardsOptions`) and `ListEntityLcats` (uses `EntityLcatsOptions`).
 
 | Method | Endpoint |
 | ------ | -------- |

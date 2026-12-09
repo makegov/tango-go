@@ -26,8 +26,7 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 		{
 			name: "every filter",
 			opts: &ListAssistanceAwardsOptions{
-				ListOptions:               ListOptions{Limit: 25, Cursor: "abc", Shape: "key,title", Flat: true, FlatLists: true},
-				Joiner:                    "__",
+				ListOptions:               ListOptions{Limit: 25, Cursor: "abc", Shape: "key,title", Flat: true, FlatLists: true, Joiner: "__"},
 				Key:                       "ASST_NON_1_075|ASST_NON_2_075",
 				FAIN:                      "2303OHAIPP",
 				URI:                       "AGG-1",
