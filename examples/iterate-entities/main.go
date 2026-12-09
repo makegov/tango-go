@@ -25,7 +25,7 @@ func main() {
 			Limit: 100,
 			Shape: tango.ShapeEntitiesMinimal,
 		},
-		NAICS: "541512", // Computer systems design services
+		NAICS: []string{"541512"}, // Computer systems design services
 		State: "VA",
 	})
 

@@ -71,16 +71,16 @@ func (p ProtestRecord) MarshalJSON() ([]byte, error) { return marshalShaped(p) }
 type ListProtestsOptions struct {
 	ListOptions
 
-	SourceSystem       string
-	Outcome            string
-	CaseType           string
-	Agency             string
-	CaseNumber         string
-	SolicitationNumber string
+	SourceSystem       []string
+	Outcome            []string
+	CaseType           []string
+	Agency             []string
+	CaseNumber         []string
+	SolicitationNumber []string
 	// NaicsCode matches the NAICS code at issue in an SBA OHA size or NAICS appeal; GAO and COFC cases never match it.
 	NaicsCode string
-	Protester string
-	Search    string
+	Protester []string
+	Search    []string
 
 	// Date bounds (wire format: YYYY-MM-DD). Note the
 	// `_after` / `_before` suffix convention — unique to protests; the
@@ -102,15 +102,15 @@ func (o *ListProtestsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "source_system", o.SourceSystem)
-	setIfNotEmpty(q, "outcome", o.Outcome)
-	setIfNotEmpty(q, "case_type", o.CaseType)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "case_number", o.CaseNumber)
-	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
+	setPipe(q, "source_system", o.SourceSystem)
+	setPipe(q, "outcome", o.Outcome)
+	setPipe(q, "case_type", o.CaseType)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "case_number", o.CaseNumber)
+	setPipe(q, "solicitation_number", o.SolicitationNumber)
 	setIfNotEmpty(q, "naics_code", o.NaicsCode)
-	setIfNotEmpty(q, "protester", o.Protester)
-	setIfNotEmpty(q, "search", o.Search)
+	setPipe(q, "protester", o.Protester)
+	setPipe(q, "search", o.Search)
 	setIfNotEmpty(q, "filed_date_after", o.FiledDateAfter)
 	setIfNotEmpty(q, "filed_date_before", o.FiledDateBefore)
 	setIfNotEmpty(q, "decision_date_after", o.DecisionDateAfter)

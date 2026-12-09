@@ -15,7 +15,7 @@ type EntitySubresourceOptions struct {
 
 	// Ordering is the server-side sort spec. Endpoint-specific allowlist;
 	// prefix with "-" for descending.
-	Ordering string
+	Ordering []string
 
 	// Search is a free-text search filter where supported by the endpoint.
 	Search string
@@ -33,7 +33,7 @@ func (o *EntitySubresourceOptions) toQuery(r route) (url.Values, string, error) 
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "search", o.Search)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
@@ -49,16 +49,16 @@ type EntitySubawardsOptions struct {
 	AwardKey       string
 	PrimeUEI       string
 	SubUEI         string
-	AwardingAgency string
-	FundingAgency  string
+	AwardingAgency []string
+	FundingAgency  []string
 	FiscalYear     string
 	FiscalYearGte  string
 	FiscalYearLte  string
-	Recipient      string
+	Recipient      []string
 
 	// Ordering must match the subawards endpoint's allowlist (e.g.
 	// "last_modified_date" / "-last_modified_date").
-	Ordering string
+	Ordering []string
 
 	// Extra forwards arbitrary query params that don't have a typed field.
 	Extra map[string]any
@@ -76,13 +76,13 @@ func (o *EntitySubawardsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "award_key", o.AwardKey)
 	setIfNotEmpty(q, "prime_uei", o.PrimeUEI)
 	setIfNotEmpty(q, "sub_uei", o.SubUEI)
-	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
-	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
+	setPipe(q, "awarding_agency", o.AwardingAgency)
+	setPipe(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year_gte", o.FiscalYearGte)
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
-	setIfNotEmpty(q, "recipient", o.Recipient)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setPipe(q, "recipient", o.Recipient)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
@@ -95,7 +95,7 @@ type EntityLcatsOptions struct {
 	ListOptions
 
 	// Ordering is the server-side sort spec.
-	Ordering string
+	Ordering []string
 
 	// Search is a free-text search filter.
 	Search string
@@ -113,7 +113,7 @@ func (o *EntityLcatsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "search", o.Search)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err

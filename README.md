@@ -76,7 +76,7 @@ fmt.Println(*agency.Name) // "Department of Defense"
 ```go
 page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
     ListOptions:    tango.ListOptions{Limit: 25, Shape: tango.ShapeContractsMinimal},
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
     AwardDateGte:   "2024-01-01",
     Sort:           "award_date",
     Order:          "desc",
@@ -87,7 +87,7 @@ page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
 
 ```go
 iter := client.IterateContracts(ctx, &tango.ListContractsOptions{
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
     FiscalYear:     "2025",
 })
 for iter.Next() {

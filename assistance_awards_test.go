@@ -27,19 +27,19 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 			name: "every filter",
 			opts: &ListAssistanceAwardsOptions{
 				ListOptions:               ListOptions{Limit: 25, Cursor: "abc", Shape: "key,title", Flat: true, FlatLists: true, Joiner: "__"},
-				Key:                       "ASST_NON_1_075|ASST_NON_2_075",
-				FAIN:                      "2303OHAIPP",
-				URI:                       "AGG-1",
-				FundingOpportunityNumber:  "USDA-FS-2024-CWDG-CWSF",
-				UEI:                       "CBD4TX1Y41D5",
-				Recipient:                 "ohio department",
-				AwardingAgency:            "HHS",
-				FundingAgency:             "7590",
-				CFDANumber:                "93.778|93.767",
-				AssistanceType:            "F001",
-				RecordType:                "2",
-				BusinessFundsIndicator:    "NON",
-				DisasterEmergencyFundCode: "L",
+				Key:                       []string{"ASST_NON_1_075", "ASST_NON_2_075"},
+				FAIN:                      []string{"2303OHAIPP"},
+				URI:                       []string{"AGG-1"},
+				FundingOpportunityNumber:  []string{"USDA-FS-2024-CWDG-CWSF"},
+				UEI:                       []string{"CBD4TX1Y41D5"},
+				Recipient:                 []string{"ohio department"},
+				AwardingAgency:            []string{"HHS"},
+				FundingAgency:             []string{"7590"},
+				CFDANumber:                []string{"93.778", "93.767"},
+				AssistanceType:            []string{"F001"},
+				RecordType:                []string{"2"},
+				BusinessFundsIndicator:    []string{"NON"},
+				DisasterEmergencyFundCode: []string{"L"},
 				AwardDate:                 "2024-09-11",
 				AwardDateGte:              "2024-01-01",
 				AwardDateLte:              "2024-12-31",
@@ -50,13 +50,13 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 				FiscalYear:                "2024",
 				FiscalYearGte:             "2023",
 				FiscalYearLte:             "2025",
-				PopState:                  "OH|VA",
-				PopCountry:                "USA",
-				PopZip:                    "43215",
+				PopState:                  []string{"OH", "VA"},
+				PopCountry:                []string{"USA"},
+				PopZip:                    []string{"43215"},
 				ObligatedGte:              "1000",
 				ObligatedLte:              "500000",
 				Search:                    "wildfire resilience",
-				Ordering:                  "-pragmatic_obligations",
+				Ordering:                  []string{"-pragmatic_obligations"},
 			},
 			wantQS: map[string]string{
 				"limit":                        "25",
@@ -404,7 +404,7 @@ func TestIterateAssistanceDirectPaymentsFollowsCursor(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
 
 	var keys []string
-	for row, err := range c.IterateAssistanceDirectPayments(context.Background(), &ListAssistanceAwardsOptions{RecordType: "2"}).Seq() {
+	for row, err := range c.IterateAssistanceDirectPayments(context.Background(), &ListAssistanceAwardsOptions{RecordType: []string{"2"}}).Seq() {
 		if err != nil {
 			t.Fatalf("iterate: %v", err)
 		}

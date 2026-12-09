@@ -50,8 +50,8 @@ func (c *Client) IterateVehicleAwardees(ctx context.Context, uuid string, opts *
 type ListVehicleOrdersOptions struct {
 	ListOptions
 
-	// Ordering is one of award_date, obligated, or total_contract_value; prefix "-" for descending.
-	Ordering string
+	// Ordering lists sort fields, each one of award_date, obligated, or total_contract_value; prefix "-" for descending.
+	Ordering []string
 }
 
 func (o *ListVehicleOrdersOptions) toQuery(r route) (url.Values, string, error) {
@@ -63,7 +63,7 @@ func (o *ListVehicleOrdersOptions) toQuery(r route) (url.Values, string, error) 
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	return q, preset, nil
 }
 

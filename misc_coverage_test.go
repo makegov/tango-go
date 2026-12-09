@@ -236,7 +236,7 @@ func TestListIDVChildIDVsNilOpts(t *testing.T) {
 func TestListVehicleOrdersWithPagination(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListVehicleOrders(context.Background(), "uuid1", &ListVehicleOrdersOptions{ListOptions: ListOptions{Limit: 10}, Ordering: "-obligated"})
+	_, _ = c.ListVehicleOrders(context.Background(), "uuid1", &ListVehicleOrdersOptions{ListOptions: ListOptions{Limit: 10}, Ordering: []string{"-obligated"}})
 	assertQueryContains(t, capturedURL, map[string]string{"limit": "10", "ordering": "-obligated"}, nil)
 }
 

@@ -14,25 +14,25 @@ func TestListAwardAnnouncementsFilterMapping(t *testing.T) {
 		ListOptions:         ListOptions{Limit: 10, Shape: ShapeAwardAnnouncementsMinimal},
 		Search:              `"hypersonic"`,
 		Source:              AwardAnnouncementSourceOfficialRelease,
-		Agency:              "Navy|Army",
-		Component:           "NAVY|ARMY",
+		Agency:              []string{"Navy", "Army"},
+		Component:           []string{"NAVY", "ARMY"},
 		PublishedDateAfter:  "2026-09-01",
 		PublishedDateBefore: "2026-09-30",
 		AwardDateAfter:      "2026-08-01",
 		AwardDateBefore:     "2026-08-31",
 		AmountMin:           "100000000",
 		AmountMax:           "500000000.50",
-		PIID:                "N00019-25-C-0070|N0001925C0071",
+		PIID:                []string{"N00019-25-C-0070", "N0001925C0071"},
 		Awardee:             "lockheed",
 		UEI:                 "ABC123DEF456",
-		ActionType:          "new_award|modification",
-		AnnouncementType:    "contract",
+		ActionType:          []string{"new_award", "modification"},
+		AnnouncementType:    []string{"contract"},
 		Civilian:            boolPtr(false),
 		SmallBusiness:       boolPtr(false),
 		IsModification:      boolPtr(false),
 		IsMultipleAward:     boolPtr(false),
 		IncludeWithdrawn:    boolPtr(true),
-		Ordering:            "-amount",
+		Ordering:            []string{"-amount"},
 	})
 	assertPathContains(t, capturedURL, "/api/news/award_announcements/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -98,7 +98,7 @@ func TestGetAwardAnnouncement(t *testing.T) {
 func TestIterateAwardAnnouncementsForwardsFilters(t *testing.T) {
 	var seen []string
 	c, _ := newTestClient(t, twoPageHandler(&seen, "uuid"))
-	it := c.IterateAwardAnnouncements(context.Background(), &ListAwardAnnouncementsOptions{Agency: "Navy"})
+	it := c.IterateAwardAnnouncements(context.Background(), &ListAwardAnnouncementsOptions{Agency: []string{"Navy"}})
 	n := 0
 	for it.Next() {
 		n++

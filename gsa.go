@@ -15,10 +15,10 @@ type ListGsaElibraryContractsOptions struct {
 	ContractNumber string
 	Key            string
 	PIID           string
-	UEI            string
-	SIN            string
-	Search         string
-	Ordering       string
+	UEI            []string
+	SIN            []string
+	Search         []string
+	Ordering       []string
 
 	Extra map[string]any
 }
@@ -36,10 +36,10 @@ func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, string, 
 	setIfNotEmpty(q, "contract_number", o.ContractNumber)
 	setIfNotEmpty(q, "key", o.Key)
 	setIfNotEmpty(q, "piid", o.PIID)
-	setIfNotEmpty(q, "uei", o.UEI)
-	setIfNotEmpty(q, "sin", o.SIN)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setPipe(q, "uei", o.UEI)
+	setPipe(q, "sin", o.SIN)
+	setPipe(q, "search", o.Search)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

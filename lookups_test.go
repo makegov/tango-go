@@ -23,18 +23,18 @@ func TestListAgenciesFilterMapping(t *testing.T) {
 		},
 		{
 			name:   "page and limit",
-			opts:   &ListAgenciesOptions{Page: 2, Limit: 10},
+			opts:   &ListAgenciesOptions{ListOptions: ListOptions{Page: 2, Limit: 10}},
 			wantQS: map[string]string{"page": "2", "limit": "10"},
 		},
 		{
 			name:    "search",
-			opts:    &ListAgenciesOptions{Search: "defense"},
+			opts:    &ListAgenciesOptions{Search: []string{"defense"}},
 			wantQS:  map[string]string{"search": "defense"},
 			notInQS: []string{"page"},
 		},
 		{
 			name:   "limit sent uncapped",
-			opts:   &ListAgenciesOptions{Limit: 9999},
+			opts:   &ListAgenciesOptions{ListOptions: ListOptions{Limit: 9999}},
 			wantQS: map[string]string{"limit": "9999"},
 		},
 	}
@@ -98,7 +98,7 @@ func TestListOrganizationsFilterMapping(t *testing.T) {
 		{
 			name: "all filters",
 			opts: &ListOrganizationsOptions{
-				Search:          "army",
+				Search:          []string{"army"},
 				Type:            []string{"DEPARTMENT"},
 				Level:           "1",
 				CGAC:            "021",
@@ -241,13 +241,13 @@ func TestListSubawardsFilterMapping(t *testing.T) {
 				AwardKey:       "CONT-KEY",
 				PrimeUEI:       "PRIME001",
 				SubUEI:         "SUB001",
-				AwardingAgency: "9700",
-				FundingAgency:  "9800",
+				AwardingAgency: []string{"9700"},
+				FundingAgency:  []string{"9800"},
 				FiscalYear:     "2024",
 				FiscalYearGte:  "2022",
 				FiscalYearLte:  "2025",
-				Recipient:      "Acme Sub",
-				Ordering:       "last_modified_date",
+				Recipient:      []string{"Acme Sub"},
+				Ordering:       []string{"last_modified_date"},
 			},
 			wantQS: map[string]string{
 				"award_key":       "CONT-KEY",

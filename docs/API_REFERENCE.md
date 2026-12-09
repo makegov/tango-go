@@ -19,7 +19,7 @@ client := tango.NewClient(tango.WithAPIKey(os.Getenv("TANGO_API_KEY")))
 Three accessors read `Meta` and return empty rather than failing when it is absent or malformed: `AgencyWarnings()` (the API's notes), `UnresolvedAgencyTokens()` (tokens that matched nothing, per filter) and `ResolvedAgencies()` (the organization each token did match, per filter). A token can resolve to an organization you did not intend and quietly scope the query to that subtree, and only `ResolvedAgencies()` can show that, since nothing was dropped.
 
 ```go
-page, err := client.ListContracts(ctx, &tango.ListContractsOptions{AwardingAgency: "HUD|NOTANAGENCY"})
+page, err := client.ListContracts(ctx, &tango.ListContractsOptions{AwardingAgency: []string{"HUD", "NOTANAGENCY"}})
 if err != nil {
     return err
 }
@@ -41,6 +41,8 @@ if page.CountType == "approximate" {
 **Page size.** A list whose `Limit` is 0 sends `limit=25`, except the contract, IDV, and assistance transaction routes (`100`), the assistance award listings (`10`), and `ListWebhookAlerts`, which sends no page size. The server clamps an oversized `Limit`; the SDK never caps it.
 
 **Shape.** A shaped list or detail call whose `Shape` is empty sends what the client's default shape mode picks: the route's `Shape*` preset unless the client says otherwise (see [Default shapes](#default-shapes)). `ServerDefaultShape: true`, beside `Shape` on `ListOptions` and `GetEntityOptions`, sends no shape, so the API applies its own default; setting both returns `*ValidationError`. `Joiner`, on `ListOptions` and `GetEntityOptions`, goes with `Flat: true`; without it the call returns `*ValidationError`.
+
+**List filters.** A `[]string` filter matches any of its values, and the SDK joins them the way the API reads that filter: with `|` for the filters the API ORs, and with `,` for every `Ordering`, `ListOpportunitiesOptions.Domain`, and the budget `*In` filters; `ListOrganizationsOptions.Type` sends one `type=` key per value. A filter the API reads as one value stays a `string`. An empty list sends nothing.
 
 **`Extra`.** An `Extra` entry sends a param the options struct doesn't name, replacing a typed param of the same name. Its value is a string, a number (sent in plain decimal), a bool (sent as `true` or `false`), or a list wrapped in the encoding the route reads: `tango.Pipe{"a", "b"}` sends `a|b` (the OR form most filters read), `tango.Comma{"a", "b"}` sends `a,b` (the budget `*__in` filters, metrics `group_by`, a multi-field ordering), and `tango.Repeated{"a", "b"}` sends one key per item (organizations `type`). An empty string or list sends nothing. Any other value, such as a bare list, a map, `nil`, or a NaN, or a `page`, `cursor`, or `limit` key (set the typed paging option instead), returns `*ValidationError` without a request.
 
@@ -122,11 +124,12 @@ A call's own shaping always wins over the mode: a `Shape` field list or preset i
 
 ```go
 page, err := client.ListAgencies(ctx, &tango.ListAgenciesOptions{
-    Page: 1, Limit: 25, Search: "Defense",
+    ListOptions: tango.ListOptions{Page: 1, Limit: 25},
+    Search:      []string{"Defense"},
 })
 ```
 
-`ListAgenciesOptions` is intentionally minimal: `Page`, `Limit` (sent as given; the server clamps an oversized page), `Search`.
+`ListAgenciesOptions` embeds `ListOptions` (`Page`, `Limit` sent as given and clamped by the server, and the shaping fields) and adds `Search`.
 
 ### `GetAgency(ctx, code string, *GetEntityOptions) (*AgencyRecord, error)`
 
@@ -164,7 +167,7 @@ Filter fields: `Search`, `Type []string` (for example `[]string{"AGENCY", "OFFIC
 ```go
 orgs, _ := client.ListOrganizations(ctx, &tango.ListOrganizationsOptions{
     Level:  "1",
-    Search: "Defense",
+    Search: []string{"Defense"},
 })
 ```
 
@@ -212,7 +215,7 @@ The department code is an integer on the wire (the Department of Defense is `97`
 ```go
 page, _ := client.ListContracts(ctx, &tango.ListContractsOptions{
     ListOptions:    tango.ListOptions{Shape: tango.ShapeContractsMinimal, Limit: 25},
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
     FiscalYear:     "2025",
     Keyword:        "cloud services",
     Sort:           "award_date",
@@ -233,9 +236,9 @@ page, _ := client.ListContracts(ctx, &tango.ListContractsOptions{
 
 When both an alias and a canonical field are set, the alias wins (mirrors Node).
 
-`RecipientUEI` / `UEI` accepts several UEIs joined by `|` (Tango API 5.11.0+), returning awards to any of them, up to 500 per request. The same holds for `UEI` on `ListIDVsOptions`, `ListOTAsOptions` and `ListOTIDVsOptions`.
+`RecipientUEI` / `UEI` takes several UEIs (Tango API 5.11.0+), returning awards to any of them, up to 500 per request. The same holds for `UEI` on `ListIDVsOptions`, `ListOTAsOptions` and `ListOTIDVsOptions`.
 
-`CommercialItemAcquisitionProcedures` (Tango API 5.10.0+) filters by the FPDS commercial item acquisition procedures code, case-insensitive: `A` (commercial products/services), `B` (products or services pursuant to FAR 12.102(f)), `C` (services pursuant to FAR 12.102(g)), `D` (commercial procedures not used) or `E` (DoD Section 803 Commercial Solutions Opening). Join codes with `|` for OR (for example `"A|E"`); an unknown or multi-character code matches nothing. It is on `ListContractsOptions` (so also `ListIDVAwards`) and `ListIDVsOptions` (so also `ListIDVChildIDVs`); the API does not offer it on OTAs or OTIDVs.
+`CommercialItemAcquisitionProcedures` (Tango API 5.10.0+) filters by the FPDS commercial item acquisition procedures code, case-insensitive: `A` (commercial products/services), `B` (products or services pursuant to FAR 12.102(f)), `C` (services pursuant to FAR 12.102(g)), `D` (commercial procedures not used) or `E` (DoD Section 803 Commercial Solutions Opening). Several codes match any of them (for example `[]string{"A", "E"}`); an unknown or multi-character code matches nothing. It is on `ListContractsOptions` (so also `ListIDVAwards`) and `ListIDVsOptions` (so also `ListIDVChildIDVs`); the API does not offer it on OTAs or OTIDVs.
 
 **Sorting.** Two ways:
 
@@ -324,7 +327,7 @@ Walks every budget-account rollup matching opts.
 
 `GET /api/budget/accounts/{id}/`. One account-year by its numeric id. Name `appendix(*)` in the shape to include the appendix object-class breakdown.
 
-`Agency` on `ListBudgetAccountsOptions` (Tango API 5.3.0+) takes a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; join several with `|`. Budget-account shapes also accept `organization_id` and the `organization(...)` expand, which carries `agency_code`, `agency_name`, `department_code`, `department_name`, `office_code`, `office_name` and `organization_id`; no `Shape*` preset names them.
+`Agency` on `ListBudgetAccountsOptions` (Tango API 5.3.0+) takes a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; several match any of them. Budget-account shapes also accept `organization_id` and the `organization(...)` expand, which carries `agency_code`, `agency_name`, `department_code`, `department_name`, `office_code`, `office_name` and `organization_id`; no `Shape*` preset names them.
 
 ### `GetBudgetAccountQuarters(ctx, id string, *BudgetAccountQuartersOptions) (*PaginatedResponse[Record], error)`
 
@@ -344,7 +347,7 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 `GET /api/idvs/`. Cursor-paginated.
 
-`ListContractsOptions`, `ListIDVsOptions`, `ListOTAsOptions`, `ListOTIDVsOptions` and `ListOTIDVAwardsOptions` all carry `Key`, which matches the award key the detail endpoint takes; join several with `|`.
+`ListContractsOptions`, `ListIDVsOptions`, `ListOTAsOptions`, `ListOTIDVsOptions` and `ListOTIDVAwardsOptions` all carry `Key`, which matches the award key the detail endpoint takes; several match any of them.
 
 ### `GetIDV(ctx, key string, *GetEntityOptions) (*IDVRecord, error)`
 
@@ -444,13 +447,13 @@ The list methods share `ListAssistanceAwardsOptions`, which embeds `ListOptions`
 - Dollars: `ObligatedGte`, `ObligatedLte`.
 - `Search`, `Ordering` (`award_date`, `obligated` or `pragmatic_obligations`, `-` for descending; default `-award_date`), and `Extra` for anything else.
 
-Most identifier, program and place filters take several values joined with `|` for OR. The lists page by cursor only, so use the iterator or the response's `Cursor`; a `Page` returns `*ValidationError`. The API rejects an unknown query parameter with a `400`.
+Most identifier, program and place filters take several values and match any of them. The lists page by cursor only, so use the iterator or the response's `Cursor`; a `Page` returns `*ValidationError`. The API rejects an unknown query parameter with a `400`.
 
 ```go
 page, err := client.ListAssistanceGrants(ctx, &tango.ListAssistanceAwardsOptions{
     ListOptions: tango.ListOptions{Limit: 10},
-    CFDANumber:  "93.778",
-    Ordering:    "-obligated",
+    CFDANumber:  []string{"93.778"},
+    Ordering:    []string{"-obligated"},
 })
 ```
 
@@ -483,7 +486,7 @@ Subgrant reports filed under financial-assistance awards, the assistance twin of
 | `ListAssistance{Grant,Loan,DirectPayment,Other}Subgrants(ctx, key string, *ListSubgrantsOptions)` / `IterateAssistance…Subgrants` | `GET /api/assistance/{grants,loans,direct_payments,other}/{key}/subgrants/` |
 | `ListEntitySubgrants(ctx, uei string, *ListSubgrantsOptions)` / `IterateEntitySubgrants` | `GET /api/entities/{uei}/subgrants/` |
 
-The lists page by `Page` and take `ListSubgrantsOptions`: `AssistanceListing` (a substring of the prime's listings, for example `"12.300"`), `AwardKey`, `FAIN`, `FiscalYear` / `FiscalYearGte` / `FiscalYearLte`, `IncludeRetired *bool` (the lists hide retired reports unless it's true), `Key` (report UUIDs, `|` for OR), `PrimeAssistanceGroup` (`grant`, `loan`, `direct_payment`, or `other`, `|` for OR), `PrimeUEI`, `Recipient` (at least 2 characters), `SubUEI`, and `Ordering` (`last_modified_date` or `-last_modified_date`). The API returns `400` for any other param, so there's no `Extra`. `GetSubgrant` takes the report UUID and answers retired reports too; on the per-award routes, `{key}` is the assistance award key, and a retired key still resolves.
+The lists page by `Page` and take `ListSubgrantsOptions`: `AssistanceListing` (a substring of the prime's listings, for example `"12.300"`), `AwardKey`, `FAIN`, `FiscalYear` / `FiscalYearGte` / `FiscalYearLte`, `IncludeRetired *bool` (the lists hide retired reports unless it's true), `Key` (report UUIDs), `PrimeAssistanceGroup` (`grant`, `loan`, `direct_payment`, or `other`), `PrimeUEI`, `Recipient` (at least 2 characters), `SubUEI`, and `Ordering` (`last_modified_date` or `-last_modified_date`). The API returns `400` for any other param, so there's no `Extra`. `GetSubgrant` takes the report UUID and answers retired reports too; on the per-award routes, `{key}` is the assistance award key, and a retired key still resolves.
 
 `ShapeSubgrantsMinimal` (`award_key,prime_recipient(uei,display_name),subgrant_recipient(uei,display_name)`) is the default shape on all seven. Name more fields in `Shape` for `subgrant_details(...)`, `fsrs_details(...)`, `place_of_performance(...)`, the office expands, and the rest.
 
@@ -574,7 +577,7 @@ opp, err := client.GetOpportunity(ctx, opportunityID, &tango.GetEntityOptions{
 - `award_date`, `award_amount`, `awardee` and `awardee_uei` are filled only where SAM.gov posted an award notice; elsewhere they are null. `award_amount` is the text SAM.gov published, not a number.
 - SAM.gov often posts an award as its own opportunity. When that award notice references its solicitation, the award's `solicitation_opportunity_id` points back to the solicitation, and the solicitation's `awards(...)` lists up to ten of the most recent linked awards; `award_count` is the full count. An award notice that does not reference its solicitation is not linked.
 - `awarded` is true when the opportunity has an award of its own or has linked awards.
-- The `Awarded` and `AwardeeUEI` filters (`AwardeeUEI` is case-insensitive; join several with `|`) search every opportunity, not just active ones, so set `Active` to narrow to open opportunities.
+- The `Awarded` and `AwardeeUEI` filters (`AwardeeUEI` is case-insensitive and takes several) search every opportunity, not just active ones, so set `Active` to narrow to open opportunities.
 - Notices accept `award_date`, `award_amount`, `awardee` and `awardee_uei` in `Shape` too.
 
 **Attachment counts — `meta(attachments_count, files_count, links_count)`** (Tango API 5.9.0). An attachment's `type` is `file` (a document attached to the notice; only files have extracted text) or `link` (a URL the notice lists). `meta.files_count` counts the files and `meta.links_count` the links. `meta.attachments_count` still counts every attachment, links included, and an attachment of any other type counts only there, so files plus links need not equal it. **Null means unknown, not zero**: both new fields are null until the record has been counted. No `Shape*` preset names them. The opportunity embedded in a vehicle accepts them too: `opportunity(meta(files_count,links_count))`.
@@ -727,15 +730,15 @@ Rules, proposed rules, notices and presidential documents published in the Feder
 `GET /api/federal_register/`. Filters, every one the endpoint accepts:
 
 - `Search`: ranked full-text search over the title, abstract and action; wrap it in double quotes for a phrase.
-- `DocumentNumber`: exact FR document number (for example `2016-31922`); join several with `|`. A number the Federal Register reused before 2016 matches every document that carries it.
-- `Type`: `Notice`, `Rule`, `Proposed Rule`, `Presidential Document`, `Correction`, `Sunshine Act Document` or `Uncategorized Document`, case-insensitive; join several with `|`. Documents published before 2008 are mostly `Uncategorized Document`.
-- `Agency`: a Tango organization name, abbreviation, code or organization key (for example `EPA`), matching a document when any agency it lists falls within that organization, so a department includes its sub-agencies; join several with `|`.
-- `FRAgency`: the Federal Register's own agency slug (for example `environmental-protection-agency`); join several with `|`.
+- `DocumentNumber`: exact FR document number (for example `2016-31922`); several match any of them. A number the Federal Register reused before 2016 matches every document that carries it.
+- `Type`: `Notice`, `Rule`, `Proposed Rule`, `Presidential Document`, `Correction`, `Sunshine Act Document` or `Uncategorized Document`, case-insensitive; several match any of them. Documents published before 2008 are mostly `Uncategorized Document`.
+- `Agency`: a Tango organization name, abbreviation, code or organization key (for example `EPA`), matching a document when any agency it lists falls within that organization, so a department includes its sub-agencies; several match any of them.
+- `FRAgency`: the Federal Register's own agency slug (for example `environmental-protection-agency`); several match any of them.
 - `PublicationDate[After/Before]`, `EffectiveOn[After/Before]`, `CommentsCloseOn[After/Before]`: inclusive dates (`YYYY-MM-DD`).
 - `CommentsOpen *bool`: true for documents whose comment period closes today or later, false for those already closed. Documents with no comment deadline match neither.
 - `CFRTitle` (for example `40`) and `CFRPart` (for example `52`); `CFRPart` requires `CFRTitle`, and both must match the same CFR reference.
 - `Significant *bool`: significant under Executive Order 12866.
-- `RIN`: a Regulation Identifier Number (for example `2060-AV16`); join several with `|`.
+- `RIN`: a Regulation Identifier Number (for example `2060-AV16`); several match any of them.
 - `ExecutiveOrderNumber`: exact executive order number.
 - `Ordering`: `publication_date` (the default, as `-publication_date`), `effective_on`, `comments_close_on`, `document_number` or `rank`. `rank` requires a non-empty `Search`.
 
@@ -752,7 +755,7 @@ Walk every document matching the options.
 `full_text` (the document's plain text) is returned only when named in `Shape`, and neither `ShapeFederalRegisterMinimal` nor `ShapeFederalRegisterComprehensive` names it, since it can run to several MB.
 
 ```go
-page, err := client.ListFederalRegisterDocuments(ctx, &tango.ListFederalRegisterDocumentsOptions{DocumentNumber: "2016-31922"})
+page, err := client.ListFederalRegisterDocuments(ctx, &tango.ListFederalRegisterDocumentsOptions{DocumentNumber: []string{"2016-31922"}})
 if err != nil {
     return err
 }
@@ -780,14 +783,14 @@ A generated announcement is dropped when an official release covers the same awa
 
 - `Search`: full-text search over the title and text, where a title match ranks above a text match; wrap it in double quotes for a phrase.
 - `Source`: `AwardAnnouncementSourceOfficialRelease` or `AwardAnnouncementSourceMakeGovGenerated`.
-- `Agency`: the awarding organization, as a Tango agency name, abbreviation, code or organization key (for example `Navy`); join several with `|`.
-- `Component`: the DoD component as printed in the official release (for example `NAVY`), matched exactly but case-insensitively; join several with `|`. Generated announcements have no component.
+- `Agency`: the awarding organization, as a Tango agency name, abbreviation, code or organization key (for example `Navy`); several match any of them.
+- `Component`: the DoD component as printed in the official release (for example `NAVY`), matched exactly but case-insensitively; several match any of them. Generated announcements have no component.
 - `PublishedDate[After/Before]`, `AwardDate[After/Before]`: inclusive dates (`YYYY-MM-DD`).
 - `AmountMin`, `AmountMax`: inclusive bounds on the announced amount in US dollars. `value_kind` on each row says what kind of figure `amount` is.
-- `PIID`: a contract number named in the announcement, as printed or not (`N00019-25-C-0070` or `N0001925C0070`), since dashes and case are ignored; join several with `|`.
+- `PIID`: a contract number named in the announcement, as printed or not (`N00019-25-C-0070` or `N0001925C0070`), since dashes and case are ignored; several match any of them.
 - `Awardee`: case-insensitive substring of an awardee name, at least 3 characters; a shorter value returns `*ValidationError`.
 - `UEI`: exact UEI of an awardee. Official releases print no UEI, so this matches only where one was resolved.
-- `ActionType`, `AnnouncementType`: join several with `|`.
+- `ActionType`, `AnnouncementType`: several match any of them.
 - `Civilian`, `IsModification`, `IsMultipleAward` (all `*bool`).
 - `SmallBusiness *bool`: true keeps announcements with at least one small-business awardee, false keeps those whose awardees are stated not to be small. Generated announcements state neither, so they match neither value.
 - `IncludeWithdrawn *bool`: announcements DoD later withdrew are hidden from lists unless this is true.
@@ -807,7 +810,7 @@ Walk every announcement matching the options.
 page, err := client.ListAwardAnnouncements(ctx, &tango.ListAwardAnnouncementsOptions{
     Source:    tango.AwardAnnouncementSourceOfficialRelease,
     AmountMin: "100000000",
-    Ordering:  "-amount",
+    Ordering:  []string{"-amount"},
 })
 if err != nil {
     return err
@@ -901,7 +904,7 @@ SAM.gov exclusions: debarments, suspensions and other ineligibility actions.
 
 `GET /api/exclusions/`. Filters: `Active *bool`, `Delisted *bool`, `ClassificationType`, `ExclusionType`, `ExclusionProgram`, `ExcludingAgencyCode`, `ExcludingAgencyName`, `UEI`, `CageCode`, `NPI`, `EntityUEI`, `ActivateDate[After/Before]`, `TerminationDate[After/Before]`, `UpdateDate[After/Before]`, `Agency`, `Search`, `Ordering`.
 
-`Agency` (Tango API 5.3.0+) scopes by the excluding agency as a Tango organization: a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; join several with `|`. Exclusion shapes also accept `organization_id` and the `organization(...)` expand (the same seven keys as on budget accounts).
+`Agency` (Tango API 5.3.0+) scopes by the excluding agency as a Tango organization: a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; several match any of them. Exclusion shapes also accept `organization_id` and the `organization(...)` expand (the same seven keys as on budget accounts).
 
 > **`Active` is derived at query time.** An exclusion is active when it is not delisted, has activated and has not terminated. Reaching a termination date changes the answer without any write, so it fires no alert. `Delisted` is different: it means SAM lifted or withdrew the exclusion.
 
@@ -983,7 +986,7 @@ Data caveats:
 
 ### `ListEbuyRequests(ctx, *ListEbuyRequestsOptions) (*PaginatedResponse[EbuyRequestRecord], error)`
 
-`GET /api/ebuy/requests/`. Filters: `Search` (title, description, reference number, request id and attachment text; ranked by relevance unless `Ordering` is set), `RfqID`, `ReferenceNumber` (dash-insensitive), `RequestType` (`RFQ` / `RFP` / `RFI`), `Status` (`Open` / `Cancelled`, frozen), `Sin`, `Schedule`, `BuyerAgency` (as fed), `Agency` (name, abbreviation or code, including sub-agencies), `ContractNumber` (one of your own linked contracts; any other returns nothing), `IssueDate[After/Before]`, `CloseDate[After/Before]`, `Ordering` (`issue_date`, `close_date`, `last_seen`, `modified`; default `-issue_date`). String filters accept `|` for OR. `ShapeEbuyRequestsMinimal` is the API's default list shape.
+`GET /api/ebuy/requests/`. Filters: `Search` (title, description, reference number, request id and attachment text; ranked by relevance unless `Ordering` is set), `RfqID`, `ReferenceNumber` (dash-insensitive), `RequestType` (`RFQ` / `RFP` / `RFI`), `Status` (`Open` / `Cancelled`, frozen), `Sin`, `Schedule`, `BuyerAgency` (as fed), `Agency` (name, abbreviation or code, including sub-agencies), `ContractNumber` (one of your own linked contracts; any other returns nothing), `IssueDate[After/Before]`, `CloseDate[After/Before]`, `Ordering` (`issue_date`, `close_date`, `last_seen`, `modified`; default `-issue_date`). Every list filter but `Ordering` matches any of its values. `ShapeEbuyRequestsMinimal` is the API's default list shape.
 
 ### `IterateEbuyRequests`
 
@@ -1021,7 +1024,7 @@ row, err := client.GetEbuyRequest(ctx, "RFQ1835158", &tango.GetEntityOptions{
 - Pro: `AgencyCode`, `TypeOfInvestment`, `UpdatedTime[After/Before]`
 - Business+: `CIORating`, `CIORatingMax`, `PerformanceRisk`
 
-`Agency` (Tango API 5.3.0+) takes a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; join several with `|`.
+`Agency` (Tango API 5.3.0+) takes a Tango agency name, abbreviation, code or organization key (for example `EPA`) that matches the whole organization subtree, so a department includes its sub-agencies; several match any of them.
 
 `PreviousUII` finds the investment or investments that superseded a retired UII.
 

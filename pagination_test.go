@@ -177,11 +177,7 @@ func TestDecodePaginatedInvalidResults(t *testing.T) {
 func TestApplyToListOptionsCursorTakesPrecedence(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListAgencies(context.Background(), &ListAgenciesOptions{
-		Page:  2,
-		Limit: 10,
-		// Note: ListAgenciesOptions doesn't embed ListOptions, so we test applyTo directly
-	})
+	_, _ = c.ListAgencies(context.Background(), &ListAgenciesOptions{ListOptions: ListOptions{Page: 2, Limit: 10}})
 	// Page 2 with no cursor should include page=2
 	assertQueryContains(t, capturedURL, map[string]string{"page": "2"}, nil)
 }
@@ -221,7 +217,7 @@ func TestListResponseCarriesMetaAndAgencyDiagnostics(t *testing.T) {
 			"warnings":["Agency filter 'awarding_agency': 'NOTANAGENCY' did not match any organization and was ignored.", 7]
 		}}`))
 	})
-	resp, err := c.ListContracts(context.Background(), &ListContractsOptions{AwardingAgency: "HUD|NOTANAGENCY", FundingAgency: "9700"})
+	resp, err := c.ListContracts(context.Background(), &ListContractsOptions{AwardingAgency: []string{"HUD", "NOTANAGENCY"}, FundingAgency: []string{"9700"}})
 	if err != nil {
 		t.Fatalf("ListContracts: %v", err)
 	}

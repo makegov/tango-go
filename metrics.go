@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/url"
 	"strconv"
-	"strings"
 )
 
 // MetricsOwnerType enumerates the three owner types under which Tango
@@ -63,7 +62,7 @@ func (o *MetricsOptions) toQuery() url.Values {
 	if o.FiscalYear {
 		q.Set("fiscal_year", "true")
 	}
-	setIfNotEmpty(q, "group_by", strings.Join(o.GroupBy, ","))
+	setComma(q, "group_by", o.GroupBy)
 	if o.Rolling {
 		q.Set("rolling", "true")
 	}

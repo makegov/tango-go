@@ -9,16 +9,16 @@ import (
 type ListEntitiesOptions struct {
 	ListOptions
 
-	Search   string
+	Search   []string
 	CageCode string
 	// Cage is the API's alias for CageCode and filters the same field.
 	// The server rejects a request that sets both.
 	Cage                      string
-	NAICS                     string
+	NAICS                     []string
 	Name                      string
-	PSC                       string
+	PSC                       []string
 	PurposeOfRegistrationCode string
-	Socioeconomic             string
+	Socioeconomic             []string
 	State                     string
 	TotalAwardsObligatedGte   string
 	TotalAwardsObligatedLte   string
@@ -37,14 +37,14 @@ func (o *ListEntitiesOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "search", o.Search)
+	setPipe(q, "search", o.Search)
 	setIfNotEmpty(q, "cage_code", o.CageCode)
 	setIfNotEmpty(q, "cage", o.Cage)
-	setIfNotEmpty(q, "naics", o.NAICS)
+	setPipe(q, "naics", o.NAICS)
 	setIfNotEmpty(q, "name", o.Name)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "purpose_of_registration_code", o.PurposeOfRegistrationCode)
-	setIfNotEmpty(q, "socioeconomic", o.Socioeconomic)
+	setPipe(q, "socioeconomic", o.Socioeconomic)
 	setIfNotEmpty(q, "state", o.State)
 	setIfNotEmpty(q, "total_awards_obligated_gte", o.TotalAwardsObligatedGte)
 	setIfNotEmpty(q, "total_awards_obligated_lte", o.TotalAwardsObligatedLte)

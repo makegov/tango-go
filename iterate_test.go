@@ -42,7 +42,7 @@ func TestIterateEntitiesRunsClosure(t *testing.T) {
 func TestIterateIDVsRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateIDVs(context.Background(), &ListIDVsOptions{AwardingAgency: "9700"})
+	it := c.IterateIDVs(context.Background(), &ListIDVsOptions{AwardingAgency: []string{"9700"}})
 	for it.Next() {
 		_ = it.Item()
 	}
@@ -66,7 +66,7 @@ func TestIterateVehiclesRunsClosure(t *testing.T) {
 func TestIterateOTAsRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateOTAs(context.Background(), &ListOTAsOptions{AwardingAgency: "9700"})
+	it := c.IterateOTAs(context.Background(), &ListOTAsOptions{AwardingAgency: []string{"9700"}})
 	for it.Next() {
 		_ = it.Item()
 	}
@@ -102,7 +102,7 @@ func TestIterateOTIDVAwardsRunsClosure(t *testing.T) {
 func TestIterateOpportunitiesRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateOpportunities(context.Background(), &ListOpportunitiesOptions{Agency: "9700"})
+	it := c.IterateOpportunities(context.Background(), &ListOpportunitiesOptions{Agency: []string{"9700"}})
 	for it.Next() {
 		_ = it.Item()
 	}
@@ -114,7 +114,7 @@ func TestIterateOpportunitiesRunsClosure(t *testing.T) {
 func TestIterateNoticesRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateNotices(context.Background(), &ListNoticesOptions{Agency: "9700"})
+	it := c.IterateNotices(context.Background(), &ListNoticesOptions{Agency: []string{"9700"}})
 	for it.Next() {
 		_ = it.Item()
 	}
@@ -126,7 +126,7 @@ func TestIterateNoticesRunsClosure(t *testing.T) {
 func TestIterateForecastsRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateForecasts(context.Background(), &ListForecastsOptions{Agency: "9700"})
+	it := c.IterateForecasts(context.Background(), &ListForecastsOptions{Agency: []string{"9700"}})
 	for it.Next() {
 		_ = it.Item()
 	}
@@ -138,7 +138,7 @@ func TestIterateForecastsRunsClosure(t *testing.T) {
 func TestIterateGrantsRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateGrants(context.Background(), &ListGrantsOptions{Agency: "9700"})
+	it := c.IterateGrants(context.Background(), &ListGrantsOptions{Agency: []string{"9700"}})
 	for it.Next() {
 		_ = it.Item()
 	}
@@ -150,7 +150,7 @@ func TestIterateGrantsRunsClosure(t *testing.T) {
 func TestIterateProtestsRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateProtests(context.Background(), &ListProtestsOptions{Agency: "9700"})
+	it := c.IterateProtests(context.Background(), &ListProtestsOptions{Agency: []string{"9700"}})
 	for it.Next() {
 		_ = it.Item()
 	}
@@ -162,7 +162,7 @@ func TestIterateProtestsRunsClosure(t *testing.T) {
 func TestIterateContractAppealsRunsClosure(t *testing.T) {
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	it := c.IterateContractAppeals(context.Background(), &ListContractAppealsOptions{Board: "cbca"})
+	it := c.IterateContractAppeals(context.Background(), &ListContractAppealsOptions{Board: []string{"cbca"}})
 	for it.Next() {
 		_ = it.Item()
 	}

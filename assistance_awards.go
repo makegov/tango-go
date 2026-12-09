@@ -31,36 +31,36 @@ type ListAssistanceAwardsOptions struct {
 	// Exact asks for an exact Count rather than the API's estimate past 1,000 matches; every page pays for a full count.
 	Exact bool
 
-	// Award identifiers. Each matches exactly; join several with "|" for OR.
+	// Award identifiers. Each matches exactly, and several match any of them.
 	// Key matches the award key the detail endpoint takes.
-	Key string
+	Key []string
 	// FAIN is the Federal Award Identification Number, carried by non-aggregate records.
-	FAIN string
+	FAIN []string
 	// URI is the Unique Record Identifier, carried by aggregate records.
-	URI string
+	URI []string
 	// FundingOpportunityNumber is the Grants.gov funding opportunity the award was made under.
-	FundingOpportunityNumber string
+	FundingOpportunityNumber []string
 
-	// UEI matches the recipient's UEI exactly; join several with "|" for OR.
-	UEI string
+	// UEI matches the recipient's UEI exactly; several match any of them.
+	UEI []string
 	// Recipient matches a recipient name or UEI, including recipients without a UEI.
-	// A broad term covers only the recipients closest to it by name, so filter on UEI to pin one; join several with "|" for OR.
-	Recipient string
+	// A broad term covers only the recipients closest to it by name, so filter on UEI to pin one; several match any of them.
+	Recipient []string
 
-	// AwardingAgency and FundingAgency take an agency code, name or abbreviation; join several with "|" for OR.
-	AwardingAgency string
-	FundingAgency  string
+	// AwardingAgency and FundingAgency take an agency code, name or abbreviation; several match any of them.
+	AwardingAgency []string
+	FundingAgency  []string
 
 	// CFDANumber matches the award's primary assistance listing number (e.g. "93.778") only; its other programs are on the listings sub-route.
-	CFDANumber string
+	CFDANumber []string
 	// AssistanceType is a GSDM assistance type code ("F001"–"F010"); each endpoint holds only its own codes, so another code matches nothing.
-	AssistanceType string
+	AssistanceType []string
 	// RecordType is "1" (aggregate), "2" (non-aggregate) or "3" (non-aggregate to an individual, PII-redacted).
-	RecordType string
+	RecordType []string
 	// BusinessFundsIndicator is "NON" (not Recovery Act) or "REC" (Recovery Act).
-	BusinessFundsIndicator string
+	BusinessFundsIndicator []string
 	// DisasterEmergencyFundCode matches a whole code within the award's DEFC list (e.g. "L"), so "L" does not match inside another code.
-	DisasterEmergencyFundCode string
+	DisasterEmergencyFundCode []string
 
 	// Date bounds (wire format: YYYY-MM-DD).
 	AwardDate       string
@@ -76,10 +76,10 @@ type ListAssistanceAwardsOptions struct {
 	FiscalYearGte string
 	FiscalYearLte string
 
-	// Place of performance: a state code ("VA"), an ISO 3166 alpha-3 country code ("USA") and a five-digit ZIP code; join several with "|" for OR.
-	PopState   string
-	PopCountry string
-	PopZip     string
+	// Place of performance: a state code ("VA"), an ISO 3166 alpha-3 country code ("USA") and a five-digit ZIP code; several match any of them.
+	PopState   []string
+	PopCountry []string
+	PopZip     []string
 
 	// Obligated amount bounds (USD).
 	// To compare dollars across the four endpoints, order by pragmatic_obligations instead: it is the obligation for grants and payments and the subsidy cost for loans.
@@ -88,9 +88,9 @@ type ListAssistanceAwardsOptions struct {
 
 	// Search is a full-text query over identifiers, recipient names, listing titles and descriptions.
 	Search string
-	// Ordering is award_date, obligated or pragmatic_obligations, with a "-" prefix for descending.
+	// Ordering lists sort fields, each award_date, obligated or pragmatic_obligations, with a "-" prefix for descending.
 	// The default is -award_date, newest first.
-	Ordering string
+	Ordering []string
 
 	// Extra is an escape hatch for filter keys not first-classed here.
 	Extra map[string]any
@@ -108,19 +108,19 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, string, erro
 	if o.Exact {
 		q.Set("exact", "true")
 	}
-	setIfNotEmpty(q, "key", o.Key)
-	setIfNotEmpty(q, "fain", o.FAIN)
-	setIfNotEmpty(q, "uri", o.URI)
-	setIfNotEmpty(q, "funding_opportunity_number", o.FundingOpportunityNumber)
-	setIfNotEmpty(q, "uei", o.UEI)
-	setIfNotEmpty(q, "recipient", o.Recipient)
-	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
-	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
-	setIfNotEmpty(q, "cfda_number", o.CFDANumber)
-	setIfNotEmpty(q, "assistance_type", o.AssistanceType)
-	setIfNotEmpty(q, "record_type", o.RecordType)
-	setIfNotEmpty(q, "business_funds_indicator", o.BusinessFundsIndicator)
-	setIfNotEmpty(q, "disaster_emergency_fund_code", o.DisasterEmergencyFundCode)
+	setPipe(q, "key", o.Key)
+	setPipe(q, "fain", o.FAIN)
+	setPipe(q, "uri", o.URI)
+	setPipe(q, "funding_opportunity_number", o.FundingOpportunityNumber)
+	setPipe(q, "uei", o.UEI)
+	setPipe(q, "recipient", o.Recipient)
+	setPipe(q, "awarding_agency", o.AwardingAgency)
+	setPipe(q, "funding_agency", o.FundingAgency)
+	setPipe(q, "cfda_number", o.CFDANumber)
+	setPipe(q, "assistance_type", o.AssistanceType)
+	setPipe(q, "record_type", o.RecordType)
+	setPipe(q, "business_funds_indicator", o.BusinessFundsIndicator)
+	setPipe(q, "disaster_emergency_fund_code", o.DisasterEmergencyFundCode)
 	setIfNotEmpty(q, "award_date", o.AwardDate)
 	setIfNotEmpty(q, "award_date_gte", o.AwardDateGte)
 	setIfNotEmpty(q, "award_date_lte", o.AwardDateLte)
@@ -131,13 +131,13 @@ func (o *ListAssistanceAwardsOptions) toQuery(r route) (url.Values, string, erro
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year_gte", o.FiscalYearGte)
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
-	setIfNotEmpty(q, "pop_state", o.PopState)
-	setIfNotEmpty(q, "pop_country", o.PopCountry)
-	setIfNotEmpty(q, "pop_zip", o.PopZip)
+	setPipe(q, "pop_state", o.PopState)
+	setPipe(q, "pop_country", o.PopCountry)
+	setPipe(q, "pop_zip", o.PopZip)
 	setIfNotEmpty(q, "obligated_gte", o.ObligatedGte)
 	setIfNotEmpty(q, "obligated_lte", o.ObligatedLte)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

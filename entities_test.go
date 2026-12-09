@@ -23,14 +23,14 @@ func TestListEntitiesFilterMapping(t *testing.T) {
 		{
 			name: "all filters",
 			opts: &ListEntitiesOptions{
-				Search:                    "Acme",
+				Search:                    []string{"Acme"},
 				CageCode:                  "1ABC5",
 				Cage:                      "1ABC5",
-				NAICS:                     "541512",
+				NAICS:                     []string{"541512"},
 				Name:                      "Acme Corp",
-				PSC:                       "D302",
+				PSC:                       []string{"D302"},
 				PurposeOfRegistrationCode: "Z1",
-				Socioeconomic:             "A5",
+				Socioeconomic:             []string{"A5"},
 				State:                     "VA",
 				TotalAwardsObligatedGte:   "100000",
 				TotalAwardsObligatedLte:   "999999",

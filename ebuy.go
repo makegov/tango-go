@@ -25,31 +25,31 @@ import (
 
 // ListEbuyRequestsOptions filters /api/ebuy/requests/.
 //
-// Every string filter except the date bounds accepts "|" for OR.
+// Every list filter except Ordering matches any of its values.
 type ListEbuyRequestsOptions struct {
 	ListOptions
 
 	// Search is full text over title, description, reference number, request id and attachment text; results rank by relevance unless Ordering is set.
-	Search string
+	Search []string
 
 	// RfqID is the exact eBuy request id (for example "RFQ1835158").
-	RfqID string
+	RfqID []string
 	// ReferenceNumber is the buyer's own solicitation number; matching ignores dashes.
-	ReferenceNumber string
+	ReferenceNumber []string
 
 	// RequestType is "RFQ", "RFP" or "RFI".
-	RequestType string
+	RequestType []string
 	// Status is "Open" or "Cancelled", frozen at the last-seen state (see the package notes above).
-	Status   string
-	Sin      string
-	Schedule string
+	Status   []string
+	Sin      []string
+	Schedule []string
 	// BuyerAgency matches the buying agency name exactly as fed.
-	BuyerAgency string
+	BuyerAgency []string
 	// Agency matches an agency by name, abbreviation or code, including its sub-agencies and offices.
-	Agency string
+	Agency []string
 
 	// ContractNumber narrows results to one of your own linked contracts; a contract you do not hold returns nothing rather than an error.
-	ContractNumber string
+	ContractNumber []string
 
 	// Date bounds, inclusive (wire format: YYYY-MM-DD).
 	IssueDateAfter  string
@@ -57,8 +57,8 @@ type ListEbuyRequestsOptions struct {
 	CloseDateAfter  string
 	CloseDateBefore string
 
-	// Ordering is one of issue_date, close_date, last_seen or modified; prefix "-" for descending. The API default is "-issue_date".
-	Ordering string
+	// Ordering lists sort fields, each one of issue_date, close_date, last_seen or modified; prefix "-" for descending. The API default is "-issue_date".
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -72,21 +72,21 @@ func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "rfq_id", o.RfqID)
-	setIfNotEmpty(q, "reference_number", o.ReferenceNumber)
-	setIfNotEmpty(q, "request_type", o.RequestType)
-	setIfNotEmpty(q, "status", o.Status)
-	setIfNotEmpty(q, "sin", o.Sin)
-	setIfNotEmpty(q, "schedule", o.Schedule)
-	setIfNotEmpty(q, "buyer_agency", o.BuyerAgency)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "contract_number", o.ContractNumber)
+	setPipe(q, "search", o.Search)
+	setPipe(q, "rfq_id", o.RfqID)
+	setPipe(q, "reference_number", o.ReferenceNumber)
+	setPipe(q, "request_type", o.RequestType)
+	setPipe(q, "status", o.Status)
+	setPipe(q, "sin", o.Sin)
+	setPipe(q, "schedule", o.Schedule)
+	setPipe(q, "buyer_agency", o.BuyerAgency)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "contract_number", o.ContractNumber)
 	setIfNotEmpty(q, "issue_date_after", o.IssueDateAfter)
 	setIfNotEmpty(q, "issue_date_before", o.IssueDateBefore)
 	setIfNotEmpty(q, "close_date_after", o.CloseDateAfter)
 	setIfNotEmpty(q, "close_date_before", o.CloseDateBefore)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

@@ -51,7 +51,7 @@ func TestListBudgetAccountsFilterMapping(t *testing.T) {
 				SubfunctionCode:      "051",
 				AccountCategory:      "budgetary",
 				Search:               "operations",
-				Ordering:             "-enacted_ba",
+				Ordering:             []string{"-enacted_ba"},
 			},
 			wantQS: map[string]string{
 				"federal_account_symbol":   "097-0100",
@@ -268,7 +268,7 @@ func TestShapeBudgetAccountsMinimalPutsDataThroughPeriodAfterFiscalYear(t *testi
 func TestListBudgetAccountsForwardsAgency(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListBudgetAccounts(context.Background(), &ListBudgetAccountsOptions{Agency: "EPA|DOT"})
+	_, _ = c.ListBudgetAccounts(context.Background(), &ListBudgetAccountsOptions{Agency: []string{"EPA", "DOT"}})
 	assertPathContains(t, capturedURL, "/api/budget/accounts/")
 	assertQueryContains(t, capturedURL, map[string]string{"agency": "EPA|DOT"}, []string{"agency_code"})
 }

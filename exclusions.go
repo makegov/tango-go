@@ -17,21 +17,21 @@ type ListExclusionsOptions struct {
 	// Delisted filters on whether the exclusion has dropped out of the SAM catalog, which is distinct from reaching its termination date.
 	Delisted *bool
 
-	ClassificationType  string
-	ExclusionType       string
-	ExclusionProgram    string
-	ExcludingAgencyCode string
-	ExcludingAgencyName string
-	// Agency is the excluding agency as a Tango organization: a name, abbreviation, code or organization key (for example "EPA"). It matches the whole organization subtree, so a department includes its sub-agencies; join several with "|".
-	Agency string
+	ClassificationType  []string
+	ExclusionType       []string
+	ExclusionProgram    []string
+	ExcludingAgencyCode []string
+	ExcludingAgencyName []string
+	// Agency is the excluding agency as a Tango organization: a name, abbreviation, code or organization key (for example "EPA"). It matches the whole organization subtree, so a department includes its sub-agencies; several match any of them.
+	Agency []string
 
 	// UEI matches the exclusion's own UEI; most exclusions name individuals and carry none.
-	UEI      string
-	CageCode string
-	NPI      string
+	UEI      []string
+	CageCode []string
+	NPI      []string
 
 	// EntityUEI matches the linked Tango entity, set only when the exclusion's UEI matches a registered entity.
-	EntityUEI string
+	EntityUEI []string
 
 	// Date bounds (wire format: YYYY-MM-DD).
 	ActivateDateAfter     string
@@ -41,10 +41,10 @@ type ListExclusionsOptions struct {
 	UpdateDateAfter       string
 	UpdateDateBefore      string
 
-	Search string
+	Search []string
 
-	// Ordering is one of activate_date, create_date, modified, termination_date or update_date; prefix "-" for descending.
-	Ordering string
+	// Ordering lists sort fields, each one of activate_date, create_date, modified, termination_date or update_date; prefix "-" for descending.
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -60,24 +60,24 @@ func (o *ListExclusionsOptions) toQuery(r route) (url.Values, string, error) {
 	}
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotNilBool(q, "delisted", o.Delisted)
-	setIfNotEmpty(q, "classification_type", o.ClassificationType)
-	setIfNotEmpty(q, "exclusion_type", o.ExclusionType)
-	setIfNotEmpty(q, "exclusion_program", o.ExclusionProgram)
-	setIfNotEmpty(q, "excluding_agency_code", o.ExcludingAgencyCode)
-	setIfNotEmpty(q, "excluding_agency_name", o.ExcludingAgencyName)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "uei", o.UEI)
-	setIfNotEmpty(q, "cage_code", o.CageCode)
-	setIfNotEmpty(q, "npi", o.NPI)
-	setIfNotEmpty(q, "entity_uei", o.EntityUEI)
+	setPipe(q, "classification_type", o.ClassificationType)
+	setPipe(q, "exclusion_type", o.ExclusionType)
+	setPipe(q, "exclusion_program", o.ExclusionProgram)
+	setPipe(q, "excluding_agency_code", o.ExcludingAgencyCode)
+	setPipe(q, "excluding_agency_name", o.ExcludingAgencyName)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "uei", o.UEI)
+	setPipe(q, "cage_code", o.CageCode)
+	setPipe(q, "npi", o.NPI)
+	setPipe(q, "entity_uei", o.EntityUEI)
 	setIfNotEmpty(q, "activate_date_after", o.ActivateDateAfter)
 	setIfNotEmpty(q, "activate_date_before", o.ActivateDateBefore)
 	setIfNotEmpty(q, "termination_date_after", o.TerminationDateAfter)
 	setIfNotEmpty(q, "termination_date_before", o.TerminationDateBefore)
 	setIfNotEmpty(q, "update_date_after", o.UpdateDateAfter)
 	setIfNotEmpty(q, "update_date_before", o.UpdateDateBefore)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setPipe(q, "search", o.Search)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

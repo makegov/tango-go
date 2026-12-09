@@ -83,22 +83,22 @@ type ListContractAppealsOptions struct {
 
 	// Board is "cbca" or "asbca".
 	// It is the split that matters: docket numbering, decision-type wording and listing practice all differ between the two boards.
-	Board string
+	Board []string
 
 	// Docket matches a docket number.
 	// A consolidated appeal carries several, and matching any one of them returns the decision.
-	Docket string
+	Docket []string
 
 	// Appellant matches the contractor's name as the board published it.
 	// There is no entity resolution behind it, so a company that appears under two spellings needs two queries.
-	Appellant string
+	Appellant []string
 
 	// Judge matches the deciding judge's name as published.
-	Judge string
+	Judge []string
 
 	// DecisionType matches the normalized disposition.
 	// The board's own label is served as decision_type_raw and is not filterable.
-	DecisionType string
+	DecisionType []string
 
 	// Date bounds on the decision date (wire format: YYYY-MM-DD).
 	DecisionDateAfter  string
@@ -114,10 +114,10 @@ type ListContractAppealsOptions struct {
 	// Search is a ranked full-text query over the decision.
 	Search string
 
-	// Ordering is one of decision_date, appellant, first_listed_at or rank.
+	// Ordering lists sort fields, each one of decision_date, appellant, first_listed_at or rank.
 	// The default is -decision_date, newest first.
 	// "rank" is only meaningful with a non-empty Search.
-	Ordering string
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -131,17 +131,17 @@ func (o *ListContractAppealsOptions) toQuery(r route) (url.Values, string, error
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "board", o.Board)
-	setIfNotEmpty(q, "docket", o.Docket)
-	setIfNotEmpty(q, "appellant", o.Appellant)
-	setIfNotEmpty(q, "judge", o.Judge)
-	setIfNotEmpty(q, "decision_type", o.DecisionType)
+	setPipe(q, "board", o.Board)
+	setPipe(q, "docket", o.Docket)
+	setPipe(q, "appellant", o.Appellant)
+	setPipe(q, "judge", o.Judge)
+	setPipe(q, "decision_type", o.DecisionType)
 	setIfNotEmpty(q, "decision_date_after", o.DecisionDateAfter)
 	setIfNotEmpty(q, "decision_date_before", o.DecisionDateBefore)
 	setIfNotNilBool(q, "listed", o.Listed)
 	setIfNotEmpty(q, "document_id", o.DocumentID)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

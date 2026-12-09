@@ -241,6 +241,16 @@ func setIfNotEmpty(q url.Values, key, value string) {
 	}
 }
 
+// setPipe writes values joined with "|", which the API reads as OR; an empty list sends nothing.
+func setPipe(q url.Values, key string, values []string) {
+	setIfNotEmpty(q, key, strings.Join(values, "|"))
+}
+
+// setComma writes values joined with ",", the form ordering, opportunities domain, and the budget *__in filters read; an empty list sends nothing.
+func setComma(q url.Values, key string, values []string) {
+	setIfNotEmpty(q, key, strings.Join(values, ","))
+}
+
 func setIfNonZeroInt(q url.Values, key string, value int) {
 	if value != 0 {
 		q.Set(key, strconv.Itoa(value))

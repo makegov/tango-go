@@ -37,33 +37,33 @@ type ListContractsOptions struct {
 	ExpiringLte     string
 
 	// Agencies / identifiers
-	AwardingAgency string
-	FundingAgency  string
+	AwardingAgency []string
+	FundingAgency  []string
 	PIID           string
-	// Key matches the award key the detail endpoint takes; join several with "|".
-	Key                    string
-	SolicitationIdentifier string
-	NAICS                  string
-	PSC                    string
+	// Key matches the award key the detail endpoint takes; several match any of them.
+	Key                    []string
+	SolicitationIdentifier []string
+	NAICS                  []string
+	PSC                    []string
 	Recipient              string
-	// UEI matches the recipient's UEI; join several with "|" for OR, up to 500 (Tango API 5.11.0 and later).
-	UEI      string
-	SetAside string
+	// UEI matches the recipient's UEI; several match any of them, up to 500 (Tango API 5.11.0 and later).
+	UEI      []string
+	SetAside []string
 	// CommercialItemAcquisitionProcedures filters by the FPDS commercial item acquisition procedures code, case-insensitive: "A" (commercial products/services), "B" (products or services pursuant to FAR 12.102(f)), "C" (services pursuant to FAR 12.102(g)), "D" (commercial procedures not used) or "E" (DoD Section 803 Commercial Solutions Opening).
-	// Join codes with "|" for OR (for example "A|E"); an unknown or multi-character code matches nothing. Tango API 5.10.0 and later.
-	CommercialItemAcquisitionProcedures string
+	// Several codes match any of them (for example []string{"A", "E"}); an unknown or multi-character code matches nothing. Tango API 5.10.0 and later.
+	CommercialItemAcquisitionProcedures []string
 
 	// SDK-friendly aliases (mirror Node/Python)
-	NAICSCode     string // -> naics
-	PSCCode       string // -> psc
-	RecipientName string // -> recipient
-	RecipientUEI  string // -> uei; accepts several UEIs joined by "|"
-	SetAsideType  string // -> set_aside
+	NAICSCode     []string // -> naics
+	PSCCode       []string // -> psc
+	RecipientName string   // -> recipient
+	RecipientUEI  []string // -> uei
+	SetAsideType  []string // -> set_aside
 
 	// Search + ordering
 	Search   string
 	Keyword  string // -> search
-	Ordering string
+	Ordering []string
 	Sort     string // combined with Order -> ordering
 	Order    string // "asc" | "desc"
 
@@ -100,17 +100,17 @@ func (o *ListContractsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "pop_end_date_lte", o.PopEndDateLte)
 	setIfNotEmpty(q, "expiring_gte", o.ExpiringGte)
 	setIfNotEmpty(q, "expiring_lte", o.ExpiringLte)
-	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
-	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
+	setPipe(q, "awarding_agency", o.AwardingAgency)
+	setPipe(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
-	setIfNotEmpty(q, "key", o.Key)
-	setIfNotEmpty(q, "solicitation_identifier", o.SolicitationIdentifier)
-	setIfNotEmpty(q, "naics", firstNonEmpty(o.NAICSCode, o.NAICS))
-	setIfNotEmpty(q, "psc", firstNonEmpty(o.PSCCode, o.PSC))
+	setPipe(q, "key", o.Key)
+	setPipe(q, "solicitation_identifier", o.SolicitationIdentifier)
+	setPipe(q, "naics", firstNonEmptyList(o.NAICSCode, o.NAICS))
+	setPipe(q, "psc", firstNonEmptyList(o.PSCCode, o.PSC))
 	setIfNotEmpty(q, "recipient", firstNonEmpty(o.RecipientName, o.Recipient))
-	setIfNotEmpty(q, "uei", firstNonEmpty(o.RecipientUEI, o.UEI))
-	setIfNotEmpty(q, "set_aside", firstNonEmpty(o.SetAsideType, o.SetAside))
-	setIfNotEmpty(q, "commercial_item_acquisition_procedures", o.CommercialItemAcquisitionProcedures)
+	setPipe(q, "uei", firstNonEmptyList(o.RecipientUEI, o.UEI))
+	setPipe(q, "set_aside", firstNonEmptyList(o.SetAsideType, o.SetAside))
+	setPipe(q, "commercial_item_acquisition_procedures", o.CommercialItemAcquisitionProcedures)
 	setIfNotEmpty(q, "search", firstNonEmpty(o.Keyword, o.Search))
 
 	if o.Sort != "" {
@@ -120,13 +120,23 @@ func (o *ListContractsOptions) toQuery(r route) (url.Values, string, error) {
 		}
 		q.Set("ordering", prefix+o.Sort)
 	} else {
-		setIfNotEmpty(q, "ordering", o.Ordering)
+		setComma(q, "ordering", o.Ordering)
 	}
 
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
 	return q, preset, nil
+}
+
+// firstNonEmptyList returns the first non-empty list, so an SDK alias set beside its canonical field wins.
+func firstNonEmptyList(lists ...[]string) []string {
+	for _, l := range lists {
+		if len(l) > 0 {
+			return l
+		}
+	}
+	return nil
 }
 
 // ListContracts queries /api/contracts/.

@@ -30,7 +30,7 @@ func main() {
 			Limit: 10,
 			Shape: tango.ShapeContractsMinimal,
 		},
-		AwardingAgency: "9700", // Department of Defense
+		AwardingAgency: []string{"9700"}, // Department of Defense
 		Sort:           "award_date",
 		Order:          "desc",
 	})

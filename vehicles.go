@@ -10,15 +10,15 @@ type ListVehiclesOptions struct {
 	ListOptions
 
 	Search                string
-	VehicleType           string
-	TypeOfIDC             string
-	ContractType          string
-	SetAside              string
+	VehicleType           []string
+	TypeOfIDC             []string
+	ContractType          []string
+	SetAside              []string
 	WhoCanUse             string
 	NAICSCode             string
 	PSCCode               string
 	ProgramAcronym        string
-	Agency                string
+	Agency                []string
 	OrganizationID        string
 	TotalObligatedMin     string
 	TotalObligatedMax     string
@@ -32,7 +32,7 @@ type ListVehiclesOptions struct {
 	LastDateToOrderAfter  string
 	LastDateToOrderBefore string
 	// Server enforces a strict ordering allowlist; other values 400.
-	Ordering string
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -47,15 +47,15 @@ func (o *ListVehiclesOptions) toQuery(r route) (url.Values, string, error) {
 		return nil, "", err
 	}
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "vehicle_type", o.VehicleType)
-	setIfNotEmpty(q, "type_of_idc", o.TypeOfIDC)
-	setIfNotEmpty(q, "contract_type", o.ContractType)
-	setIfNotEmpty(q, "set_aside", o.SetAside)
+	setPipe(q, "vehicle_type", o.VehicleType)
+	setPipe(q, "type_of_idc", o.TypeOfIDC)
+	setPipe(q, "contract_type", o.ContractType)
+	setPipe(q, "set_aside", o.SetAside)
 	setIfNotEmpty(q, "who_can_use", o.WhoCanUse)
 	setIfNotEmpty(q, "naics_code", o.NAICSCode)
 	setIfNotEmpty(q, "psc_code", o.PSCCode)
 	setIfNotEmpty(q, "program_acronym", o.ProgramAcronym)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "organization_id", o.OrganizationID)
 	setIfNotEmpty(q, "total_obligated_min", o.TotalObligatedMin)
 	setIfNotEmpty(q, "total_obligated_max", o.TotalObligatedMax)
@@ -68,7 +68,7 @@ func (o *ListVehiclesOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "award_date_before", o.AwardDateBefore)
 	setIfNotEmpty(q, "last_date_to_order_after", o.LastDateToOrderAfter)
 	setIfNotEmpty(q, "last_date_to_order_before", o.LastDateToOrderBefore)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

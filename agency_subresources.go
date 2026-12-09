@@ -16,7 +16,7 @@ type AgencyContractsOptions struct {
 
 	// Ordering is the server-side sort spec. Endpoint-specific allowlist;
 	// prefix with "-" for descending.
-	Ordering string
+	Ordering []string
 
 	// Search is a free-text search filter.
 	Search string
@@ -34,7 +34,7 @@ func (o *AgencyContractsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "search", o.Search)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err

@@ -294,7 +294,7 @@ Every `List*` method that paginates has a sibling `Iterate*` method that returns
 
 ```go
 it := client.IterateContracts(ctx, &tango.ListContractsOptions{
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
     FiscalYear:     "2025",
 })
 

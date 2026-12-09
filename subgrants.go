@@ -26,18 +26,18 @@ type ListSubgrantsOptions struct {
 	FiscalYearLte string
 	// IncludeRetired, when true, also returns retired subgrant reports, which the lists hide by default.
 	IncludeRetired *bool
-	// Key is one or more subgrant report UUIDs; join several with "|".
-	Key string
-	// PrimeAssistanceGroup is the prime award's group: grant, loan, direct_payment, or other; join several with "|".
-	PrimeAssistanceGroup string
+	// Key is one or more subgrant report UUIDs; several match any of them.
+	Key []string
+	// PrimeAssistanceGroup is the prime award's group: grant, loan, direct_payment, or other; several match any of them.
+	PrimeAssistanceGroup []string
 	// PrimeUEI is the prime recipient's UEI.
 	PrimeUEI string
 	// Recipient searches for the subgrant recipient by name or identifier; it needs at least 2 characters.
-	Recipient string
+	Recipient []string
 	// SubUEI is the subgrant recipient's UEI.
 	SubUEI string
-	// Ordering is "last_modified_date" or "-last_modified_date".
-	Ordering string
+	// Ordering takes "last_modified_date" or "-last_modified_date".
+	Ordering []string
 }
 
 func (o *ListSubgrantsOptions) toQuery(r route) (url.Values, string, error) {
@@ -56,12 +56,12 @@ func (o *ListSubgrantsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "fiscal_year_gte", o.FiscalYearGte)
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
 	setIfNotNilBool(q, "include_retired", o.IncludeRetired)
-	setIfNotEmpty(q, "key", o.Key)
-	setIfNotEmpty(q, "prime_assistance_group", o.PrimeAssistanceGroup)
+	setPipe(q, "key", o.Key)
+	setPipe(q, "prime_assistance_group", o.PrimeAssistanceGroup)
 	setIfNotEmpty(q, "prime_uei", o.PrimeUEI)
-	setIfNotEmpty(q, "recipient", o.Recipient)
+	setPipe(q, "recipient", o.Recipient)
 	setIfNotEmpty(q, "sub_uei", o.SubUEI)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	return q, preset, nil
 }
 

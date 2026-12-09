@@ -48,12 +48,12 @@ func TestListSubgrantsSendsEveryFilter(t *testing.T) {
 		FiscalYearGte:        "2024",
 		FiscalYearLte:        "2026",
 		IncludeRetired:       boolPtr(true),
-		Key:                  "k1|k2",
-		PrimeAssistanceGroup: "grant|loan",
+		Key:                  []string{"k1", "k2"},
+		PrimeAssistanceGroup: []string{"grant", "loan"},
 		PrimeUEI:             "PRIME1234567",
-		Recipient:            "acme",
+		Recipient:            []string{"acme"},
 		SubUEI:               "SUB123456789",
-		Ordering:             "-last_modified_date",
+		Ordering:             []string{"-last_modified_date"},
 	})
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)

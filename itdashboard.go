@@ -23,13 +23,13 @@ import (
 type ListItDashboardOptions struct {
 	ListOptions
 
-	Search           string
+	Search           []string
 	AgencyCode       string // accept string to allow numeric or text codes
-	AgencyName       string
+	AgencyName       []string
 	TypeOfInvestment string
 
-	// Agency is a Tango organization: a name, abbreviation, code or organization key (for example "DOT"). It matches the whole organization subtree, so a department includes its sub-agencies; join several with "|".
-	Agency string
+	// Agency is a Tango organization: a name, abbreviation, code or organization key (for example "DOT"). It matches the whole organization subtree, so a department includes its sub-agencies; several match any of them.
+	Agency []string
 
 	// Date / timestamp bounds (wire: ISO 8601).
 	UpdatedTimeAfter  string
@@ -57,11 +57,11 @@ func (o *ListItDashboardOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "search", o.Search)
+	setPipe(q, "search", o.Search)
 	setIfNotEmpty(q, "previous_uii", o.PreviousUII)
 	setIfNotEmpty(q, "agency_code", o.AgencyCode)
-	setIfNotEmpty(q, "agency_name", o.AgencyName)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency_name", o.AgencyName)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "type_of_investment", o.TypeOfInvestment)
 	setIfNotEmpty(q, "updated_time_after", o.UpdatedTimeAfter)
 	setIfNotEmpty(q, "updated_time_before", o.UpdatedTimeBefore)

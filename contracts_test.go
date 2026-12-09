@@ -72,10 +72,10 @@ func TestListContractsFilterMapping(t *testing.T) {
 		{
 			name: "agencies and identifiers",
 			opts: &ListContractsOptions{
-				AwardingAgency:         "9700",
-				FundingAgency:          "9800",
+				AwardingAgency:         []string{"9700"},
+				FundingAgency:          []string{"9800"},
 				PIID:                   "W15P7T19C0001",
-				SolicitationIdentifier: "SOL001",
+				SolicitationIdentifier: []string{"SOL001"},
 			},
 			wantQS: map[string]string{
 				"awarding_agency":         "9700",
@@ -86,21 +86,21 @@ func TestListContractsFilterMapping(t *testing.T) {
 		},
 		{
 			name: "naics sdk alias wins over raw",
-			opts: &ListContractsOptions{NAICS: "541330", NAICSCode: "541512"},
+			opts: &ListContractsOptions{NAICS: []string{"541330"}, NAICSCode: []string{"541512"}},
 			wantQS: map[string]string{
 				"naics": "541512", // alias wins
 			},
 		},
 		{
 			name: "naics raw when alias empty",
-			opts: &ListContractsOptions{NAICS: "541330"},
+			opts: &ListContractsOptions{NAICS: []string{"541330"}},
 			wantQS: map[string]string{
 				"naics": "541330",
 			},
 		},
 		{
 			name:   "psc alias wins",
-			opts:   &ListContractsOptions{PSC: "R410", PSCCode: "D302"},
+			opts:   &ListContractsOptions{PSC: []string{"R410"}, PSCCode: []string{"D302"}},
 			wantQS: map[string]string{"psc": "D302"},
 		},
 		{
@@ -110,12 +110,12 @@ func TestListContractsFilterMapping(t *testing.T) {
 		},
 		{
 			name:   "uei alias wins",
-			opts:   &ListContractsOptions{UEI: "OLD123", RecipientUEI: "NEW456"},
+			opts:   &ListContractsOptions{UEI: []string{"OLD123"}, RecipientUEI: []string{"NEW456"}},
 			wantQS: map[string]string{"uei": "NEW456"},
 		},
 		{
 			name:   "set_aside alias wins",
-			opts:   &ListContractsOptions{SetAside: "8A", SetAsideType: "HZC"},
+			opts:   &ListContractsOptions{SetAside: []string{"8A"}, SetAsideType: []string{"HZC"}},
 			wantQS: map[string]string{"set_aside": "HZC"},
 		},
 		{
@@ -135,7 +135,7 @@ func TestListContractsFilterMapping(t *testing.T) {
 		},
 		{
 			name:   "ordering direct (no sort)",
-			opts:   &ListContractsOptions{Ordering: "piid"},
+			opts:   &ListContractsOptions{Ordering: []string{"piid"}},
 			wantQS: map[string]string{"ordering": "piid"},
 		},
 		{
@@ -383,7 +383,7 @@ func TestListContractsServerError(t *testing.T) {
 func TestListContractSubawardsForwardsSubawardFilters(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListContractSubawards(context.Background(), "KEY-1", &EntitySubawardsOptions{SubUEI: "SUB123456789", FiscalYear: "2025", Ordering: "-last_modified_date"})
+	_, _ = c.ListContractSubawards(context.Background(), "KEY-1", &EntitySubawardsOptions{SubUEI: "SUB123456789", FiscalYear: "2025", Ordering: []string{"-last_modified_date"}})
 	assertPathContains(t, capturedURL, "/api/contracts/KEY-1/subawards/")
 	assertQueryContains(t, capturedURL, map[string]string{"sub_uei": "SUB123456789", "fiscal_year": "2025", "ordering": "-last_modified_date"}, []string{"search"})
 }
@@ -404,19 +404,19 @@ func TestListContractTransactionsPaginates(t *testing.T) {
 func TestAwardListsForwardKey(t *testing.T) {
 	cases := map[string]func(c *Client){
 		"contracts": func(c *Client) {
-			_, _ = c.ListContracts(context.Background(), &ListContractsOptions{Key: "K1|K2"})
+			_, _ = c.ListContracts(context.Background(), &ListContractsOptions{Key: []string{"K1", "K2"}})
 		},
 		"idvs": func(c *Client) {
-			_, _ = c.ListIDVs(context.Background(), &ListIDVsOptions{Key: "K1|K2"})
+			_, _ = c.ListIDVs(context.Background(), &ListIDVsOptions{Key: []string{"K1", "K2"}})
 		},
 		"otas": func(c *Client) {
-			_, _ = c.ListOTAs(context.Background(), &ListOTAsOptions{Key: "K1|K2"})
+			_, _ = c.ListOTAs(context.Background(), &ListOTAsOptions{Key: []string{"K1", "K2"}})
 		},
 		"otidvs": func(c *Client) {
-			_, _ = c.ListOTIDVs(context.Background(), &ListOTIDVsOptions{Key: "K1|K2"})
+			_, _ = c.ListOTIDVs(context.Background(), &ListOTIDVsOptions{Key: []string{"K1", "K2"}})
 		},
 		"otidv awards": func(c *Client) {
-			_, _ = c.ListOTIDVAwards(context.Background(), "OT1", &ListOTIDVAwardsOptions{Key: "K1|K2"})
+			_, _ = c.ListOTIDVAwards(context.Background(), "OT1", &ListOTIDVAwardsOptions{Key: []string{"K1", "K2"}})
 		},
 	}
 	for name, call := range cases {
@@ -460,8 +460,8 @@ func TestListContractsForwardsCommercialItemAcquisitionProceduresAndPipedUEIs(t 
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListContracts(context.Background(), &ListContractsOptions{
-		CommercialItemAcquisitionProcedures: "e",
-		RecipientUEI:                        "ABC123DEF456|ZZZ999YYY888",
+		CommercialItemAcquisitionProcedures: []string{"e"},
+		RecipientUEI:                        []string{"ABC123DEF456", "ZZZ999YYY888"},
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
 		"commercial_item_acquisition_procedures": "e",

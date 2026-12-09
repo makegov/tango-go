@@ -27,7 +27,7 @@ func iterCases() []iterCase {
 	lo := ListOptions{Limit: 7}
 	return []iterCase{
 		{"IterateAgencies", false, func(c *Client) (int, error) {
-			return drain(c.IterateAgencies(ctx, &ListAgenciesOptions{Limit: 7}))
+			return drain(c.IterateAgencies(ctx, &ListAgenciesOptions{ListOptions: ListOptions{Limit: 7}}))
 		}},
 		{"IterateAgencyAwardingContracts", true, func(c *Client) (int, error) {
 			return drain(c.IterateAgencyAwardingContracts(ctx, "9700", &AgencyContractsOptions{ListOptions: lo}))

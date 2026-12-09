@@ -14,21 +14,21 @@ func TestListEbuyRequestsFilterMapping(t *testing.T) {
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, err := c.ListEbuyRequests(context.Background(), &ListEbuyRequestsOptions{
 		ListOptions:     ListOptions{Page: 2, Limit: 50, Shape: ShapeEbuyRequestsMinimal},
-		Search:          "cybersecurity",
-		RfqID:           "RFQ1835158",
-		ReferenceNumber: "W912DY-26-Q-0012",
-		RequestType:     "RFQ|RFI",
-		Status:          "Open",
-		Sin:             "54151S",
-		Schedule:        "MAS",
-		BuyerAgency:     "Department of the Army",
-		Agency:          "DOD",
-		ContractNumber:  "CONTRACT-1",
+		Search:          []string{"cybersecurity"},
+		RfqID:           []string{"RFQ1835158"},
+		ReferenceNumber: []string{"W912DY-26-Q-0012"},
+		RequestType:     []string{"RFQ", "RFI"},
+		Status:          []string{"Open"},
+		Sin:             []string{"54151S"},
+		Schedule:        []string{"MAS"},
+		BuyerAgency:     []string{"Department of the Army"},
+		Agency:          []string{"DOD"},
+		ContractNumber:  []string{"CONTRACT-1"},
 		IssueDateAfter:  "2026-01-01",
 		IssueDateBefore: "2026-01-31",
 		CloseDateAfter:  "2026-02-01",
 		CloseDateBefore: "2026-02-28",
-		Ordering:        "-close_date",
+		Ordering:        []string{"-close_date"},
 		Extra:           map[string]any{"flat": "true"},
 	})
 	if err != nil {
@@ -81,7 +81,7 @@ func TestIterateEbuyRequestsWalksPages(t *testing.T) {
 		_, _ = w.Write([]byte(`{"count":2,"next":"http://x/api/ebuy/requests/?page=2","results":[{"rfq_id":"RFQ1"}]}`))
 	})
 	var ids []string
-	for rec, err := range c.IterateEbuyRequests(context.Background(), &ListEbuyRequestsOptions{Status: "Open"}).Seq() {
+	for rec, err := range c.IterateEbuyRequests(context.Background(), &ListEbuyRequestsOptions{Status: []string{"Open"}}).Seq() {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

@@ -80,7 +80,7 @@ func TestListContractsAppliesFilters(t *testing.T) {
 
 	page, err := c.ListContracts(context.Background(), &ListContractsOptions{
 		ListOptions:    ListOptions{Limit: 5, Shape: ShapeContractsMinimal},
-		AwardingAgency: "9700",
+		AwardingAgency: []string{"9700"},
 		Sort:           "award_date",
 		Order:          "desc",
 	})

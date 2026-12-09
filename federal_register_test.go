@@ -13,10 +13,10 @@ func TestListFederalRegisterDocumentsFilterMapping(t *testing.T) {
 	_, _ = c.ListFederalRegisterDocuments(context.Background(), &ListFederalRegisterDocumentsOptions{
 		ListOptions:           ListOptions{Limit: 10, Shape: ShapeFederalRegisterMinimal},
 		Search:                `"clean air"`,
-		DocumentNumber:        "2016-31922|2017-00001",
-		Type:                  "Rule|Proposed Rule",
-		Agency:                "EPA",
-		FRAgency:              "environmental-protection-agency",
+		DocumentNumber:        []string{"2016-31922", "2017-00001"},
+		Type:                  []string{"Rule", "Proposed Rule"},
+		Agency:                []string{"EPA"},
+		FRAgency:              []string{"environmental-protection-agency"},
 		PublicationDateAfter:  "2024-01-01",
 		PublicationDateBefore: "2024-12-31",
 		EffectiveOnAfter:      "2024-02-01",
@@ -27,9 +27,9 @@ func TestListFederalRegisterDocumentsFilterMapping(t *testing.T) {
 		CFRTitle:              "40",
 		CFRPart:               "52",
 		Significant:           boolPtr(false),
-		RIN:                   "2060-AV16",
+		RIN:                   []string{"2060-AV16"},
 		ExecutiveOrderNumber:  "14028",
-		Ordering:              "rank",
+		Ordering:              []string{"rank"},
 	})
 	assertPathContains(t, capturedURL, "/api/federal_register/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -85,7 +85,7 @@ func TestGetFederalRegisterDocument(t *testing.T) {
 func TestIterateFederalRegisterDocumentsForwardsFilters(t *testing.T) {
 	var seen []string
 	c, _ := newTestClient(t, twoPageHandler(&seen, "uuid"))
-	it := c.IterateFederalRegisterDocuments(context.Background(), &ListFederalRegisterDocumentsOptions{Agency: "EPA"})
+	it := c.IterateFederalRegisterDocuments(context.Background(), &ListFederalRegisterDocumentsOptions{Agency: []string{"EPA"}})
 	n := 0
 	for it.Next() {
 		n++

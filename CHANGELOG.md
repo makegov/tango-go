@@ -56,6 +56,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **Breaking: `GetVehicle` takes `*GetVehicleOptions` and `ListVehicleAwardees` `*ListVehicleAwardeesOptions`**, each adding `Search`, **and `ListVehicleOrders` takes `*ListVehicleOrdersOptions`**, adding `Ordering`; each embeds the options type it replaces.
 - `ShapeBudgetAccountsMinimal` now equals the API's default shape, adding 19 fields, and `ShapeContractAppealsComprehensive` drops `decision_date_raw`, `document_id`, and `listing_url` to match the API's detail default.
 - **Breaking: `Extra` refuses a bare list, a map, `nil`, and the `page`, `cursor`, and `limit` keys** with `*ValidationError`; wrap a list in `Pipe`, `Comma`, or `Repeated`, which send `a|b`, `a,b`, or one key per item, and page through the typed options.
+- **Breaking: a filter the API reads as a list takes `[]string`,** sent `|`-joined where the API ORs it and `,`-joined for every `Ordering` and opportunities `Domain`, so `UEI: "X"` becomes `UEI: []string{"X"}` (see `docs/API_REFERENCE.md`).
 
 ### Removed
 
@@ -87,6 +88,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - **The typed models are generated from a pinned shape contract.** `go generate ./...` runs `internal/gen/models` over tango's contract snapshot and a type map, refuses to run when they disagree, and writes the models and their decode fixtures; CI fails on a stale regeneration (see `docs/ARCHITECTURE.md#generated-models`).
 - **Decode fixtures come from the contract with realistic values,** such as dates and codes as strings and amounts as decimals, rather than values derived from each Go type, and a test requires every contract key at every depth to land in a typed field.
+- **A test checks every typed filter's encoding against a pinned copy of tango's list of multi-value params,** `internal/gen/models/or-filters.json`, so a filter typed or joined differently from how the API splits it fails the build.
 
 ## [0.4.0] - 2026-10-29
 

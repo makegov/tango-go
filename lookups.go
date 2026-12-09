@@ -5,11 +5,12 @@ import (
 	"net/url"
 )
 
-// ListAgenciesOptions filters /api/agencies/.
+// ListAgenciesOptions filters /api/agencies/. The route pages by page number and is shaped, so ListOptions carries Page, Limit, and the shaping fields.
 type ListAgenciesOptions struct {
-	Page   int
-	Limit  int
-	Search string
+	ListOptions
+
+	// Search matches agency names and abbreviations; several match any of them.
+	Search []string
 }
 
 // ListAgencies queries /api/agencies/.
@@ -19,15 +20,13 @@ func (c *Client) ListAgencies(ctx context.Context, opts *ListAgenciesOptions) (*
 		opts = &ListAgenciesOptions{}
 	}
 	q := url.Values{}
-	setIfNonZeroInt(q, "page", opts.Page)
-	setLimit(q, "limit", opts.Limit, defaultPageSize)
-	setIfNotEmpty(q, "search", opts.Search)
-	return listGeneric[AgencyRecord](ctx, c, "/api/agencies/", q, "")
+	preset, err := opts.ListOptions.applyTo(q, pageRoute(""))
+	if err != nil {
+		return nil, err
+	}
+	setPipe(q, "search", opts.Search)
+	return listGeneric[AgencyRecord](ctx, c, "/api/agencies/", q, preset)
 }
-
-func (o *ListAgenciesOptions) setPage(page int, _ string) { o.Page = page }
-
-func (o *ListAgenciesOptions) startPage() (int, string) { return o.Page, "" }
 
 // IterateAgencies walks every agency matching opts.
 func (c *Client) IterateAgencies(ctx context.Context, opts *ListAgenciesOptions) *Iterator[AgencyRecord] {
@@ -47,7 +46,7 @@ func (c *Client) GetAgency(ctx context.Context, code string, opts *GetEntityOpti
 // ListOrganizationsOptions filters /api/organizations/.
 type ListOrganizationsOptions struct {
 	ListOptions
-	Search string
+	Search []string
 	// Type keeps organizations of any of these types (for example "AGENCY", "OFFICE"), each sent as its own type= key, as the API reads several.
 	// The API ignores a value it doesn't recognize.
 	Type            []string
@@ -67,7 +66,7 @@ func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsO
 	if err != nil {
 		return nil, err
 	}
-	setIfNotEmpty(q, "search", opts.Search)
+	setPipe(q, "search", opts.Search)
 	for _, t := range opts.Type {
 		if t != "" {
 			q.Add("type", t)
@@ -179,15 +178,15 @@ type ListSubawardsOptions struct {
 	AwardKey       string
 	PrimeUEI       string
 	SubUEI         string
-	AwardingAgency string
-	FundingAgency  string
+	AwardingAgency []string
+	FundingAgency  []string
 	FiscalYear     string
 	FiscalYearGte  string
 	FiscalYearLte  string
-	Recipient      string
+	Recipient      []string
 	// Ordering must be "last_modified_date" or "-last_modified_date";
 	// the server rejects others.
-	Ordering string
+	Ordering []string
 }
 
 // ListSubawards queries /api/subawards/.
@@ -203,13 +202,13 @@ func (c *Client) ListSubawards(ctx context.Context, opts *ListSubawardsOptions) 
 	setIfNotEmpty(q, "award_key", opts.AwardKey)
 	setIfNotEmpty(q, "prime_uei", opts.PrimeUEI)
 	setIfNotEmpty(q, "sub_uei", opts.SubUEI)
-	setIfNotEmpty(q, "awarding_agency", opts.AwardingAgency)
-	setIfNotEmpty(q, "funding_agency", opts.FundingAgency)
+	setPipe(q, "awarding_agency", opts.AwardingAgency)
+	setPipe(q, "funding_agency", opts.FundingAgency)
 	setIfNotEmpty(q, "fiscal_year", opts.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year_gte", opts.FiscalYearGte)
 	setIfNotEmpty(q, "fiscal_year_lte", opts.FiscalYearLte)
-	setIfNotEmpty(q, "recipient", opts.Recipient)
-	setIfNotEmpty(q, "ordering", opts.Ordering)
+	setPipe(q, "recipient", opts.Recipient)
+	setComma(q, "ordering", opts.Ordering)
 	return listGeneric[SubawardRecord](ctx, c, "/api/subawards/", q, preset)
 }
 

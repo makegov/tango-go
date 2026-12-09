@@ -35,17 +35,17 @@ import (
 type ListSledOpportunitiesOptions struct {
 	ListOptions
 
-	// State is a two-letter state or territory code. Multi-value: "TX|OK".
-	State string
+	// State is a two-letter state or territory code; several match any of them.
+	State []string
 
 	// Jurisdiction is the level of government: "state", "local", "education",
 	// or "unknown" for the aggregator rows that cannot tell state from local.
-	Jurisdiction string
+	Jurisdiction []string
 
 	// Status is "open", "closed", "awarded", "cancelled" or "unknown". With
 	// Active also unset the API returns open only; "unknown" is hidden by that
 	// default and reachable with "open|unknown".
-	Status string
+	Status []string
 
 	// Active is sugar for federal-shaped callers: true is status=open, false is
 	// its complement (so it includes "unknown"). A pointer so that false is a
@@ -55,16 +55,16 @@ type ListSledOpportunitiesOptions struct {
 	// Agency is a substring match on the buyer's published text (min 2
 	// characters). No code resolution behind it — state agencies have no entry
 	// in the federal organization tree.
-	Agency string
+	Agency []string
 
 	// SolicitationNumber is the number a human would quote. Null on roughly a
 	// third of the corpus, where the portal publishes none.
-	SolicitationNumber string
+	SolicitationNumber []string
 
 	// SolicitationType is "rfp", "ifb", "rfq", "rfi", "itb", "sole_source",
 	// "grant" or "other". "null" (the portal states no type) is a distinct
 	// answer from "other" (a type the vocabulary does not recognize).
-	SolicitationType string
+	SolicitationType []string
 
 	// HasDocuments filters on whether the solicitation advertises at least one
 	// document. A pointer so false is distinguishable from unset.
@@ -74,28 +74,28 @@ type ListSledOpportunitiesOptions struct {
 	// "deadline_change", "status_change", "documents_added",
 	// "documents_removed", "documents_replaced", "title_change" or
 	// "content_change".
-	RevisionKind string
+	RevisionKind []string
 
 	// Naics matches within the "naics" category scheme only, and is thin on
 	// purpose: scheme tagging is mid-migration, so only a small share of
 	// entries are tagged NAICS. Prefer CategoryCode unless you need scheme
 	// precision.
-	Naics string
+	Naics []string
 
 	// Nigp matches within the "nigp" scheme, the most widely tagged of the four.
-	Nigp string
+	Nigp []string
 
 	// Unspsc matches within the "unspsc" scheme.
-	Unspsc string
+	Unspsc []string
 
 	// Category matches within the "text" scheme, where the code is the portal's
 	// own human label.
-	Category string
+	Category []string
 
 	// CategoryCode matches a code under ANY scheme, including the untagged
 	// pre-migration strings. The escape hatch when a scheme-specific filter
 	// returns less than you expected.
-	CategoryCode string
+	CategoryCode []string
 
 	// Date bounds (wire format: YYYY-MM-DD).
 	PostedAfter            string
@@ -123,20 +123,20 @@ type ListSledOpportunitiesOptions struct {
 	// specific record with us. Platform identifies the source portal's platform
 	// family. None appears in a response shape and none is a stable value.
 	// ExternalID accepts at most 500 values.
-	Platform   string
-	NativeID   string
-	ExternalID string
+	Platform   []string
+	NativeID   []string
+	ExternalID []string
 
 	// Search is a ranked full-text query over title, agency, identifiers,
 	// category labels and description, widened by the solicitations whose
 	// ATTACHMENT text matched (min 2 characters). A row that matched on its
 	// description gains a "snippet" field; a title-or-agency match carries none.
-	Search string
+	Search []string
 
-	// Ordering is one of rank, response_deadline, posted_date, first_seen_at,
+	// Ordering lists sort fields, each one of rank, response_deadline, posted_date, first_seen_at,
 	// last_seen_at, last_change_seen_at, modified. "rank" requires a non-empty
 	// Search.
-	Ordering string
+	Ordering []string
 
 	// Verbose adds description and contact to each list row.
 	// description is otherwise detail-only, because its longest values run past 120,000 characters.
@@ -154,20 +154,20 @@ func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, string, err
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "state", o.State)
-	setIfNotEmpty(q, "jurisdiction", o.Jurisdiction)
-	setIfNotEmpty(q, "status", o.Status)
+	setPipe(q, "state", o.State)
+	setPipe(q, "jurisdiction", o.Jurisdiction)
+	setPipe(q, "status", o.Status)
 	setIfNotNilBool(q, "active", o.Active)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
-	setIfNotEmpty(q, "solicitation_type", o.SolicitationType)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "solicitation_number", o.SolicitationNumber)
+	setPipe(q, "solicitation_type", o.SolicitationType)
 	setIfNotNilBool(q, "has_documents", o.HasDocuments)
-	setIfNotEmpty(q, "revision_kind", o.RevisionKind)
-	setIfNotEmpty(q, "naics", o.Naics)
-	setIfNotEmpty(q, "nigp", o.Nigp)
-	setIfNotEmpty(q, "unspsc", o.Unspsc)
-	setIfNotEmpty(q, "category", o.Category)
-	setIfNotEmpty(q, "category_code", o.CategoryCode)
+	setPipe(q, "revision_kind", o.RevisionKind)
+	setPipe(q, "naics", o.Naics)
+	setPipe(q, "nigp", o.Nigp)
+	setPipe(q, "unspsc", o.Unspsc)
+	setPipe(q, "category", o.Category)
+	setPipe(q, "category_code", o.CategoryCode)
 	setIfNotEmpty(q, "posted_after", o.PostedAfter)
 	setIfNotEmpty(q, "posted_before", o.PostedBefore)
 	setIfNotEmpty(q, "response_deadline_after", o.ResponseDeadlineAfter)
@@ -177,11 +177,11 @@ func (o *ListSledOpportunitiesOptions) toQuery(r route) (url.Values, string, err
 	setIfNotEmpty(q, "change_seen_after", o.ChangeSeenAfter)
 	setIfNotEmpty(q, "modified_after", o.ModifiedAfter)
 	setIfNotEmpty(q, "modified_before", o.ModifiedBefore)
-	setIfNotEmpty(q, "platform", o.Platform)
-	setIfNotEmpty(q, "native_id", o.NativeID)
-	setIfNotEmpty(q, "external_id", o.ExternalID)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setPipe(q, "platform", o.Platform)
+	setPipe(q, "native_id", o.NativeID)
+	setPipe(q, "external_id", o.ExternalID)
+	setPipe(q, "search", o.Search)
+	setComma(q, "ordering", o.Ordering)
 	if o.Verbose {
 		q.Set("verbose", "true")
 	}
@@ -235,25 +235,25 @@ func (o *ListSledOpportunityRevisionsOptions) toQuery() (url.Values, error) {
 type ListSledForecastsOptions struct {
 	ListOptions
 
-	// State is a two-letter state code. Multi-value: use "|".
-	State string
+	// State is a two-letter state code; several match any of them.
+	State []string
 
 	// Agency is a substring match on the buyer's published text (min 2
 	// characters).
-	Agency string
+	Agency []string
 
 	// ProcurementCategory and ProcurementMethod are the portal's own words,
 	// passed through verbatim.
-	ProcurementCategory string
-	ProcurementMethod   string
+	ProcurementCategory []string
+	ProcurementMethod   []string
 
 	// ContractNumber is the number the state expects to award under, where it
 	// publishes one in advance.
-	ContractNumber string
+	ContractNumber []string
 
 	// IncumbentName is a substring match on the incumbent vendor's name as
 	// published. NOT resolved to a Tango entity.
-	IncumbentName string
+	IncumbentName []string
 
 	// AdvertisementAfter / AdvertisementBefore bound the estimated advertisement
 	// date (YYYY-MM-DD). Remember the date is a QUARTER START, not a posting
@@ -268,11 +268,11 @@ type ListSledForecastsOptions struct {
 
 	// Search is a ranked full-text query over title, agency and description
 	// (min 2 characters).
-	Search string
+	Search []string
 
-	// Ordering is one of rank, estimated_advertisement_date, first_seen_at,
+	// Ordering lists sort fields, each one of rank, estimated_advertisement_date, first_seen_at,
 	// last_seen_at, modified. "rank" requires a non-empty Search.
-	Ordering string
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -286,20 +286,20 @@ func (o *ListSledForecastsOptions) toQuery(r route) (url.Values, string, error) 
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "state", o.State)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "procurement_category", o.ProcurementCategory)
-	setIfNotEmpty(q, "procurement_method", o.ProcurementMethod)
-	setIfNotEmpty(q, "contract_number", o.ContractNumber)
-	setIfNotEmpty(q, "incumbent_name", o.IncumbentName)
+	setPipe(q, "state", o.State)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "procurement_category", o.ProcurementCategory)
+	setPipe(q, "procurement_method", o.ProcurementMethod)
+	setPipe(q, "contract_number", o.ContractNumber)
+	setPipe(q, "incumbent_name", o.IncumbentName)
 	setIfNotEmpty(q, "advertisement_after", o.AdvertisementAfter)
 	setIfNotEmpty(q, "advertisement_before", o.AdvertisementBefore)
 	setIfNotEmpty(q, "first_seen_after", o.FirstSeenAfter)
 	setIfNotEmpty(q, "first_seen_before", o.FirstSeenBefore)
 	setIfNotEmpty(q, "modified_after", o.ModifiedAfter)
 	setIfNotEmpty(q, "modified_before", o.ModifiedBefore)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setPipe(q, "search", o.Search)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

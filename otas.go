@@ -16,14 +16,14 @@ type ListOTAsOptions struct {
 	ListOptions
 
 	// Identifiers + agencies
-	AwardingAgency string
-	FundingAgency  string
+	AwardingAgency []string
+	FundingAgency  []string
 	PIID           string
-	// Key matches the award key the detail endpoint takes; join several with "|".
-	Key       string
+	// Key matches the award key the detail endpoint takes; several match any of them.
+	Key       []string
 	Recipient string
-	// UEI matches the recipient's UEI; join several with "|" for OR, up to 500 (Tango API 5.11.0 and later).
-	UEI string
+	// UEI matches the recipient's UEI; several match any of them, up to 500 (Tango API 5.11.0 and later).
+	UEI []string
 
 	// Dollar / fiscal-year bounds
 	FiscalYear    string
@@ -42,11 +42,11 @@ type ListOTAsOptions struct {
 	PopEndDateLte   string
 
 	// Classification
-	PSC string
+	PSC []string
 
 	// Search + ordering
 	Search   string
-	Ordering string
+	Ordering []string
 
 	// Extra is an escape hatch for filter keys not first-classed here.
 	Extra map[string]any
@@ -61,12 +61,12 @@ func (o *ListOTAsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
-	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
+	setPipe(q, "awarding_agency", o.AwardingAgency)
+	setPipe(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
-	setIfNotEmpty(q, "key", o.Key)
+	setPipe(q, "key", o.Key)
 	setIfNotEmpty(q, "recipient", o.Recipient)
-	setIfNotEmpty(q, "uei", o.UEI)
+	setPipe(q, "uei", o.UEI)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year_gte", o.FiscalYearGte)
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
@@ -79,9 +79,9 @@ func (o *ListOTAsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "pop_start_date_lte", o.PopStartDateLte)
 	setIfNotEmpty(q, "pop_end_date_gte", o.PopEndDateGte)
 	setIfNotEmpty(q, "pop_end_date_lte", o.PopEndDateLte)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
@@ -116,14 +116,14 @@ func (c *Client) GetOTA(ctx context.Context, key string, opts *GetEntityOptions)
 type ListOTIDVsOptions struct {
 	ListOptions
 
-	AwardingAgency string
-	FundingAgency  string
+	AwardingAgency []string
+	FundingAgency  []string
 	PIID           string
-	// Key matches the award key the detail endpoint takes; join several with "|".
-	Key       string
+	// Key matches the award key the detail endpoint takes; several match any of them.
+	Key       []string
 	Recipient string
-	// UEI matches the recipient's UEI; join several with "|" for OR, up to 500 (Tango API 5.11.0 and later).
-	UEI string
+	// UEI matches the recipient's UEI; several match any of them, up to 500 (Tango API 5.11.0 and later).
+	UEI []string
 
 	FiscalYear    string
 	FiscalYearGte string
@@ -139,10 +139,10 @@ type ListOTIDVsOptions struct {
 	PopEndDateGte   string
 	PopEndDateLte   string
 
-	PSC string
+	PSC []string
 
 	Search   string
-	Ordering string
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -156,12 +156,12 @@ func (o *ListOTIDVsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
-	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
+	setPipe(q, "awarding_agency", o.AwardingAgency)
+	setPipe(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
-	setIfNotEmpty(q, "key", o.Key)
+	setPipe(q, "key", o.Key)
 	setIfNotEmpty(q, "recipient", o.Recipient)
-	setIfNotEmpty(q, "uei", o.UEI)
+	setPipe(q, "uei", o.UEI)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year_gte", o.FiscalYearGte)
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
@@ -174,9 +174,9 @@ func (o *ListOTIDVsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "pop_start_date_lte", o.PopStartDateLte)
 	setIfNotEmpty(q, "pop_end_date_gte", o.PopEndDateGte)
 	setIfNotEmpty(q, "pop_end_date_lte", o.PopEndDateLte)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
@@ -210,13 +210,13 @@ func (c *Client) GetOTIDV(ctx context.Context, key string, opts *GetEntityOption
 type ListOTIDVAwardsOptions struct {
 	ListOptions
 
-	AwardingAgency string
-	FundingAgency  string
+	AwardingAgency []string
+	FundingAgency  []string
 	PIID           string
-	// Key matches the award key the detail endpoint takes; join several with "|".
-	Key       string
+	// Key matches the award key the detail endpoint takes; several match any of them.
+	Key       []string
 	Recipient string
-	UEI       string
+	UEI       []string
 
 	FiscalYear    string
 	FiscalYearGte string
@@ -232,10 +232,10 @@ type ListOTIDVAwardsOptions struct {
 	PopEndDateGte   string
 	PopEndDateLte   string
 
-	PSC string
+	PSC []string
 
 	Search   string
-	Ordering string
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -249,12 +249,12 @@ func (o *ListOTIDVAwardsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "awarding_agency", o.AwardingAgency)
-	setIfNotEmpty(q, "funding_agency", o.FundingAgency)
+	setPipe(q, "awarding_agency", o.AwardingAgency)
+	setPipe(q, "funding_agency", o.FundingAgency)
 	setIfNotEmpty(q, "piid", o.PIID)
-	setIfNotEmpty(q, "key", o.Key)
+	setPipe(q, "key", o.Key)
 	setIfNotEmpty(q, "recipient", o.Recipient)
-	setIfNotEmpty(q, "uei", o.UEI)
+	setPipe(q, "uei", o.UEI)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
 	setIfNotEmpty(q, "fiscal_year_gte", o.FiscalYearGte)
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
@@ -267,9 +267,9 @@ func (o *ListOTIDVAwardsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "pop_start_date_lte", o.PopStartDateLte)
 	setIfNotEmpty(q, "pop_end_date_gte", o.PopEndDateGte)
 	setIfNotEmpty(q, "pop_end_date_lte", o.PopEndDateLte)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

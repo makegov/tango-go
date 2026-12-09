@@ -22,9 +22,9 @@ func TestListItDashboardFilterMapping(t *testing.T) {
 		{
 			name: "all filters",
 			opts: &ListItDashboardOptions{
-				Search:            "cloud",
+				Search:            []string{"cloud"},
 				AgencyCode:        "9700",
-				AgencyName:        "Department of Defense",
+				AgencyName:        []string{"Department of Defense"},
 				TypeOfInvestment:  "Major IT Investment",
 				UpdatedTimeAfter:  "2024-01-01T00:00:00Z",
 				UpdatedTimeBefore: "2024-12-31T23:59:59Z",
@@ -109,6 +109,6 @@ func TestListItDashboardForwardsPreviousUII(t *testing.T) {
 func TestListItDashboardForwardsAgency(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListItDashboard(context.Background(), &ListItDashboardOptions{Agency: "DOT|DOE"})
+	_, _ = c.ListItDashboard(context.Background(), &ListItDashboardOptions{Agency: []string{"DOT", "DOE"}})
 	assertQueryContains(t, capturedURL, map[string]string{"agency": "DOT|DOE"}, []string{"agency_name", "agency_code"})
 }

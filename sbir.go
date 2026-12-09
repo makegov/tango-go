@@ -17,7 +17,7 @@ type ListSbirTopicsOptions struct {
 	Activity string
 
 	// Agency is a partial, case-insensitive match on the raw agency text (for example "DOD" or "NIH"); it is not organization-resolved.
-	Agency             string
+	Agency             []string
 	TopicNumber        string
 	SolicitationNumber string
 	// CycleName is the topic's DSIP solicitation cycle, exact (for example "DOD_SBIR_2026_P1_CBZ"); Tango API 5.3.1 and later.
@@ -34,8 +34,8 @@ type ListSbirTopicsOptions struct {
 	ReleaseDateBefore string
 
 	Search string
-	// Ordering is one of activity, close_date, modified, open_date, release_date or year; prefix "-" for descending.
-	Ordering string
+	// Ordering lists sort fields, each one of activity, close_date, modified, open_date, release_date or year; prefix "-" for descending.
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -50,7 +50,7 @@ func (o *ListSbirTopicsOptions) toQuery(r route) (url.Values, string, error) {
 		return nil, "", err
 	}
 	setIfNotEmpty(q, "activity", o.Activity)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "topic_number", o.TopicNumber)
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
 	setIfNotEmpty(q, "cycle_name", o.CycleName)
@@ -63,7 +63,7 @@ func (o *ListSbirTopicsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "release_date_after", o.ReleaseDateAfter)
 	setIfNotEmpty(q, "release_date_before", o.ReleaseDateBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
@@ -116,8 +116,8 @@ type ListSbirSolicitationsOptions struct {
 	EndDateBefore   string
 
 	Search string
-	// Ordering is one of activity, end_date, modified, start_date or year; prefix "-" for descending.
-	Ordering string
+	// Ordering lists sort fields, each one of activity, end_date, modified, start_date or year; prefix "-" for descending.
+	Ordering []string
 
 	Extra map[string]any
 }
@@ -143,7 +143,7 @@ func (o *ListSbirSolicitationsOptions) toQuery(r route) (url.Values, string, err
 	setIfNotEmpty(q, "end_date_after", o.EndDateAfter)
 	setIfNotEmpty(q, "end_date_before", o.EndDateBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

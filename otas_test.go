@@ -23,11 +23,11 @@ func TestListOTAsFilterMapping(t *testing.T) {
 			name: "all filters",
 			opts: &ListOTAsOptions{
 				ListOptions:     ListOptions{Flat: true, Joiner: "."},
-				AwardingAgency:  "9700",
-				FundingAgency:   "9800",
+				AwardingAgency:  []string{"9700"},
+				FundingAgency:   []string{"9800"},
 				PIID:            "W15P7T19C0001",
 				Recipient:       "Acme",
-				UEI:             "UEI12345",
+				UEI:             []string{"UEI12345"},
 				FiscalYear:      "2024",
 				FiscalYearGte:   "2023",
 				FiscalYearLte:   "2025",
@@ -40,9 +40,9 @@ func TestListOTAsFilterMapping(t *testing.T) {
 				PopStartDateLte: "2024-12-31",
 				PopEndDateGte:   "2025-01-01",
 				PopEndDateLte:   "2025-12-31",
-				PSC:             "D302",
+				PSC:             []string{"D302"},
 				Search:          "AI research",
-				Ordering:        "-award_date",
+				Ordering:        []string{"-award_date"},
 			},
 			wantQS: map[string]string{
 				"joiner":             ".",
@@ -136,9 +136,9 @@ func TestListOTIDVsFilterMapping(t *testing.T) {
 		{
 			name: "key filters",
 			opts: &ListOTIDVsOptions{
-				AwardingAgency: "9700",
+				AwardingAgency: []string{"9700"},
 				FiscalYear:     "2024",
-				PSC:            "R410",
+				PSC:            []string{"R410"},
 			},
 			wantQS: map[string]string{
 				"awarding_agency": "9700",

@@ -14,31 +14,31 @@ type ListOpportunitiesOptions struct {
 	Exact bool
 
 	Active                 *bool
-	Agency                 string
+	Agency                 []string
 	FirstNoticeDateAfter   string
 	FirstNoticeDateBefore  string
 	LastNoticeDateAfter    string
 	LastNoticeDateBefore   string
-	NAICS                  string
-	NoticeType             string
-	Ordering               string
-	PlaceOfPerformance     string
-	PSC                    string
+	NAICS                  []string
+	NoticeType             []string
+	Ordering               []string
+	PlaceOfPerformance     []string
+	PSC                    []string
 	ResponseDeadlineAfter  string
 	ResponseDeadlineBefore string
 	Search                 string
-	SetAside               string
-	SolicitationNumber     string
-	// OpportunityID matches the identifier the detail endpoint takes; join several with "|".
-	OpportunityID string
+	SetAside               []string
+	SolicitationNumber     []string
+	// OpportunityID matches the identifier the detail endpoint takes; several match any of them.
+	OpportunityID []string
 
 	// Awarded keeps opportunities that have an award (true) or have none (false), whether the award was posted on the opportunity or linked to it from a separate award notice.
 	// It searches every opportunity rather than only active ones. Tango API 5.5.0 and later.
 	Awarded *bool
-	// AwardeeUEI matches the awardee's UEI, case-insensitive; join several with "|". It searches every opportunity rather than only active ones. Tango API 5.5.0 and later.
-	AwardeeUEI string
+	// AwardeeUEI matches the awardee's UEI, case-insensitive; several match any of them. It searches every opportunity rather than only active ones. Tango API 5.5.0 and later.
+	AwardeeUEI []string
 	// Domain picks which listing to search; the API defaults to "sam" and returns *ValidationError (HTTP 400) for a value it doesn't accept.
-	Domain string
+	Domain []string
 
 	Extra map[string]any
 }
@@ -56,25 +56,25 @@ func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, string, error) 
 		q.Set("exact", "true")
 	}
 	setIfNotNilBool(q, "active", o.Active)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "first_notice_date_after", o.FirstNoticeDateAfter)
 	setIfNotEmpty(q, "first_notice_date_before", o.FirstNoticeDateBefore)
 	setIfNotEmpty(q, "last_notice_date_after", o.LastNoticeDateAfter)
 	setIfNotEmpty(q, "last_notice_date_before", o.LastNoticeDateBefore)
-	setIfNotEmpty(q, "naics", o.NAICS)
-	setIfNotEmpty(q, "notice_type", o.NoticeType)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	setIfNotEmpty(q, "place_of_performance", o.PlaceOfPerformance)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "naics", o.NAICS)
+	setPipe(q, "notice_type", o.NoticeType)
+	setComma(q, "ordering", o.Ordering)
+	setPipe(q, "place_of_performance", o.PlaceOfPerformance)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "response_deadline_after", o.ResponseDeadlineAfter)
 	setIfNotEmpty(q, "response_deadline_before", o.ResponseDeadlineBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "set_aside", o.SetAside)
-	setIfNotEmpty(q, "opportunity_id", o.OpportunityID)
-	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
+	setPipe(q, "set_aside", o.SetAside)
+	setPipe(q, "opportunity_id", o.OpportunityID)
+	setPipe(q, "solicitation_number", o.SolicitationNumber)
 	setIfNotNilBool(q, "awarded", o.Awarded)
-	setIfNotEmpty(q, "awardee_uei", o.AwardeeUEI)
-	setIfNotEmpty(q, "domain", o.Domain)
+	setPipe(q, "awardee_uei", o.AwardeeUEI)
+	setComma(q, "domain", o.Domain)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
@@ -205,17 +205,17 @@ type ListNoticesOptions struct {
 	Exact bool
 
 	Active                 *bool
-	Agency                 string
-	NAICS                  string
-	NoticeType             string
+	Agency                 []string
+	NAICS                  []string
+	NoticeType             []string
 	PostedDateAfter        string
 	PostedDateBefore       string
-	PSC                    string
+	PSC                    []string
 	ResponseDeadlineAfter  string
 	ResponseDeadlineBefore string
 	Search                 string
-	SetAside               string
-	SolicitationNumber     string
+	SetAside               []string
+	SolicitationNumber     []string
 
 	Extra map[string]any
 }
@@ -233,17 +233,17 @@ func (o *ListNoticesOptions) toQuery(r route) (url.Values, string, error) {
 		q.Set("exact", "true")
 	}
 	setIfNotNilBool(q, "active", o.Active)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "naics", o.NAICS)
-	setIfNotEmpty(q, "notice_type", o.NoticeType)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "naics", o.NAICS)
+	setPipe(q, "notice_type", o.NoticeType)
 	setIfNotEmpty(q, "posted_date_after", o.PostedDateAfter)
 	setIfNotEmpty(q, "posted_date_before", o.PostedDateBefore)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "response_deadline_after", o.ResponseDeadlineAfter)
 	setIfNotEmpty(q, "response_deadline_before", o.ResponseDeadlineBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "set_aside", o.SetAside)
-	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
+	setPipe(q, "set_aside", o.SetAside)
+	setPipe(q, "solicitation_number", o.SolicitationNumber)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
@@ -263,7 +263,7 @@ func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*Pa
 type ListForecastsOptions struct {
 	ListOptions
 
-	Agency          string
+	Agency          []string
 	AwardDateAfter  string
 	AwardDateBefore string
 	FiscalYear      string
@@ -271,15 +271,15 @@ type ListForecastsOptions struct {
 	FiscalYearLte   string
 	ModifiedAfter   string
 	ModifiedBefore  string
-	NAICSCode       string
-	NAICSStartsWith string
-	Ordering        string
-	Search          string
-	SourceSystem    string
-	Status          string
+	NAICSCode       []string
+	NAICSStartsWith []string
+	Ordering        []string
+	Search          []string
+	SourceSystem    []string
+	Status          []string
 
-	// ID matches the forecast id the detail endpoint takes; join several with "|".
-	ID string
+	// ID matches the forecast id the detail endpoint takes; several match any of them.
+	ID []string
 
 	Extra map[string]any
 }
@@ -293,7 +293,7 @@ func (o *ListForecastsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "award_date_after", o.AwardDateAfter)
 	setIfNotEmpty(q, "award_date_before", o.AwardDateBefore)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
@@ -301,13 +301,13 @@ func (o *ListForecastsOptions) toQuery(r route) (url.Values, string, error) {
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
 	setIfNotEmpty(q, "modified_after", o.ModifiedAfter)
 	setIfNotEmpty(q, "modified_before", o.ModifiedBefore)
-	setIfNotEmpty(q, "naics_code", o.NAICSCode)
-	setIfNotEmpty(q, "naics_starts_with", o.NAICSStartsWith)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "source_system", o.SourceSystem)
-	setIfNotEmpty(q, "id", o.ID)
-	setIfNotEmpty(q, "status", o.Status)
+	setPipe(q, "naics_code", o.NAICSCode)
+	setPipe(q, "naics_starts_with", o.NAICSStartsWith)
+	setComma(q, "ordering", o.Ordering)
+	setPipe(q, "search", o.Search)
+	setPipe(q, "source_system", o.SourceSystem)
+	setPipe(q, "id", o.ID)
+	setPipe(q, "status", o.Status)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}
@@ -327,19 +327,19 @@ func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) 
 type ListGrantsOptions struct {
 	ListOptions
 
-	Agency             string
+	Agency             []string
 	ApplicantTypes     string
 	CFDANumber         string
-	GrantID            string
+	GrantID            []string
 	FundingCategories  string
 	FundingInstruments string
 	OpportunityNumber  string
-	Ordering           string
+	Ordering           []string
 	PostedDateAfter    string
 	PostedDateBefore   string
 	ResponseDateAfter  string
 	ResponseDateBefore string
-	Search             string
+	Search             []string
 	Status             string
 
 	Extra map[string]any
@@ -354,19 +354,19 @@ func (o *ListGrantsOptions) toQuery(r route) (url.Values, string, error) {
 	if err != nil {
 		return nil, "", err
 	}
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "applicant_types", o.ApplicantTypes)
 	setIfNotEmpty(q, "cfda_number", o.CFDANumber)
-	setIfNotEmpty(q, "grant_id", o.GrantID)
+	setPipe(q, "grant_id", o.GrantID)
 	setIfNotEmpty(q, "funding_categories", o.FundingCategories)
 	setIfNotEmpty(q, "funding_instruments", o.FundingInstruments)
 	setIfNotEmpty(q, "opportunity_number", o.OpportunityNumber)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "posted_date_after", o.PostedDateAfter)
 	setIfNotEmpty(q, "posted_date_before", o.PostedDateBefore)
 	setIfNotEmpty(q, "response_date_after", o.ResponseDateAfter)
 	setIfNotEmpty(q, "response_date_before", o.ResponseDateBefore)
-	setIfNotEmpty(q, "search", o.Search)
+	setPipe(q, "search", o.Search)
 	setIfNotEmpty(q, "status", o.Status)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err

@@ -24,21 +24,21 @@ func TestListOpportunitiesFilterMapping(t *testing.T) {
 			name: "all filters",
 			opts: &ListOpportunitiesOptions{
 				Active:                 &trueBool,
-				Agency:                 "9700",
+				Agency:                 []string{"9700"},
 				FirstNoticeDateAfter:   "2024-01-01",
 				FirstNoticeDateBefore:  "2024-06-30",
 				LastNoticeDateAfter:    "2024-07-01",
 				LastNoticeDateBefore:   "2024-12-31",
-				NAICS:                  "541512",
-				NoticeType:             "PRESOL",
-				Ordering:               "-response_deadline",
-				PlaceOfPerformance:     "VA",
-				PSC:                    "D302",
+				NAICS:                  []string{"541512"},
+				NoticeType:             []string{"PRESOL"},
+				Ordering:               []string{"-response_deadline"},
+				PlaceOfPerformance:     []string{"VA"},
+				PSC:                    []string{"D302"},
 				ResponseDeadlineAfter:  "2024-01-15",
 				ResponseDeadlineBefore: "2024-03-31",
 				Search:                 "cloud computing",
-				SetAside:               "8A",
-				SolicitationNumber:     "W15P7T24R0001",
+				SetAside:               []string{"8A"},
+				SolicitationNumber:     []string{"W15P7T24R0001"},
 			},
 			wantQS: map[string]string{
 				"active":                   "true",
@@ -99,17 +99,17 @@ func TestListNoticesFilterMapping(t *testing.T) {
 			name: "all filters",
 			opts: &ListNoticesOptions{
 				Active:                 &trueBool,
-				Agency:                 "9700",
-				NAICS:                  "541512",
-				NoticeType:             "AWARD",
+				Agency:                 []string{"9700"},
+				NAICS:                  []string{"541512"},
+				NoticeType:             []string{"AWARD"},
 				PostedDateAfter:        "2024-01-01",
 				PostedDateBefore:       "2024-12-31",
-				PSC:                    "D302",
+				PSC:                    []string{"D302"},
 				ResponseDeadlineAfter:  "2024-02-01",
 				ResponseDeadlineBefore: "2024-11-30",
 				Search:                 "cybersecurity",
-				SetAside:               "HZC",
-				SolicitationNumber:     "PROJ-2024",
+				SetAside:               []string{"HZC"},
+				SolicitationNumber:     []string{"PROJ-2024"},
 			},
 			wantQS: map[string]string{
 				"active":                   "true",
@@ -159,7 +159,7 @@ func TestListForecastsFilterMapping(t *testing.T) {
 		{
 			name: "all filters",
 			opts: &ListForecastsOptions{
-				Agency:          "9700",
+				Agency:          []string{"9700"},
 				AwardDateAfter:  "2024-01-01",
 				AwardDateBefore: "2024-12-31",
 				FiscalYear:      "2024",
@@ -167,12 +167,12 @@ func TestListForecastsFilterMapping(t *testing.T) {
 				FiscalYearLte:   "2025",
 				ModifiedAfter:   "2024-06-01",
 				ModifiedBefore:  "2024-06-30",
-				NAICSCode:       "541512",
-				NAICSStartsWith: "5415",
-				Ordering:        "award_date",
-				Search:          "AI",
-				SourceSystem:    "SAM",
-				Status:          "active",
+				NAICSCode:       []string{"541512"},
+				NAICSStartsWith: []string{"5415"},
+				Ordering:        []string{"award_date"},
+				Search:          []string{"AI"},
+				SourceSystem:    []string{"SAM"},
+				Status:          []string{"active"},
 			},
 			wantQS: map[string]string{
 				"agency":            "9700",
@@ -217,19 +217,19 @@ func TestListGrantsFilterMapping(t *testing.T) {
 		{
 			name: "all filters",
 			opts: &ListGrantsOptions{
-				Agency:             "9700",
+				Agency:             []string{"9700"},
 				ApplicantTypes:     "11",
 				CFDANumber:         "10.001",
-				GrantID:            "GRANT-123",
+				GrantID:            []string{"GRANT-123"},
 				FundingCategories:  "AR",
 				FundingInstruments: "G",
 				OpportunityNumber:  "OPP-001",
-				Ordering:           "response_date",
+				Ordering:           []string{"response_date"},
 				PostedDateAfter:    "2024-01-01",
 				PostedDateBefore:   "2024-12-31",
 				ResponseDateAfter:  "2024-02-01",
 				ResponseDateBefore: "2024-11-30",
-				Search:             "environment",
+				Search:             []string{"environment"},
 				Status:             "posted",
 			},
 			wantQS: map[string]string{
@@ -360,21 +360,21 @@ func TestGetGrantBuildsPath(t *testing.T) {
 func TestListOpportunitiesForwardsOpportunityID(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{OpportunityID: "o1|o2"})
+	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{OpportunityID: []string{"o1", "o2"}})
 	assertQueryContains(t, capturedURL, map[string]string{"opportunity_id": "o1|o2"}, nil)
 }
 
 func TestListForecastsForwardsID(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListForecasts(context.Background(), &ListForecastsOptions{ID: "123|456"})
+	_, _ = c.ListForecasts(context.Background(), &ListForecastsOptions{ID: []string{"123", "456"}})
 	assertQueryContains(t, capturedURL, map[string]string{"id": "123|456"}, nil)
 }
 
 func TestListOpportunitiesForwardsAwardFilters(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Awarded: boolPtr(false), AwardeeUEI: "ABC123DEF456|ZZZ999YYY888"})
+	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Awarded: boolPtr(false), AwardeeUEI: []string{"ABC123DEF456", "ZZZ999YYY888"}})
 	assertQueryContains(t, capturedURL, map[string]string{"awarded": "false", "awardee_uei": "ABC123DEF456|ZZZ999YYY888"}, nil)
 
 	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Search: "radar"})
@@ -384,7 +384,7 @@ func TestListOpportunitiesForwardsAwardFilters(t *testing.T) {
 func TestListOpportunitiesForwardsDomain(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Domain: "sam"})
+	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Domain: []string{"sam"}})
 	assertQueryContains(t, capturedURL, map[string]string{"domain": "sam"}, nil)
 
 	_, _ = c.ListOpportunities(context.Background(), &ListOpportunitiesOptions{Search: "radar"})

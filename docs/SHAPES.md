@@ -54,7 +54,7 @@ page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
         Shape: "key,piid,award_date,recipient(display_name)",
         Limit: 25,
     },
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
 })
 ```
 

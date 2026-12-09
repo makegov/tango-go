@@ -27,7 +27,7 @@ func TestListIDVAwardsWithFilters(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListIDVAwards(context.Background(), "KEY1", &ListContractsOptions{
-		AwardingAgency: "9700",
+		AwardingAgency: []string{"9700"},
 		FiscalYear:     "2024",
 		AwardType:      "C",
 		ObligatedGte:   "1000",
@@ -111,7 +111,7 @@ func TestListIDVLcatsWithOptions(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListIDVLcats(context.Background(), "KEY1", &EntityLcatsOptions{
-		Ordering: "-labor_category",
+		Ordering: []string{"-labor_category"},
 		Search:   "senior",
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -130,13 +130,13 @@ func TestListIDVSubresourcePathEscape(t *testing.T) {
 func TestIDVListsForwardCommercialItemAcquisitionProcedures(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	opts := &ListIDVsOptions{CommercialItemAcquisitionProcedures: "A|E"}
+	opts := &ListIDVsOptions{CommercialItemAcquisitionProcedures: []string{"A", "E"}}
 
 	_, _ = c.ListIDVs(context.Background(), opts)
 	assertPathContains(t, capturedURL, "/api/idvs/")
 	assertQueryContains(t, capturedURL, map[string]string{"commercial_item_acquisition_procedures": "A|E"}, nil)
 
-	_, _ = c.ListIDVAwards(context.Background(), "IDV-1", &ListContractsOptions{CommercialItemAcquisitionProcedures: "A|E"})
+	_, _ = c.ListIDVAwards(context.Background(), "IDV-1", &ListContractsOptions{CommercialItemAcquisitionProcedures: []string{"A", "E"}})
 	assertPathContains(t, capturedURL, "/api/idvs/IDV-1/awards/")
 	assertQueryContains(t, capturedURL, map[string]string{"commercial_item_acquisition_procedures": "A|E"}, nil)
 

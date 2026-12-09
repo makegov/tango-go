@@ -9,10 +9,11 @@
 //	client := tango.NewClient(tango.WithAPIKey("…"))
 //
 //	page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
-//	    AwardingAgency: "9700",
-//	    Shape:          tango.ShapeContractsMinimal,
-//	    Limit:          25,
+//	    ListOptions:    tango.ListOptions{Limit: 25},
+//	    AwardingAgency: []string{"9700"},
 //	})
+//
+// A []string filter matches any of its values, and the SDK sends them the way the API reads that filter.
 //
 // Documentation: https://docs.makegov.com
 package tango

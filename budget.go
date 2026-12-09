@@ -3,7 +3,6 @@ package tango
 import (
 	"context"
 	"net/url"
-	"strings"
 )
 
 // Values the API serves in a budget account's account_category today.
@@ -136,12 +135,12 @@ type ListBudgetAccountsOptions struct {
 	AccountCategory string
 	// AccountCategoryIn matches any of the listed account categories (account_category__in).
 	AccountCategoryIn []string
-	// Agency is a Tango organization: a name, abbreviation, code or organization key (for example "EPA"). It matches the whole organization subtree, so a department includes its sub-agencies; join several with "|".
-	Agency string
+	// Agency is a Tango organization: a name, abbreviation, code or organization key (for example "EPA"). It matches the whole organization subtree, so a department includes its sub-agencies; several match any of them.
+	Agency []string
 	// Search is a free-text search filter.
 	Search string
 	// Ordering is the server-side sort spec; prefix "-" for descending.
-	Ordering string
+	Ordering []string
 
 	// The *In filters match any of the listed values, sent comma-joined as the API's __in filters read them.
 	AgencyCodeIn           []string
@@ -209,13 +208,13 @@ func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, string, error)
 	setIfNotEmpty(q, "account_title__icontains", o.AccountTitleContains)
 	setIfNotEmpty(q, "subfunction_code", o.SubfunctionCode)
 	setIfNotEmpty(q, "account_category", o.AccountCategory)
-	setIfNotEmpty(q, "account_category__in", strings.Join(o.AccountCategoryIn, ","))
-	setIfNotEmpty(q, "agency_code__in", strings.Join(o.AgencyCodeIn, ","))
-	setIfNotEmpty(q, "bea_category__in", strings.Join(o.BEACategoryIn, ","))
-	setIfNotEmpty(q, "bureau_name__in", strings.Join(o.BureauNameIn, ","))
-	setIfNotEmpty(q, "federal_account_symbol__in", strings.Join(o.FederalAccountSymbolIn, ","))
-	setIfNotEmpty(q, "fiscal_year__in", strings.Join(o.FiscalYearIn, ","))
-	setIfNotEmpty(q, "subfunction_code__in", strings.Join(o.SubfunctionCodeIn, ","))
+	setComma(q, "account_category__in", o.AccountCategoryIn)
+	setComma(q, "agency_code__in", o.AgencyCodeIn)
+	setComma(q, "bea_category__in", o.BEACategoryIn)
+	setComma(q, "bureau_name__in", o.BureauNameIn)
+	setComma(q, "federal_account_symbol__in", o.FederalAccountSymbolIn)
+	setComma(q, "fiscal_year__in", o.FiscalYearIn)
+	setComma(q, "subfunction_code__in", o.SubfunctionCodeIn)
 	setIfNotEmpty(q, "bureau_name__icontains", o.BureauNameContains)
 	for key, value := range map[string]string{
 		"requested_ba":                        o.RequestedBA,
@@ -247,9 +246,9 @@ func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, string, error)
 	} {
 		setIfNotEmpty(q, key, value)
 	}
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	if err := applyExtra(q, o.Extra); err != nil {
 		return nil, "", err
 	}

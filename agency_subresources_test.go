@@ -22,7 +22,7 @@ func TestAgencyContractsOptionsFilterMapping(t *testing.T) {
 		{
 			name: "ordering and search",
 			opts: &AgencyContractsOptions{
-				Ordering: "-award_date",
+				Ordering: []string{"-award_date"},
 				Search:   "cloud",
 			},
 			wantQS: map[string]string{
