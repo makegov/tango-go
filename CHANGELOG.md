@@ -100,9 +100,9 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Internal / Infra
 
-- **The typed models are generated from a pinned shape contract.** `go generate ./...` runs `internal/gen/models` over tango's contract snapshot and a type map, refuses to run when they disagree, and writes the models and their decode fixtures; CI fails on a stale regeneration (see `docs/ARCHITECTURE.md#generated-models`).
-- **Decode fixtures come from the contract with realistic values,** such as dates and codes as strings and amounts as decimals, rather than values derived from each Go type, and a test requires every contract key at every depth to land in a typed field.
-- **The type map follows prod's responses,** checked by decoding recorded responses from every typed route: IT Dashboard detail codes are ints, MAS SIN NAICS codes strings, protest dockets carry `base_case_number`, and Federal Register `agencies` and SLED `category_codes` get their own structs.
+- **The typed models are generated from a pinned shape contract and the pinned prod observations.** `go generate ./...` runs `internal/gen/models`, which derives the type map (`types.json`) from `observed-types.json`, the JSON types prod sent at every sampled path, shared by all four SDKs and pinned with its example values stripped, and from tango's model field for a field prod never sent a value for (`unobserved.json`). It refuses to run when a field has neither, or when the type map and tango's contract snapshot disagree, and writes the models and their decode fixtures; CI fails on a stale regeneration (see `docs/ARCHITECTURE.md#generated-models`).
+- **Decode fixtures come from the contract with realistic values,** never values derived from each Go type, in two forms: each field's one form, and the other form the API may send it in, which must decode to the first. A test requires every contract key at every depth to land in a typed field, and another checks each fixed-schema struct against `observed-types.json`.
+- **The type map follows prod's responses,** checked by decoding recorded responses from every typed route: MAS SIN NAICS codes are strings, protest dockets carry `base_case_number`, and Federal Register `agencies` and SLED `category_codes` get their own structs.
 - **A test checks every typed filter's encoding against a pinned copy of tango's list of multi-value params,** `internal/gen/models/or-filters.json`, so a filter typed or joined differently from how the API splits it fails the build.
 
 ## [0.4.0] - 2026-10-29
