@@ -114,16 +114,5 @@ func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetVehicleOp
 
 // IterateVehicles walks every vehicle matching opts.
 func (c *Client) IterateVehicles(ctx context.Context, opts *ListVehiclesOptions) *Iterator[VehicleRecord] {
-	if opts == nil {
-		opts = &ListVehiclesOptions{}
-	}
-	return &Iterator[VehicleRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[VehicleRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListVehicles(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListVehicles)
 }

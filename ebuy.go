@@ -103,18 +103,7 @@ func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOpt
 
 // IterateEbuyRequests walks every eBuy request matching opts.
 func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) *Iterator[EbuyRequestRecord] {
-	if opts == nil {
-		opts = &ListEbuyRequestsOptions{}
-	}
-	return &Iterator[EbuyRequestRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[EbuyRequestRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListEbuyRequests(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListEbuyRequests)
 }
 
 // GetEbuyRequest fetches one eBuy request by its request id (/api/ebuy/requests/{rfq_id}/).

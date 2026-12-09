@@ -56,18 +56,7 @@ func (c *Client) ListGsaElibraryContracts(ctx context.Context, opts *ListGsaElib
 // IterateGsaElibraryContracts walks every GSA eLibrary contract matching
 // opts.
 func (c *Client) IterateGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) *Iterator[GsaElibraryContractRecord] {
-	if opts == nil {
-		opts = &ListGsaElibraryContractsOptions{}
-	}
-	return &Iterator[GsaElibraryContractRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[GsaElibraryContractRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListGsaElibraryContracts(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListGsaElibraryContracts)
 }
 
 // GetGsaElibraryContract fetches a single GSA eLibrary contract by UUID.

@@ -104,18 +104,7 @@ func (c *Client) ListOTAs(ctx context.Context, opts *ListOTAsOptions) (*Paginate
 
 // IterateOTAs walks every OTA matching opts.
 func (c *Client) IterateOTAs(ctx context.Context, opts *ListOTAsOptions) *Iterator[OTARecord] {
-	if opts == nil {
-		opts = &ListOTAsOptions{}
-	}
-	return &Iterator[OTARecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OTARecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListOTAs(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListOTAs)
 }
 
 // GetOTA fetches a single OTA by key.
@@ -213,18 +202,7 @@ func (c *Client) ListOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) (*Pagi
 
 // IterateOTIDVs walks every OTIDV matching opts.
 func (c *Client) IterateOTIDVs(ctx context.Context, opts *ListOTIDVsOptions) *Iterator[OTIDVRecord] {
-	if opts == nil {
-		opts = &ListOTIDVsOptions{}
-	}
-	return &Iterator[OTIDVRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OTIDVRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListOTIDVs(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListOTIDVs)
 }
 
 // GetOTIDV fetches a single OTIDV by key.
@@ -325,16 +303,7 @@ func (c *Client) ListOTIDVAwards(ctx context.Context, key string, opts *ListOTID
 
 // IterateOTIDVAwards walks every child award under the given OTIDV.
 func (c *Client) IterateOTIDVAwards(ctx context.Context, key string, opts *ListOTIDVAwardsOptions) *Iterator[OTARecord] {
-	if opts == nil {
-		opts = &ListOTIDVAwardsOptions{}
-	}
-	return &Iterator[OTARecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OTARecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListOTIDVAwards(ctx, key, &next)
-		},
-	}
+	return iterate(ctx, opts, func(ctx context.Context, o *ListOTIDVAwardsOptions) (*PaginatedResponse[OTARecord], error) {
+		return c.ListOTIDVAwards(ctx, key, o)
+	})
 }

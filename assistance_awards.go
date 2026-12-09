@@ -178,18 +178,9 @@ func (c *Client) listAssistanceAwards(ctx context.Context, path string, opts *Li
 }
 
 func (c *Client) iterateAssistanceAwards(ctx context.Context, path string, opts *ListAssistanceAwardsOptions) *Iterator[AssistanceAwardRecord] {
-	if opts == nil {
-		opts = &ListAssistanceAwardsOptions{}
-	}
-	return &Iterator[AssistanceAwardRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[AssistanceAwardRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.listAssistanceAwards(ctx, path, &next)
-		},
-	}
+	return iterate(ctx, opts, func(ctx context.Context, o *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error) {
+		return c.listAssistanceAwards(ctx, path, o)
+	})
 }
 
 func (c *Client) getAssistanceAward(ctx context.Context, path, noun, key string, opts *GetEntityOptions) (*AssistanceAwardRecord, error) {

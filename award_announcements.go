@@ -130,18 +130,7 @@ func (c *Client) ListAwardAnnouncements(ctx context.Context, opts *ListAwardAnno
 
 // IterateAwardAnnouncements walks every award announcement matching opts.
 func (c *Client) IterateAwardAnnouncements(ctx context.Context, opts *ListAwardAnnouncementsOptions) *Iterator[AwardAnnouncementRecord] {
-	if opts == nil {
-		opts = &ListAwardAnnouncementsOptions{}
-	}
-	return &Iterator[AwardAnnouncementRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[AwardAnnouncementRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListAwardAnnouncements(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListAwardAnnouncements)
 }
 
 // GetAwardAnnouncement fetches one award announcement by its uuid (/api/news/award_announcements/{uuid}/).

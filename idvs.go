@@ -106,16 +106,5 @@ func (c *Client) GetIDV(ctx context.Context, key string, opts *GetEntityOptions)
 
 // IterateIDVs walks every IDV matching opts.
 func (c *Client) IterateIDVs(ctx context.Context, opts *ListIDVsOptions) *Iterator[IDVRecord] {
-	if opts == nil {
-		opts = &ListIDVsOptions{}
-	}
-	return &Iterator[IDVRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[IDVRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListIDVs(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListIDVs)
 }

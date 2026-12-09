@@ -310,18 +310,7 @@ func (c *Client) ListBudgetAccounts(ctx context.Context, opts *ListBudgetAccount
 
 // IterateBudgetAccounts walks every budget-account row matching opts.
 func (c *Client) IterateBudgetAccounts(ctx context.Context, opts *ListBudgetAccountsOptions) *Iterator[BudgetAccountRecord] {
-	if opts == nil {
-		opts = &ListBudgetAccountsOptions{}
-	}
-	return &Iterator[BudgetAccountRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[BudgetAccountRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListBudgetAccounts(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListBudgetAccounts)
 }
 
 // GetBudgetAccount fetches one account-year by its numeric id (/api/budget/accounts/{id}/).

@@ -78,18 +78,7 @@ func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions
 
 // IterateSbirTopics walks every topic matching opts.
 func (c *Client) IterateSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) *Iterator[SbirTopicRecord] {
-	if opts == nil {
-		opts = &ListSbirTopicsOptions{}
-	}
-	return &Iterator[SbirTopicRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SbirTopicRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListSbirTopics(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListSbirTopics)
 }
 
 // GetSbirTopic fetches one topic by its topic id (/api/sbir/topics/{topic_id}/).
@@ -166,18 +155,7 @@ func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolici
 
 // IterateSbirSolicitations walks every solicitation matching opts.
 func (c *Client) IterateSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) *Iterator[SbirSolicitationRecord] {
-	if opts == nil {
-		opts = &ListSbirSolicitationsOptions{}
-	}
-	return &Iterator[SbirSolicitationRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SbirSolicitationRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListSbirSolicitations(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListSbirSolicitations)
 }
 
 // GetSbirSolicitation fetches one solicitation by its solicitation id (/api/sbir/solicitations/{solicitation_id}/).

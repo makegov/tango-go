@@ -45,16 +45,5 @@ func (c *Client) ListLcats(ctx context.Context, opts *ListLcatsOptions) (*Pagina
 // IterateLcats walks every LCAT for the owner specified by opts.
 // One of opts.UEI or opts.IDVKey must be set.
 func (c *Client) IterateLcats(ctx context.Context, opts *ListLcatsOptions) *Iterator[LcatRecord] {
-	if opts == nil {
-		opts = &ListLcatsOptions{}
-	}
-	return &Iterator[LcatRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[LcatRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListLcats(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListLcats)
 }

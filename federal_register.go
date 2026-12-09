@@ -108,18 +108,7 @@ func (c *Client) ListFederalRegisterDocuments(ctx context.Context, opts *ListFed
 
 // IterateFederalRegisterDocuments walks every Federal Register document matching opts.
 func (c *Client) IterateFederalRegisterDocuments(ctx context.Context, opts *ListFederalRegisterDocumentsOptions) *Iterator[FederalRegisterDocumentRecord] {
-	if opts == nil {
-		opts = &ListFederalRegisterDocumentsOptions{}
-	}
-	return &Iterator[FederalRegisterDocumentRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[FederalRegisterDocumentRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListFederalRegisterDocuments(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListFederalRegisterDocuments)
 }
 
 // GetFederalRegisterDocument fetches one Federal Register document by its uuid (/api/federal_register/{uuid}/).

@@ -86,18 +86,7 @@ type GetEntityOptions struct {
 
 // IterateEntities walks every entity matching opts.
 func (c *Client) IterateEntities(ctx context.Context, opts *ListEntitiesOptions) *Iterator[EntityRecord] {
-	if opts == nil {
-		opts = &ListEntitiesOptions{}
-	}
-	return &Iterator[EntityRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[EntityRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListEntities(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListEntities)
 }
 
 // toQuery writes the shaping fields a detail GET accepts, with defaultShape as the route's preset for a caller who set no Shape.

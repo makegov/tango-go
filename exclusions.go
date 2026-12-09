@@ -92,18 +92,7 @@ func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions
 
 // IterateExclusions walks every exclusion matching opts.
 func (c *Client) IterateExclusions(ctx context.Context, opts *ListExclusionsOptions) *Iterator[ExclusionRecord] {
-	if opts == nil {
-		opts = &ListExclusionsOptions{}
-	}
-	return &Iterator[ExclusionRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ExclusionRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListExclusions(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListExclusions)
 }
 
 // GetExclusion fetches one exclusion by its exclusion key (/api/exclusions/{exclusion_key}/).

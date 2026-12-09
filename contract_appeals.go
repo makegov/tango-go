@@ -159,18 +159,7 @@ func (c *Client) ListContractAppeals(ctx context.Context, opts *ListContractAppe
 
 // IterateContractAppeals walks every appeal decision matching opts.
 func (c *Client) IterateContractAppeals(ctx context.Context, opts *ListContractAppealsOptions) *Iterator[ContractAppealRecord] {
-	if opts == nil {
-		opts = &ListContractAppealsOptions{}
-	}
-	return &Iterator[ContractAppealRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ContractAppealRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListContractAppeals(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListContractAppeals)
 }
 
 // GetContractAppeal fetches one appeal decision by uuid.

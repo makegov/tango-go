@@ -87,18 +87,7 @@ func (c *Client) ListDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) 
 
 // IterateDibbsRfqs walks every RFQ matching opts.
 func (c *Client) IterateDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) *Iterator[DibbsRfqRecord] {
-	if opts == nil {
-		opts = &ListDibbsRfqsOptions{}
-	}
-	return &Iterator[DibbsRfqRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[DibbsRfqRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListDibbsRfqs(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListDibbsRfqs)
 }
 
 // GetDibbsRfq fetches one RFQ by uuid (/api/dibbs/rfqs/{uuid}/).
@@ -174,18 +163,7 @@ func (c *Client) ListDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) 
 
 // IterateDibbsRfps walks every RFP matching opts.
 func (c *Client) IterateDibbsRfps(ctx context.Context, opts *ListDibbsRfpsOptions) *Iterator[DibbsRfpRecord] {
-	if opts == nil {
-		opts = &ListDibbsRfpsOptions{}
-	}
-	return &Iterator[DibbsRfpRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[DibbsRfpRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListDibbsRfps(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListDibbsRfps)
 }
 
 // GetDibbsRfp fetches one RFP by uuid (/api/dibbs/rfps/{uuid}/).
@@ -275,18 +253,7 @@ func (c *Client) ListDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptio
 
 // IterateDibbsAwards walks every award line item matching opts.
 func (c *Client) IterateDibbsAwards(ctx context.Context, opts *ListDibbsAwardsOptions) *Iterator[DibbsAwardRecord] {
-	if opts == nil {
-		opts = &ListDibbsAwardsOptions{}
-	}
-	return &Iterator[DibbsAwardRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[DibbsAwardRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListDibbsAwards(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListDibbsAwards)
 }
 
 // GetDibbsAward fetches one award line item by uuid (/api/dibbs/awards/{uuid}/).

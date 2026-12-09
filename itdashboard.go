@@ -82,18 +82,7 @@ func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptio
 
 // IterateItDashboard walks every IT Dashboard investment matching opts.
 func (c *Client) IterateItDashboard(ctx context.Context, opts *ListItDashboardOptions) *Iterator[ItDashboardInvestmentRecord] {
-	if opts == nil {
-		opts = &ListItDashboardOptions{}
-	}
-	return &Iterator[ItDashboardInvestmentRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ItDashboardInvestmentRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListItDashboard(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListItDashboard)
 }
 
 // GetItDashboard fetches a single IT Dashboard investment by UII (Unique

@@ -157,18 +157,7 @@ func (c *Client) ListContracts(ctx context.Context, opts *ListContractsOptions) 
 //	    if c.PIID != nil { fmt.Println(*c.PIID) }
 //	}
 func (c *Client) IterateContracts(ctx context.Context, opts *ListContractsOptions) *Iterator[ContractRecord] {
-	if opts == nil {
-		opts = &ListContractsOptions{}
-	}
-	return &Iterator[ContractRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ContractRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListContracts(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListContracts)
 }
 
 // GetContract fetches one contract by its award key (/api/contracts/{key}/).

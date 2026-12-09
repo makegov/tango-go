@@ -323,18 +323,7 @@ func (c *Client) ListSledOpportunities(ctx context.Context, opts *ListSledOpport
 
 // IterateSledOpportunities walks every solicitation matching opts.
 func (c *Client) IterateSledOpportunities(ctx context.Context, opts *ListSledOpportunitiesOptions) *Iterator[SledOpportunityRecord] {
-	if opts == nil {
-		opts = &ListSledOpportunitiesOptions{}
-	}
-	return &Iterator[SledOpportunityRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SledOpportunityRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListSledOpportunities(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListSledOpportunities)
 }
 
 // GetSledOpportunity fetches one solicitation by opportunity_id, whatever its
@@ -414,18 +403,7 @@ func (c *Client) ListSledForecasts(ctx context.Context, opts *ListSledForecastsO
 
 // IterateSledForecasts walks every forecast matching opts.
 func (c *Client) IterateSledForecasts(ctx context.Context, opts *ListSledForecastsOptions) *Iterator[SledForecastRecord] {
-	if opts == nil {
-		opts = &ListSledForecastsOptions{}
-	}
-	return &Iterator[SledForecastRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[SledForecastRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListSledForecasts(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListSledForecasts)
 }
 
 // GetSledForecast fetches one forecast by forecast_id.

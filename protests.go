@@ -130,18 +130,7 @@ func (c *Client) ListProtests(ctx context.Context, opts *ListProtestsOptions) (*
 
 // IterateProtests walks every protest matching opts.
 func (c *Client) IterateProtests(ctx context.Context, opts *ListProtestsOptions) *Iterator[ProtestRecord] {
-	if opts == nil {
-		opts = &ListProtestsOptions{}
-	}
-	return &Iterator[ProtestRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ProtestRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListProtests(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListProtests)
 }
 
 // GetProtest fetches a single protest case by its case_id, the UUID returned as `case_id` by ListProtests.

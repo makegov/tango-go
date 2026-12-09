@@ -97,18 +97,7 @@ func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesO
 // IterateOpportunities walks every opportunity matching opts.
 // Its rows follow the same rules as ListOpportunities, so EbuyOpportunityFromRecord picks out the eBuy rows.
 func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) *Iterator[OpportunityRecord] {
-	if opts == nil {
-		opts = &ListOpportunitiesOptions{}
-	}
-	return &Iterator[OpportunityRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[OpportunityRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListOpportunities(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListOpportunities)
 }
 
 // EbuyOpportunity is a row of the opportunities list that came from the eBuy listing, which is any row whose domain is "ebuy".
@@ -391,50 +380,17 @@ func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*Pagi
 
 // IterateNotices walks every notice matching opts.
 func (c *Client) IterateNotices(ctx context.Context, opts *ListNoticesOptions) *Iterator[NoticeRecord] {
-	if opts == nil {
-		opts = &ListNoticesOptions{}
-	}
-	return &Iterator[NoticeRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[NoticeRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListNotices(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListNotices)
 }
 
 // IterateForecasts walks every forecast matching opts.
 func (c *Client) IterateForecasts(ctx context.Context, opts *ListForecastsOptions) *Iterator[ForecastRecord] {
-	if opts == nil {
-		opts = &ListForecastsOptions{}
-	}
-	return &Iterator[ForecastRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[ForecastRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListForecasts(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListForecasts)
 }
 
 // IterateGrants walks every grant matching opts.
 func (c *Client) IterateGrants(ctx context.Context, opts *ListGrantsOptions) *Iterator[GrantRecord] {
-	if opts == nil {
-		opts = &ListGrantsOptions{}
-	}
-	return &Iterator[GrantRecord]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[GrantRecord], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListGrants(ctx, &next)
-		},
-	}
+	return iterate(ctx, opts, c.ListGrants)
 }
 
 // GetOpportunity fetches a single opportunity by its identifier
