@@ -32,6 +32,13 @@ func (c *Client) ListVehicleAwardees(ctx context.Context, uuid string, opts *Lis
 	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/awardees/", opts.toQuery(pageRoute))
 }
 
+// IterateVehicleAwardees walks every awardee under the vehicle.
+func (c *Client) IterateVehicleAwardees(ctx context.Context, uuid string, opts *ListVehicleAwardeesOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListVehicleAwardeesOptions) (*PaginatedResponse[Record], error) {
+		return c.ListVehicleAwardees(ctx, uuid, o)
+	})
+}
+
 // ListVehicleOrdersOptions controls ListVehicleOrders.
 type ListVehicleOrdersOptions struct {
 	ListOptions
@@ -57,4 +64,11 @@ func (c *Client) ListVehicleOrders(ctx context.Context, uuid string, opts *ListV
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
 	return listGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/orders/", opts.toQuery(pageRoute))
+}
+
+// IterateVehicleOrders walks every task order under the vehicle.
+func (c *Client) IterateVehicleOrders(ctx context.Context, uuid string, opts *ListVehicleOrdersOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListVehicleOrdersOptions) (*PaginatedResponse[Record], error) {
+		return c.ListVehicleOrders(ctx, uuid, o)
+	})
 }

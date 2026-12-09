@@ -139,10 +139,24 @@ func (c *Client) ListEntityContracts(ctx context.Context, uei string, opts *Enti
 	return c.listEntitySubresource(ctx, uei, "contracts", opts)
 }
 
+// IterateEntityContracts walks every one of the entity's contracts, following the cursor.
+func (c *Client) IterateEntityContracts(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+		return c.ListEntityContracts(ctx, uei, o)
+	})
+}
+
 // ListEntityIDVs lists IDVs held by an entity
 // (/api/entities/{uei}/idvs/).
 func (c *Client) ListEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
 	return c.listEntitySubresource(ctx, uei, "idvs", opts)
+}
+
+// IterateEntityIDVs walks every one of the entity's idvs, following the cursor.
+func (c *Client) IterateEntityIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+		return c.ListEntityIDVs(ctx, uei, o)
+	})
 }
 
 // ListEntityOTAs lists Other Transaction Awards (OTAs) held by an entity
@@ -151,10 +165,24 @@ func (c *Client) ListEntityOTAs(ctx context.Context, uei string, opts *EntitySub
 	return c.listEntitySubresource(ctx, uei, "otas", opts)
 }
 
+// IterateEntityOTAs walks every one of the entity's otas, following the cursor.
+func (c *Client) IterateEntityOTAs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+		return c.ListEntityOTAs(ctx, uei, o)
+	})
+}
+
 // ListEntityOTIDVs lists Other Transaction IDVs (OTIDVs) held by an entity
 // (/api/entities/{uei}/otidvs/).
 func (c *Client) ListEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
 	return c.listEntitySubresource(ctx, uei, "otidvs", opts)
+}
+
+// IterateEntityOTIDVs walks every one of the entity's otidvs, following the cursor.
+func (c *Client) IterateEntityOTIDVs(ctx context.Context, uei string, opts *EntitySubresourceOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubresourceOptions) (*PaginatedResponse[Record], error) {
+		return c.ListEntityOTIDVs(ctx, uei, o)
+	})
 }
 
 // ListEntitySubawards lists subawards reported against contracts held by
@@ -168,6 +196,13 @@ func (c *Client) ListEntitySubawards(ctx context.Context, uei string, opts *Enti
 		return nil, err
 	}
 	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/subawards/", q)
+}
+
+// IterateEntitySubawards walks every subaward reported against the entity's contracts.
+func (c *Client) IterateEntitySubawards(ctx context.Context, uei string, opts *EntitySubawardsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubawardsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListEntitySubawards(ctx, uei, o)
+	})
 }
 
 // ListEntityLcats lists Labor Categories (LCATs) advertised by an entity
@@ -194,6 +229,8 @@ type EntityBudgetFlowsOptions struct {
 	FiscalYear int
 }
 
+func (o *EntityBudgetFlowsOptions) setPage(page int, _ string) { o.Page = page }
+
 func (o *EntityBudgetFlowsOptions) toQuery() url.Values {
 	q := url.Values{}
 	if o == nil {
@@ -214,4 +251,11 @@ func (c *Client) GetEntityBudgetFlows(ctx context.Context, uei string, opts *Ent
 		return nil, &ValidationError{&APIError{Message: "entity UEI is required"}}
 	}
 	return listGeneric[Record](ctx, c, "/api/entities/"+pathEscape(uei)+"/budget-flows/", opts.toQuery())
+}
+
+// IterateEntityBudgetFlows walks every budget-flow row for the entity.
+func (c *Client) IterateEntityBudgetFlows(ctx context.Context, uei string, opts *EntityBudgetFlowsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntityBudgetFlowsOptions) (*PaginatedResponse[Record], error) {
+		return c.GetEntityBudgetFlows(ctx, uei, o)
+	})
 }

@@ -27,6 +27,13 @@ func (c *Client) ListAgencies(ctx context.Context, opts *ListAgenciesOptions) (*
 	return listGeneric[Record](ctx, c, "/api/agencies/", q)
 }
 
+func (o *ListAgenciesOptions) setPage(page int, _ string) { o.Page = page }
+
+// IterateAgencies walks every agency matching opts.
+func (c *Client) IterateAgencies(ctx context.Context, opts *ListAgenciesOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListAgencies)
+}
+
 // GetAgency fetches a single agency by code (e.g. "9700" for DoD).
 //
 // Returns a typed *AgencyRecord (v1.0.0 — breaking change from v0.1.0, which
@@ -72,6 +79,11 @@ func (c *Client) ListOrganizations(ctx context.Context, opts *ListOrganizationsO
 	return listGeneric[Record](ctx, c, "/api/organizations/", q)
 }
 
+// IterateOrganizations walks every organization matching opts.
+func (c *Client) IterateOrganizations(ctx context.Context, opts *ListOrganizationsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListOrganizations)
+}
+
 // GetOrganization fetches a single organization by key.
 func (c *Client) GetOrganization(ctx context.Context, key string, opts *GetEntityOptions) (Record, error) {
 	if key == "" {
@@ -108,6 +120,11 @@ func (c *Client) ListNAICS(ctx context.Context, opts *ListNAICSOptions) (*Pagina
 	return listGeneric[Record](ctx, c, "/api/naics/", q)
 }
 
+// IterateNAICS walks every NAICS code matching opts.
+func (c *Client) IterateNAICS(ctx context.Context, opts *ListNAICSOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListNAICS)
+}
+
 // GetNAICS fetches a single NAICS by code.
 func (c *Client) GetNAICS(ctx context.Context, code string, opts *GetEntityOptions) (Record, error) {
 	if code == "" {
@@ -132,6 +149,11 @@ func (c *Client) ListPSC(ctx context.Context, opts *ListPSCOptions) (*PaginatedR
 		setIfNotNilBool(q, "has_awards", opts.HasAwards)
 	}
 	return listGeneric[Record](ctx, c, "/api/psc/", q)
+}
+
+// IteratePSC walks every PSC code matching opts.
+func (c *Client) IteratePSC(ctx context.Context, opts *ListPSCOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListPSC)
 }
 
 // GetPSC fetches a single PSC by code.
@@ -176,6 +198,11 @@ func (c *Client) ListSubawards(ctx context.Context, opts *ListSubawardsOptions) 
 		setIfNotEmpty(q, "ordering", opts.Ordering)
 	}
 	return listGeneric[Record](ctx, c, "/api/subawards/", q)
+}
+
+// IterateSubawards walks every subaward matching opts.
+func (c *Client) IterateSubawards(ctx context.Context, opts *ListSubawardsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListSubawards)
 }
 
 // GetSubaward fetches a single subaward record by its key

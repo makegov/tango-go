@@ -340,6 +340,8 @@ type BudgetAccountQuartersOptions struct {
 	TAS string
 }
 
+func (o *BudgetAccountQuartersOptions) setPage(page int, _ string) { o.Page = page }
+
 func (o *BudgetAccountQuartersOptions) toQuery() url.Values {
 	q := url.Values{}
 	if o == nil {
@@ -362,6 +364,13 @@ func (c *Client) GetBudgetAccountQuarters(ctx context.Context, id string, opts *
 	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/quarters/", opts.toQuery())
 }
 
+// IterateBudgetAccountQuarters walks every quarter row for the account.
+func (c *Client) IterateBudgetAccountQuarters(ctx context.Context, id string, opts *BudgetAccountQuartersOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountQuartersOptions) (*PaginatedResponse[Record], error) {
+		return c.GetBudgetAccountQuarters(ctx, id, o)
+	})
+}
+
 // BudgetAccountRecipientsOptions controls GetBudgetAccountRecipients.
 //
 // The route takes page, limit and one narrowing filter; its rows are fixed rather than shape-driven.
@@ -372,6 +381,8 @@ type BudgetAccountRecipientsOptions struct {
 	// FundingOrganizationID narrows the rows to one funding office (an organization UUID, resolvable through GetOrganization).
 	FundingOrganizationID string
 }
+
+func (o *BudgetAccountRecipientsOptions) setPage(page int, _ string) { o.Page = page }
 
 func (o *BudgetAccountRecipientsOptions) toQuery() url.Values {
 	q := url.Values{}
@@ -393,4 +404,11 @@ func (c *Client) GetBudgetAccountRecipients(ctx context.Context, id string, opts
 		return nil, &ValidationError{&APIError{Message: "budget account id is required"}}
 	}
 	return listGeneric[Record](ctx, c, "/api/budget/accounts/"+pathEscape(id)+"/recipients/", opts.toQuery())
+}
+
+// IterateBudgetAccountRecipients walks every recipient row for the account.
+func (c *Client) IterateBudgetAccountRecipients(ctx context.Context, id string, opts *BudgetAccountRecipientsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *BudgetAccountRecipientsOptions) (*PaginatedResponse[Record], error) {
+		return c.GetBudgetAccountRecipients(ctx, id, o)
+	})
 }

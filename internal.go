@@ -45,6 +45,13 @@ type ListOptions struct {
 	Joiner string
 }
 
+func (o *ListOptions) setPage(page int, cursor string) {
+	o.Page = page
+	o.Cursor = cursor
+}
+
+func (o *TransactionsOptions) setPage(page int, _ string) { o.Page = page }
+
 // pagingMode is how a list route pages: by page number or by keyset cursor.
 type pagingMode int
 

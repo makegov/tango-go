@@ -158,6 +158,8 @@ type AssistanceSubresourceOptions struct {
 	Limit int
 }
 
+func (o *AssistanceSubresourceOptions) setPage(page int, _ string) { o.Page = page }
+
 func (o *AssistanceSubresourceOptions) toQuery() url.Values {
 	q := url.Values{}
 	if o == nil {
@@ -241,6 +243,20 @@ func (c *Client) ListAssistanceGrantListings(ctx context.Context, key string, op
 	return c.listAssistanceAwardListings(ctx, assistanceGrantsPath, "assistance grant", key, opts)
 }
 
+// IterateAssistanceGrantTransactions walks every transaction behind the award.
+func (c *Client) IterateAssistanceGrantTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+		return c.ListAssistanceGrantTransactions(ctx, key, o)
+	})
+}
+
+// IterateAssistanceGrantListings walks every assistance listing the award carries.
+func (c *Client) IterateAssistanceGrantListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+		return c.ListAssistanceGrantListings(ctx, key, o)
+	})
+}
+
 // ListAssistanceLoans queries /api/assistance/loans/ — direct loans and loan guarantees (F003, F004).
 // On a loan, face_value_of_loan is the amount lent or guaranteed and pragmatic_obligations holds loan_subsidy_cost, the estimated cost to the government.
 func (c *Client) ListAssistanceLoans(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
@@ -266,6 +282,20 @@ func (c *Client) ListAssistanceLoanTransactions(ctx context.Context, key string,
 // ListAssistanceLoanListings lists one loan award's money by assistance listing, primary listing first (/api/assistance/loans/{key}/listings/).
 func (c *Client) ListAssistanceLoanListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	return c.listAssistanceAwardListings(ctx, assistanceLoansPath, "assistance loan", key, opts)
+}
+
+// IterateAssistanceLoanTransactions walks every transaction behind the award.
+func (c *Client) IterateAssistanceLoanTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+		return c.ListAssistanceLoanTransactions(ctx, key, o)
+	})
+}
+
+// IterateAssistanceLoanListings walks every assistance listing the award carries.
+func (c *Client) IterateAssistanceLoanListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+		return c.ListAssistanceLoanListings(ctx, key, o)
+	})
 }
 
 // ListAssistanceDirectPayments queries /api/assistance/direct_payments/ — direct payments for a specified use or with unrestricted use (F006, F007).
@@ -295,6 +325,20 @@ func (c *Client) ListAssistanceDirectPaymentListings(ctx context.Context, key st
 	return c.listAssistanceAwardListings(ctx, assistanceDirectPaymentsPath, "assistance direct payment", key, opts)
 }
 
+// IterateAssistanceDirectPaymentTransactions walks every transaction behind the award.
+func (c *Client) IterateAssistanceDirectPaymentTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+		return c.ListAssistanceDirectPaymentTransactions(ctx, key, o)
+	})
+}
+
+// IterateAssistanceDirectPaymentListings walks every assistance listing the award carries.
+func (c *Client) IterateAssistanceDirectPaymentListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+		return c.ListAssistanceDirectPaymentListings(ctx, key, o)
+	})
+}
+
 // ListAssistanceOther queries /api/assistance/other/ — insurance, asset forfeiture, property sales and other assistance (F005, F008, F009, F010), plus awards with no assistance type ("-1").
 func (c *Client) ListAssistanceOther(ctx context.Context, opts *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error) {
 	return c.listAssistanceAwards(ctx, assistanceOtherPath, opts)
@@ -319,4 +363,18 @@ func (c *Client) ListAssistanceOtherTransactions(ctx context.Context, key string
 // ListAssistanceOtherListings lists one other-assistance award's money by assistance listing, primary listing first (/api/assistance/other/{key}/listings/).
 func (c *Client) ListAssistanceOtherListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
 	return c.listAssistanceAwardListings(ctx, assistanceOtherPath, "assistance other", key, opts)
+}
+
+// IterateAssistanceOtherTransactions walks every transaction behind the award.
+func (c *Client) IterateAssistanceOtherTransactions(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceTransaction] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceTransaction], error) {
+		return c.ListAssistanceOtherTransactions(ctx, key, o)
+	})
+}
+
+// IterateAssistanceOtherListings walks every assistance listing the award carries.
+func (c *Client) IterateAssistanceOtherListings(ctx context.Context, key string, opts *AssistanceSubresourceOptions) *Iterator[AssistanceAwardListing] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AssistanceSubresourceOptions) (*PaginatedResponse[AssistanceAwardListing], error) {
+		return c.ListAssistanceOtherListings(ctx, key, o)
+	})
 }

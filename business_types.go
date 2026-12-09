@@ -19,6 +19,11 @@ func (c *Client) ListBusinessTypes(ctx context.Context, opts *ListOptions) (*Pag
 	return listGeneric[Record](ctx, c, "/api/business_types/", q)
 }
 
+// IterateBusinessTypes walks every business type.
+func (c *Client) IterateBusinessTypes(ctx context.Context, opts *ListOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListBusinessTypes)
+}
+
 // GetBusinessType fetches a single business-type reference record by its
 // short code. Returns *NotFoundError when the code is unknown.
 func (c *Client) GetBusinessType(ctx context.Context, code string, opts *GetEntityOptions) (Record, error) {

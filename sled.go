@@ -211,6 +211,8 @@ type ListSledOpportunityRevisionsOptions struct {
 	Extra map[string]any
 }
 
+func (o *ListSledOpportunityRevisionsOptions) setPage(page int, _ string) { o.Page = page }
+
 func (o *ListSledOpportunityRevisionsOptions) toQuery() (url.Values, error) {
 	if o == nil {
 		o = &ListSledOpportunityRevisionsOptions{}
@@ -378,6 +380,13 @@ func (c *Client) ListSledOpportunityRevisions(ctx context.Context, opportunityID
 		return nil, err
 	}
 	return listGeneric[Record](ctx, c, "/api/sled/opportunities/"+pathEscape(opportunityID)+"/revisions/", q)
+}
+
+// IterateSledOpportunityRevisions walks every revision of the opportunity.
+func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunityID string, opts *ListSledOpportunityRevisionsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListSledOpportunityRevisions(ctx, opportunityID, o)
+	})
 }
 
 // GetSledCoverage fetches the per-state coverage rollup.

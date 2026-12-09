@@ -18,6 +18,11 @@ func (c *Client) ListAssistanceListings(ctx context.Context, opts *ListOptions) 
 	return listGeneric[Record](ctx, c, "/api/assistance_listings/", q)
 }
 
+// IterateAssistanceListings walks every assistance listing.
+func (c *Client) IterateAssistanceListings(ctx context.Context, opts *ListOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListAssistanceListings)
+}
+
 // GetAssistanceListing fetches a single Assistance Listing (CFDA
 // program) by its CFDA number (e.g. "10.001").
 func (c *Client) GetAssistanceListing(ctx context.Context, number string, opts *GetEntityOptions) (Record, error) {

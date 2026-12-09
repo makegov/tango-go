@@ -27,6 +27,11 @@ func (c *Client) ListOffices(ctx context.Context, opts *ListOfficesOptions) (*Pa
 	return listGeneric[Record](ctx, c, "/api/offices/", q)
 }
 
+// IterateOffices walks every office matching opts.
+func (c *Client) IterateOffices(ctx context.Context, opts *ListOfficesOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListOffices)
+}
+
 // GetOffice fetches a single office by its FPDS-NG office code.
 func (c *Client) GetOffice(ctx context.Context, code string) (Record, error) {
 	if code == "" {

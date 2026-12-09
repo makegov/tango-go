@@ -71,3 +71,17 @@ func (c *Client) ListAgencyAwardingContracts(ctx context.Context, code string, o
 func (c *Client) ListAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
 	return c.listAgencyContracts(ctx, code, "funding", opts)
 }
+
+// IterateAgencyAwardingContracts walks every contract the agency awarded, following the cursor.
+func (c *Client) IterateAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListAgencyAwardingContracts(ctx, code, o)
+	})
+}
+
+// IterateAgencyFundingContracts walks every contract the agency funded, following the cursor.
+func (c *Client) IterateAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListAgencyFundingContracts(ctx, code, o)
+	})
+}

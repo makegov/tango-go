@@ -27,6 +27,11 @@ func (c *Client) ListMasSins(ctx context.Context, opts *ListMasSinsOptions) (*Pa
 	return listGeneric[Record](ctx, c, "/api/mas_sins/", q)
 }
 
+// IterateMasSins walks every MAS SIN matching opts.
+func (c *Client) IterateMasSins(ctx context.Context, opts *ListMasSinsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListMasSins)
+}
+
 // GetMasSin fetches a single MAS SIN by its identifier (e.g. "54151S").
 func (c *Client) GetMasSin(ctx context.Context, sin string, opts *GetEntityOptions) (Record, error) {
 	if sin == "" {

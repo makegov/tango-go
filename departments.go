@@ -20,6 +20,11 @@ func (c *Client) ListDepartments(ctx context.Context, opts *ListOptions) (*Pagin
 	return listGeneric[Record](ctx, c, "/api/departments/", q)
 }
 
+// IterateDepartments walks every department.
+func (c *Client) IterateDepartments(ctx context.Context, opts *ListOptions) *Iterator[Record] {
+	return iterate(ctx, opts, c.ListDepartments)
+}
+
 // DepartmentRecord is the typed return model for GetDepartment.
 //
 // Code is an integer on the wire (DoD is 97), not a zero-padded CGAC string, so it decodes into *int.

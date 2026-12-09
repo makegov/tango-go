@@ -32,6 +32,8 @@ type ListWebhookEndpointsOptions struct {
 	Limit int
 }
 
+func (o *ListWebhookEndpointsOptions) setPage(page int, _ string) { o.Page = page }
+
 func (o *ListWebhookEndpointsOptions) toQuery() url.Values {
 	q := url.Values{}
 	if o == nil {
@@ -46,6 +48,11 @@ func (o *ListWebhookEndpointsOptions) toQuery() url.Values {
 // GET /api/webhooks/endpoints/.
 func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *ListWebhookEndpointsOptions) (*PaginatedResponse[WebhookEndpoint], error) {
 	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", opts.toQuery())
+}
+
+// IterateWebhookEndpoints walks every one of the caller's webhook endpoints.
+func (c *Client) IterateWebhookEndpoints(ctx context.Context, opts *ListWebhookEndpointsOptions) *Iterator[WebhookEndpoint] {
+	return iterate(ctx, opts, c.ListWebhookEndpoints)
 }
 
 // GetWebhookEndpoint fetches a single endpoint by id.
@@ -131,6 +138,8 @@ type ListWebhookAlertsOptions struct {
 	PageSize int
 }
 
+func (o *ListWebhookAlertsOptions) setPage(page int, _ string) { o.Page = page }
+
 func (o *ListWebhookAlertsOptions) toQuery() url.Values {
 	q := url.Values{}
 	if o == nil {
@@ -145,6 +154,11 @@ func (o *ListWebhookAlertsOptions) toQuery() url.Values {
 // GET /api/webhooks/alerts/.
 func (c *Client) ListWebhookAlerts(ctx context.Context, opts *ListWebhookAlertsOptions) (*PaginatedResponse[WebhookAlert], error) {
 	return listGeneric[WebhookAlert](ctx, c, "/api/webhooks/alerts/", opts.toQuery())
+}
+
+// IterateWebhookAlerts walks every one of the caller's alerts.
+func (c *Client) IterateWebhookAlerts(ctx context.Context, opts *ListWebhookAlertsOptions) *Iterator[WebhookAlert] {
+	return iterate(ctx, opts, c.ListWebhookAlerts)
 }
 
 // GetWebhookAlert fetches a single alert by id.

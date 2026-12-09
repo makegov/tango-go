@@ -17,6 +17,13 @@ func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListContra
 	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/awards/", q)
 }
 
+// IterateIDVAwards walks every task-order award under the IDV, following the cursor.
+func (c *Client) IterateIDVAwards(ctx context.Context, key string, opts *ListContractsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListContractsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListIDVAwards(ctx, key, o)
+	})
+}
+
 // ListIDVChildIDVs lists child IDVs nested under a parent IDV
 // (/api/idvs/{key}/idvs/). Filtering mirrors ListIDVs.
 func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDVsOptions) (*PaginatedResponse[Record], error) {
@@ -30,6 +37,13 @@ func (c *Client) ListIDVChildIDVs(ctx context.Context, key string, opts *ListIDV
 	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/idvs/", q)
 }
 
+// IterateIDVChildIDVs walks every child IDV under the IDV, following the cursor.
+func (c *Client) IterateIDVChildIDVs(ctx context.Context, key string, opts *ListIDVsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *ListIDVsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListIDVChildIDVs(ctx, key, o)
+	})
+}
+
 // ListIDVTransactions lists the raw transaction history backing an IDV (/api/idvs/{key}/transactions/).
 // The route pages with page and limit and takes no filters or shape.
 func (c *Client) ListIDVTransactions(ctx context.Context, key string, opts *TransactionsOptions) (*PaginatedResponse[Record], error) {
@@ -37,6 +51,13 @@ func (c *Client) ListIDVTransactions(ctx context.Context, key string, opts *Tran
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}
 	return listGeneric[Record](ctx, c, "/api/idvs/"+pathEscape(key)+"/transactions/", opts.toQuery())
+}
+
+// IterateIDVTransactions walks the IDV's whole transaction history.
+func (c *Client) IterateIDVTransactions(ctx context.Context, key string, opts *TransactionsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *TransactionsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListIDVTransactions(ctx, key, o)
+	})
 }
 
 // ListIDVLcats lists Labor Categories (LCATs) under an IDV

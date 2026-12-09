@@ -330,6 +330,28 @@ func (it *Iterator[T]) Seq() iter.Seq2[T, error] {
 	}
 }
 
+// pager is an options struct the iterator can point at the next page.
+type pager[O any] interface {
+	*O
+	setPage(page int, cursor string)
+}
+
+// iterate builds an Iterator over a list call: each fetch copies opts and points the copy at the next page or cursor, keeping the caller's filters, shape, and limit.
+func iterate[O any, P pager[O], T any](ctx context.Context, opts *O, list func(context.Context, *O) (*PaginatedResponse[T], error)) *Iterator[T] {
+	var base O
+	if opts != nil {
+		base = *opts
+	}
+	return &Iterator[T]{
+		ctx: ctx,
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[T], error) {
+			next := base
+			P(&next).setPage(page, cursor)
+			return list(ctx, &next)
+		},
+	}
+}
+
 func parseIntStrict(s string) (int, error) {
 	n := 0
 	if s == "" {

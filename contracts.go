@@ -189,6 +189,13 @@ func (c *Client) ListContractSubawards(ctx context.Context, key string, opts *En
 	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/subawards/", q)
 }
 
+// IterateContractSubawards walks every subaward reported against the contract.
+func (c *Client) IterateContractSubawards(ctx context.Context, key string, opts *EntitySubawardsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntitySubawardsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListContractSubawards(ctx, key, o)
+	})
+}
+
 // ListContractTransactions lists the transaction history behind one contract (/api/contracts/{key}/transactions/).
 // The route pages with page and limit and takes no filters or shape.
 func (c *Client) ListContractTransactions(ctx context.Context, key string, opts *TransactionsOptions) (*PaginatedResponse[Record], error) {
@@ -196,6 +203,13 @@ func (c *Client) ListContractTransactions(ctx context.Context, key string, opts 
 		return nil, &ValidationError{&APIError{Message: "contract key is required"}}
 	}
 	return listGeneric[Record](ctx, c, "/api/contracts/"+pathEscape(key)+"/transactions/", opts.toQuery())
+}
+
+// IterateContractTransactions walks the contract's whole transaction history.
+func (c *Client) IterateContractTransactions(ctx context.Context, key string, opts *TransactionsOptions) *Iterator[Record] {
+	return iterate(ctx, opts, func(ctx context.Context, o *TransactionsOptions) (*PaginatedResponse[Record], error) {
+		return c.ListContractTransactions(ctx, key, o)
+	})
 }
 
 // FiscalYearObligation is one element of an award's obligations_by_fiscal_year expand: the award's obligations in one federal fiscal year.
