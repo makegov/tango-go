@@ -517,10 +517,10 @@ func TestWebhookAlertPathEscape(t *testing.T) {
 
 func TestWebhookTimestampsDecodeAsTimes(t *testing.T) {
 	var ep WebhookEndpoint
-	if err := json.Unmarshal([]byte(`{"id":"ep-1","created_at":"2026-03-14T15:04:05.123456","updated_at":"2026-03-15T09:00:00+00:00"}`), &ep); err != nil {
+	if err := json.Unmarshal([]byte(`{"id":"ep-1","is_active":false,"disabled_reason":"auto_sustained_failures","disabled_at":"2026-03-15T08:59:00","created_at":"2026-03-14T15:04:05.123456","updated_at":"2026-03-15T09:00:00+00:00"}`), &ep); err != nil {
 		t.Fatal(err)
 	}
-	if ep.CreatedAt == nil || !ep.CreatedAt.Equal(time.Date(2026, 3, 14, 15, 4, 5, 123456000, time.UTC)) || ep.UpdatedAt == nil || !ep.UpdatedAt.Equal(time.Date(2026, 3, 15, 9, 0, 0, 0, time.UTC)) || ep.Extra != nil {
+	if ep.CreatedAt == nil || !ep.CreatedAt.Equal(time.Date(2026, 3, 14, 15, 4, 5, 123456000, time.UTC)) || ep.UpdatedAt == nil || !ep.UpdatedAt.Equal(time.Date(2026, 3, 15, 9, 0, 0, 0, time.UTC)) || val(ep.DisabledReason) != "auto_sustained_failures" || ep.DisabledAt == nil || !ep.DisabledAt.Equal(time.Date(2026, 3, 15, 8, 59, 0, 0, time.UTC)) || ep.Extra != nil {
 		t.Errorf("endpoint = %+v", ep)
 	}
 	var alert WebhookAlert
@@ -531,10 +531,10 @@ func TestWebhookTimestampsDecodeAsTimes(t *testing.T) {
 		t.Errorf("alert = %+v", alert)
 	}
 	var delivery WebhookSampleDelivery
-	if err := json.Unmarshal([]byte(`{"timestamp":"2026-03-14T15:04:05.5-04:00","events":[]}`), &delivery); err != nil {
+	if err := json.Unmarshal([]byte(`{"timestamp":"2026-03-14T15:04:05.5-04:00","delivery_id":"6f1c2b8e-3d4a-4b5c-9e7f-0a1b2c3d4e5f","events":[]}`), &delivery); err != nil {
 		t.Fatal(err)
 	}
-	if delivery.Timestamp == nil || !delivery.Timestamp.Equal(time.Date(2026, 3, 14, 19, 4, 5, 500000000, time.UTC)) || delivery.Extra != nil {
+	if delivery.Timestamp == nil || !delivery.Timestamp.Equal(time.Date(2026, 3, 14, 19, 4, 5, 500000000, time.UTC)) || val(delivery.DeliveryID) != "6f1c2b8e-3d4a-4b5c-9e7f-0a1b2c3d4e5f" || delivery.Extra != nil {
 		t.Errorf("delivery = %+v", delivery)
 	}
 }

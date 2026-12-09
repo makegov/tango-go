@@ -40,6 +40,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - **Dates and datetimes are parsed.** Every model's date field is a `*Date`, a new type holding a calendar date at midnight UTC, with `String()` (`YYYY-MM-DD`) and `Time()` (the `time.Time`); it reads `YYYY-MM-DD` and the compact `YYYYMMDD` some sources send, and `json.Marshal` writes `YYYY-MM-DD`. Every datetime field is a `*time.Time`, read from ISO 8601 with its offset as `Z`, `+HH:MM`, `+HHMM`, or `+HH` (a notice history entry's `posted_date` sends `+00`), or with none, which is UTC, and written as RFC 3339. A date or datetime that doesn't parse lands in the model's `Extra` rather than reading as nil.
 
+- **`WebhookEndpoint.DisabledReason` and `DisabledAt`,** which say why and when an endpoint stopped receiving deliveries (`admin_disabled`, `auto_sustained_failures`, or `maintenance_freeze`), and **`WebhookSampleDelivery.DeliveryID`**; the API already sent all three, and they sat in `Extra`.
+
 - **Award announcements** (Tango API 5.14.0): `ListAwardAnnouncements` / `IterateAwardAnnouncements` / `GetAwardAnnouncement` over `/api/news/award_announcements/`, with `ListAwardAnnouncementsOptions` naming all twenty of the API's filters, the `ShapeAwardAnnouncementsMinimal` / `ShapeAwardAnnouncementsComprehensive` presets, and the `AwardAnnouncementSourceOfficialRelease` / `AwardAnnouncementSourceMakeGovGenerated` constants. The resource is available at every tier.
 
   Every row names its `source`. `official_release` rows are the Department of War's daily contracts release, with the text as published. `makegov_generated` rows are written by MakeGov from FPDS data with a language model and are not government text.

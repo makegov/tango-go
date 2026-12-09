@@ -33,13 +33,16 @@ func (a AgencyRecord) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 // WebhookEndpoint is a configured outbound webhook destination. Mirrors the
 // `WebhookEndpoint` interface in `tango-node/src/models/Webhooks.ts`.
 type WebhookEndpoint struct {
-	ID          *string    `json:"id,omitempty"`
-	Name        *string    `json:"name,omitempty"`
-	CallbackURL *string    `json:"callback_url,omitempty"`
-	Secret      *string    `json:"secret,omitempty"`
-	IsActive    *bool      `json:"is_active,omitempty"`
-	CreatedAt   *time.Time `json:"created_at,omitempty"`
-	UpdatedAt   *time.Time `json:"updated_at,omitempty"`
+	ID          *string `json:"id,omitempty"`
+	Name        *string `json:"name,omitempty"`
+	CallbackURL *string `json:"callback_url,omitempty"`
+	Secret      *string `json:"secret,omitempty"`
+	IsActive    *bool   `json:"is_active,omitempty"`
+	// DisabledReason says why the endpoint stopped receiving deliveries: "admin_disabled", "auto_sustained_failures", or "maintenance_freeze"; nil while it is enabled. DisabledAt is when that happened.
+	DisabledReason *string    `json:"disabled_reason,omitempty"`
+	DisabledAt     *time.Time `json:"disabled_at,omitempty"`
+	CreatedAt      *time.Time `json:"created_at,omitempty"`
+	UpdatedAt      *time.Time `json:"updated_at,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -105,8 +108,9 @@ func (w WebhookEventTypesResponse) MarshalJSON() ([]byte, error) { return marsha
 // WebhookSampleDelivery is one element of a sample-payload response body —
 // a timestamped batch of synthetic events the server will deliver.
 type WebhookSampleDelivery struct {
-	Timestamp *time.Time       `json:"timestamp,omitempty"`
-	Events    []map[string]any `json:"events,omitempty"`
+	Timestamp  *time.Time       `json:"timestamp,omitempty"`
+	DeliveryID *string          `json:"delivery_id,omitempty"`
+	Events     []map[string]any `json:"events,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -149,14 +153,15 @@ func (w WebhookSamplePayloadResponse) MarshalJSON() ([]byte, error) { return mar
 
 // WebhookTestDeliveryResult is the response from TestWebhookEndpoint.
 type WebhookTestDeliveryResult struct {
-	Success        *bool          `json:"success,omitempty"`
-	StatusCode     *int           `json:"status_code,omitempty"`
-	ResponseTimeMs *int           `json:"response_time_ms,omitempty"`
-	EndpointURL    *string        `json:"endpoint_url,omitempty"`
-	Message        *string        `json:"message,omitempty"`
-	Error          *string        `json:"error,omitempty"`
-	ResponseBody   *string        `json:"response_body,omitempty"`
-	TestPayload    map[string]any `json:"test_payload,omitempty"`
+	Success        *bool   `json:"success,omitempty"`
+	StatusCode     *int    `json:"status_code,omitempty"`
+	ResponseTimeMs *int    `json:"response_time_ms,omitempty"`
+	EndpointURL    *string `json:"endpoint_url,omitempty"`
+	Message        *string `json:"message,omitempty"`
+	Error          *string `json:"error,omitempty"`
+	// ResponseBody stays nil: the API doesn't echo the endpoint's reply, so the test can't be used to read an internal service.
+	ResponseBody *string        `json:"response_body,omitempty"`
+	TestPayload  map[string]any `json:"test_payload,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
