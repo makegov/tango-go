@@ -77,7 +77,7 @@ Every method on a shaped resource returns that resource's typed model: `ListCont
 
 Shaped models decode through `unmarshalShaped` (`shaped_models.go`), one field at a time. A key the model doesn't name (a field the API adds later, or the dotted keys of a `Flat` response) lands in the model's `Extra map[string]any`, and so does a value whose JSON type doesn't fit its field, so a custom shape or a server-side type change never fails the call. Where a name is both a leaf and an expand, such as `set_aside`, the expand's model also accepts the bare value the leaf returns. Encoding runs the other way through `marshalShaped`: `json.Marshal` on a model, or on any nested model, writes its typed fields plus every `Extra` key, and a typed field wins when both name a key, so a decoded `Flat` row or custom-shape row re-encodes with nothing dropped.
 
-The endpoints that return no shaped resource keep `Record` (`map[string]any`): transactions, metrics, version, SLED coverage and revisions, budget quarters and recipients, entity budget flows, and API keys. Fixed-schema endpoints return their own typed structs: `Resolve` (`*ResolveResult`), `Validate` (`*ValidateResult`), `GetEbuyAccess`, the assistance transaction and listing sub-routes, and the webhook endpoint, alert, event-type, sample-payload, and test-delivery methods.
+The endpoints that return no shaped resource keep `Record` (`map[string]any`): transactions, metrics, version, SLED coverage and revisions, budget quarters and recipients, and entity budget flows. Fixed-schema endpoints return their own typed structs: `ListAPIKeys` (`[]APIKey`), `Resolve` (`*ResolveResult`), `Validate` (`*ValidateResult`), `GetEbuyAccess`, the assistance transaction and listing sub-routes, and the webhook endpoint, alert, event-type, sample-payload, and test-delivery methods.
 
 ## Major components
 
@@ -99,7 +99,7 @@ Retries are baked in (`(*Client).do` runs `attempt` up to `retries+1` times for 
 
 All HTTP-layer failures surface as one of:
 
-- `*APIError` — base type; carries `StatusCode`, `Message`, `ResponseData`.
+- `*APIError` — base type; carries `StatusCode`, `Message`, `ResponseData`, and the body's `Detail`, `Code`, and `Issues` (see `CLIENT.md#error-model` for what the API sends today).
 - `*AuthError` (401), `*NotFoundError` (404), `*ValidationError` (400), `*RateLimitError` (429), `*TimeoutError` — typed children that embed `*APIError`.
 
 Every typed child implements `Unwrap() error`, so `errors.As(err, &tango.NotFoundError{})` and `errors.As(err, &tango.APIError{})` both work. `IsRetryable(err) bool` exposes the retry decision the SDK uses internally, in case a caller wants to drive its own retry policy on top.
