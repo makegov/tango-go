@@ -180,7 +180,7 @@ func TestMetricsOptionsWireFormat(t *testing.T) {
 		"GetPSCMetrics":    func(c *Client) { _, _ = c.GetPSCMetrics(ctx, "D302", 12, "month", opts) },
 		"GetEntityMetrics": func(c *Client) { _, _ = c.GetEntityMetrics(ctx, "UEI1", 12, "month", opts) },
 		"ListMetrics": func(c *Client) {
-			_, _ = c.ListMetrics(ctx, ListMetricsOptions{OwnerType: MetricsOwnerPSC, OwnerID: "D302", Months: 12, PeriodGrouping: "month", FiscalYear: true, GroupBy: []string{"agency", "department"}, Rolling: true})
+			_, _ = c.ListMetrics(ctx, ListMetricsOptions{OwnerType: MetricsOwnerPSC, OwnerID: "D302", Months: 12, PeriodGrouping: "month", MetricsOptions: *opts})
 		},
 	}
 	for name, call := range calls {

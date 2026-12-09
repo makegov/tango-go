@@ -42,10 +42,7 @@ type ListMetricsOptions struct {
 	// path-escaped by the client.
 	PeriodGrouping string
 
-	// FiscalYear, GroupBy, and Rolling are passed through as MetricsOptions.
-	FiscalYear bool
-	GroupBy    []string
-	Rolling    bool
+	MetricsOptions
 }
 
 // MetricsOptions tunes a metrics GET; the zero value sends nothing.
@@ -140,7 +137,7 @@ func (c *Client) ListMetrics(ctx context.Context, opts ListMetricsOptions) (Reco
 	if opts.PeriodGrouping == "" {
 		return nil, &ValidationError{&APIError{Message: "PeriodGrouping is required"}}
 	}
-	mo := &MetricsOptions{FiscalYear: opts.FiscalYear, GroupBy: opts.GroupBy, Rolling: opts.Rolling}
+	mo := &opts.MetricsOptions
 	switch opts.OwnerType {
 	case MetricsOwnerNAICS:
 		return c.GetNAICSMetrics(ctx, opts.OwnerID, opts.Months, opts.PeriodGrouping, mo)

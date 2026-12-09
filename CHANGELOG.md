@@ -53,7 +53,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **Behavior change: `RateLimitError.RetryAfter`** is the server's full wait (`wait_in_seconds`, else `Retry-After`), so a daily-limit 429 reports hours instead of 10 seconds and comes back at once instead of being retried three times.
 - **Behavior change: paging params.** Each list sends only the paging param its route reads, `Page` on page-numbered routes and `Cursor` on cursor routes, and `ListAgencies` no longer caps `Limit` at 100.
 - **Breaking: `GetAgency`, `GetAssistanceListing`, `GetBusinessType`, `GetMasSin`, `GetNAICS`, `GetOrganization`, and `GetPSC` take `*GetEntityOptions`**, since their routes are shaped; pass `nil` for the old request.
-- **Breaking: `GetNAICSMetrics`, `GetPSCMetrics`, and `GetEntityMetrics` take `*MetricsOptions`** (`FiscalYear`, `GroupBy`, `Rolling`), and `ListMetricsOptions` gains the same fields; pass `nil` for the old request.
+- **Breaking: `GetNAICSMetrics`, `GetPSCMetrics`, and `GetEntityMetrics` take `*MetricsOptions`** (`FiscalYear`, `GroupBy`, `Rolling`), and `ListMetricsOptions` embeds `MetricsOptions`; pass `nil` for the old request.
 - **Breaking: `GetVehicle` takes `*GetVehicleOptions` and `ListVehicleAwardees` `*ListVehicleAwardeesOptions`**, each adding `Search`, **and `ListVehicleOrders` takes `*ListVehicleOrdersOptions`**, adding `Ordering`; each embeds the options type it replaces.
 - `ShapeBudgetAccountsMinimal` now equals the API's default shape, adding 19 fields, and `ShapeContractAppealsComprehensive` drops `decision_date_raw`, `document_id`, and `listing_url` to match the API's detail default.
 - An `Extra` entry replaces a typed param of the same name, a nil or empty value sends nothing, and a `[]string` is joined with `|`.
