@@ -402,3 +402,24 @@ func TestBareChoiceLeavesDecodeIntoTheirExpand(t *testing.T) {
 		t.Errorf("opportunity set_aside = %+v", opp.SetAside)
 	}
 }
+
+func TestMarshalShapedKeepsEmptyListsAndMaps(t *testing.T) {
+	var rec BudgetAccountRecord
+	if err := json.Unmarshal([]byte(`{"federal_account_symbol":"012-4391","source_anomalies":[]}`), &rec); err != nil {
+		t.Fatal(err)
+	}
+	got, err := json.Marshal(rec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != `{"federal_account_symbol":"012-4391","source_anomalies":[]}` {
+		t.Errorf("re-encoded %s, want source_anomalies kept as [] and absent fields left out", got)
+	}
+	got, err = json.Marshal(FederalObligations{Active: map[string]any{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != `{"active":{}}` {
+		t.Errorf("re-encoded %s, want the empty map kept and the nil one left out", got)
+	}
+}

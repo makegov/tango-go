@@ -45,6 +45,7 @@ func unmarshalShaped(data []byte, dst any) error {
 }
 
 // marshalShaped encodes the shaped model src as its typed fields plus every Extra key, the typed field winning when both name a key.
+// It omits only an absent field, so a non-nil empty list or map, such as a clean row's source_anomalies, re-encodes as [] or {}.
 // Models call it from a value-receiver MarshalJSON, so json.Marshal uses it on a record passed by value too.
 func marshalShaped(src any) ([]byte, error) {
 	v := reflect.ValueOf(src)
@@ -53,7 +54,7 @@ func marshalShaped(src any) ([]byte, error) {
 	for name, i := range shapedFields(t) {
 		f := v.Field(i)
 		opts := strings.Split(t.Field(i).Tag.Get("json"), ",")[1:]
-		if slices.Contains(opts, "omitempty") && isEmptyValue(f) {
+		if slices.Contains(opts, "omitempty") && absent(f) {
 			continue
 		}
 		b, err := json.Marshal(f.Interface())
@@ -75,13 +76,11 @@ func marshalShaped(src any) ([]byte, error) {
 	return json.Marshal(out)
 }
 
-// isEmptyValue is encoding/json's omitempty test.
-func isEmptyValue(v reflect.Value) bool {
+// absent reports whether a field holds nothing the response sent: a nil pointer, slice, map, or interface, or a scalar's zero value.
+func absent(v reflect.Value) bool {
 	switch v.Kind() {
-	case reflect.Array, reflect.Map, reflect.Slice, reflect.String:
-		return v.Len() == 0
-	case reflect.Struct:
-		return false
+	case reflect.Pointer, reflect.Slice, reflect.Map, reflect.Interface:
+		return v.IsNil()
 	}
 	return v.IsZero()
 }
