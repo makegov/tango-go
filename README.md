@@ -53,7 +53,9 @@ if err != nil {
     log.Fatal(err)
 }
 for _, agency := range page.Results {
-    fmt.Println(agency["agency_id"], agency["name"])
+    if agency.Code != nil && agency.Name != nil {
+        fmt.Println(*agency.Code, *agency.Name)
+    }
 }
 ```
 
@@ -90,7 +92,9 @@ iter := client.IterateContracts(ctx, &tango.ListContractsOptions{
 })
 for iter.Next() {
     c := iter.Item()
-    fmt.Println(c["piid"], c["total_contract_value"])
+    if c.PIID != nil && c.TotalContractValue != nil {
+        fmt.Println(*c.PIID, *c.TotalContractValue)
+    }
 }
 if err := iter.Err(); err != nil {
     log.Fatal(err)
@@ -228,23 +232,25 @@ if errors.As(err, &apiErr) {
 
 The SDK exposes about 140 methods on `*Client` covering the public resources the sibling Node/Python SDKs cover. The most-used 15 are listed here; the **full method-by-method reference lives in [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)**.
 
+Every list, iterator, and get on a shaped resource returns a typed model (`ContractRecord`, `EntityRecord`, `OpportunityRecord`, and so on). Every field is a pointer, slice, or map that stays nil when your shape leaves it out, nested expands are typed structs, and `Extra` keeps any key the model doesn't name. The unshaped endpoints (transactions, metrics, version) return `Record` (`map[string]any`).
+
 | Resource | List | Get | Iterate |
 | ---- | ---- | ---- | ---- |
-| Agencies | `ListAgencies` | `GetAgency` *(typed: `*AgencyRecord`)* | — |
+| Agencies | `ListAgencies` | `GetAgency` | — |
 | Contracts | `ListContracts` | `GetContract` | `IterateContracts` |
 | Entities | `ListEntities` | `GetEntity` | `IterateEntities` |
 | IDVs | `ListIDVs` | `GetIDV` | `IterateIDVs` |
 | Vehicles | `ListVehicles` | `GetVehicle` | `IterateVehicles` |
 | OTAs | `ListOTAs` | `GetOTA` | `IterateOTAs` |
 | OTIDVs | `ListOTIDVs` | `GetOTIDV` | `IterateOTIDVs` |
-| Opportunities | `ListOpportunities` _(eBuy rows decode with `EbuyOpportunityFromRecord`)_ | `GetOpportunity` | `IterateOpportunities` |
+| Opportunities | `ListOpportunities` _(eBuy rows decode with `AsEbuyOpportunity`)_ | `GetOpportunity` | `IterateOpportunities` |
 | Notices | `ListNotices` | `GetNotice` | `IterateNotices` |
 | Forecasts | `ListForecasts` | `GetForecast` | `IterateForecasts` |
 | Grants | `ListGrants` | `GetGrant` | `IterateGrants` |
-| Financial-assistance awards _(grants, loans, direct payments, other)_ | `ListAssistanceGrants` / `Loans` / `DirectPayments` / `Other` | `GetAssistanceGrant` / `Loan` / `DirectPayment` / `Other` _(typed: `*AssistanceAwardRecord`)_ | `IterateAssistance…` |
+| Financial-assistance awards _(grants, loans, direct payments, other)_ | `ListAssistanceGrants` / `Loans` / `DirectPayments` / `Other` | `GetAssistanceGrant` / `Loan` / `DirectPayment` / `Other` | `IterateAssistance…` |
 | Budget accounts | `ListBudgetAccounts` | `GetBudgetAccount` | `IterateBudgetAccounts` |
-| Protests | `ListProtests` | `GetProtest` *(typed: `*ProtestRecord`)* | `IterateProtests` |
-| Contract appeals | `ListContractAppeals` | `GetContractAppeal` *(typed: `*ContractAppealRecord`)* | `IterateContractAppeals` |
+| Protests | `ListProtests` | `GetProtest` | `IterateProtests` |
+| Contract appeals | `ListContractAppeals` | `GetContractAppeal` | `IterateContractAppeals` |
 | Federal Register documents | `ListFederalRegisterDocuments` | `GetFederalRegisterDocument` *(by uuid)* | `IterateFederalRegisterDocuments` |
 | Award announcements *(the Department of War's daily contracts release, plus `makegov_generated` rows written by MakeGov from FPDS data with a language model, which are not government text)* | `ListAwardAnnouncements` | `GetAwardAnnouncement` *(by uuid)* | `IterateAwardAnnouncements` |
 | SLED opportunities / forecasts | `ListSledOpportunities` / `ListSledForecasts` | `GetSledOpportunity` / `GetSledForecast` | `IterateSledOpportunities` / `IterateSledForecasts` |

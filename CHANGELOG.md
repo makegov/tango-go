@@ -1,4 +1,4 @@
-<!-- markdownlint-disable MD024, MD013 -->
+<!-- markdownlint-disable MD024 MD013 -->
 # Changelog
 
 All notable changes to `github.com/makegov/tango-go` will be documented in this file.
@@ -10,7 +10,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Opportunities `Domain` filter:** `ListOpportunitiesOptions` gains `Domain`, sent as `domain`, which picks which listing to search. The API defaults to `"sam"` and returns `*ValidationError` (HTTP 400) for a value it doesn't accept. Empty by default, so existing calls send the same request.
-- **eBuy rows on the opportunities list:** `EbuyOpportunity` and `EbuyOpportunityFromRecord(row)` decode a `ListOpportunities` or `IterateOpportunities` row whose `domain` is `"ebuy"` into a typed struct with the eBuy listing's fixed fields (`RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, and `ClosesAt`, every one nullable), keeping unrecognized keys in `Extra`; any other row reports `ok == false`. When `domain` includes `ebuy` the API does not apply `shape` to any row, so a combined `sam,ebuy` listing's SAM rows carry `domain: "sam"` and every field the API sent. `ListOpportunities` still returns every row as a `Record`, so existing rows are unchanged.
+- **eBuy rows on the opportunities list:** `EbuyOpportunity` and `EbuyOpportunityFromRecord(row)` decode an opportunities-list row whose `domain` is `"ebuy"` into a typed struct with the eBuy listing's fixed fields (`RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, and `ClosesAt`, every one nullable), keeping unrecognized keys in `Extra`; any other row reports `ok == false`. When `domain` includes `ebuy` the API does not apply `shape` to any row, so a combined `sam,ebuy` listing's SAM rows carry `domain: "sam"` and every field the API sent.
 - **`PaginatedResponse.UpstreamWarnings`:** the parts of a combined listing the API couldn't include in this page, such as `ebuy: unavailable`; nil when the response sends none. `Count` handling is unchanged.
 
 - **Financial-assistance awards** (Tango API 5.12.0): USAspending grants, loans, direct payments and other assistance, over `/api/assistance/grants/`, `/api/assistance/loans/`, `/api/assistance/direct_payments/` and `/api/assistance/other/`. Each group gets a `List…` / `Iterate…` / `Get…` trio plus its two sub-routes: `ListAssistanceGrants`, `IterateAssistanceGrants`, `GetAssistanceGrant`, `ListAssistanceGrantTransactions` and `ListAssistanceGrantListings`, and the same for `Loan(s)`, `DirectPayment(s)` and `Other`.
@@ -21,6 +21,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
   The sub-routes return typed rows (`AssistanceTransaction`, `AssistanceAwardListing`) and take `AssistanceSubresourceOptions` (`Page`, `Limit`) rather than `ListOptions`, because they reject a shape or filter with a 400.
 
+- **Typed models for every shaped resource:** 35 new models, from `ContractRecord` to `AssistanceListingRecord`, each typing every field and expand its resource's prod shape contract allows as optional fields, with nested expands as shared structs (see `docs/API_REFERENCE.md`).
+- **Models keep what they don't name:** a key outside the model, a `Flat` response's dotted keys, and any value whose JSON type doesn't fit its field land in the model's `Extra` instead of failing the call (see `docs/ARCHITECTURE.md`).
+- **`OpportunityRecord.AsEbuyOpportunity`** reads an eBuy row of a `ListOpportunities` or `IterateOpportunities` page as an `EbuyOpportunity`.
+
 - **Award announcements** (Tango API 5.14.0): `ListAwardAnnouncements` / `IterateAwardAnnouncements` / `GetAwardAnnouncement` over `/api/news/award_announcements/`, with `ListAwardAnnouncementsOptions` naming all twenty of the API's filters, the `ShapeAwardAnnouncementsMinimal` / `ShapeAwardAnnouncementsComprehensive` presets, and the `AwardAnnouncementSourceOfficialRelease` / `AwardAnnouncementSourceMakeGovGenerated` constants. The resource is available at every tier.
 
   Every row names its `source`. `official_release` rows are the Department of War's daily contracts release, with the text as published. `makegov_generated` rows are written by MakeGov from FPDS data with a language model and are not government text.
@@ -29,10 +33,14 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking: shaped methods return typed models instead of `Record`.** Every shaped list, iterator, and get returns its model (`*PaginatedResponse[ContractRecord]`, `*ContractRecord`, and so on), so code that read `row["piid"]` reads `*row.PIID`.
+- **Breaking: `AgencyRecord.Department` is a `*DepartmentRecord`, and `ProtestRecord`'s expands are typed:** `Organization` is an `*AwardOffice`, `Dockets` and `Decisions` are `[]ProtestDocket` and `[]ProtestDecision`, and `ResolvedAgency` and `ResolvedProtester` are structs, not maps.
+- **`AssistanceAwardRecord` and `DepartmentRecord` type every field their shape allows,** so `summary`, `listings`, `transactions`, `obligations_by_fiscal_year`, and the other non-default fields decode into named fields rather than `Extra`.
 - `ObligationsByFiscalYear` documents that it also decodes the `obligations_by_fiscal_year(...)` expand on an assistance award row or `AssistanceAwardRecord.Extra`.
 
 ### Deprecated
 
+- **`BudgetSourceAnomalies`, `BudgetDataThroughPeriod`, and `ObligationsByFiscalYear`** read a raw `Record`, which no shaped method returns now; read `BudgetAccountRecord.SourceAnomalies`, `BudgetAccountRecord.DataThroughPeriod`, and each award model's `ObligationsByFiscalYear` field instead.
 - **`ListNoticesOptions.NoticeID`, `Department`, and `Office` are no longer sent.** `/api/notices/` never had these filters, so the API ignored them and returned unfiltered results; it now returns 400 for any query param it doesn't read. The fields still compile, are marked `Deprecated:`, and go in the next major version. Use `Agency` to filter by organization and `GetNotice` to fetch one notice.
 
 ### Fixed

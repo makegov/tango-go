@@ -2,7 +2,7 @@
 
 Method-by-method reference for every public function and method on `*tango.Client` plus the supporting types. About 140 methods in total. For client construction options, see [`CLIENT.md`](CLIENT.md); for response shaping, see [`SHAPES.md`](SHAPES.md); for webhook signing + receiving, see [`WEBHOOKS.md`](WEBHOOKS.md).
 
-All methods take `context.Context` first. Options structs are always passed by pointer; `nil` is valid and means "use SDK / server defaults". List methods return `*PaginatedResponse[Record]` (where `Record = map[string]any`); a handful of typed-return methods are flagged inline. Detail methods return `Record` or a typed `*<Resource>Record` struct (also flagged).
+All methods take `context.Context` first. Options structs are always passed by pointer; `nil` is valid and means "use SDK / server defaults". Every method on a shaped resource returns that resource's typed model: lists return `*PaginatedResponse[<Resource>Record]`, iterators `*Iterator[<Resource>Record]`, and gets `*<Resource>Record`. Every model field is a pointer, slice, or map that stays nil when the shape leaves it out, nested expands are their own typed structs, and `Extra map[string]any` keeps every key the struct doesn't name (the dotted keys of a `Flat` response, a field the API adds later, or a value whose JSON type doesn't fit its field). The endpoints that return no shaped resource (transactions, metrics, version, SLED coverage, budget quarters and recipients, entity budget flows, API keys) return `Record` (`map[string]any`).
 
 ```go
 import "github.com/makegov/tango-go"
@@ -10,7 +10,7 @@ import "github.com/makegov/tango-go"
 client := tango.NewClient(tango.WithAPIKey(os.Getenv("TANGO_API_KEY")))
 ```
 
-**List responses.** Every `*PaginatedResponse[Record]` carries `Count`, `Next`, `Previous`, `Cursor`, `Results` and three fields read from the response itself:
+**List responses.** Every `*PaginatedResponse[T]` carries `Count`, `Next`, `Previous`, `Cursor`, `Results` and three fields read from the response itself:
 
 - `CountType` is `"exact"` or `"approximate"`, from the `X-Results-CountType` header, and empty when the API does not send it. Past 1,000 matches the contract, IDV, opportunity and notice lists may return a query-planner estimate as `Count`, which can be well off. It is taken from each response, so concurrent calls on one client cannot see each other's value the way `LastResponseHeaders` can.
 - `Meta` is the response-level `meta` block, nil on most responses. It carries agency-filter diagnostics: `meta.resolved_filters` maps each agency filter to what its `|`-separated tokens resolved to, and `meta.warnings` lists notes about tokens that were dropped or matched loosely. Each entry that resolved also says how its token matched in `matched_by` (Tango API 5.9.0+): `key` (an organization UUID), `code` (a 3-digit CGAC or 4-digit FPDS code), `name` (the organization's name, including a department's everyday name, a spelling variant or a rename), `alias` (an abbreviation or the organization's own alias) or `fuzzy` (a looser text match, worth checking against the resolved name). An entry that did not resolve has no `matched_by`.
@@ -70,7 +70,7 @@ if page.CountType == "approximate" {
 
 ## Agencies
 
-### `ListAgencies(ctx, *ListAgenciesOptions) (*PaginatedResponse[Record], error)`
+### `ListAgencies(ctx, *ListAgenciesOptions) (*PaginatedResponse[AgencyRecord], error)`
 
 `GET /api/agencies/`. List federal departments and subagencies.
 
@@ -86,7 +86,7 @@ page, err := client.ListAgencies(ctx, &tango.ListAgenciesOptions{
 
 `GET /api/agencies/{code}/`. Fetch a single agency by its CGAC code (e.g. `"9700"` for Defense, `"2000"` for Treasury).
 
-> **Typed return.** Returns `*AgencyRecord`, not `Record`. Pointer fields (`AgencyID`, `Name`, `Abbreviation`, `Code`) distinguish "absent" from "empty"; `Extra map[string]any` preserves forward-compatible fields.
+> **Typed return.** Pointer fields (`Name`, `Abbreviation`, `Code`) distinguish "absent" from "empty", `Department` is a `*DepartmentRecord`, and `Extra map[string]any` preserves forward-compatible fields.
 
 ```go
 agency, err := client.GetAgency(ctx, "9700")
@@ -95,11 +95,11 @@ if agency.Name != nil {
 }
 ```
 
-### `ListAgencyAwardingContracts(ctx, code string, *AgencyContractsOptions) (*PaginatedResponse[Record], error)`
+### `ListAgencyAwardingContracts(ctx, code string, *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error)`
 
 `GET /api/agencies/{code}/contracts/awarding/`. List contracts where the given agency is the **awarding** agency.
 
-### `ListAgencyFundingContracts(ctx, code string, *AgencyContractsOptions) (*PaginatedResponse[Record], error)`
+### `ListAgencyFundingContracts(ctx, code string, *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error)`
 
 `GET /api/agencies/{code}/contracts/funding/`. List contracts where the given agency is the **funding** agency.
 
@@ -109,7 +109,7 @@ Both methods accept `AgencyContractsOptions`: embeds `ListOptions` plus `Joiner`
 
 ## Organizations / Offices / Departments
 
-### `ListOrganizations(ctx, *ListOrganizationsOptions) (*PaginatedResponse[Record], error)`
+### `ListOrganizations(ctx, *ListOrganizationsOptions) (*PaginatedResponse[OrganizationRecord], error)`
 
 `GET /api/organizations/`. The canonical agency/department/office hierarchy. Use this in preference to the deprecated `ListDepartments`.
 
@@ -122,36 +122,36 @@ orgs, _ := client.ListOrganizations(ctx, &tango.ListOrganizationsOptions{
 })
 ```
 
-### `GetOrganization(ctx, key string) (Record, error)`
+### `GetOrganization(ctx, key string) (*OrganizationRecord, error)`
 
 `GET /api/organizations/{key}/`.
 
-### `ListOffices(ctx, *ListOfficesOptions) (*PaginatedResponse[Record], error)`
+### `ListOffices(ctx, *ListOfficesOptions) (*PaginatedResponse[OfficeRecord], error)`
 
 `GET /api/offices/`. Federal contracting offices (FPDS-NG hierarchy). Filter via `Search`.
 
-### `GetOffice(ctx, code string) (Record, error)`
+### `GetOffice(ctx, code string) (*OfficeRecord, error)`
 
 `GET /api/offices/{code}/`. Code is the FPDS-NG office code.
 
-### `ListDepartments(ctx, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListDepartments(ctx, *ListOptions) (*PaginatedResponse[DepartmentRecord], error)`
 
 > **Deprecated upstream.** `GET /api/departments/`. Retained for parity. Prefer `ListOrganizations` with `Level: "1"`.
 
 ### `GetDepartment(ctx, code string) (*DepartmentRecord, error)`
 
-`GET /api/departments/{code}/`. Returns a typed `*DepartmentRecord` (`Code *int`, `Name`, `Abbreviation`, `Extra`).
+`GET /api/departments/{code}/`. Returns a typed `*DepartmentRecord` (`Code *int`, `Name`, `Abbreviation`, `CGAC`, `CongressionalJustification`, `Description`, `Website`, `Extra`).
 The department code is an integer on the wire (the Department of Defense is `97`), so `"97"` and `"097"` both resolve.
 
 ---
 
 ## Business types
 
-### `ListBusinessTypes(ctx, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListBusinessTypes(ctx, *ListOptions) (*PaginatedResponse[BusinessTypeRecord], error)`
 
 `GET /api/business_types/`. SBA / SAM.gov socioeconomic and structural designations (8(a), woman-owned, veteran-owned, non-profit, etc.).
 
-### `GetBusinessType(ctx, code string) (Record, error)`
+### `GetBusinessType(ctx, code string) (*BusinessTypeRecord, error)`
 
 `GET /api/business_types/{code}/`. Returns `*NotFoundError` when the code is unknown.
 
@@ -159,7 +159,7 @@ The department code is an integer on the wire (the Department of Defense is `97`
 
 ## Contracts
 
-### `ListContracts(ctx, *ListContractsOptions) (*PaginatedResponse[Record], error)`
+### `ListContracts(ctx, *ListContractsOptions) (*PaginatedResponse[ContractRecord], error)`
 
 `GET /api/contracts/`. Search and list federal contract records.
 
@@ -204,22 +204,22 @@ opts.Order = "desc"                  // "asc" (default) or "desc"
 
 **Date / FY / dollar fields** are all strings on the wire (e.g. `"2024-01-01"`, `"2024"`). See the godoc on `ListContractsOptions` for the full filter set.
 
-### `IterateContracts(ctx, *ListContractsOptions) *Iterator[Record]`
+### `IterateContracts(ctx, *ListContractsOptions) *Iterator[ContractRecord]`
 
 Walks every contract matching opts. Auto-follows `?page=` or `?cursor=` based on the server's `next` URL.
 
 ```go
 for c, err := range client.IterateContracts(ctx, opts).Seq() {
     if err != nil { return err }
-    fmt.Println(c["piid"])
+    if c.PIID != nil { fmt.Println(*c.PIID) }
 }
 ```
 
-### `GetContract(ctx, key string, *GetEntityOptions) (Record, error)`
+### `GetContract(ctx, key string, *GetEntityOptions) (*ContractRecord, error)`
 
 `GET /api/contracts/{key}/`. Fetches a single contract record. Validates `key` non-empty client-side.
 
-**Obligations by fiscal year — `obligations_by_fiscal_year(fiscal_year, obligated)`** (Tango API 5.11.0). The award's obligations per federal fiscal year, oldest first, each rounded to cents, on contracts, IDVs, OTAs and OTIDVs (list, detail and nested award shapes). No `Shape*` preset names it. `tango.ObligationsByFiscalYear(row)` decodes it into `[]FiscalYearObligation` (`FiscalYear *int`, `Obligated *float64`), returning nil when the key is absent or null. It is **always null on IDVs and OTIDVs**, whose transactions report a running lifetime total rather than each action's obligation, and null on a contract or OTA with no dated transaction.
+**Obligations by fiscal year — `obligations_by_fiscal_year(fiscal_year, obligated)`** (Tango API 5.11.0). The award's obligations per federal fiscal year, oldest first, each rounded to cents, on contracts, IDVs, OTAs and OTIDVs (list, detail and nested award shapes). No `Shape*` preset names it. It decodes into each model's `ObligationsByFiscalYear []FiscalYearObligation` (`FiscalYear *int`, `Obligated *float64`), nil when the key is absent or null. It is **always null on IDVs and OTIDVs**, whose transactions report a running lifetime total rather than each action's obligation, and null on a contract or OTA with no dated transaction.
 
 ```go
 page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
@@ -228,16 +228,12 @@ page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
 if err != nil {
     return err
 }
-years, err := tango.ObligationsByFiscalYear(page.Results[0])
-if err != nil {
-    return err
-}
-for _, y := range years {
+for _, y := range page.Results[0].ObligationsByFiscalYear {
     fmt.Println(*y.FiscalYear, *y.Obligated)
 }
 ```
 
-### `ListContractSubawards(ctx, key string, *EntitySubawardsOptions) (*PaginatedResponse[Record], error)`
+### `ListContractSubawards(ctx, key string, *EntitySubawardsOptions) (*PaginatedResponse[SubawardRecord], error)`
 
 `GET /api/contracts/{key}/subawards/`. Subawards reported against one prime contract. Takes the same subaward filters as `ListEntitySubawards`.
 
@@ -251,7 +247,7 @@ for _, y := range years {
 
 One row per federal account and fiscal year, covering the budget lifecycle from request through outlay. The record is wide and shape-driven; `ShapeBudgetAccountsMinimal` is a compact starting point. Every dollar and ratio metric also takes exact, `__gte` and `__lte` filters (for example `enacted_ba__gte`), reachable through `Extra`.
 
-### `ListBudgetAccounts(ctx, *ListBudgetAccountsOptions) (*PaginatedResponse[Record], error)`
+### `ListBudgetAccounts(ctx, *ListBudgetAccountsOptions) (*PaginatedResponse[BudgetAccountRecord], error)`
 
 `GET /api/budget/accounts/`. Lists budget-account rollups. Typed filters: `FederalAccountSymbol`, `FiscalYear` (+ `FiscalYearGte` / `FiscalYearLte`), `DataThroughPeriod` (+ `DataThroughPeriodGte` / `DataThroughPeriodLte` / `DataThroughPeriodIsNull`), `AgencyCode`, `BEACategory`, `OnOffBudget`, `BureauName`, `AccountTitleContains`, `SubfunctionCode`, `AccountCategory` / `AccountCategoryIn`, `Search`, `Ordering`.
 
@@ -259,18 +255,14 @@ The default ordering is newest fiscal year first, then largest `enacted_ba`, wit
 
 Three fields in the server's default shape describe the row itself:
 
-- `data_through_period` is the File A fiscal period (1–12) the account-year's figures run through, served right after `fiscal_year`; the latest fiscal year is partial until it reaches 12, and the value is null when the row has no File A data. Read it with `BudgetDataThroughPeriod(row)`, which returns `(period, ok)` with `ok` false for null. Filter on it with `DataThroughPeriod`, `DataThroughPeriodGte`, `DataThroughPeriodLte` and `DataThroughPeriodIsNull`.
+- `data_through_period` is the File A fiscal period (1–12) the account-year's figures run through, served right after `fiscal_year`; the latest fiscal year is partial until it reaches 12, and the value is null when the row has no File A data. Read it from `BudgetAccountRecord.DataThroughPeriod` (`*int`, nil for null). Filter on it with `DataThroughPeriod`, `DataThroughPeriodGte`, `DataThroughPeriodLte` and `DataThroughPeriodIsNull`.
 - `account_category` is an open string: `budgetary` or `credit_financing` today (`BudgetAccountCategoryBudgetary` / `BudgetAccountCategoryCreditFinancing`). Filter on it with `AccountCategory` or `AccountCategoryIn`.
-- `source_anomalies` is a list of problems found in the source data behind the row, `[]` when the row is clean. Decode it with `BudgetSourceAnomalies(row)`, which returns `[]BudgetSourceAnomaly` (`Code`, `Field`, `BoundField`, `Action`, `ReportedValue`, `ServedValue`, `LikelyCause`, `AffectedFields`, `Message`, `Source` with its `Rows`). `Action` is `capped` when the served value was changed (for example a `contract_obligated` capped at `obligated_total`) and `flagged` when it was left as reported. Codes today are `contract_exceeds_obligations`, `assistance_exceeds_obligations` and `contract_without_obligations`; the code is an open string. There is no filter on anomalies.
+- `source_anomalies` is a list of problems found in the source data behind the row, `[]` when the row is clean. It decodes into `BudgetAccountRecord.SourceAnomalies`, a `[]BudgetSourceAnomaly` (`Code`, `Field`, `BoundField`, `Action`, `ReportedValue`, `ServedValue`, `LikelyCause`, `AffectedFields`, `Message`, `Source` with its `Rows`). `Action` is `capped` when the served value was changed (for example a `contract_obligated` capped at `obligated_total`) and `flagged` when it was left as reported. Codes today are `contract_exceeds_obligations`, `assistance_exceeds_obligations` and `contract_without_obligations`; the code is an open string. There is no filter on anomalies.
 
 ```go
 page, _ := client.ListBudgetAccounts(ctx, &tango.ListBudgetAccountsOptions{FiscalYear: "2024"})
 for _, row := range page.Results {
-    anomalies, err := tango.BudgetSourceAnomalies(row)
-    if err != nil {
-        return err
-    }
-    for _, a := range anomalies {
+    for _, a := range row.SourceAnomalies {
         if a.Code != nil && *a.Code == tango.BudgetAnomalyContractExceedsObligations {
             // contract_obligated on this row is capped; *a.ReportedValue is what the source reported.
         }
@@ -278,11 +270,11 @@ for _, row := range page.Results {
 }
 ```
 
-### `IterateBudgetAccounts(ctx, *ListBudgetAccountsOptions) *Iterator[Record]`
+### `IterateBudgetAccounts(ctx, *ListBudgetAccountsOptions) *Iterator[BudgetAccountRecord]`
 
 Walks every budget-account rollup matching opts.
 
-### `GetBudgetAccount(ctx, id string, *GetEntityOptions) (Record, error)`
+### `GetBudgetAccount(ctx, id string, *GetEntityOptions) (*BudgetAccountRecord, error)`
 
 `GET /api/budget/accounts/{id}/`. One account-year by its numeric id. Name `appendix(*)` in the shape to include the appendix object-class breakdown.
 
@@ -302,23 +294,23 @@ Walks every budget-account rollup matching opts.
 
 IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can have child awards/orders under them.
 
-### `ListIDVs(ctx, *ListIDVsOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVs(ctx, *ListIDVsOptions) (*PaginatedResponse[IDVRecord], error)`
 
 `GET /api/idvs/`. Cursor-paginated.
 
 `ListContractsOptions`, `ListIDVsOptions`, `ListOTAsOptions`, `ListOTIDVsOptions` and `ListOTIDVAwardsOptions` all carry `Key`, which matches the award key the detail endpoint takes; join several with `|`.
 
-### `GetIDV(ctx, key string, *GetEntityOptions) (Record, error)`
+### `GetIDV(ctx, key string, *GetEntityOptions) (*IDVRecord, error)`
 
 `GET /api/idvs/{key}/`. Pass `&GetEntityOptions{Shape: tango.ShapeIDVsComprehensive}` for a full-fidelity envelope.
 
-### `IterateIDVs(ctx, *ListIDVsOptions) *Iterator[Record]`
+### `IterateIDVs(ctx, *ListIDVsOptions) *Iterator[IDVRecord]`
 
-### `ListIDVAwards(ctx, key string, *ListIDVsOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVAwards(ctx, key string, *ListIDVsOptions) (*PaginatedResponse[ContractRecord], error)`
 
 `GET /api/idvs/{key}/awards/`. Lists task-order child awards under a parent IDV. Re-uses `ListIDVsOptions` for filter fidelity.
 
-### `ListIDVChildIDVs(ctx, key string, *ListIDVsOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVChildIDVs(ctx, key string, *ListIDVsOptions) (*PaginatedResponse[IDVRecord], error)`
 
 `GET /api/idvs/{key}/idvs/`. Child IDVs nested under a parent IDV.
 
@@ -326,7 +318,7 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 `GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. The route pages with `Page` and `Limit` and takes no filters. `Cursor` is not sent, since the route has no cursor and the API returns 400 for a query param it doesn't read.
 
-### `ListIDVLcats(ctx, key string, *EntityLcatsOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVLcats(ctx, key string, *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error)`
 
 `GET /api/idvs/{key}/lcats/`. Labor Categories attached to an IDV. Re-uses `EntityLcatsOptions` because the entity and IDV lcats endpoints share a parameter shape.
 
@@ -336,37 +328,37 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 OTAs (Other Transaction Authority awards) and OTIDVs (umbrella OT agreements with child awards) are FAR-exempt awards used by DoD and others for prototype + research work.
 
-### `ListOTAs(ctx, *ListOTAsOptions) (*PaginatedResponse[Record], error)`
+### `ListOTAs(ctx, *ListOTAsOptions) (*PaginatedResponse[OTARecord], error)`
 
 `GET /api/otas/`. Cursor-paginated. Filters: `AwardingAgency`, `FundingAgency`, `PIID`, `Recipient`, `UEI`, `FiscalYear[Gte/Lte]`, `AwardDate[Gte/Lte]`, `ExpiringGte/Lte`, `PopStartDate[Gte/Lte]`, `PopEndDate[Gte/Lte]`, `PSC`, `Search`, `Ordering`, `Joiner` (for `Flat`).
 
-### `GetOTA(ctx, key string, *GetEntityOptions) (Record, error)`
+### `GetOTA(ctx, key string, *GetEntityOptions) (*OTARecord, error)`
 
 `GET /api/otas/{key}/`.
 
-### `IterateOTAs(ctx, *ListOTAsOptions) *Iterator[Record]`
+### `IterateOTAs(ctx, *ListOTAsOptions) *Iterator[OTARecord]`
 
-### `ListOTIDVs(ctx, *ListOTIDVsOptions) (*PaginatedResponse[Record], error)`
+### `ListOTIDVs(ctx, *ListOTIDVsOptions) (*PaginatedResponse[OTIDVRecord], error)`
 
 `GET /api/otidvs/`. Same filter set as `ListOTAsOptions`.
 
-### `GetOTIDV(ctx, key string, *GetEntityOptions) (Record, error)`
+### `GetOTIDV(ctx, key string, *GetEntityOptions) (*OTIDVRecord, error)`
 
 `GET /api/otidvs/{key}/`.
 
-### `IterateOTIDVs(ctx, *ListOTIDVsOptions) *Iterator[Record]`
+### `IterateOTIDVs(ctx, *ListOTIDVsOptions) *Iterator[OTIDVRecord]`
 
-### `ListOTIDVAwards(ctx, key string, *ListOTIDVAwardsOptions) (*PaginatedResponse[Record], error)`
+### `ListOTIDVAwards(ctx, key string, *ListOTIDVAwardsOptions) (*PaginatedResponse[OTARecord], error)`
 
 `GET /api/otidvs/{key}/awards/`. Child awards under an OTIDV parent. Same filter set as `ListOTAsOptions`.
 
-### `IterateOTIDVAwards(ctx, key string, *ListOTIDVAwardsOptions) *Iterator[Record]`
+### `IterateOTIDVAwards(ctx, key string, *ListOTIDVAwardsOptions) *Iterator[OTARecord]`
 
 ---
 
 ## Subawards
 
-### `ListSubawards(ctx, *ListSubawardsOptions) (*PaginatedResponse[Record], error)`
+### `ListSubawards(ctx, *ListSubawardsOptions) (*PaginatedResponse[SubawardRecord], error)`
 
 `GET /api/subawards/`. Filters: `AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`, `Ordering`.
 
@@ -374,7 +366,7 @@ OTAs (Other Transaction Authority awards) and OTIDVs (umbrella OT agreements wit
 
 > **Shape constraints.** Use `ShapeSubawardsMinimal` — the server rejects `id` and `amount` in subaward shapes.
 
-### `GetSubaward(ctx, key string, *GetEntityOptions) (Record, error)`
+### `GetSubaward(ctx, key string, *GetEntityOptions) (*SubawardRecord, error)`
 
 `GET /api/subawards/{key}/`. A single subaward record. Validates `key` non-empty client-side.
 
@@ -393,7 +385,7 @@ USAspending financial-assistance awards, split across four endpoints by the GSDM
 
 > **Grant awards are not grant opportunities.** `ListGrants` serves `/api/grants/`, the Grants.gov funding announcements you can apply for. `ListAssistanceGrants` serves money already obligated to a recipient. Filter by `FundingOpportunityNumber` to find the awards made under an opportunity.
 
-### `ListAssistanceGrants(ctx, *ListAssistanceAwardsOptions) (*PaginatedResponse[Record], error)`
+### `ListAssistanceGrants(ctx, *ListAssistanceAwardsOptions) (*PaginatedResponse[AssistanceAwardRecord], error)`
 
 The list methods share `ListAssistanceAwardsOptions`, which embeds `ListOptions` and names every filter the API takes:
 
@@ -420,7 +412,7 @@ To compare dollars across the four groups, order by `pragmatic_obligations`: it 
 
 ### `GetAssistanceGrant(ctx, key string, *GetEntityOptions) (*AssistanceAwardRecord, error)`
 
-`GET /api/assistance/grants/{key}/` (and the `Loan`, `DirectPayment` and `Other` counterparts). Validates `key` non-empty client-side. Returns a typed `*AssistanceAwardRecord` whose named fields are the default shape: `Key`, `FAIN`, `URI`, `AwardDate`, `FiscalYear`, `AssistanceType` (`Code`, `Description`), `RecordType`, `CFDANumber`, `AssistanceListing` (`Number`, `Title`), `Title`, `Obligated`, `PragmaticObligations`, `FaceValueOfLoan`, `LoanSubsidyCost`, `AwardingOffice` / `FundingOffice` (`*AwardOffice`), `Recipient` (`*AssistanceRecipient`), `PlaceOfPerformance` and `PeriodOfPerformance`. Every field is a pointer, so nil means absent or null. Anything a `Shape` adds beyond the default (`summary`, `listings(...)`, `obligations_by_fiscal_year(...)`, …) lands in `Extra`; `tango.ObligationsByFiscalYear(award.Extra)` decodes the last one.
+`GET /api/assistance/grants/{key}/` (and the `Loan`, `DirectPayment` and `Other` counterparts). Validates `key` non-empty client-side. Returns a typed `*AssistanceAwardRecord`, the same model the list rows use. The default shape fills `Key`, `FAIN`, `URI`, `AwardDate`, `FiscalYear`, `AssistanceType` (`Code`, `Description`), `RecordType`, `CFDANumber`, `AssistanceListing` (`Number`, `Title`), `Title`, `Obligated`, `PragmaticObligations`, `FaceValueOfLoan`, `LoanSubsidyCost`, `AwardingOffice` / `FundingOffice` (`*AwardOffice`), `Recipient` (`*AssistanceRecipient`), `PlaceOfPerformance`, and `PeriodOfPerformance`; a `Shape` can add the rest, such as `Summary`, `Listings`, `Transactions`, `ObligationsByFiscalYear`, `Officers`, and `RecipientAddress`. Every field is a pointer or slice, so nil means absent or null.
 
 - A **retired key** resolves to the award that now carries it in `former_award_keys`, with its current key in the body; the sub-routes accept retired keys too.
 - An award lives under **one endpoint** at a time. If its latest action's assistance type moves to another group, the award moves with the same key and the old URL returns `404` (`*NotFoundError`).
@@ -440,23 +432,23 @@ To compare dollars across the four groups, order by `pragmatic_obligations`: it 
 
 Vehicles provide a solicitation-centric grouping of related IDVs.
 
-### `ListVehicles(ctx, *ListVehiclesOptions) (*PaginatedResponse[Record], error)`
+### `ListVehicles(ctx, *ListVehiclesOptions) (*PaginatedResponse[VehicleRecord], error)`
 
 `GET /api/vehicles/`. Filters: `Search` (full-text), `VehicleType`, `TypeOfIDC`, `ContractType`, `SetAside`, `WhoCanUse`, `NAICSCode`, `PSCCode`, `ProgramAcronym`, `Agency`, `OrganizationID`, dollar/count bounds, fiscal year, award/last-date-to-order date ranges, `Ordering`, `Joiner`.
 
 > **Ordering allowlist.** Server enforces a strict allowlist; other values return `400`.
 
-### `GetVehicle(ctx, uuid string, *GetEntityOptions) (Record, error)`
+### `GetVehicle(ctx, uuid string, *GetEntityOptions) (*VehicleRecord, error)`
 
 `GET /api/vehicles/{uuid}/`. On the detail endpoint, `search` filters expanded `awardees(...)` when included in your shape (it does not filter the vehicle itself).
 
-### `IterateVehicles(ctx, *ListVehiclesOptions) *Iterator[Record]`
+### `IterateVehicles(ctx, *ListVehiclesOptions) *Iterator[VehicleRecord]`
 
-### `ListVehicleAwardees(ctx, uuid string, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListVehicleAwardees(ctx, uuid string, *ListOptions) (*PaginatedResponse[VehicleAwardeeRecord], error)`
 
 `GET /api/vehicles/{uuid}/awardees/`. The entities holding child IDVs under a vehicle. Use `ShapeVehicleAwardeesMinimal` for the common preset.
 
-### `ListVehicleOrders(ctx, uuid string, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListVehicleOrders(ctx, uuid string, *ListOptions) (*PaginatedResponse[ContractRecord], error)`
 
 `GET /api/vehicles/{uuid}/orders/`. Task orders placed under a vehicle's child IDVs.
 
@@ -466,17 +458,17 @@ Vehicles provide a solicitation-centric grouping of related IDVs.
 
 ## Entities
 
-### `ListEntities(ctx, *ListEntitiesOptions) (*PaginatedResponse[Record], error)`
+### `ListEntities(ctx, *ListEntitiesOptions) (*PaginatedResponse[EntityRecord], error)`
 
 `GET /api/entities/`. Federal vendors / recipients. Filters: `Search`, `CageCode`, `Cage`, `NAICS`, `Name`, `PSC`, `PurposeOfRegistrationCode`, `Socioeconomic`, `State`, `TotalAwardsObligated[Gte/Lte]`, `UEI`, `ZipCode`.
 
 > `Cage` is the API's alias for `CageCode`; both filter the same field, and the server rejects a request that sets both.
 
-### `GetEntity(ctx, key string, *GetEntityOptions) (Record, error)`
+### `GetEntity(ctx, key string, *GetEntityOptions) (*EntityRecord, error)`
 
 `GET /api/entities/{key}/`. Key is the UEI or CAGE code. When `Shape` is empty, the server returns its comprehensive default; pass `ShapeEntitiesMinimal` for a slimmer payload.
 
-### `IterateEntities(ctx, *ListEntitiesOptions) *Iterator[Record]`
+### `IterateEntities(ctx, *ListEntitiesOptions) *Iterator[EntityRecord]`
 
 ### Entity sub-resources
 
@@ -492,7 +484,7 @@ All take a UEI plus `*EntitySubresourceOptions` (embeds `ListOptions` + `Joiner`
 | `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` | `GET /api/entities/{uei}/lcats/` |
 | `GetEntityBudgetFlows(ctx, uei, *EntityBudgetFlowsOptions)` | `GET /api/entities/{uei}/budget-flows/` |
 
-All return `*PaginatedResponse[Record]`. Empty UEI is rejected client-side as `*ValidationError`.
+They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns `Record` rows. Empty UEI is rejected client-side as `*ValidationError`.
 
 `EntitySubawardsOptions` carries the subaward filters (`AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`) plus `Ordering`. `EntityBudgetFlowsOptions` takes `Page`, `Limit` and `FiscalYear`; budget flows are contract-side only.
 
@@ -504,7 +496,7 @@ All return `*PaginatedResponse[Record]`. Empty UEI is rejected client-side as `*
 
 ## Opportunities / Notices / Forecasts / Grants
 
-### `ListOpportunities(ctx, *ListOpportunitiesOptions) (*PaginatedResponse[Record], error)`
+### `ListOpportunities(ctx, *ListOpportunitiesOptions) (*PaginatedResponse[OpportunityRecord], error)`
 
 `GET /api/opportunities/`. SAM.gov opportunities. Filters: `Active *bool`, `Agency`, `FirstNoticeDate[After/Before]`, `LastNoticeDate[After/Before]`, `NAICS`, `NoticeType`, `Ordering`, `PlaceOfPerformance`, `PSC`, `ResponseDeadline[After/Before]`, `Search`, `SetAside`, `SolicitationNumber`, `OpportunityID`, `Awarded *bool`, `AwardeeUEI`, `Domain`.
 
@@ -538,34 +530,36 @@ opp, err := client.GetOpportunity(ctx, opportunityID, &tango.GetEntityOptions{
 
 **eBuy rows and the combined listing.** The request's `domain` query parameter decides what the rows hold. With no `domain` (or `sam`) every row is a SAM.gov opportunity shaped by `Shape`, and no row carries a `domain` key. `domain=ebuy` needs eBuy access (a linked GSA Schedule contract): without it the API returns 403, and where eBuy isn't enabled it returns 400. When `domain` includes `ebuy`, the API ignores `Shape` for every row:
 
-- An eBuy row carries `domain: "ebuy"` and a fixed set of fields. `tango.EbuyOpportunityFromRecord(row)` decodes it into an `EbuyOpportunity` (`Domain`, `RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, `ClosesAt`) and returns `ok == false` for any row whose `domain` is not `ebuy`. Every field except `Domain` can be null, `PostedAt` and `ClosesAt` are the ISO 8601 strings the API sent, and keys the struct does not name land in `Extra`.
-- A combined `sam,ebuy` listing returns its SAM rows first, each carrying `domain: "sam"` and the API's full unshaped fields (a notice with no parent opportunity carries `notice_id` instead of `opportunity_id`), followed by its eBuy rows. Use a SAM row as the `Record` it already is.
+- An eBuy row carries `domain: "ebuy"` and a fixed set of fields. `row.AsEbuyOpportunity()` decodes it into an `EbuyOpportunity` (`Domain`, `RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, `ClosesAt`) and returns `ok == false` for any row whose `domain` is not `ebuy`. Every field except `Domain` can be null, `PostedAt` and `ClosesAt` are the ISO 8601 strings the API sent, and keys the struct does not name land in `Extra`.
+- A combined `sam,ebuy` listing returns its SAM rows first, each carrying `domain: "sam"` and the API's full unshaped fields (a notice with no parent opportunity carries `notice_id` instead of `opportunity_id`), followed by its eBuy rows. Read a SAM row's fields from the `OpportunityRecord`; keys outside the opportunity shape, such as `domain` and `notice_id`, sit in its `Extra`.
 - A combined listing reports the parts it could not include in this page in `UpstreamWarnings` (for example `ebuy: unavailable`). When it cannot know the total it sends a null `count`, which `Count` reports as the number of rows on the page.
 
 ```go
 for _, row := range page.Results {
-    if opp, ok := tango.EbuyOpportunityFromRecord(row); ok {
+    if opp, ok := row.AsEbuyOpportunity(); ok {
         if opp.Title != nil {
             fmt.Println("eBuy:", *opp.Title)
         }
         continue
     }
-    fmt.Println("SAM:", row["title"])
+    if row.Title != nil {
+        fmt.Println("SAM:", *row.Title)
+    }
 }
 if len(page.UpstreamWarnings) > 0 {
     fmt.Println("not in this page:", page.UpstreamWarnings)
 }
 ```
 
-### `IterateOpportunities(ctx, *ListOpportunitiesOptions) *Iterator[Record]`
+### `IterateOpportunities(ctx, *ListOpportunitiesOptions) *Iterator[OpportunityRecord]`
 
-Rows follow the same rules as `ListOpportunities`, so `EbuyOpportunityFromRecord` picks out the eBuy rows.
+Rows follow the same rules as `ListOpportunities`, so `AsEbuyOpportunity` picks out the eBuy rows.
 
-### `GetOpportunity(ctx, opportunityID string, *GetEntityOptions) (Record, error)`
+### `GetOpportunity(ctx, opportunityID string, *GetEntityOptions) (*OpportunityRecord, error)`
 
 `GET /api/opportunities/{opportunity_id}/`. A single opportunity. Validates `opportunityID` non-empty client-side.
 
-### `ListNotices(ctx, *ListNoticesOptions) (*PaginatedResponse[Record], error)`
+### `ListNotices(ctx, *ListNoticesOptions) (*PaginatedResponse[NoticeRecord], error)`
 
 `GET /api/notices/`. Filters: `Active *bool`, `Agency`, `NAICS`, `NoticeType`, `PostedDate[After/Before]`, `PSC`, `ResponseDeadline[After/Before]`, `Search`, `SetAside`, `SolicitationNumber`.
 
@@ -575,29 +569,29 @@ Notice shapes accept `attachment_count`, `file_count` and `link_count` (Tango AP
 
 > **No ordering.** The notices viewset rejects every `?ordering=` value, so `ListNoticesOptions` deliberately omits an `Ordering` field (mirrors Python and Node).
 
-### `IterateNotices(ctx, *ListNoticesOptions) *Iterator[Record]`
+### `IterateNotices(ctx, *ListNoticesOptions) *Iterator[NoticeRecord]`
 
-### `GetNotice(ctx, noticeID string, *GetEntityOptions) (Record, error)`
+### `GetNotice(ctx, noticeID string, *GetEntityOptions) (*NoticeRecord, error)`
 
 `GET /api/notices/{notice_id}/`. A single notice. Validates `noticeID` non-empty client-side.
 
-### `ListForecasts(ctx, *ListForecastsOptions) (*PaginatedResponse[Record], error)`
+### `ListForecasts(ctx, *ListForecastsOptions) (*PaginatedResponse[ForecastRecord], error)`
 
 `GET /api/forecasts/`. Filters: `Agency`, `AwardDate[After/Before]`, `FiscalYear[Gte/Lte]`, `Modified[After/Before]`, `NAICSCode`, `NAICSStartsWith`, `Ordering`, `Search`, `SourceSystem`, `Status`, `ID`.
 
-### `IterateForecasts(ctx, *ListForecastsOptions) *Iterator[Record]`
+### `IterateForecasts(ctx, *ListForecastsOptions) *Iterator[ForecastRecord]`
 
-### `GetForecast(ctx, id string, *GetEntityOptions) (Record, error)`
+### `GetForecast(ctx, id string, *GetEntityOptions) (*ForecastRecord, error)`
 
 `GET /api/forecasts/{id}/`. A single procurement forecast. Validates `id` non-empty client-side.
 
-### `ListGrants(ctx, *ListGrantsOptions) (*PaginatedResponse[Record], error)`
+### `ListGrants(ctx, *ListGrantsOptions) (*PaginatedResponse[GrantRecord], error)`
 
 `GET /api/grants/`. Filters: `Agency`, `ApplicantTypes`, `CFDANumber`, `GrantID`, `FundingCategories`, `FundingInstruments`, `OpportunityNumber`, `Ordering`, `PostedDate[After/Before]`, `ResponseDate[After/Before]`, `Search`, `Status`.
 
-### `IterateGrants(ctx, *ListGrantsOptions) *Iterator[Record]`
+### `IterateGrants(ctx, *ListGrantsOptions) *Iterator[GrantRecord]`
 
-### `GetGrant(ctx, grantID string, *GetEntityOptions) (Record, error)`
+### `GetGrant(ctx, grantID string, *GetEntityOptions) (*GrantRecord, error)`
 
 `GET /api/grants/{grant_id}/`. A single grant opportunity. Validates `grantID` non-empty client-side.
 
@@ -605,13 +599,13 @@ Notice shapes accept `attachment_count`, `file_count` and `link_count` (Tango AP
 
 ## Protests
 
-### `ListProtests(ctx, *ListProtestsOptions) (*PaginatedResponse[Record], error)`
+### `ListProtests(ctx, *ListProtestsOptions) (*PaginatedResponse[ProtestRecord], error)`
 
 `GET /api/protests/`. Bid protests from GAO, the Court of Federal Claims (COFC) and the SBA Office of Hearings and Appeals (SBA OHA). Filters: `SourceSystem`, `Outcome`, `CaseType`, `Agency`, `CaseNumber`, `SolicitationNumber`, `NaicsCode` (SBA OHA size and NAICS appeals only), `Protester`, `Search`, `FiledDate[After/Before]`, `DecisionDate[After/Before]`.
 
 > **No ordering.** The viewset rejects ordering; `ListProtestsOptions` deliberately omits the field.
 
-### `IterateProtests(ctx, *ListProtestsOptions) *Iterator[Record]`
+### `IterateProtests(ctx, *ListProtestsOptions) *Iterator[ProtestRecord]`
 
 ### `GetProtest(ctx, caseID string, *GetEntityOptions) (*ProtestRecord, error)`
 
@@ -619,7 +613,7 @@ Notice shapes accept `attachment_count`, `file_count` and `link_count` (Tango AP
 `caseID` is the UUID returned as `case_id` by `ListProtests`; the route does not accept a case number such as `B-423274` or `26-292`.
 To look a case up by number, call `ListProtests` with `CaseNumber` set and read `case_id` from the result.
 
-> **Typed return.** Returns `*ProtestRecord` with string fields for every scalar the API serves (`CaseID`, `SourceSystem`, `CaseNumber`, `Title`, `Protester`, `Agency`, `SolicitationNumber`, `CaseType`, `Outcome`, the four dates, `DocketURL`, `DecisionURL`, plus the opt-in `ChallengedParty`, `NaicsCode`, `SizeStandard`, `OutcomeReason`, `Judge`, `Digest` and `DecisionText`), `Organization map[string]any`, `Dockets []map[string]any`, `Decisions []map[string]any`, `ResolvedAgency map[string]any` and `ResolvedProtester map[string]any`.
+> **Typed return.** Returns `*ProtestRecord` with string fields for every scalar the API serves (`CaseID`, `SourceSystem`, `CaseNumber`, `Title`, `Protester`, `Agency`, `SolicitationNumber`, `CaseType`, `Outcome`, the four dates, `DocketURL`, `DecisionURL`, plus the opt-in `ChallengedParty`, `NaicsCode`, `SizeStandard`, `OutcomeReason`, `Judge`, `Digest` and `DecisionText`), `Organization *AwardOffice`, `Dockets []ProtestDocket`, `Decisions []ProtestDecision`, `ResolvedAgency *ProtestResolvedAgency`, and `ResolvedProtester *ProtestResolvedProtester`. `ListProtests` rows are the same model.
 
 Use `Shape: "...,dockets(*),decisions(*)"` to include the nested docket and decision entries.
 
@@ -631,7 +625,7 @@ Contract Disputes Act appeal decisions from the two boards of contract appeals �
 
 > **These are not bid protests.** An appeal disputes a contracting officer's final decision under a contract the government already awarded — a claim for money, a termination, a default. A protest challenges the award itself and lives on [`/api/protests/`](#protests). The two resources share no identifiers and no vocabulary.
 
-### `ListContractAppeals(ctx, *ListContractAppealsOptions) (*PaginatedResponse[Record], error)`
+### `ListContractAppeals(ctx, *ListContractAppealsOptions) (*PaginatedResponse[ContractAppealRecord], error)`
 
 `GET /api/contract_appeals/`. Filters: `Board`, `Docket`, `Appellant`, `Judge`, `DecisionType`, `DecisionDate[After/Before]`, `Listed`, `DocumentID`, `Search`, `Ordering`.
 
@@ -643,7 +637,7 @@ Contract Disputes Act appeal decisions from the two boards of contract appeals �
 
 > **An unshaped row carries only a core subset of the columns.** Pass `ShapeContractAppealsComprehensive` (or your own field list) when you need the rest. Every field on `ContractAppealRecord` is a pointer for exactly this reason: a missing field means "not asked for or not served", never "empty".
 
-### `IterateContractAppeals(ctx, *ListContractAppealsOptions) *Iterator[Record]`
+### `IterateContractAppeals(ctx, *ListContractAppealsOptions) *Iterator[ContractAppealRecord]`
 
 ### `GetContractAppeal(ctx, uuid string, *GetEntityOptions) (*ContractAppealRecord, error)`
 
@@ -669,7 +663,7 @@ Alerts on this resource use query type `contract_appeal` and deliver `alerts.con
 
 Rules, proposed rules, notices and presidential documents published in the Federal Register since 1994 (Tango API 5.3.0+).
 
-### `ListFederalRegisterDocuments(ctx, *ListFederalRegisterDocumentsOptions) (*PaginatedResponse[Record], error)`
+### `ListFederalRegisterDocuments(ctx, *ListFederalRegisterDocumentsOptions) (*PaginatedResponse[FederalRegisterDocumentRecord], error)`
 
 `GET /api/federal_register/`. Filters, every one the endpoint accepts:
 
@@ -688,11 +682,11 @@ Rules, proposed rules, notices and presidential documents published in the Feder
 
 `ShapeFederalRegisterMinimal` is the API's default list shape.
 
-### `IterateFederalRegisterDocuments(ctx, *ListFederalRegisterDocumentsOptions) *Iterator[Record]`
+### `IterateFederalRegisterDocuments(ctx, *ListFederalRegisterDocumentsOptions) *Iterator[FederalRegisterDocumentRecord]`
 
 Walk every document matching the options.
 
-### `GetFederalRegisterDocument(ctx, documentUUID string, *GetEntityOptions) (Record, error)`
+### `GetFederalRegisterDocument(ctx, documentUUID string, *GetEntityOptions) (*FederalRegisterDocumentRecord, error)`
 
 `GET /api/federal_register/{uuid}/`. The route takes the document's `uuid`, **not its `document_number`**, which is not unique on its own: the Federal Register reused some numbers before 2016. Look a document up by number with `ListFederalRegisterDocuments` and `DocumentNumber`.
 
@@ -703,7 +697,7 @@ page, err := client.ListFederalRegisterDocuments(ctx, &tango.ListFederalRegister
 if err != nil {
     return err
 }
-doc, err := client.GetFederalRegisterDocument(ctx, page.Results[0]["uuid"].(string), &tango.GetEntityOptions{
+doc, err := client.GetFederalRegisterDocument(ctx, *page.Results[0].UUID, &tango.GetEntityOptions{
     Shape: tango.ShapeFederalRegisterComprehensive + ",full_text",
 })
 ```
@@ -721,7 +715,7 @@ Federal award announcements from two sources, named on every row in `source` and
 
 A generated announcement is dropped when an official release covers the same award.
 
-### `ListAwardAnnouncements(ctx, *ListAwardAnnouncementsOptions) (*PaginatedResponse[Record], error)`
+### `ListAwardAnnouncements(ctx, *ListAwardAnnouncementsOptions) (*PaginatedResponse[AwardAnnouncementRecord], error)`
 
 `GET /api/news/award_announcements/`. Filters, every one the endpoint accepts:
 
@@ -742,11 +736,11 @@ A generated announcement is dropped when an official release covers the same awa
 
 `ShapeAwardAnnouncementsMinimal` is the API's default list shape. It leaves out `text`, which can run past 16,000 characters; name `text` in `Shape` to get it on a list.
 
-### `IterateAwardAnnouncements(ctx, *ListAwardAnnouncementsOptions) *Iterator[Record]`
+### `IterateAwardAnnouncements(ctx, *ListAwardAnnouncementsOptions) *Iterator[AwardAnnouncementRecord]`
 
 Walk every announcement matching the options.
 
-### `GetAwardAnnouncement(ctx, announcementUUID string, *GetEntityOptions) (Record, error)`
+### `GetAwardAnnouncement(ctx, announcementUUID string, *GetEntityOptions) (*AwardAnnouncementRecord, error)`
 
 `GET /api/news/award_announcements/{uuid}/`. A withdrawn announcement stays retrievable here, with `is_withdrawn` set. The default shape is `ShapeAwardAnnouncementsComprehensive`, which carries `text` and two expands: `awardees(name,uei,location,small_business)` and `organization(organization_id,office_code,office_name,agency_code,agency_name,department_code,department_name)`.
 
@@ -759,7 +753,7 @@ page, err := client.ListAwardAnnouncements(ctx, &tango.ListAwardAnnouncementsOpt
 if err != nil {
     return err
 }
-row, err := client.GetAwardAnnouncement(ctx, page.Results[0]["uuid"].(string), nil)
+row, err := client.GetAwardAnnouncement(ctx, *page.Results[0].UUID, nil)
 ```
 
 Alerts on this resource use query type `award_announcement` and deliver `alerts.award_announcement.match`; see [`WEBHOOKS.md`](WEBHOOKS.md).
@@ -772,7 +766,7 @@ Alerts on this resource use query type `award_announcement` and deliver `alerts.
 
 This data does not join to the federal data: no UEI, no PIID, no agency-hierarchy key and no NAICS/PSC crosswalk. The `organization(*)` expand here is three strings, not the federal 7-key office payload.
 
-### `ListSledOpportunities(ctx, *ListSledOpportunitiesOptions) (*PaginatedResponse[Record], error)`
+### `ListSledOpportunities(ctx, *ListSledOpportunitiesOptions) (*PaginatedResponse[SledOpportunityRecord], error)`
 
 `GET /api/sled/opportunities/`. Filters: `State`, `Jurisdiction`, `Status`, `Active`, `Agency`, `SolicitationNumber`, `SolicitationType`, `HasDocuments`, `RevisionKind`, `Naics`, `Nigp`, `Unspsc`, `Category`, `CategoryCode`, `Posted[After/Before]`, `ResponseDeadline[After/Before]`, `FirstSeen[After/Before]`, `ChangeSeenAfter`, `Modified[After/Before]`, `Platform`, `NativeID`, `ExternalID`, `Search`, `Ordering`, `Verbose`.
 
@@ -788,9 +782,9 @@ This data does not join to the federal data: no UEI, no PIID, no agency-hierarch
 
 `category_codes` scheme tagging is mid-migration, so **`Naics` matches only the small tagged share**. Use `CategoryCode` to match a code under any scheme, including the untagged pre-migration strings.
 
-### `IterateSledOpportunities(ctx, *ListSledOpportunitiesOptions) *Iterator[Record]`
+### `IterateSledOpportunities(ctx, *ListSledOpportunitiesOptions) *Iterator[SledOpportunityRecord]`
 
-### `GetSledOpportunity(ctx, opportunityID string, *GetEntityOptions) (Record, error)`
+### `GetSledOpportunity(ctx, opportunityID string, *GetEntityOptions) (*SledOpportunityRecord, error)`
 
 `GET /api/sled/opportunities/{opportunityID}/`. Returns the solicitation whatever its status.
 
@@ -824,7 +818,7 @@ Unlike the `revisions(*)` expand, this route serves `enrichment` rows — Tango'
 
 Returns corpus totals plus one row per jurisdiction — the total, the count in each of the five statuses, the jurisdiction levels present, and when a solicitation there last changed. Every state row carries all five status buckets whether or not they have rows, so a total and two buckets never invite subtraction.
 
-### `ListSledForecasts(ctx, *ListSledForecastsOptions) (*PaginatedResponse[Record], error)`
+### `ListSledForecasts(ctx, *ListSledForecastsOptions) (*PaginatedResponse[SledForecastRecord], error)`
 
 `GET /api/sled/forecasts/`. Filters: `State`, `Agency`, `ProcurementCategory`, `ProcurementMethod`, `ContractNumber`, `IncumbentName`, `Advertisement[After/Before]`, `FirstSeen[After/Before]`, `Modified[After/Before]`, `Search`, `Ordering`.
 
@@ -832,9 +826,9 @@ Returns corpus totals plus one row per jurisdiction — the total, the count in 
 
 `estimated_value(min,max,raw)` is parsed from a free-text award band at serve time. A band naming one number is a floor, so `max` is null — never read a missing `max` as an unbounded ceiling. `incumbent_name` is published text, not a resolved Tango entity.
 
-### `IterateSledForecasts(ctx, *ListSledForecastsOptions) *Iterator[Record]`
+### `IterateSledForecasts(ctx, *ListSledForecastsOptions) *Iterator[SledForecastRecord]`
 
-### `GetSledForecast(ctx, forecastID string, *GetEntityOptions) (Record, error)`
+### `GetSledForecast(ctx, forecastID string, *GetEntityOptions) (*SledForecastRecord, error)`
 
 `GET /api/sled/forecasts/{forecastID}/`.
 
@@ -844,7 +838,7 @@ Returns corpus totals plus one row per jurisdiction — the total, the count in 
 
 SAM.gov exclusions: debarments, suspensions and other ineligibility actions.
 
-### `ListExclusions(ctx, *ListExclusionsOptions) (*PaginatedResponse[Record], error)`
+### `ListExclusions(ctx, *ListExclusionsOptions) (*PaginatedResponse[ExclusionRecord], error)`
 
 `GET /api/exclusions/`. Filters: `Active *bool`, `Delisted *bool`, `ClassificationType`, `ExclusionType`, `ExclusionProgram`, `ExcludingAgencyCode`, `ExcludingAgencyName`, `UEI`, `CageCode`, `NPI`, `EntityUEI`, `ActivateDate[After/Before]`, `TerminationDate[After/Before]`, `UpdateDate[After/Before]`, `Agency`, `Search`, `Ordering`.
 
@@ -854,9 +848,9 @@ SAM.gov exclusions: debarments, suspensions and other ineligibility actions.
 
 Most exclusions name individuals and carry no UEI. `EntityUEI` matches only when an exclusion's UEI resolved to a registered entity.
 
-### `IterateExclusions(ctx, *ListExclusionsOptions) *Iterator[Record]`
+### `IterateExclusions(ctx, *ListExclusionsOptions) *Iterator[ExclusionRecord]`
 
-### `GetExclusion(ctx, exclusionKey string, *GetEntityOptions) (Record, error)`
+### `GetExclusion(ctx, exclusionKey string, *GetEntityOptions) (*ExclusionRecord, error)`
 
 `GET /api/exclusions/{exclusion_key}/`.
 
@@ -866,15 +860,15 @@ Most exclusions name individuals and carry no UEI. `EntityUEI` matches only when
 
 Defense Logistics Agency solicitations and awards from the DLA Internet Bid Board System. Whether an RFQ or RFP is open is derived at query time from its closing date.
 
-### `ListDibbsRfqs(ctx, *ListDibbsRfqsOptions) (*PaginatedResponse[Record], error)`
+### `ListDibbsRfqs(ctx, *ListDibbsRfqsOptions) (*PaginatedResponse[DibbsRfqRecord], error)`
 
 `GET /api/dibbs/rfqs/`. Filters: `Open *bool`, `NSN`, `PartNumber`, `FSC`, `Solicitation`, `PurchaseRequest`, `SetAside` (`"Y"` / `"N"`), `StatusCode`, `Organization`, `QuantityMin` / `QuantityMax`, `ReturnByDate[After/Before]`, `IssueDate[After/Before]`, `Search`, `Ordering`.
 
-### `ListDibbsRfps(ctx, *ListDibbsRfpsOptions) (*PaginatedResponse[Record], error)`
+### `ListDibbsRfps(ctx, *ListDibbsRfpsOptions) (*PaginatedResponse[DibbsRfpRecord], error)`
 
 `GET /api/dibbs/rfps/`. Filters: `Open *bool`, `NSN`, `PartNumber`, `FSC`, `Solicitation`, `BuyerCode`, `Organization`, `IssuedDate[After/Before]`, `ClosesDate[After/Before]`, `Search`, `Ordering`.
 
-### `ListDibbsAwards(ctx, *ListDibbsAwardsOptions) (*PaginatedResponse[Record], error)`
+### `ListDibbsAwards(ctx, *ListDibbsAwardsOptions) (*PaginatedResponse[DibbsAwardRecord], error)`
 
 `GET /api/dibbs/awards/`. One row per award line item. Filters: `NSN`, `PartNumber`, `FSC`, `Solicitation`, `AwardNumber`, `DeliveryOrderNumber`, `PurchaseRequest`, `AwardeeCage`, `Entity`, `Organization`, `AwardDate[After/Before]`, `PostedDate[After/Before]`, `TotalContractPriceMin` / `TotalContractPriceMax`, `Search`, `Ordering`.
 
@@ -884,7 +878,9 @@ Defense Logistics Agency solicitations and awards from the DLA Internet Bid Boar
 
 Walk every row matching the options.
 
-### `GetDibbsRfq` / `GetDibbsRfp` / `GetDibbsAward(ctx, uuid string, *GetEntityOptions) (Record, error)`
+### `GetDibbsRfq` / `GetDibbsRfp` / `GetDibbsAward(ctx, uuid string, *GetEntityOptions)`
+
+Return `*DibbsRfqRecord`, `*DibbsRfpRecord`, and `*DibbsAwardRecord`.
 
 `GET /api/dibbs/{rfqs,rfps,awards}/{uuid}/`.
 
@@ -894,11 +890,11 @@ Walk every row matching the options.
 
 SBIR and STTR topics, and the solicitation cycles they are released under.
 
-### `ListSbirTopics(ctx, *ListSbirTopicsOptions) (*PaginatedResponse[Record], error)`
+### `ListSbirTopics(ctx, *ListSbirTopicsOptions) (*PaginatedResponse[SbirTopicRecord], error)`
 
 `GET /api/sbir/topics/`. Filters: `Activity` (`"open"`, `"closed"` or `"unknown"`), `Agency` (partial match on the raw agency text, not organization-resolved), `TopicNumber`, `SolicitationNumber`, `CycleName` (the DSIP solicitation cycle, exact, for example `DOD_SBIR_2026_P1_CBZ`; Tango API 5.3.1+, which also serves `cycle_name` on topics), `Year`, `DocSource`, `CloseDate[After/Before]`, `OpenDate[After/Before]`, `ReleaseDate[After/Before]`, `Search`, `Ordering`.
 
-### `ListSbirSolicitations(ctx, *ListSbirSolicitationsOptions) (*PaginatedResponse[Record], error)`
+### `ListSbirSolicitations(ctx, *ListSbirSolicitationsOptions) (*PaginatedResponse[SbirSolicitationRecord], error)`
 
 `GET /api/sbir/solicitations/`. Filters: `Activity` (`"open"` or `"closed"`), `Program` (`"SBIR"` / `"STTR"`), `SolicitationNumber`, `CycleName`, `SolicitationStatus`, `OutOfCycle *bool`, `Year`, `StartDate[After/Before]`, `EndDate[After/Before]`, `Search`, `Ordering`.
 
@@ -906,7 +902,7 @@ SBIR and STTR topics, and the solicitation cycles they are released under.
 
 Walk every row matching the options.
 
-### `GetSbirTopic(ctx, topicID string, *GetEntityOptions) (Record, error)` / `GetSbirSolicitation(ctx, solicitationID string, *GetEntityOptions) (Record, error)`
+### `GetSbirTopic(ctx, topicID string, *GetEntityOptions) (*SbirTopicRecord, error)` / `GetSbirSolicitation(ctx, solicitationID string, *GetEntityOptions) (*SbirSolicitationRecord, error)`
 
 `GET /api/sbir/topics/{topic_id}/` and `GET /api/sbir/solicitations/{solicitation_id}/`.
 
@@ -926,7 +922,7 @@ Data caveats:
 - `contract_number` is accepted as a filter but never returned in any payload.
 - `buyer_agency_code` and some other buyer and contact fields are sparse on older requests.
 
-### `ListEbuyRequests(ctx, *ListEbuyRequestsOptions) (*PaginatedResponse[Record], error)`
+### `ListEbuyRequests(ctx, *ListEbuyRequestsOptions) (*PaginatedResponse[EbuyRequestRecord], error)`
 
 `GET /api/ebuy/requests/`. Filters: `Search` (title, description, reference number, request id and attachment text; ranked by relevance unless `Ordering` is set), `RfqID`, `ReferenceNumber` (dash-insensitive), `RequestType` (`RFQ` / `RFP` / `RFI`), `Status` (`Open` / `Cancelled`, frozen), `Sin`, `Schedule`, `BuyerAgency` (as fed), `Agency` (name, abbreviation or code, including sub-agencies), `ContractNumber` (one of your own linked contracts; any other returns nothing), `IssueDate[After/Before]`, `CloseDate[After/Before]`, `Ordering` (`issue_date`, `close_date`, `last_seen`, `modified`; default `-issue_date`). String filters accept `|` for OR. `ShapeEbuyRequestsMinimal` is the API's default list shape.
 
@@ -934,7 +930,7 @@ Data caveats:
 
 Walk every request matching the options.
 
-### `GetEbuyRequest(ctx, rfqID string, *GetEntityOptions) (Record, error)`
+### `GetEbuyRequest(ctx, rfqID string, *GetEntityOptions) (*EbuyRequestRecord, error)`
 
 `GET /api/ebuy/requests/{rfq_id}/`. A request outside your scope returns `*NotFoundError`, the same as an unknown id. The default shape carries every field plus `organization(*)` and `attachments(*)`. An attachment with `is_link: true` is an outbound URL in `doc_path` with no stored document.
 
@@ -958,7 +954,7 @@ row, err := client.GetEbuyRequest(ctx, "RFQ1835158", &tango.GetEntityOptions{
 
 ## IT Dashboard
 
-### `ListItDashboard(ctx, *ListItDashboardOptions) (*PaginatedResponse[Record], error)`
+### `ListItDashboard(ctx, *ListItDashboardOptions) (*PaginatedResponse[ItDashboardInvestmentRecord], error)`
 
 `GET /api/itdashboard/`. Federal IT investments. **Filters are tier-gated** by the API:
 
@@ -974,9 +970,9 @@ Hitting a gated filter on a lower tier returns `403` (surfaces as `*APIError` wi
 
 CIO ratings: `1` = High Risk, `2` = Moderately High, `3` = Medium, `4` = Moderately Low, `5` = Low.
 
-### `IterateItDashboard(ctx, *ListItDashboardOptions) *Iterator[Record]`
+### `IterateItDashboard(ctx, *ListItDashboardOptions) *Iterator[ItDashboardInvestmentRecord]`
 
-### `GetItDashboard(ctx, uii string, *GetEntityOptions) (Record, error)`
+### `GetItDashboard(ctx, uii string, *GetEntityOptions) (*ItDashboardInvestmentRecord, error)`
 
 `GET /api/itdashboard/{uii}/`. UII is the Unique Investment Identifier.
 
@@ -984,13 +980,13 @@ CIO ratings: `1` = High Risk, `2` = Moderately High, `3` = Medium, `4` = Moderat
 
 ## GSA eLibrary
 
-### `ListGsaElibraryContracts(ctx, *ListGsaElibraryContractsOptions) (*PaginatedResponse[Record], error)`
+### `ListGsaElibraryContracts(ctx, *ListGsaElibraryContractsOptions) (*PaginatedResponse[GsaElibraryContractRecord], error)`
 
 `GET /api/gsa_elibrary_contracts/`. Filters: `Schedule`, `ContractNumber`, `Key`, `PIID`, `UEI`, `SIN`, `Search`, `Ordering`.
 
-### `IterateGsaElibraryContracts(ctx, *ListGsaElibraryContractsOptions) *Iterator[Record]`
+### `IterateGsaElibraryContracts(ctx, *ListGsaElibraryContractsOptions) *Iterator[GsaElibraryContractRecord]`
 
-### `GetGsaElibraryContract(ctx, uuid string, *GetEntityOptions) (Record, error)`
+### `GetGsaElibraryContract(ctx, uuid string, *GetEntityOptions) (*GsaElibraryContractRecord, error)`
 
 `GET /api/gsa_elibrary_contracts/{uuid}/`. Python-only on the sibling SDKs; included here for parity.
 
@@ -998,7 +994,7 @@ CIO ratings: `1` = High Risk, `2` = Moderately High, `3` = Medium, `4` = Moderat
 
 ## LCATs
 
-### `ListLcats(ctx, *ListLcatsOptions) (*PaginatedResponse[Record], error)`
+### `ListLcats(ctx, *ListLcatsOptions) (*PaginatedResponse[LcatRecord], error)`
 
 Labor Categories. LCATs live under owner resources in the Tango API — there is no top-level `/api/lcats/` endpoint. `ListLcats` dispatches based on which field on `*ListLcatsOptions` is set:
 
@@ -1009,7 +1005,7 @@ Labor Categories. LCATs live under owner resources in the Tango API — there is
 
 The embedded `EntityLcatsOptions` carries `Ordering`, `Search`, plus the standard `ListOptions` (Page / Limit / Cursor / Shape / Flat / FlatLists).
 
-### `IterateLcats(ctx, *ListLcatsOptions) *Iterator[Record]`
+### `IterateLcats(ctx, *ListLcatsOptions) *Iterator[LcatRecord]`
 
 Same dispatch rules as `ListLcats`; the iterator walks pages of the dispatched endpoint.
 
@@ -1052,35 +1048,35 @@ Empty `OwnerID`, non-positive `Months`, empty `PeriodGrouping`, or unknown `Owne
 
 ## Lookups
 
-### `ListNAICS(ctx, *ListNAICSOptions) (*PaginatedResponse[Record], error)`
+### `ListNAICS(ctx, *ListNAICSOptions) (*PaginatedResponse[NAICSRecord], error)`
 
 `GET /api/naics/`. Filters: `Search`, `RevenueLimit[Gte/Lte]`, `EmployeeLimit[Gte/Lte]`.
 
-### `GetNAICS(ctx, code string) (Record, error)`
+### `GetNAICS(ctx, code string) (*NAICSRecord, error)`
 
 `GET /api/naics/{code}/`.
 
-### `ListPSC(ctx, *ListPSCOptions) (*PaginatedResponse[Record], error)`
+### `ListPSC(ctx, *ListPSCOptions) (*PaginatedResponse[PSCRecord], error)`
 
 `GET /api/psc/`. `HasAwards *bool`: true keeps only codes with contract award history.
 
-### `GetPSC(ctx, code string) (Record, error)`
+### `GetPSC(ctx, code string) (*PSCRecord, error)`
 
 `GET /api/psc/{code}/`.
 
-### `ListMasSins(ctx, *ListMasSinsOptions) (*PaginatedResponse[Record], error)`
+### `ListMasSins(ctx, *ListMasSinsOptions) (*PaginatedResponse[MasSinRecord], error)`
 
 `GET /api/mas_sins/`. MAS (Multiple Award Schedule) Special Item Numbers.
 
-### `GetMasSin(ctx, sin string) (Record, error)`
+### `GetMasSin(ctx, sin string) (*MasSinRecord, error)`
 
 `GET /api/mas_sins/{sin}/`.
 
-### `ListAssistanceListings(ctx, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListAssistanceListings(ctx, *ListOptions) (*PaginatedResponse[AssistanceListingRecord], error)`
 
 `GET /api/assistance_listings/`. The CFDA (Catalog of Federal Domestic Assistance) program catalog.
 
-### `GetAssistanceListing(ctx, number string) (Record, error)`
+### `GetAssistanceListing(ctx, number string) (*AssistanceListingRecord, error)`
 
 `GET /api/assistance_listings/{number}/`. Number is the CFDA number (e.g. `"10.001"`).
 
@@ -1186,5 +1182,5 @@ These aren't resource methods but are part of the public surface — useful when
 - **Options structs are pointers.** Passing `nil` is valid for any `*Xxx` opts argument and means "use SDK / server defaults". The SDK never panics on a nil opts.
 - **Required path segments are validated client-side.** Empty `uei`, `key`, `code`, `id`, etc. return `*ValidationError` with `StatusCode: 0` before any network call.
 - **Date fields are strings.** Wire format is `YYYY-MM-DD` for dates, ISO 8601 with timezone for timestamps, integer-as-string for fiscal years (e.g. `"2024"`). No `time.Time` parsing layer in the SDK.
-- **`Record` is `map[string]any`.** Use it as you would any `map`; serialize with `encoding/json`; cast to your own struct via `json.Marshal` → `json.Unmarshal` when you want field safety.
+- **Shaped results are typed models; the rest are `Record`.** A model decodes field by field, so a value whose type doesn't fit its field lands in `Extra` instead of failing the call. `Record` is `map[string]any`; use it as you would any `map`.
 - **The full method count is ~94.** This page lists every one. If you find a sibling-SDK method that isn't here, file an issue.

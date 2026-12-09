@@ -157,9 +157,8 @@ page, _ := client.ListContracts(ctx, &tango.ListContractsOptions{
 })
 
 c := page.Results[0]
-// c is a Record (map[string]any) with keys like:
-//   "key", "piid", "award_date", "recipient.display_name", "description", "total_contract_value"
-fmt.Println(c["recipient.display_name"])
+// Top-level keys decode into c's fields; a flattened expand's dotted keys ("recipient.display_name") land in c.Extra.
+fmt.Println(c.Extra["recipient.display_name"])
 ```
 
 The default separator is `.`. The Tango API accepts a `joiner` parameter to override it — exposed on the SDK as the `Joiner` field on certain options structs (e.g. `ListVehiclesOptions`, `AgencyContractsOptions`, `EntitySubresourceOptions`, the OTA/OTIDV options):
@@ -175,7 +174,7 @@ client.ListAgencyAwardingContracts(ctx, "9700", &tango.AgencyContractsOptions{
 // Returned keys: "recipient__uei", "recipient__display_name"
 ```
 
-> **Note.** Unlike the Node/Python SDKs, tango-go does not unflatten responses on the client side. `Flat: true` is a request-side option — the response is a `Record` with the keys the server returned. If you want nested objects, leave `Flat` as `false` (the default).
+> **Note.** Unlike the Node/Python SDKs, tango-go does not unflatten responses on the client side. `Flat: true` is a request-side option — the response's dotted keys land in the model's `Extra` map exactly as the server returned them. If you want nested objects, leave `Flat` as `false` (the default).
 
 ### Flat lists
 
