@@ -1077,7 +1077,7 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "government_furnished_property": "Engineering support services",
+   "government_furnished_property": true,
    "information_technology_commercial_item_category": {
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
@@ -1115,7 +1115,7 @@
     },
     "service_contract_inventory": true
    },
-   "local_area_set_aside": "SBA",
+   "local_area_set_aside": true,
    "major_program": "Engineering support services",
    "naics": {
     "code": "A21",
@@ -1175,7 +1175,7 @@
     "description": "Base year of IT modernization support services for the program office."
    },
    "psc_code": "D302",
-   "purchase_card_as_payment_method": "active",
+   "purchase_card_as_payment_method": true,
    "recipient": {
     "cage": "1ZWK7",
     "cage_code": "1ZWK7",
@@ -1199,7 +1199,7 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "simplified_procedures_for_certain_commercial_items": "active",
+   "simplified_procedures_for_certain_commercial_items": true,
    "small_business_competitiveness_demonstration_program": "Engineering support services",
    "solicitation_identifier": "A21",
    "subawards_summary": {
@@ -1354,7 +1354,7 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "government_furnished_property": "Engineering support services",
+   "government_furnished_property": "Y",
    "information_technology_commercial_item_category": {
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
@@ -1392,7 +1392,7 @@
     },
     "service_contract_inventory": "Y"
    },
-   "local_area_set_aside": "SBA",
+   "local_area_set_aside": "Y",
    "major_program": "Engineering support services",
    "naics": {
     "code": "A21",
@@ -1452,7 +1452,7 @@
     "description": "Base year of IT modernization support services for the program office."
    },
    "psc_code": "D302",
-   "purchase_card_as_payment_method": "active",
+   "purchase_card_as_payment_method": "Y",
    "recipient": {
     "cage": "1ZWK7",
     "cage_code": "1ZWK7",
@@ -1476,7 +1476,7 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "simplified_procedures_for_certain_commercial_items": "active",
+   "simplified_procedures_for_certain_commercial_items": "Y",
    "small_business_competitiveness_demonstration_program": "Engineering support services",
    "solicitation_identifier": "A21",
    "subawards_summary": {
@@ -1683,7 +1683,7 @@
    "purchase_request": "Engineering support services",
    "quantity": 12,
    "return_by_date": "2025-03-14",
-   "set_aside": "SBA",
+   "set_aside": true,
    "solicitation": "Engineering support services",
    "solicitation_formatted": "Engineering support services",
    "status_code": "A21",
@@ -1709,7 +1709,7 @@
    "purchase_request": "Engineering support services",
    "quantity": "12",
    "return_by_date": "20250314",
-   "set_aside": "SBA",
+   "set_aside": "Y",
    "solicitation": "Engineering support services",
    "solicitation_formatted": "Engineering support services",
    "status_code": "A21",
@@ -3060,7 +3060,7 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "government_furnished_property": "Engineering support services",
+   "government_furnished_property": true,
    "gsa_elibrary": {
     "contract_number": "W91CRB25C0012",
     "cooperative_purchasing": true,
@@ -3117,7 +3117,7 @@
     },
     "service_contract_inventory": true
    },
-   "local_area_set_aside": "SBA",
+   "local_area_set_aside": true,
    "major_program": "Engineering support services",
    "multiple_or_single_award_idv": {
     "code": "A21",
@@ -3188,7 +3188,7 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "simplified_procedures_for_certain_commercial_items": "active",
+   "simplified_procedures_for_certain_commercial_items": true,
    "small_business_competitiveness_demonstration_program": "Engineering support services",
    "solicitation_identifier": "A21",
    "subawards_summary": {
@@ -3296,7 +3296,7 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "government_furnished_property": "Engineering support services",
+   "government_furnished_property": "Y",
    "gsa_elibrary": {
     "contract_number": "W91CRB25C0012",
     "cooperative_purchasing": "Y",
@@ -3353,7 +3353,7 @@
     },
     "service_contract_inventory": "Y"
    },
-   "local_area_set_aside": "SBA",
+   "local_area_set_aside": "Y",
    "major_program": "Engineering support services",
    "multiple_or_single_award_idv": {
     "code": "A21",
@@ -3424,7 +3424,7 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "simplified_procedures_for_certain_commercial_items": "active",
+   "simplified_procedures_for_certain_commercial_items": "Y",
    "small_business_competitiveness_demonstration_program": "Engineering support services",
    "solicitation_identifier": "A21",
    "subawards_summary": {
@@ -3972,7 +3972,7 @@
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
    "base_and_exercised_options_value": 1234567.89,
-   "consortia": "Engineering support services",
+   "consortia": true,
    "consortia_uei": "ZQGGHJH74DW7",
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
@@ -4065,7 +4065,7 @@
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
    "base_and_exercised_options_value": "1234567.89",
-   "consortia": "Engineering support services",
+   "consortia": "Y",
    "consortia_uei": "ZQGGHJH74DW7",
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
@@ -4156,7 +4156,7 @@
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
    "base_and_exercised_options_value": 1234567.89,
-   "consortia": "Engineering support services",
+   "consortia": true,
    "consortia_uei": "ZQGGHJH74DW7",
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
@@ -4241,7 +4241,7 @@
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
    "base_and_exercised_options_value": "1234567.89",
-   "consortia": "Engineering support services",
+   "consortia": "Y",
    "consortia_uei": "ZQGGHJH74DW7",
    "description": "Base year of IT modernization support services for the program office.",
    "dod_acquisition_program": "Engineering support services",
@@ -5968,7 +5968,7 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "government_furnished_property": "Engineering support services",
+   "government_furnished_property": true,
    "gsa_elibrary": {
     "contract_number": "W91CRB25C0012",
     "cooperative_purchasing": true,
@@ -6027,7 +6027,7 @@
     },
     "service_contract_inventory": true
    },
-   "local_area_set_aside": "SBA",
+   "local_area_set_aside": true,
    "major_program": "Engineering support services",
    "multiple_or_single_award_idv": {
     "code": "A21",
@@ -6161,7 +6161,7 @@
       "office_name": "W6QK ACC-APG",
       "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
      },
-     "government_furnished_property": "Engineering support services",
+     "government_furnished_property": true,
      "information_technology_commercial_item_category": {
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
@@ -6199,7 +6199,7 @@
       },
       "service_contract_inventory": true
      },
-     "local_area_set_aside": "SBA",
+     "local_area_set_aside": true,
      "major_program": "Engineering support services",
      "naics": {
       "code": "A21",
@@ -6259,7 +6259,7 @@
       "description": "Base year of IT modernization support services for the program office."
      },
      "psc_code": "D302",
-     "purchase_card_as_payment_method": "active",
+     "purchase_card_as_payment_method": true,
      "recipient": {
       "cage": "1ZWK7",
       "cage_code": "1ZWK7",
@@ -6283,7 +6283,7 @@
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
      },
-     "simplified_procedures_for_certain_commercial_items": "active",
+     "simplified_procedures_for_certain_commercial_items": true,
      "small_business_competitiveness_demonstration_program": "Engineering support services",
      "solicitation_identifier": "A21",
      "subawards_summary": {
@@ -6378,7 +6378,7 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "simplified_procedures_for_certain_commercial_items": "active",
+   "simplified_procedures_for_certain_commercial_items": true,
    "small_business_competitiveness_demonstration_program": "Engineering support services",
    "solicitation_identifier": "A21",
    "subawards_summary": {
@@ -6488,7 +6488,7 @@
     "office_name": "W6QK ACC-APG",
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
-   "government_furnished_property": "Engineering support services",
+   "government_furnished_property": "Y",
    "gsa_elibrary": {
     "contract_number": "W91CRB25C0012",
     "cooperative_purchasing": "Y",
@@ -6547,7 +6547,7 @@
     },
     "service_contract_inventory": "Y"
    },
-   "local_area_set_aside": "SBA",
+   "local_area_set_aside": "Y",
    "major_program": "Engineering support services",
    "multiple_or_single_award_idv": {
     "code": "A21",
@@ -6681,7 +6681,7 @@
       "office_name": "W6QK ACC-APG",
       "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
      },
-     "government_furnished_property": "Engineering support services",
+     "government_furnished_property": "Y",
      "information_technology_commercial_item_category": {
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
@@ -6719,7 +6719,7 @@
       },
       "service_contract_inventory": "Y"
      },
-     "local_area_set_aside": "SBA",
+     "local_area_set_aside": "Y",
      "major_program": "Engineering support services",
      "naics": {
       "code": "A21",
@@ -6779,7 +6779,7 @@
       "description": "Base year of IT modernization support services for the program office."
      },
      "psc_code": "D302",
-     "purchase_card_as_payment_method": "active",
+     "purchase_card_as_payment_method": "Y",
      "recipient": {
       "cage": "1ZWK7",
       "cage_code": "1ZWK7",
@@ -6803,7 +6803,7 @@
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
      },
-     "simplified_procedures_for_certain_commercial_items": "active",
+     "simplified_procedures_for_certain_commercial_items": "Y",
      "small_business_competitiveness_demonstration_program": "Engineering support services",
      "solicitation_identifier": "A21",
      "subawards_summary": {
@@ -6898,7 +6898,7 @@
     "code": "A21",
     "description": "Base year of IT modernization support services for the program office."
    },
-   "simplified_procedures_for_certain_commercial_items": "active",
+   "simplified_procedures_for_certain_commercial_items": "Y",
    "small_business_competitiveness_demonstration_program": "Engineering support services",
    "solicitation_identifier": "A21",
    "subawards_summary": {
@@ -7035,7 +7035,7 @@
       "office_name": "W6QK ACC-APG",
       "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
      },
-     "government_furnished_property": "Engineering support services",
+     "government_furnished_property": true,
      "gsa_elibrary": {
       "contract_number": "W91CRB25C0012",
       "cooperative_purchasing": true,
@@ -7094,7 +7094,7 @@
       },
       "service_contract_inventory": true
      },
-     "local_area_set_aside": "SBA",
+     "local_area_set_aside": true,
      "major_program": "Engineering support services",
      "multiple_or_single_award_idv": {
       "code": "A21",
@@ -7228,7 +7228,7 @@
         "office_name": "W6QK ACC-APG",
         "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
        },
-       "government_furnished_property": "Engineering support services",
+       "government_furnished_property": true,
        "information_technology_commercial_item_category": {
         "code": "A21",
         "description": "Base year of IT modernization support services for the program office."
@@ -7266,7 +7266,7 @@
         },
         "service_contract_inventory": true
        },
-       "local_area_set_aside": "SBA",
+       "local_area_set_aside": true,
        "major_program": "Engineering support services",
        "naics": {
         "code": "A21",
@@ -7326,7 +7326,7 @@
         "description": "Base year of IT modernization support services for the program office."
        },
        "psc_code": "D302",
-       "purchase_card_as_payment_method": "active",
+       "purchase_card_as_payment_method": true,
        "recipient": {
         "cage": "1ZWK7",
         "cage_code": "1ZWK7",
@@ -7350,7 +7350,7 @@
         "code": "A21",
         "description": "Base year of IT modernization support services for the program office."
        },
-       "simplified_procedures_for_certain_commercial_items": "active",
+       "simplified_procedures_for_certain_commercial_items": true,
        "small_business_competitiveness_demonstration_program": "Engineering support services",
        "solicitation_identifier": "A21",
        "subawards_summary": {
@@ -7445,7 +7445,7 @@
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
      },
-     "simplified_procedures_for_certain_commercial_items": "active",
+     "simplified_procedures_for_certain_commercial_items": true,
      "small_business_competitiveness_demonstration_program": "Engineering support services",
      "solicitation_identifier": "A21",
      "subawards_summary": {
@@ -7489,7 +7489,7 @@
     "original_solicitation_date": "2025-03-14",
     "other_than_full_and_open_competition": "Engineering support services",
     "set_aside": "SBA",
-    "simplified_procedures_for_certain_commercial_items": "active",
+    "simplified_procedures_for_certain_commercial_items": true,
     "small_business_competitiveness_demonstration_program": "Engineering support services",
     "solicitation_identifier": "A21",
     "solicitation_procedures": "active"
@@ -7793,7 +7793,7 @@
       "office_name": "W6QK ACC-APG",
       "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
      },
-     "government_furnished_property": "Engineering support services",
+     "government_furnished_property": "Y",
      "gsa_elibrary": {
       "contract_number": "W91CRB25C0012",
       "cooperative_purchasing": "Y",
@@ -7852,7 +7852,7 @@
       },
       "service_contract_inventory": "Y"
      },
-     "local_area_set_aside": "SBA",
+     "local_area_set_aside": "Y",
      "major_program": "Engineering support services",
      "multiple_or_single_award_idv": {
       "code": "A21",
@@ -7986,7 +7986,7 @@
         "office_name": "W6QK ACC-APG",
         "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
        },
-       "government_furnished_property": "Engineering support services",
+       "government_furnished_property": "Y",
        "information_technology_commercial_item_category": {
         "code": "A21",
         "description": "Base year of IT modernization support services for the program office."
@@ -8024,7 +8024,7 @@
         },
         "service_contract_inventory": "Y"
        },
-       "local_area_set_aside": "SBA",
+       "local_area_set_aside": "Y",
        "major_program": "Engineering support services",
        "naics": {
         "code": "A21",
@@ -8084,7 +8084,7 @@
         "description": "Base year of IT modernization support services for the program office."
        },
        "psc_code": "D302",
-       "purchase_card_as_payment_method": "active",
+       "purchase_card_as_payment_method": "Y",
        "recipient": {
         "cage": "1ZWK7",
         "cage_code": "1ZWK7",
@@ -8108,7 +8108,7 @@
         "code": "A21",
         "description": "Base year of IT modernization support services for the program office."
        },
-       "simplified_procedures_for_certain_commercial_items": "active",
+       "simplified_procedures_for_certain_commercial_items": "Y",
        "small_business_competitiveness_demonstration_program": "Engineering support services",
        "solicitation_identifier": "A21",
        "subawards_summary": {
@@ -8203,7 +8203,7 @@
       "code": "A21",
       "description": "Base year of IT modernization support services for the program office."
      },
-     "simplified_procedures_for_certain_commercial_items": "active",
+     "simplified_procedures_for_certain_commercial_items": "Y",
      "small_business_competitiveness_demonstration_program": "Engineering support services",
      "solicitation_identifier": "A21",
      "subawards_summary": {
@@ -8247,7 +8247,7 @@
     "original_solicitation_date": "20250314",
     "other_than_full_and_open_competition": "Engineering support services",
     "set_aside": "SBA",
-    "simplified_procedures_for_certain_commercial_items": "active",
+    "simplified_procedures_for_certain_commercial_items": "Y",
     "small_business_competitiveness_demonstration_program": "Engineering support services",
     "solicitation_identifier": "A21",
     "solicitation_procedures": "active"

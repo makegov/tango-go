@@ -391,7 +391,7 @@ type DibbsRfqRecord struct {
 	PurchaseRequest       *string      `json:"purchase_request,omitempty"`
 	Quantity              *int         `json:"quantity,omitempty"`
 	ReturnByDate          *string      `json:"return_by_date,omitempty" tango:"date"`
-	SetAside              *string      `json:"set_aside,omitempty"`
+	SetAside              *bool        `json:"set_aside,omitempty"`
 	Solicitation          *string      `json:"solicitation,omitempty"`
 	SolicitationFormatted *string      `json:"solicitation_formatted,omitempty"`
 	StatusCode            *string      `json:"status_code,omitempty"`

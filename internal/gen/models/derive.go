@@ -71,6 +71,11 @@ func deriveTypes(con contract, obs observedTypes, fallback map[string]map[string
 			}
 		}
 	}
+	for k := range flagFields {
+		if !d.used[k] {
+			d.errs = append(d.errs, fmt.Sprintf("%s:%s: flagFields names a field the derivation never reads", k[0], k[1]))
+		}
+	}
 	d.errs = append(d.errs, d.checkLeafStructs(out)...)
 	sort.Strings(d.errs)
 	return out, d.errs
@@ -210,6 +215,13 @@ func (d *deriver) expand(key string, s *shape, cpath, opath string) *node {
 // leaf types one field: from what prod sent when it sent a value, else from tango's model field.
 func (d *deriver) leaf(key, cpath, opath, name string) string {
 	at := d.look(key, opath)
+	if flagFields[[2]string{key, cpath}] {
+		d.used[[2]string{key, cpath}] = true
+		if !at.only("string", "boolean") {
+			d.errs = append(d.errs, fmt.Sprintf("%s:%s: flagFields types it a bool, but prod sent %v", key, cpath, sortedKeys(at.types)))
+		}
+		return "bool"
+	}
 	if len(at.types) == 0 {
 		return d.concept(key, cpath, name, d.fromModel(key, cpath))
 	}

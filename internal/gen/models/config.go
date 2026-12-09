@@ -312,6 +312,22 @@ var countFields = map[[2]string]bool{
 	{"opportunities", "notice_history.index"}: true,
 }
 
+// flagFields are Y/N indicators the API sends as strings; each is typed a bool, which the shared decode reads from "Y", "N", "true", or "false".
+// Every value the sampled responses held for these was Y or N; an indicator that also sends anything else, such as an entity NAICS entry's sba_small_business ("E", "null"), stays a string.
+var flagFields = map[[2]string]bool{
+	{"contracts", "government_furnished_property"}:                                         true,
+	{"contracts", "local_area_set_aside"}:                                                  true,
+	{"contracts", "simplified_procedures_for_certain_commercial_items"}:                    true,
+	{"contracts", "purchase_card_as_payment_method"}:                                       true,
+	{"idvs", "government_furnished_property"}:                                              true,
+	{"idvs", "local_area_set_aside"}:                                                       true,
+	{"idvs", "simplified_procedures_for_certain_commercial_items"}:                         true,
+	{"vehicles", "competition_details.simplified_procedures_for_certain_commercial_items"}: true,
+	{"otas", "consortia"}:                                                                  true,
+	{"otidvs", "consortia"}:                                                                true,
+	{"dibbs/rfqs", "set_aside"}:                                                            true,
+}
+
 // jsonText lists objects a source sends as JSON text on some rows; the field is typed as the object and its model parses the text.
 var jsonText = map[[2]string]bool{
 	{"vehicles", "agency_details.awarding_office"}: true,
