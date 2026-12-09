@@ -224,6 +224,8 @@ func sampleString(n string) string {
 		return "USA"
 	case has(n, "zip", "postal"):
 		return "22314"
+	case has(n, "address"):
+		return "2800 Eisenhower Ave"
 	case has(n, "city"):
 		return "Alexandria"
 	case has(n, "department_code"):

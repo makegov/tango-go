@@ -282,47 +282,47 @@ func (i ItDashboardInvestmentRecord) MarshalJSON() ([]byte, error) { return mars
 // ExclusionRecord is one SAM.gov exclusion, as ListExclusions and GetExclusion return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type ExclusionRecord struct {
-	ActivateDate           *string        `json:"activate_date,omitempty"`
-	AdditionalComments     *string        `json:"additional_comments,omitempty"`
-	CAGECode               *string        `json:"cage_code,omitempty"`
-	ClassificationType     *string        `json:"classification_type,omitempty"`
-	CreateDate             *string        `json:"create_date,omitempty"`
-	CtCode                 *string        `json:"ct_code,omitempty"`
-	DelistedAt             *string        `json:"delisted_at,omitempty"`
-	DisplayName            *string        `json:"display_name,omitempty"`
-	DnbOpenData            *string        `json:"dnb_open_data,omitempty"`
-	EntityName             *string        `json:"entity_name,omitempty"`
-	EntityUEI              *string        `json:"entity_uei,omitempty"`
-	EvsInvestigationStatus *string        `json:"evs_investigation_status,omitempty"`
-	ExcludingAgencyCode    *string        `json:"excluding_agency_code,omitempty"`
-	ExcludingAgencyName    *string        `json:"excluding_agency_name,omitempty"`
-	ExclusionKey           *string        `json:"exclusion_key,omitempty"`
-	ExclusionProgram       *string        `json:"exclusion_program,omitempty"`
-	ExclusionType          *string        `json:"exclusion_type,omitempty"`
-	FirstName              *string        `json:"first_name,omitempty"`
-	IsCurrentlyExcluded    *bool          `json:"is_currently_excluded,omitempty"`
-	IsFascsaOrder          *bool          `json:"is_fascsa_order,omitempty"`
-	LastName               *string        `json:"last_name,omitempty"`
-	MiddleName             *string        `json:"middle_name,omitempty"`
-	MoreLocations          map[string]any `json:"more_locations,omitempty"`
-	Npi                    *string        `json:"npi,omitempty"`
-	Organization           *AwardOffice   `json:"organization,omitempty"`
-	OrganizationID         *string        `json:"organization_id,omitempty"`
-	Prefix                 *string        `json:"prefix,omitempty"`
-	PrimaryAddress         map[string]any `json:"primary_address,omitempty"`
-	References             map[string]any `json:"references,omitempty"`
-	SecondaryAddress       map[string]any `json:"secondary_address,omitempty"`
-	Suffix                 *string        `json:"suffix,omitempty"`
-	TerminationDate        *string        `json:"termination_date,omitempty"`
-	TerminationType        *string        `json:"termination_type,omitempty"`
-	UEI                    *string        `json:"uei,omitempty"`
-	UpdateDate             *string        `json:"update_date,omitempty"`
-	VesselCallSign         *string        `json:"vessel_call_sign,omitempty"`
-	VesselFlag             *string        `json:"vessel_flag,omitempty"`
-	VesselGrt              *string        `json:"vessel_grt,omitempty"`
-	VesselOwner            *string        `json:"vessel_owner,omitempty"`
-	VesselTonnage          *string        `json:"vessel_tonnage,omitempty"`
-	VesselType             *string        `json:"vessel_type,omitempty"`
+	ActivateDate           *string             `json:"activate_date,omitempty"`
+	AdditionalComments     *string             `json:"additional_comments,omitempty"`
+	CAGECode               *string             `json:"cage_code,omitempty"`
+	ClassificationType     *string             `json:"classification_type,omitempty"`
+	CreateDate             *string             `json:"create_date,omitempty"`
+	CtCode                 *string             `json:"ct_code,omitempty"`
+	DelistedAt             *string             `json:"delisted_at,omitempty"`
+	DisplayName            *string             `json:"display_name,omitempty"`
+	DnbOpenData            *string             `json:"dnb_open_data,omitempty"`
+	EntityName             *string             `json:"entity_name,omitempty"`
+	EntityUEI              *string             `json:"entity_uei,omitempty"`
+	EvsInvestigationStatus *string             `json:"evs_investigation_status,omitempty"`
+	ExcludingAgencyCode    *string             `json:"excluding_agency_code,omitempty"`
+	ExcludingAgencyName    *string             `json:"excluding_agency_name,omitempty"`
+	ExclusionKey           *string             `json:"exclusion_key,omitempty"`
+	ExclusionProgram       *string             `json:"exclusion_program,omitempty"`
+	ExclusionType          *string             `json:"exclusion_type,omitempty"`
+	FirstName              *string             `json:"first_name,omitempty"`
+	IsCurrentlyExcluded    *bool               `json:"is_currently_excluded,omitempty"`
+	IsFascsaOrder          *bool               `json:"is_fascsa_order,omitempty"`
+	LastName               *string             `json:"last_name,omitempty"`
+	MiddleName             *string             `json:"middle_name,omitempty"`
+	MoreLocations          *ExclusionLocation  `json:"more_locations,omitempty"`
+	Npi                    *string             `json:"npi,omitempty"`
+	Organization           *AwardOffice        `json:"organization,omitempty"`
+	OrganizationID         *string             `json:"organization_id,omitempty"`
+	Prefix                 *string             `json:"prefix,omitempty"`
+	PrimaryAddress         *ExclusionAddress   `json:"primary_address,omitempty"`
+	References             *ExclusionReference `json:"references,omitempty"`
+	SecondaryAddress       *ExclusionAddress   `json:"secondary_address,omitempty"`
+	Suffix                 *string             `json:"suffix,omitempty"`
+	TerminationDate        *string             `json:"termination_date,omitempty"`
+	TerminationType        *string             `json:"termination_type,omitempty"`
+	UEI                    *string             `json:"uei,omitempty"`
+	UpdateDate             *string             `json:"update_date,omitempty"`
+	VesselCallSign         *string             `json:"vessel_call_sign,omitempty"`
+	VesselFlag             *string             `json:"vessel_flag,omitempty"`
+	VesselGrt              *string             `json:"vessel_grt,omitempty"`
+	VesselOwner            *string             `json:"vessel_owner,omitempty"`
+	VesselTonnage          *string             `json:"vessel_tonnage,omitempty"`
+	VesselType             *string             `json:"vessel_type,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -394,33 +394,33 @@ func (f FederalRegisterDocumentRecord) MarshalJSON() ([]byte, error) { return ma
 // AwardAnnouncementRecord is one award announcement, as ListAwardAnnouncements and GetAwardAnnouncement return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type AwardAnnouncementRecord struct {
-	ActionType          *string                    `json:"action_type,omitempty"`
-	Amount              *float64                   `json:"amount,omitempty"`
-	AnnouncementType    *string                    `json:"announcement_type,omitempty"`
-	AwardDate           *string                    `json:"award_date,omitempty"`
-	AwardKind           *string                    `json:"award_kind,omitempty"`
-	AwardUUIDs          []string                   `json:"award_uuids,omitempty"`
-	AwardeeCount        *int                       `json:"awardee_count,omitempty"`
-	Awardees            []AwardAnnouncementAwardee `json:"awardees,omitempty"`
-	Civilian            *bool                      `json:"civilian,omitempty"`
-	Component           *string                    `json:"component,omitempty"`
-	ContractingActivity *string                    `json:"contracting_activity,omitempty"`
-	Corrections         []map[string]any           `json:"corrections,omitempty"`
-	IsModification      *bool                      `json:"is_modification,omitempty"`
-	IsMultipleAward     *bool                      `json:"is_multiple_award,omitempty"`
-	IsWithdrawn         *bool                      `json:"is_withdrawn,omitempty"`
-	ObligatedAtAward    *float64                   `json:"obligated_at_award,omitempty"`
-	Organization        *AwardOffice               `json:"organization,omitempty"`
-	PIIDs               []string                   `json:"piids,omitempty"`
-	PublishedDate       *string                    `json:"published_date,omitempty"`
-	Source              *string                    `json:"source,omitempty"`
-	SourceName          *string                    `json:"source_name,omitempty"`
-	SourceRecordID      *string                    `json:"source_record_id,omitempty"`
-	SourceURL           *string                    `json:"source_url,omitempty"`
-	Text                *string                    `json:"text,omitempty"`
-	Title               *string                    `json:"title,omitempty"`
-	UUID                *string                    `json:"uuid,omitempty"`
-	ValueKind           *string                    `json:"value_kind,omitempty"`
+	ActionType          *string                       `json:"action_type,omitempty"`
+	Amount              *float64                      `json:"amount,omitempty"`
+	AnnouncementType    *string                       `json:"announcement_type,omitempty"`
+	AwardDate           *string                       `json:"award_date,omitempty"`
+	AwardKind           *string                       `json:"award_kind,omitempty"`
+	AwardUUIDs          []string                      `json:"award_uuids,omitempty"`
+	AwardeeCount        *int                          `json:"awardee_count,omitempty"`
+	Awardees            []AwardAnnouncementAwardee    `json:"awardees,omitempty"`
+	Civilian            *bool                         `json:"civilian,omitempty"`
+	Component           *string                       `json:"component,omitempty"`
+	ContractingActivity *string                       `json:"contracting_activity,omitempty"`
+	Corrections         []AwardAnnouncementCorrection `json:"corrections,omitempty"`
+	IsModification      *bool                         `json:"is_modification,omitempty"`
+	IsMultipleAward     *bool                         `json:"is_multiple_award,omitempty"`
+	IsWithdrawn         *bool                         `json:"is_withdrawn,omitempty"`
+	ObligatedAtAward    *float64                      `json:"obligated_at_award,omitempty"`
+	Organization        *AwardOffice                  `json:"organization,omitempty"`
+	PIIDs               []string                      `json:"piids,omitempty"`
+	PublishedDate       *string                       `json:"published_date,omitempty"`
+	Source              *string                       `json:"source,omitempty"`
+	SourceName          *string                       `json:"source_name,omitempty"`
+	SourceRecordID      *string                       `json:"source_record_id,omitempty"`
+	SourceURL           *string                       `json:"source_url,omitempty"`
+	Text                *string                       `json:"text,omitempty"`
+	Title               *string                       `json:"title,omitempty"`
+	UUID                *string                       `json:"uuid,omitempty"`
+	ValueKind           *string                       `json:"value_kind,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -447,20 +447,56 @@ func (a *AwardAnnouncementAwardee) UnmarshalJSON(data []byte) error { return unm
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (a AwardAnnouncementAwardee) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
+// AwardAnnouncementCorrection is one of an announcement's `corrections`.
+type AwardAnnouncementCorrection struct {
+	ArticleID   *string                             `json:"article_id,omitempty"`
+	Changes     []AwardAnnouncementCorrectionChange `json:"changes,omitempty"`
+	Position    *int                                `json:"position,omitempty"`
+	PublishDate *string                             `json:"publish_date,omitempty"`
+	Text        *string                             `json:"text,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *AwardAnnouncementCorrection) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, a)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AwardAnnouncementCorrection) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
+// AwardAnnouncementCorrectionChange is one field a correction changed; Previous and Corrected keep whatever JSON value the release printed.
+type AwardAnnouncementCorrectionChange struct {
+	Corrected any     `json:"corrected,omitempty"`
+	Field     *string `json:"field,omitempty"`
+	Previous  any     `json:"previous,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *AwardAnnouncementCorrectionChange) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, a)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AwardAnnouncementCorrectionChange) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
+
 // BudgetAccountAppendix is the `appendix` expand of BudgetAccountRecord.
 type BudgetAccountAppendix struct {
-	AgencyCode              *string        `json:"agency_code,omitempty"`
-	AppendixGranuleID       *string        `json:"appendix_granule_id,omitempty"`
-	AppendixPDFURL          *string        `json:"appendix_pdf_url,omitempty"`
-	FederalAccountSymbol    *string        `json:"federal_account_symbol,omitempty"`
-	FiscalYear              *int           `json:"fiscal_year,omitempty"`
-	HasObjectClassification *bool          `json:"has_object_classification,omitempty"`
-	HasProgramFinancing     *bool          `json:"has_program_financing,omitempty"`
-	NProgramActivities      *int           `json:"n_program_activities,omitempty"`
-	NarrativeLength         *int           `json:"narrative_length,omitempty"`
-	OnOffBudget             *string        `json:"on_off_budget,omitempty"`
-	Request                 map[string]any `json:"request,omitempty"`
-	SubfunctionCode         *string        `json:"subfunction_code,omitempty"`
+	AgencyCode              *string                `json:"agency_code,omitempty"`
+	AppendixGranuleID       *string                `json:"appendix_granule_id,omitempty"`
+	AppendixPDFURL          *string                `json:"appendix_pdf_url,omitempty"`
+	FederalAccountSymbol    *string                `json:"federal_account_symbol,omitempty"`
+	FiscalYear              *int                   `json:"fiscal_year,omitempty"`
+	HasObjectClassification *bool                  `json:"has_object_classification,omitempty"`
+	HasProgramFinancing     *bool                  `json:"has_program_financing,omitempty"`
+	NProgramActivities      *int                   `json:"n_program_activities,omitempty"`
+	NarrativeLength         *int                   `json:"narrative_length,omitempty"`
+	OnOffBudget             *string                `json:"on_off_budget,omitempty"`
+	Request                 *BudgetAppendixRequest `json:"request,omitempty"`
+	SubfunctionCode         *string                `json:"subfunction_code,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -505,6 +541,34 @@ func (b *BudgetAccountNarrative) UnmarshalJSON(data []byte) error { return unmar
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (b BudgetAccountNarrative) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
 
+// BudgetAppendixRequest is the `request` block of a budget account's appendix: the requested amount for each object class.
+type BudgetAppendixRequest struct {
+	RequestedContractualServices         *float64 `json:"requested_contractual_services,omitempty"`
+	RequestedEquipment                   *float64 `json:"requested_equipment,omitempty"`
+	RequestedGrantsSubsidies             *float64 `json:"requested_grants_subsidies,omitempty"`
+	RequestedInsuranceClaims             *float64 `json:"requested_insurance_claims,omitempty"`
+	RequestedInterestDividends           *float64 `json:"requested_interest_dividends,omitempty"`
+	RequestedInvestmentsLoans            *float64 `json:"requested_investments_loans,omitempty"`
+	RequestedLandStructures              *float64 `json:"requested_land_structures,omitempty"`
+	RequestedOtherObjectClass            *float64 `json:"requested_other_object_class,omitempty"`
+	RequestedPersonnelBenefits           *float64 `json:"requested_personnel_benefits,omitempty"`
+	RequestedPersonnelComp               *float64 `json:"requested_personnel_comp,omitempty"`
+	RequestedPrinting                    *float64 `json:"requested_printing,omitempty"`
+	RequestedRentCommunicationsUtilities *float64 `json:"requested_rent_communications_utilities,omitempty"`
+	RequestedSuppliesMaterials           *float64 `json:"requested_supplies_materials,omitempty"`
+	RequestedTotalFromObjectClass        *float64 `json:"requested_total_from_object_class,omitempty"`
+	RequestedTransportation              *float64 `json:"requested_transportation,omitempty"`
+	RequestedTravel                      *float64 `json:"requested_travel,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (b *BudgetAppendixRequest) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, b) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (b BudgetAppendixRequest) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
+
 // EntityAddress is the `mailing_address` and `physical_address` expands of EntityRecord.
 type EntityAddress struct {
 	AddressLine1        *string `json:"address_line1,omitempty"`
@@ -544,8 +608,8 @@ func (e EntityNAICSCode) MarshalJSON() ([]byte, error) { return marshalShaped(e)
 
 // EntityPastPerformance is the `past_performance` expand of EntityRecord.
 type EntityPastPerformance struct {
-	Summary     map[string]any   `json:"summary,omitempty"`
-	TopAgencies []map[string]any `json:"top_agencies,omitempty"`
+	Summary     *EntityPastPerformanceSummary `json:"summary,omitempty"`
+	TopAgencies []EntityPastPerformanceAgency `json:"top_agencies,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -555,6 +619,47 @@ func (e *EntityPastPerformance) UnmarshalJSON(data []byte) error { return unmars
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (e EntityPastPerformance) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
+// EntityPastPerformanceAgency is one of an entity's `top_agencies` by obligations.
+type EntityPastPerformanceAgency struct {
+	AgencyCode     *string  `json:"agency_code,omitempty"`
+	AgencyName     *string  `json:"agency_name,omitempty"`
+	AwardsCount    *int     `json:"awards_count,omitempty"`
+	DepartmentCode *string  `json:"department_code,omitempty"`
+	DepartmentName *string  `json:"department_name,omitempty"`
+	Obligations    *float64 `json:"obligations,omitempty"`
+	TopNAICS       []int    `json:"top_naics,omitempty"`
+	TopPSC         []string `json:"top_psc,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (e *EntityPastPerformanceAgency) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, e)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e EntityPastPerformanceAgency) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
+// EntityPastPerformanceSummary is the `summary` of an entity's past performance.
+type EntityPastPerformanceSummary struct {
+	AgencyCount    *int     `json:"agency_count,omitempty"`
+	NAICSCount     *int     `json:"naics_count,omitempty"`
+	PSCCount       *int     `json:"psc_count,omitempty"`
+	TotalAwards    *int     `json:"total_awards,omitempty"`
+	TotalObligated *float64 `json:"total_obligated,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (e *EntityPastPerformanceSummary) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, e)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e EntityPastPerformanceSummary) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
 
 // EntityRelationship is the `relationships` expand of EntityRecord.
 type EntityRelationship struct {
@@ -606,6 +711,62 @@ func (e *EntityWorkforce) UnmarshalJSON(data []byte) error { return unmarshalSha
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (e EntityWorkforce) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
+// ExclusionAddress is an exclusion's `primary_address` or `secondary_address`, keyed as SAM.gov sends it; an empty part is left out.
+type ExclusionAddress struct {
+	AddressLine1        *string `json:"addressLine1,omitempty"`
+	AddressLine2        *string `json:"addressLine2,omitempty"`
+	City                *string `json:"city,omitempty"`
+	CountryCode         *string `json:"countryCode,omitempty"`
+	StateOrProvinceCode *string `json:"stateOrProvinceCode,omitempty"`
+	ZipCode             *string `json:"zipCode,omitempty"`
+	ZipCodePlus4        *string `json:"zipCodePlus4,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (e *ExclusionAddress) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e ExclusionAddress) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
+// ExclusionLocation is an exclusion's `more_locations` block, keyed as SAM.gov sends it; an empty part is left out.
+type ExclusionLocation struct {
+	AddressLine1        *string `json:"addressLine1,omitempty"`
+	AddressLine2        *string `json:"addressLine2,omitempty"`
+	CAGECode            *string `json:"cageCode,omitempty"`
+	City                *string `json:"city,omitempty"`
+	CountryCode         *string `json:"countryCode,omitempty"`
+	ExclusionName       *string `json:"exclusionName,omitempty"`
+	Npi                 *string `json:"npi,omitempty"`
+	StateOrProvinceCode *string `json:"stateOrProvinceCode,omitempty"`
+	UEISAM              *string `json:"ueiSAM,omitempty"`
+	ZipCode             *string `json:"zipCode,omitempty"`
+	ZipCodePlus4        *string `json:"zipCodePlus4,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (e *ExclusionLocation) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e ExclusionLocation) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
+// ExclusionReference is an exclusion's `references` block, keyed as SAM.gov sends it.
+type ExclusionReference struct {
+	ExclusionName *string `json:"exclusionName,omitempty"`
+	Type          *string `json:"type,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (e *ExclusionReference) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e ExclusionReference) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
 
 // ItDashboardInvestmentDetails is the `details` expand of ItDashboardInvestmentRecord.
 type ItDashboardInvestmentDetails struct {
@@ -676,14 +837,67 @@ func (o *OrganizationAncestor) UnmarshalJSON(data []byte) error { return unmarsh
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (o OrganizationAncestor) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 
+// OrganizationAppropriationAccount is one of the `top_accounts` of an organization's budget appropriation.
+type OrganizationAppropriationAccount struct {
+	AccountTitle                    *string  `json:"account_title,omitempty"`
+	BaGrowthNextYearPct             *float64 `json:"ba_growth_next_year_pct,omitempty"`
+	BEACategory                     *string  `json:"bea_category,omitempty"`
+	BureauName                      *string  `json:"bureau_name,omitempty"`
+	ContractObligated               *float64 `json:"contract_obligated,omitempty"`
+	ContractShareOfObligatedCapped  *float64 `json:"contract_share_of_obligated_capped,omitempty"`
+	EnactedBa                       *float64 `json:"enacted_ba,omitempty"`
+	FederalAccountSymbol            *string  `json:"federal_account_symbol,omitempty"`
+	ObligatedToApportionedPctCapped *float64 `json:"obligated_to_apportioned_pct_capped,omitempty"`
+	ObligatedTotal                  *float64 `json:"obligated_total,omitempty"`
+	OutlayedTotal                   *float64 `json:"outlayed_total,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (o *OrganizationAppropriationAccount) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, o)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OrganizationAppropriationAccount) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
+// OrganizationAppropriationSummary is the `summary` of an organization's budget appropriation; a ratio is a percentage.
+type OrganizationAppropriationSummary struct {
+	Apportioned               *float64 `json:"apportioned,omitempty"`
+	ApportionedToEnactedPct   *float64 `json:"apportioned_to_enacted_pct,omitempty"`
+	AssistanceObligated       *float64 `json:"assistance_obligated,omitempty"`
+	ContractObligated         *float64 `json:"contract_obligated,omitempty"`
+	ContractShareOfObligated  *float64 `json:"contract_share_of_obligated,omitempty"`
+	EnactedBa                 *float64 `json:"enacted_ba,omitempty"`
+	EnactedToRequestedPct     *float64 `json:"enacted_to_requested_pct,omitempty"`
+	ObligatedToApportionedPct *float64 `json:"obligated_to_apportioned_pct,omitempty"`
+	ObligatedToEnactedPct     *float64 `json:"obligated_to_enacted_pct,omitempty"`
+	ObligatedTotal            *float64 `json:"obligated_total,omitempty"`
+	OutlayedToObligatedPct    *float64 `json:"outlayed_to_obligated_pct,omitempty"`
+	OutlayedTotal             *float64 `json:"outlayed_total,omitempty"`
+	RequestedBa               *float64 `json:"requested_ba,omitempty"`
+	UnobligatedBalance        *float64 `json:"unobligated_balance,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (o *OrganizationAppropriationSummary) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, o)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OrganizationAppropriationSummary) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
 // OrganizationBudgetAppropriation is the `budget_appropriation` expand of OrganizationRecord.
 type OrganizationBudgetAppropriation struct {
-	CGAC        *string          `json:"cgac,omitempty"`
-	FiscalYear  *int             `json:"fiscal_year,omitempty"`
-	NAccounts   *int             `json:"n_accounts,omitempty"`
-	Scope       *string          `json:"scope,omitempty"`
-	Summary     map[string]any   `json:"summary,omitempty"`
-	TopAccounts []map[string]any `json:"top_accounts,omitempty"`
+	CGAC        *string                            `json:"cgac,omitempty"`
+	FiscalYear  *int                               `json:"fiscal_year,omitempty"`
+	NAccounts   *int                               `json:"n_accounts,omitempty"`
+	Scope       *string                            `json:"scope,omitempty"`
+	Summary     *OrganizationAppropriationSummary  `json:"summary,omitempty"`
+	TopAccounts []OrganizationAppropriationAccount `json:"top_accounts,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -698,11 +912,11 @@ func (o OrganizationBudgetAppropriation) MarshalJSON() ([]byte, error) { return 
 
 // OrganizationBudgetSpending is the `budget_spending` expand of OrganizationRecord.
 type OrganizationBudgetSpending struct {
-	FiscalYear     *int             `json:"fiscal_year,omitempty"`
-	NOrgsInRollup  *int             `json:"n_orgs_in_rollup,omitempty"`
-	OrganizationID *string          `json:"organization_id,omitempty"`
-	Summary        map[string]any   `json:"summary,omitempty"`
-	TopAccounts    []map[string]any `json:"top_accounts,omitempty"`
+	FiscalYear     *int                          `json:"fiscal_year,omitempty"`
+	NOrgsInRollup  *int                          `json:"n_orgs_in_rollup,omitempty"`
+	OrganizationID *string                       `json:"organization_id,omitempty"`
+	Summary        *OrganizationSpendingSummary  `json:"summary,omitempty"`
+	TopAccounts    []OrganizationSpendingAccount `json:"top_accounts,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -735,6 +949,45 @@ func (o *OrganizationRef) UnmarshalJSON(data []byte) error { return unmarshalSha
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (o OrganizationRef) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
+// OrganizationSpendingAccount is one of the `top_accounts` of an organization's contract spending.
+type OrganizationSpendingAccount struct {
+	AccountTitle         *string  `json:"account_title,omitempty"`
+	ContractObligated    *float64 `json:"contract_obligated,omitempty"`
+	ContractOutlayed     *float64 `json:"contract_outlayed,omitempty"`
+	FederalAccountSymbol *string  `json:"federal_account_symbol,omitempty"`
+	NDistinctRecipients  *int     `json:"n_distinct_recipients,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (o *OrganizationSpendingAccount) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, o)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OrganizationSpendingAccount) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
+// OrganizationSpendingSummary is the `summary` of an organization's contract spending.
+type OrganizationSpendingSummary struct {
+	ContractObligated       *float64 `json:"contract_obligated,omitempty"`
+	ContractOutlayed        *float64 `json:"contract_outlayed,omitempty"`
+	NContracts              *int     `json:"n_contracts,omitempty"`
+	NDistinctAccounts       *int     `json:"n_distinct_accounts,omitempty"`
+	NDistinctFundingOffices *int     `json:"n_distinct_funding_offices,omitempty"`
+	NDistinctRecipients     *int     `json:"n_distinct_recipients,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (o *OrganizationSpendingSummary) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, o)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o OrganizationSpendingSummary) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 
 // ProtestDecision is the `decisions` expand of ProtestRecord.
 type ProtestDecision struct {

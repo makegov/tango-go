@@ -415,11 +415,11 @@ func TestMarshalShapedKeepsEmptyListsAndMaps(t *testing.T) {
 	if string(got) != `{"federal_account_symbol":"012-4391","source_anomalies":[]}` {
 		t.Errorf("re-encoded %s, want source_anomalies kept as [] and absent fields left out", got)
 	}
-	got, err = json.Marshal(FederalObligations{Active: map[string]any{}})
+	got, err = json.Marshal(GrantRecord{Forecast: map[string]any{}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got) != `{"active":{}}` {
+	if string(got) != `{"forecast":{}}` {
 		t.Errorf("re-encoded %s, want the empty map kept and the nil one left out", got)
 	}
 }

@@ -114,7 +114,7 @@ type ForecastRecord struct {
 	Organization         *AwardOffice     `json:"organization,omitempty"`
 	OrganizationID       *string          `json:"organization_id,omitempty"`
 	PlaceOfPerformance   *string          `json:"place_of_performance,omitempty"`
-	PrimaryContact       map[string]any   `json:"primary_contact,omitempty"`
+	PrimaryContact       *ForecastContact `json:"primary_contact,omitempty"`
 	RawData              map[string]any   `json:"raw_data,omitempty"`
 	SetAside             *string          `json:"set_aside,omitempty"`
 	SourceSystem         *string          `json:"source_system,omitempty"`
@@ -255,7 +255,7 @@ func (s SledForecastRecord) MarshalJSON() ([]byte, error) { return marshalShaped
 type EbuyRequestRecord struct {
 	Addresses       []map[string]any        `json:"addresses,omitempty"`
 	AmendmentCount  *int                    `json:"amendment_count,omitempty"`
-	Amendments      []map[string]any        `json:"amendments,omitempty"`
+	Amendments      []EbuyRequestAmendment  `json:"amendments,omitempty"`
 	AttachmentCount *int                    `json:"attachment_count,omitempty"`
 	Attachments     []EbuyRequestAttachment `json:"attachments,omitempty"`
 	AwardMethod     *string                 `json:"award_method,omitempty"`
@@ -477,6 +477,22 @@ func (c *Contact) UnmarshalJSON(data []byte) error { return unmarshalShaped(data
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (c Contact) MarshalJSON() ([]byte, error) { return marshalShaped(c) }
 
+// EbuyRequestAmendment is one of an eBuy request's `amendments`.
+type EbuyRequestAmendment struct {
+	Identifier *string `json:"identifier,omitempty"`
+	Note       *string `json:"note,omitempty"`
+	Time       *string `json:"time,omitempty"`
+	Version    *int    `json:"version,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (e *EbuyRequestAmendment) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, e) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (e EbuyRequestAmendment) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
+
 // EbuyRequestAttachment is the `attachments` expand of EbuyRequestRecord.
 type EbuyRequestAttachment struct {
 	DocName        *string `json:"doc_name,omitempty"`
@@ -496,20 +512,36 @@ func (e *EbuyRequestAttachment) UnmarshalJSON(data []byte) error { return unmars
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (e EbuyRequestAttachment) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
 
+// ForecastContact is a forecast's `primary_contact`, written by the forecast loader.
+type ForecastContact struct {
+	Email *string `json:"email,omitempty"`
+	Name  *string `json:"name,omitempty"`
+	Phone *string `json:"phone,omitempty"`
+	Title *string `json:"title,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (f *ForecastContact) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (f ForecastContact) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
+
 // ForecastDisplay is the `display` expand of ForecastRecord.
 type ForecastDisplay struct {
-	Agency               *string        `json:"agency,omitempty"`
-	AnticipatedAwardDate *string        `json:"anticipated_award_date,omitempty"`
-	ContractVehicle      *string        `json:"contract_vehicle,omitempty"`
-	Description          *string        `json:"description,omitempty"`
-	EstimatedPeriod      *string        `json:"estimated_period,omitempty"`
-	FiscalYear           *int           `json:"fiscal_year,omitempty"`
-	NAICSCode            *string        `json:"naics_code,omitempty"`
-	PlaceOfPerformance   *string        `json:"place_of_performance,omitempty"`
-	PrimaryContact       map[string]any `json:"primary_contact,omitempty"`
-	SetAside             *string        `json:"set_aside,omitempty"`
-	Status               *string        `json:"status,omitempty"`
-	Title                *string        `json:"title,omitempty"`
+	Agency               *string          `json:"agency,omitempty"`
+	AnticipatedAwardDate *string          `json:"anticipated_award_date,omitempty"`
+	ContractVehicle      *string          `json:"contract_vehicle,omitempty"`
+	Description          *string          `json:"description,omitempty"`
+	EstimatedPeriod      *string          `json:"estimated_period,omitempty"`
+	FiscalYear           *int             `json:"fiscal_year,omitempty"`
+	NAICSCode            *string          `json:"naics_code,omitempty"`
+	PlaceOfPerformance   *string          `json:"place_of_performance,omitempty"`
+	PrimaryContact       *ForecastContact `json:"primary_contact,omitempty"`
+	SetAside             *string          `json:"set_aside,omitempty"`
+	Status               *string          `json:"status,omitempty"`
+	Title                *string          `json:"title,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

@@ -148,11 +148,30 @@ var reuseAnyKey = map[string]string{"obligations_by_fiscal_year": "FiscalYearObl
 
 // fieldOverride types a leaf the type map leaves opaque, or an expand-shaped leaf, with a named Go type.
 var fieldOverride = map[[2]string]string{
-	{"assistance/grants", "recipient.highest_owner"}:  "*AssistanceRecipientOwner",
-	{"assistance/grants", "recipient.business_types"}: "[]AssistanceRecipientBusinessType",
-	{"budget/accounts", "source_anomalies"}:           "[]BudgetSourceAnomaly",
-	{"vehicles", "agency_details.awarding_office"}:    "*AwardOffice",
-	{"vehicles", "agency_details.funding_office"}:     "*AwardOffice",
+	{"assistance/grants", "recipient.highest_owner"}:       "*AssistanceRecipientOwner",
+	{"assistance/grants", "recipient.business_types"}:      "[]AssistanceRecipientBusinessType",
+	{"budget/accounts", "source_anomalies"}:                "[]BudgetSourceAnomaly",
+	{"vehicles", "agency_details.awarding_office"}:         "*AwardOffice",
+	{"vehicles", "agency_details.funding_office"}:          "*AwardOffice",
+	{"forecasts", "primary_contact"}:                       "*ForecastContact",
+	{"forecasts", "display.primary_contact"}:               "*ForecastContact",
+	{"entities", "federal_obligations.active"}:             "*FederalObligationTotals",
+	{"entities", "federal_obligations.total"}:              "*FederalObligationTotals",
+	{"naics", "federal_obligations.active"}:                "*FederalObligationTotals",
+	{"naics", "federal_obligations.total"}:                 "*FederalObligationTotals",
+	{"entities", "past_performance.summary"}:               "*EntityPastPerformanceSummary",
+	{"entities", "past_performance.top_agencies"}:          "[]EntityPastPerformanceAgency",
+	{"organizations", "budget_appropriation.summary"}:      "*OrganizationAppropriationSummary",
+	{"organizations", "budget_appropriation.top_accounts"}: "[]OrganizationAppropriationAccount",
+	{"organizations", "budget_spending.summary"}:           "*OrganizationSpendingSummary",
+	{"organizations", "budget_spending.top_accounts"}:      "[]OrganizationSpendingAccount",
+	{"budget/accounts", "appendix.request"}:                "*BudgetAppendixRequest",
+	{"exclusions", "primary_address"}:                      "*ExclusionAddress",
+	{"exclusions", "secondary_address"}:                    "*ExclusionAddress",
+	{"exclusions", "more_locations"}:                       "*ExclusionLocation",
+	{"exclusions", "references"}:                           "*ExclusionReference",
+	{"ebuy/requests", "amendments"}:                        "[]EbuyRequestAmendment",
+	{"news/award_announcements", "corrections"}:            "[]AwardAnnouncementCorrection",
 }
 
 // subsetType is a model a fieldless-expand node reuses when its fields are a subset of the model's, with equal types.
@@ -173,7 +192,23 @@ type leafStruct struct {
 	fields map[string]string
 }
 
-var leafStructs = []leafStruct{}
+var leafStructs = []leafStruct{
+	{"ForecastContact", "a forecast's `primary_contact`, written by the forecast loader.", map[string]string{"email": "string", "name": "string", "phone": "string", "title": "string"}},
+	{"FederalObligationTotals", "an `active` or `total` block of federal obligations; the subaward and IDV counts come only on an entity.", map[string]string{"awards_count": "int", "awards_obligated": "float", "idv_count": "int", "subawards_count": "int", "subawards_obligated": "float"}},
+	{"EntityPastPerformanceSummary", "the `summary` of an entity's past performance.", map[string]string{"agency_count": "int", "naics_count": "int", "psc_count": "int", "total_awards": "int", "total_obligated": "float"}},
+	{"EntityPastPerformanceAgency", "one of an entity's `top_agencies` by obligations.", map[string]string{"agency_code": "string", "agency_name": "string", "awards_count": "int", "department_code": "string", "department_name": "string", "obligations": "float", "top_naics": "[]int", "top_psc": "[]string"}},
+	{"OrganizationAppropriationSummary", "the `summary` of an organization's budget appropriation; a ratio is a percentage.", map[string]string{"apportioned": "float", "apportioned_to_enacted_pct": "float", "assistance_obligated": "float", "contract_obligated": "float", "contract_share_of_obligated": "float", "enacted_ba": "float", "enacted_to_requested_pct": "float", "obligated_to_apportioned_pct": "float", "obligated_to_enacted_pct": "float", "obligated_total": "float", "outlayed_to_obligated_pct": "float", "outlayed_total": "float", "requested_ba": "float", "unobligated_balance": "float"}},
+	{"OrganizationAppropriationAccount", "one of the `top_accounts` of an organization's budget appropriation.", map[string]string{"account_title": "string", "ba_growth_next_year_pct": "float", "bea_category": "string", "bureau_name": "string", "contract_obligated": "float", "contract_share_of_obligated_capped": "float", "enacted_ba": "float", "federal_account_symbol": "string", "obligated_to_apportioned_pct_capped": "float", "obligated_total": "float", "outlayed_total": "float"}},
+	{"OrganizationSpendingSummary", "the `summary` of an organization's contract spending.", map[string]string{"contract_obligated": "float", "contract_outlayed": "float", "n_contracts": "int", "n_distinct_accounts": "int", "n_distinct_funding_offices": "int", "n_distinct_recipients": "int"}},
+	{"OrganizationSpendingAccount", "one of the `top_accounts` of an organization's contract spending.", map[string]string{"account_title": "string", "contract_obligated": "float", "contract_outlayed": "float", "federal_account_symbol": "string", "n_distinct_recipients": "int"}},
+	{"BudgetAppendixRequest", "the `request` block of a budget account's appendix: the requested amount for each object class.", map[string]string{"requested_contractual_services": "float", "requested_equipment": "float", "requested_grants_subsidies": "float", "requested_insurance_claims": "float", "requested_interest_dividends": "float", "requested_investments_loans": "float", "requested_land_structures": "float", "requested_other_object_class": "float", "requested_personnel_benefits": "float", "requested_personnel_comp": "float", "requested_printing": "float", "requested_rent_communications_utilities": "float", "requested_supplies_materials": "float", "requested_total_from_object_class": "float", "requested_transportation": "float", "requested_travel": "float"}},
+	{"ExclusionAddress", "an exclusion's `primary_address` or `secondary_address`, keyed as SAM.gov sends it; an empty part is left out.", map[string]string{"addressLine1": "string", "addressLine2": "string", "city": "string", "countryCode": "string", "stateOrProvinceCode": "string", "zipCode": "string", "zipCodePlus4": "string"}},
+	{"ExclusionLocation", "an exclusion's `more_locations` block, keyed as SAM.gov sends it; an empty part is left out.", map[string]string{"addressLine1": "string", "addressLine2": "string", "cageCode": "string", "city": "string", "countryCode": "string", "exclusionName": "string", "npi": "string", "stateOrProvinceCode": "string", "ueiSAM": "string", "zipCode": "string", "zipCodePlus4": "string"}},
+	{"ExclusionReference", "an exclusion's `references` block, keyed as SAM.gov sends it.", map[string]string{"exclusionName": "string", "type": "string"}},
+	{"EbuyRequestAmendment", "one of an eBuy request's `amendments`.", map[string]string{"identifier": "string", "note": "string", "time": "string", "version": "int"}},
+	{"AwardAnnouncementCorrection", "one of an announcement's `corrections`.", map[string]string{"article_id": "string", "changes": "[]AwardAnnouncementCorrectionChange", "position": "int", "publish_date": "string", "text": "string"}},
+	{"AwardAnnouncementCorrectionChange", "one field a correction changed; Previous and Corrected keep whatever JSON value the release printed.", map[string]string{"corrected": "any", "field": "string", "previous": "any"}},
+}
 
 // initialisms spells these name parts in Go's all-caps (or mixed) form.
 var initialisms = map[string]string{

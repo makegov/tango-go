@@ -54,10 +54,27 @@ func (e *EntityRef) UnmarshalJSON(data []byte) error { return unmarshalShaped(da
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (e EntityRef) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
 
+// FederalObligationTotals is an `active` or `total` block of federal obligations; the subaward and IDV counts come only on an entity.
+type FederalObligationTotals struct {
+	AwardsCount        *int     `json:"awards_count,omitempty"`
+	AwardsObligated    *float64 `json:"awards_obligated,omitempty"`
+	IDVCount           *int     `json:"idv_count,omitempty"`
+	SubawardsCount     *int     `json:"subawards_count,omitempty"`
+	SubawardsObligated *float64 `json:"subawards_obligated,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (f *FederalObligationTotals) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (f FederalObligationTotals) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
+
 // FederalObligations is the `federal_obligations` expand of EntityRecord and NAICSRecord.
 type FederalObligations struct {
-	Active map[string]any `json:"active,omitempty"`
-	Total  map[string]any `json:"total,omitempty"`
+	Active *FederalObligationTotals `json:"active,omitempty"`
+	Total  *FederalObligationTotals `json:"total,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
