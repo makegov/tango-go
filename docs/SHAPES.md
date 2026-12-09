@@ -191,7 +191,7 @@ c := page.Results[0]
 fmt.Println(c.Extra["recipient.display_name"])
 ```
 
-The default separator is `.`. The Tango API accepts a `joiner` parameter to override it — exposed on the SDK as `Joiner` on `ListOptions` and `GetEntityOptions`, so every shaped route takes it. It is sent only with `Flat: true`, the one case the API reads it:
+The default separator is `.`. The Tango API accepts a `joiner` parameter to override it — exposed on the SDK as `Joiner` on `ListOptions` and `GetEntityOptions`, so every shaped route takes it. The API reads it only with `Flat: true`, so a `Joiner` without `Flat` returns `*ValidationError`:
 
 ```go
 client.ListAgencyAwardingContracts(ctx, "9700", &tango.AgencyContractsOptions{

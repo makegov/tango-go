@@ -86,7 +86,7 @@ type GetEntityOptions struct {
 	Flat bool
 	// FlatLists flattens list-valued nested fields as well; only meaningful with Flat.
 	FlatLists bool
-	// Joiner is the separator between nested keys when Flat is true (the API's default is "."); sent only with Flat.
+	// Joiner is the separator between nested keys when Flat is true (the API's default is "."); setting it without Flat makes the call return *ValidationError.
 	Joiner string
 }
 

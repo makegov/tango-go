@@ -43,7 +43,7 @@ type ListOptions struct {
 	// Only meaningful when Flat is true.
 	FlatLists bool
 
-	// Joiner is the separator the API puts between nested keys when Flat is true (the API's default is "."). It is sent only with Flat.
+	// Joiner is the separator the API puts between nested keys when Flat is true (the API's default is "."); setting it without Flat makes the call return *ValidationError.
 	Joiner string
 }
 
@@ -121,13 +121,15 @@ func setLimit(q url.Values, key string, limit, defaultLimit int) {
 	}
 }
 
-// applyShaping writes the shape, flat, flat_lists, and joiner params; joiner goes only with flat, since the API reads it only there.
+// applyShaping writes the shape, flat, flat_lists, and joiner params; the API reads joiner only with flat, so joiner without flat is refused.
 // It returns preset when the caller set neither a shape nor serverDefault, so (*Client).do can send it under DefaultShapeModeMinimal.
 func applyShaping(q url.Values, shape, preset string, serverDefault, flat, flatLists bool, joiner string) (string, error) {
 	var unsent string
 	switch {
 	case serverDefault && shape != "":
 		return "", &ValidationError{&APIError{Message: "Shape and ServerDefaultShape are both set; set one"}}
+	case joiner != "" && !flat:
+		return "", &ValidationError{&APIError{Message: "Joiner applies only with Flat; set Flat or drop Joiner"}}
 	case shape != "":
 		q.Set("shape", shape)
 	case !serverDefault:

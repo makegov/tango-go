@@ -93,7 +93,7 @@ func captureQuery(captured *url.Values) http.HandlerFunc {
 	}
 }
 
-func TestShapedGetsSendJoinerOnlyWithFlat(t *testing.T) {
+func TestShapedGetsRefuseJoinerWithoutFlat(t *testing.T) {
 	for _, g := range shapedGets() {
 		t.Run(g.name, func(t *testing.T) {
 			var q url.Values
@@ -102,15 +102,14 @@ func TestShapedGetsSendJoinerOnlyWithFlat(t *testing.T) {
 			if q.Get("shape") != "a,b" || q.Get("flat") != "true" || q.Get("flat_lists") != "true" || q.Get("joiner") != "__" {
 				t.Errorf("flat request sent %q", q.Encode())
 			}
-			_ = g.call(c, &GetEntityOptions{Joiner: "__"})
-			if q.Has("joiner") {
-				t.Errorf("joiner without flat sent %q", q.Encode())
+			if err := g.call(c, &GetEntityOptions{Joiner: "__"}); !isValidationError(err) {
+				t.Errorf("joiner without flat returned %v, want *ValidationError", err)
 			}
 		})
 	}
 }
 
-func TestListsSendJoinerOnlyWithFlat(t *testing.T) {
+func TestListsRefuseJoinerWithoutFlat(t *testing.T) {
 	for _, pc := range pagedCalls() {
 		t.Run(pc.name, func(t *testing.T) {
 			var q url.Values
@@ -119,9 +118,8 @@ func TestListsSendJoinerOnlyWithFlat(t *testing.T) {
 			if q.Get("flat") != "true" || q.Get("joiner") != "__" {
 				t.Errorf("flat request sent %q", q.Encode())
 			}
-			_ = pc.call(c, ListOptions{Joiner: "__"})
-			if q.Has("joiner") {
-				t.Errorf("joiner without flat sent %q", q.Encode())
+			if err := pc.call(c, ListOptions{Joiner: "__"}); !isValidationError(err) {
+				t.Errorf("joiner without flat returned %v, want *ValidationError", err)
 			}
 		})
 	}

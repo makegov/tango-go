@@ -22,7 +22,7 @@ func TestEntitySubresourceOptionsFilterMapping(t *testing.T) {
 		{
 			name: "all options",
 			opts: &EntitySubresourceOptions{
-				ListOptions: ListOptions{Limit: 10, Shape: "contracts(minimal)", Joiner: "."},
+				ListOptions: ListOptions{Limit: 10, Shape: "contracts(minimal)"},
 				Ordering:    "-award_date",
 				Search:      "software",
 			},
@@ -31,9 +31,7 @@ func TestEntitySubresourceOptionsFilterMapping(t *testing.T) {
 				"shape":    "contracts(minimal)",
 				"ordering": "-award_date",
 				"search":   "software",
-				// joiner only sent when Flat=true AND Joiner is set
 			},
-			// joiner not sent because Flat=false
 			notInQS: []string{"joiner"},
 		},
 		{
