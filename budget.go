@@ -56,11 +56,8 @@ type BudgetSourceAnomaly struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (a *BudgetSourceAnomaly) UnmarshalJSON(data []byte) error {
-	type alias BudgetSourceAnomaly
-	return unmarshalWithExtra(data, (*alias)(a))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *BudgetSourceAnomaly) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
 
 // BudgetSourceAnomalySource identifies the dataset behind a BudgetSourceAnomaly and, when available, the rows that produced it.
 type BudgetSourceAnomalySource struct {
@@ -71,11 +68,8 @@ type BudgetSourceAnomalySource struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (s *BudgetSourceAnomalySource) UnmarshalJSON(data []byte) error {
-	type alias BudgetSourceAnomalySource
-	return unmarshalWithExtra(data, (*alias)(s))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *BudgetSourceAnomalySource) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
 
 // BudgetSourceAnomalyRow is one source row behind a BudgetSourceAnomaly.
 type BudgetSourceAnomalyRow struct {
@@ -90,11 +84,8 @@ type BudgetSourceAnomalyRow struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (r *BudgetSourceAnomalyRow) UnmarshalJSON(data []byte) error {
-	type alias BudgetSourceAnomalyRow
-	return unmarshalWithExtra(data, (*alias)(r))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (r *BudgetSourceAnomalyRow) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, r) }
 
 // BudgetSourceAnomalies decodes the source_anomalies list from a budget-account row returned by ListBudgetAccounts, IterateBudgetAccounts or GetBudgetAccount.
 //

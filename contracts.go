@@ -237,11 +237,8 @@ type FiscalYearObligation struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (f *FiscalYearObligation) UnmarshalJSON(data []byte) error {
-	type alias FiscalYearObligation
-	return unmarshalWithExtra(data, (*alias)(f))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (f *FiscalYearObligation) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
 
 // ObligationsByFiscalYear decodes the obligations_by_fiscal_year expand (Tango API 5.11.0) from a contract, IDV, OTA or OTIDV row, or from a financial-assistance award row (an assistance list Record, or AssistanceAwardRecord.Extra).
 // Request it with a shape such as "key,piid,obligations_by_fiscal_year(fiscal_year,obligated)"; years run oldest first.
