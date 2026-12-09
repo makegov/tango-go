@@ -229,7 +229,7 @@ func TestGetAssistanceLoanDecodesDefaultShape(t *testing.T) {
 	if got.URI != nil {
 		t.Errorf("uri: want nil for a JSON null, got %q", *got.URI)
 	}
-	assertStrPtr(t, "award_date", got.AwardDate, "2026-10-15")
+	assertDate(t, "award_date", got.AwardDate, "2026-10-15")
 	if got.FiscalYear == nil || *got.FiscalYear != 2027 {
 		t.Errorf("fiscal_year: want 2027, got %v", got.FiscalYear)
 	}
@@ -379,7 +379,7 @@ func TestListAssistanceLoanListingsDecodesTypedRows(t *testing.T) {
 	if primary.LoanSubsidyCost == nil || *primary.LoanSubsidyCost != 1200.5 {
 		t.Errorf("loan_subsidy_cost: want 1200.5, got %v", primary.LoanSubsidyCost)
 	}
-	assertStrPtr(t, "last_action_date", primary.LastActionDate, "2026-10-15")
+	assertDate(t, "last_action_date", primary.LastActionDate, "2026-10-15")
 	if other.IsPrimary == nil || *other.IsPrimary {
 		t.Errorf("is_primary: want a present false, got %v", other.IsPrimary)
 	}

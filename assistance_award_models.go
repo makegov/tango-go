@@ -1,6 +1,9 @@
 package tango
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"time"
+)
 
 // AssistanceAwardRecord is one financial-assistance award, as the grant, loan, direct-payment, and other assistance lists and gets return it.
 //
@@ -15,8 +18,8 @@ type AssistanceAwardRecord struct {
 	URI  *string `json:"uri,omitempty"`
 
 	// AwardDate is YYYY-MM-DD.
-	AwardDate  *string `json:"award_date,omitempty" tango:"date"`
-	FiscalYear *int    `json:"fiscal_year,omitempty"`
+	AwardDate  *Date `json:"award_date,omitempty"`
+	FiscalYear *int  `json:"fiscal_year,omitempty"`
 
 	AssistanceType *AssistanceTypeRef `json:"assistance_type,omitempty"`
 	// RecordType is "1" (aggregate), "2" (non-aggregate) or "3" (non-aggregate to an individual, PII-redacted).
@@ -63,8 +66,8 @@ type AssistanceAwardRecord struct {
 	IIJAOutlayed                      *float64                         `json:"iija_outlayed,omitempty"`
 	IndirectCostFederalShareAmount    *float64                         `json:"indirect_cost_federal_share_amount,omitempty"`
 	InsuranceCoverageAmount           *float64                         `json:"insurance_coverage_amount,omitempty"`
-	LastActionDate                    *string                          `json:"last_action_date,omitempty" tango:"date"`
-	LastModifiedDate                  *string                          `json:"last_modified_date,omitempty" tango:"datetime"`
+	LastActionDate                    *Date                            `json:"last_action_date,omitempty"`
+	LastModifiedDate                  *time.Time                       `json:"last_modified_date,omitempty"`
 	Listings                          []AssistanceAwardListing         `json:"listings,omitempty"`
 	ListingsCount                     *int                             `json:"listings_count,omitempty"`
 	NonFederalFundingAmount           *float64                         `json:"non_federal_funding_amount,omitempty"`
@@ -245,8 +248,8 @@ func (a AssistancePlaceOfPerformance) MarshalJSON() ([]byte, error) { return mar
 
 // AssistancePeriodOfPerformance is an assistance award's period of performance (YYYY-MM-DD).
 type AssistancePeriodOfPerformance struct {
-	StartDate      *string `json:"start_date,omitempty" tango:"date"`
-	CurrentEndDate *string `json:"current_end_date,omitempty" tango:"date"`
+	StartDate      *Date `json:"start_date,omitempty"`
+	CurrentEndDate *Date `json:"current_end_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -264,23 +267,23 @@ type AssistanceTransaction struct {
 	Key                *string `json:"key,omitempty"`
 	ModificationNumber *string `json:"modification_number,omitempty"`
 	// TransactionDate is YYYY-MM-DD.
-	TransactionDate *string `json:"transaction_date,omitempty" tango:"date"`
+	TransactionDate *Date `json:"transaction_date,omitempty"`
 	// ActionType is a GSDM action type code such as "A1" (new award); it says what the action was, not whether money moved.
-	ActionType                     *string  `json:"action_type,omitempty"`
-	AssistanceTypeCode             *string  `json:"assistance_type_code,omitempty"`
-	CorrectionDeleteIndicator      *string  `json:"correction_delete_indicator,omitempty"`
-	CFDANumber                     *string  `json:"cfda_number,omitempty"`
-	Obligated                      *float64 `json:"obligated,omitempty"`
-	PragmaticObligations           *float64 `json:"pragmatic_obligations,omitempty"`
-	NonFederalFundingAmount        *float64 `json:"non_federal_funding_amount,omitempty"`
-	IndirectCostFederalShareAmount *float64 `json:"indirect_cost_federal_share_amount,omitempty"`
-	FaceValueOfLoan                *float64 `json:"face_value_of_loan,omitempty"`
-	LoanSubsidyCost                *float64 `json:"loan_subsidy_cost,omitempty"`
-	AwardAmountBasis               *string  `json:"award_amount_basis,omitempty"`
-	AwardRecipientBasis            *string  `json:"award_recipient_basis,omitempty"`
-	ActionDateFiscalYear           *int     `json:"action_date_fiscal_year,omitempty"`
-	LastModifiedDate               *string  `json:"last_modified_date,omitempty" tango:"datetime"`
-	InitialReportDate              *string  `json:"initial_report_date,omitempty" tango:"datetime"`
+	ActionType                     *string    `json:"action_type,omitempty"`
+	AssistanceTypeCode             *string    `json:"assistance_type_code,omitempty"`
+	CorrectionDeleteIndicator      *string    `json:"correction_delete_indicator,omitempty"`
+	CFDANumber                     *string    `json:"cfda_number,omitempty"`
+	Obligated                      *float64   `json:"obligated,omitempty"`
+	PragmaticObligations           *float64   `json:"pragmatic_obligations,omitempty"`
+	NonFederalFundingAmount        *float64   `json:"non_federal_funding_amount,omitempty"`
+	IndirectCostFederalShareAmount *float64   `json:"indirect_cost_federal_share_amount,omitempty"`
+	FaceValueOfLoan                *float64   `json:"face_value_of_loan,omitempty"`
+	LoanSubsidyCost                *float64   `json:"loan_subsidy_cost,omitempty"`
+	AwardAmountBasis               *string    `json:"award_amount_basis,omitempty"`
+	AwardRecipientBasis            *string    `json:"award_recipient_basis,omitempty"`
+	ActionDateFiscalYear           *int       `json:"action_date_fiscal_year,omitempty"`
+	LastModifiedDate               *time.Time `json:"last_modified_date,omitempty"`
+	InitialReportDate              *time.Time `json:"initial_report_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -304,8 +307,8 @@ type AssistanceAwardListing struct {
 	LoanSubsidyCost                *float64 `json:"loan_subsidy_cost,omitempty"`
 	TransactionsCount              *int     `json:"transactions_count,omitempty"`
 	// FirstActionDate and LastActionDate are YYYY-MM-DD.
-	FirstActionDate *string `json:"first_action_date,omitempty" tango:"date"`
-	LastActionDate  *string `json:"last_action_date,omitempty" tango:"date"`
+	FirstActionDate *Date `json:"first_action_date,omitempty"`
+	LastActionDate  *Date `json:"last_action_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

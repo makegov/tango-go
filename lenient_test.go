@@ -4,17 +4,18 @@ import (
 	"encoding/json"
 	"reflect"
 	"testing"
+	"time"
 )
 
 type lenientRow struct {
-	Code    *string  `json:"code,omitempty"`
-	Codes   []string `json:"codes,omitempty"`
-	Count   *int     `json:"count,omitempty"`
-	Counts  []int    `json:"counts,omitempty"`
-	Amount  *float64 `json:"amount,omitempty"`
-	Flag    *bool    `json:"flag,omitempty"`
-	Date    *string  `json:"date,omitempty" tango:"date"`
-	Updated *string  `json:"updated,omitempty" tango:"datetime"`
+	Code    *string    `json:"code,omitempty"`
+	Codes   []string   `json:"codes,omitempty"`
+	Count   *int       `json:"count,omitempty"`
+	Counts  []int      `json:"counts,omitempty"`
+	Amount  *float64   `json:"amount,omitempty"`
+	Flag    *bool      `json:"flag,omitempty"`
+	Date    *Date      `json:"date,omitempty"`
+	Updated *time.Time `json:"updated,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -44,7 +45,9 @@ func TestDecodeFieldReadsEveryFormIntoOneType(t *testing.T) {
 		{"dashed date", `{"date":"2001-05-01"}`, `{"date":"2001-05-01"}`},
 		{"naive datetime", `{"updated":"2026-12-07T00:00:00"}`, `{"updated":"2026-12-07T00:00:00Z"}`},
 		{"naive datetime with fraction", `{"updated":"2026-05-13T15:32:03.770077"}`, `{"updated":"2026-05-13T15:32:03.770077Z"}`},
-		{"aware datetime", `{"updated":"2026-12-09T11:58:28+00:00"}`, `{"updated":"2026-12-09T11:58:28+00:00"}`},
+		{"datetime with a zero offset", `{"updated":"2026-12-09T11:58:28+00:00"}`, `{"updated":"2026-12-09T11:58:28Z"}`},
+		{"datetime with an offset", `{"updated":"2024-11-14T10:01:50-05:00"}`, `{"updated":"2024-11-14T10:01:50-05:00"}`},
+		{"datetime with a colonless offset", `{"updated":"2024-11-14T10:01:50-0500"}`, `{"updated":"2024-11-14T10:01:50-05:00"}`},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -80,6 +83,11 @@ func TestDecodeFieldKeepsOtherFormsInExtra(t *testing.T) {
 		{"empty amount", `{"amount":""}`, ""},
 		{"flag outside Y, N, true, and false", `{"flag":"E"}`, "E"},
 		{"codes holding an object", `{"codes":["D302",{"code":"D"}]}`, []any{"D302", map[string]any{"code": "D"}}},
+		{"date that isn't one", `{"date":"03/14/2025"}`, "03/14/2025"},
+		{"date out of range", `{"date":"2025-02-30"}`, "2025-02-30"},
+		{"date as a number", `{"date":20250314}`, float64(20250314)},
+		{"datetime that isn't one", `{"updated":"12/18/2026 05:00:00 PM"}`, "12/18/2026 05:00:00 PM"},
+		{"datetime as a bare date", `{"updated":"2026-12-07"}`, "2026-12-07"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

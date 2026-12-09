@@ -88,3 +88,11 @@ func isValidationError(err error) bool {
 	var ve *ValidationError
 	return errors.As(err, &ve)
 }
+
+// assertDate checks a Date field against its YYYY-MM-DD form.
+func assertDate(t *testing.T, field string, got *Date, want string) {
+	t.Helper()
+	if got == nil || got.String() != want {
+		t.Errorf("field %q: want %s, got %v", field, want, got)
+	}
+}

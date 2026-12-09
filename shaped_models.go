@@ -23,7 +23,7 @@ func unmarshalShaped(data []byte, dst any) error {
 	var extra map[string]any
 	for key, msg := range raw {
 		if i, ok := fields[key]; ok {
-			if val, ok := decodeField(msg, v.Type().Field(i)); ok {
+			if val, ok := decodeField(msg, v.Field(i).Type()); ok {
 				v.Field(i).Set(val)
 				continue
 			}

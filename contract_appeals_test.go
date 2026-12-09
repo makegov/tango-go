@@ -172,7 +172,7 @@ func TestContractAppealRecordUnmarshalFullRow(t *testing.T) {
 	assertStrPtr(t, "uuid", rec.UUID, "3f2b")
 	assertStrPtr(t, "board", rec.Board, "cbca")
 	assertStrPtr(t, "appellant", rec.Appellant, "Acme Corp")
-	assertStrPtr(t, "decision_date", rec.DecisionDate, "2024-06-04")
+	assertDate(t, "decision_date", rec.DecisionDate, "2024-06-04")
 	assertStrPtr(t, "decision_text", rec.DecisionText, "OPINION BY ADMINISTRATIVE JUDGE")
 	if len(rec.DocketNumbers) != 2 || rec.DocketNumbers[1] != "CBCA 1235" {
 		t.Errorf("docket_numbers: want both dockets, got %#v", rec.DocketNumbers)

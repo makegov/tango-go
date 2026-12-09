@@ -45,7 +45,7 @@ func (p PSCRecord) MarshalJSON() ([]byte, error) { return marshalShaped(p) }
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type MasSinRecord struct {
 	Description       *string  `json:"description,omitempty"`
-	ExpirationDate    *string  `json:"expiration_date,omitempty" tango:"date"`
+	ExpirationDate    *Date    `json:"expiration_date,omitempty"`
 	LargeCategoryCode *string  `json:"large_category_code,omitempty"`
 	LargeCategoryName *string  `json:"large_category_name,omitempty"`
 	NAICSCodes        []string `json:"naics_codes,omitempty"`
@@ -88,12 +88,12 @@ func (b BusinessTypeRecord) MarshalJSON() ([]byte, error) { return marshalShaped
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type AssistanceListingRecord struct {
 	ApplicantEligibility *string `json:"applicant_eligibility,omitempty"`
-	ArchivedDate         *string `json:"archived_date,omitempty" tango:"date"`
+	ArchivedDate         *Date   `json:"archived_date,omitempty"`
 	BenefitEligibility   *string `json:"benefit_eligibility,omitempty"`
 	Number               *string `json:"number,omitempty"`
 	Objectives           *string `json:"objectives,omitempty"`
 	PopularName          *string `json:"popular_name,omitempty"`
-	PublishedDate        *string `json:"published_date,omitempty" tango:"date"`
+	PublishedDate        *Date   `json:"published_date,omitempty"`
 	Title                *string `json:"title,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -123,11 +123,11 @@ func (n NAICSSizeStandards) MarshalJSON() ([]byte, error) { return marshalShaped
 type PSCDescription struct {
 	Active      *bool   `json:"active,omitempty"`
 	Description *string `json:"description,omitempty"`
-	EndDate     *string `json:"end_date,omitempty" tango:"date"`
+	EndDate     *Date   `json:"end_date,omitempty"`
 	Excludes    *string `json:"excludes,omitempty"`
 	Includes    *string `json:"includes,omitempty"`
 	Name        *string `json:"name,omitempty"`
-	StartDate   *string `json:"start_date,omitempty" tango:"date"`
+	StartDate   *Date   `json:"start_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

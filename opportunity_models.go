@@ -2,17 +2,19 @@
 
 package tango
 
+import "time"
+
 // OpportunityRecord is one SAM.gov opportunity, as ListOpportunities and GetOpportunity return it; read an eBuy row with AsEbuyOpportunity.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type OpportunityRecord struct {
 	Active                    *bool                          `json:"active,omitempty"`
 	Agency                    *AgencyRef                     `json:"agency,omitempty"`
 	AgencyID                  *string                        `json:"agency_id,omitempty"`
-	ArchiveDate               *string                        `json:"archive_date,omitempty" tango:"date"`
+	ArchiveDate               *Date                          `json:"archive_date,omitempty"`
 	Attachments               []OpportunityAttachment        `json:"attachments,omitempty"`
 	AwardAmount               *float64                       `json:"award_amount,omitempty"`
 	AwardCount                *int                           `json:"award_count,omitempty"`
-	AwardDate                 *string                        `json:"award_date,omitempty" tango:"date"`
+	AwardDate                 *Date                          `json:"award_date,omitempty"`
 	AwardNumber               *string                        `json:"award_number,omitempty"`
 	Awarded                   *bool                          `json:"awarded,omitempty"`
 	Awardee                   *string                        `json:"awardee,omitempty"`
@@ -21,8 +23,8 @@ type OpportunityRecord struct {
 	Department                *OpportunityDepartment         `json:"department,omitempty"`
 	DepartmentID              *string                        `json:"department_id,omitempty"`
 	Description               *string                        `json:"description,omitempty"`
-	FirstNoticeDate           *string                        `json:"first_notice_date,omitempty" tango:"datetime"`
-	LastNoticeDate            *string                        `json:"last_notice_date,omitempty" tango:"datetime"`
+	FirstNoticeDate           *time.Time                     `json:"first_notice_date,omitempty"`
+	LastNoticeDate            *time.Time                     `json:"last_notice_date,omitempty"`
 	LatestNotice              *OpportunityLatestNotice       `json:"latest_notice,omitempty"`
 	LatestNoticeID            *string                        `json:"latest_notice_id,omitempty"`
 	Meta                      *OpportunityMeta               `json:"meta,omitempty"`
@@ -34,7 +36,7 @@ type OpportunityRecord struct {
 	PlaceOfPerformance        *OpportunityPlaceOfPerformance `json:"place_of_performance,omitempty"`
 	PrimaryContact            *OpportunityContact            `json:"primary_contact,omitempty"`
 	PSCCode                   *string                        `json:"psc_code,omitempty"`
-	ResponseDeadline          *string                        `json:"response_deadline,omitempty" tango:"datetime"`
+	ResponseDeadline          *time.Time                     `json:"response_deadline,omitempty"`
 	SAMURL                    *string                        `json:"sam_url,omitempty"`
 	SecondaryContact          *OpportunityContact            `json:"secondary_contact,omitempty"`
 	SetAside                  *OpportunitySetAside           `json:"set_aside,omitempty"`
@@ -61,13 +63,13 @@ type NoticeRecord struct {
 	AttachmentCount    *int                           `json:"attachment_count,omitempty"`
 	Attachments        []OpportunityAttachment        `json:"attachments,omitempty"`
 	AwardAmount        *float64                       `json:"award_amount,omitempty"`
-	AwardDate          *string                        `json:"award_date,omitempty" tango:"date"`
+	AwardDate          *Date                          `json:"award_date,omitempty"`
 	AwardNumber        *string                        `json:"award_number,omitempty"`
 	Awardee            *string                        `json:"awardee,omitempty"`
 	AwardeeUEI         *string                        `json:"awardee_uei,omitempty"`
 	Description        *string                        `json:"description,omitempty"`
 	FileCount          *int                           `json:"file_count,omitempty"`
-	LastUpdated        *string                        `json:"last_updated,omitempty" tango:"datetime"`
+	LastUpdated        *time.Time                     `json:"last_updated,omitempty"`
 	LinkCount          *int                           `json:"link_count,omitempty"`
 	Meta               *NoticeMeta                    `json:"meta,omitempty"`
 	NAICSCode          *string                        `json:"naics_code,omitempty"`
@@ -76,10 +78,10 @@ type NoticeRecord struct {
 	Opportunity        *NoticeOpportunity             `json:"opportunity,omitempty"`
 	OpportunityID      *string                        `json:"opportunity_id,omitempty"`
 	PlaceOfPerformance *OpportunityPlaceOfPerformance `json:"place_of_performance,omitempty"`
-	PostedDate         *string                        `json:"posted_date,omitempty" tango:"datetime"`
+	PostedDate         *time.Time                     `json:"posted_date,omitempty"`
 	PrimaryContact     *OpportunityContact            `json:"primary_contact,omitempty"`
 	PSCCode            *string                        `json:"psc_code,omitempty"`
-	ResponseDeadline   *string                        `json:"response_deadline,omitempty" tango:"datetime"`
+	ResponseDeadline   *time.Time                     `json:"response_deadline,omitempty"`
 	SAMURL             *string                        `json:"sam_url,omitempty"`
 	SecondaryContact   *OpportunityContact            `json:"secondary_contact,omitempty"`
 	SetAside           *OpportunitySetAside           `json:"set_aside,omitempty"`
@@ -99,9 +101,9 @@ func (n NoticeRecord) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type ForecastRecord struct {
 	Agency               *string          `json:"agency,omitempty"`
-	AnticipatedAwardDate *string          `json:"anticipated_award_date,omitempty" tango:"date"`
+	AnticipatedAwardDate *Date            `json:"anticipated_award_date,omitempty"`
 	ContractVehicle      *string          `json:"contract_vehicle,omitempty"`
-	Created              *string          `json:"created,omitempty" tango:"datetime"`
+	Created              *time.Time       `json:"created,omitempty"`
 	Description          *string          `json:"description,omitempty"`
 	Display              *ForecastDisplay `json:"display,omitempty"`
 	EstimatedPeriod      *string          `json:"estimated_period,omitempty"`
@@ -109,7 +111,7 @@ type ForecastRecord struct {
 	FiscalYear           *int             `json:"fiscal_year,omitempty"`
 	ID                   *int             `json:"id,omitempty"`
 	IsActive             *bool            `json:"is_active,omitempty"`
-	Modified             *string          `json:"modified,omitempty" tango:"datetime"`
+	Modified             *time.Time       `json:"modified,omitempty"`
 	NAICSCode            *string          `json:"naics_code,omitempty"`
 	Organization         *AwardOffice     `json:"organization,omitempty"`
 	OrganizationID       *string          `json:"organization_id,omitempty"`
@@ -149,7 +151,7 @@ type GrantRecord struct {
 	GrantID                            *int                 `json:"grant_id,omitempty"`
 	GrantorContact                     *Contact             `json:"grantor_contact,omitempty"`
 	ImportantDates                     *GrantImportantDates `json:"important_dates,omitempty"`
-	LastUpdated                        *string              `json:"last_updated,omitempty" tango:"datetime"`
+	LastUpdated                        *time.Time           `json:"last_updated,omitempty"`
 	OpportunityHistory                 []map[string]any     `json:"opportunity_history,omitempty"`
 	OpportunityNumber                  *string              `json:"opportunity_number,omitempty"`
 	Organization                       *AwardOffice         `json:"organization,omitempty"`
@@ -172,25 +174,25 @@ func (g GrantRecord) MarshalJSON() ([]byte, error) { return marshalShaped(g) }
 type SledOpportunityRecord struct {
 	Agency                   *string                     `json:"agency,omitempty"`
 	Attachments              []SledOpportunityAttachment `json:"attachments,omitempty"`
-	BidOpeningDate           *string                     `json:"bid_opening_date,omitempty" tango:"datetime"`
+	BidOpeningDate           *time.Time                  `json:"bid_opening_date,omitempty"`
 	BidOpeningRaw            *string                     `json:"bid_opening_raw,omitempty"`
 	CategoryCodes            []SledCategoryCode          `json:"category_codes,omitempty"`
 	Contact                  *Contact                    `json:"contact,omitempty"`
-	DelistedAt               *string                     `json:"delisted_at,omitempty" tango:"datetime"`
+	DelistedAt               *time.Time                  `json:"delisted_at,omitempty"`
 	Description              *string                     `json:"description,omitempty"`
-	FirstSeenAt              *string                     `json:"first_seen_at,omitempty" tango:"datetime"`
+	FirstSeenAt              *time.Time                  `json:"first_seen_at,omitempty"`
 	HasDocuments             *bool                       `json:"has_documents,omitempty"`
 	Jurisdiction             *string                     `json:"jurisdiction,omitempty"`
-	LastChangeSeenAt         *string                     `json:"last_change_seen_at,omitempty" tango:"datetime"`
-	LastSeenAt               *string                     `json:"last_seen_at,omitempty" tango:"datetime"`
+	LastChangeSeenAt         *time.Time                  `json:"last_change_seen_at,omitempty"`
+	LastSeenAt               *time.Time                  `json:"last_seen_at,omitempty"`
 	Meta                     *SledOpportunityMeta        `json:"meta,omitempty"`
-	Modified                 *string                     `json:"modified,omitempty" tango:"datetime"`
+	Modified                 *time.Time                  `json:"modified,omitempty"`
 	OpportunityID            *string                     `json:"opportunity_id,omitempty"`
 	Organization             *SledOrganization           `json:"organization,omitempty"`
-	PostedDate               *string                     `json:"posted_date,omitempty" tango:"datetime"`
+	PostedDate               *time.Time                  `json:"posted_date,omitempty"`
 	Raw                      map[string]any              `json:"raw,omitempty"`
-	ResponseDeadline         *string                     `json:"response_deadline,omitempty" tango:"datetime"`
-	ResponseDeadlineOriginal *string                     `json:"response_deadline_original,omitempty" tango:"datetime"`
+	ResponseDeadline         *time.Time                  `json:"response_deadline,omitempty"`
+	ResponseDeadlineOriginal *time.Time                  `json:"response_deadline_original,omitempty"`
 	Revisions                []SledOpportunityRevision   `json:"revisions,omitempty"`
 	Snippet                  *string                     `json:"snippet,omitempty"`
 	SolicitationNumber       *string                     `json:"solicitation_number,omitempty"`
@@ -200,7 +202,7 @@ type SledOpportunityRecord struct {
 	SourceURL                *string                     `json:"source_url,omitempty"`
 	State                    *string                     `json:"state,omitempty"`
 	Status                   *string                     `json:"status,omitempty"`
-	StatusComputedAt         *string                     `json:"status_computed_at,omitempty" tango:"datetime"`
+	StatusComputedAt         *time.Time                  `json:"status_computed_at,omitempty"`
 	StatusReason             *string                     `json:"status_reason,omitempty"`
 	Title                    *string                     `json:"title,omitempty"`
 
@@ -222,16 +224,16 @@ type SledForecastRecord struct {
 	ContractTerm               *string                     `json:"contract_term,omitempty"`
 	DeliveryLocation           *string                     `json:"delivery_location,omitempty"`
 	Description                *string                     `json:"description,omitempty"`
-	EstimatedAdvertisementDate *string                     `json:"estimated_advertisement_date,omitempty" tango:"datetime"`
+	EstimatedAdvertisementDate *time.Time                  `json:"estimated_advertisement_date,omitempty"`
 	EstimatedAdvertisementRaw  *string                     `json:"estimated_advertisement_raw,omitempty"`
 	EstimatedValue             *SledForecastEstimatedValue `json:"estimated_value,omitempty"`
-	FirstSeenAt                *string                     `json:"first_seen_at,omitempty" tango:"datetime"`
+	FirstSeenAt                *time.Time                  `json:"first_seen_at,omitempty"`
 	ForecastID                 *string                     `json:"forecast_id,omitempty"`
 	HasDocuments               *bool                       `json:"has_documents,omitempty"`
 	IncumbentName              *string                     `json:"incumbent_name,omitempty"`
-	LastSeenAt                 *string                     `json:"last_seen_at,omitempty" tango:"datetime"`
+	LastSeenAt                 *time.Time                  `json:"last_seen_at,omitempty"`
 	MbeDbeGoal                 *string                     `json:"mbe_dbe_goal,omitempty"`
-	Modified                   *string                     `json:"modified,omitempty" tango:"datetime"`
+	Modified                   *time.Time                  `json:"modified,omitempty"`
 	Organization               *SledOrganization           `json:"organization,omitempty"`
 	ProcurementCategory        *string                     `json:"procurement_category,omitempty"`
 	ProcurementMethod          *string                     `json:"procurement_method,omitempty"`
@@ -264,17 +266,17 @@ type EbuyRequestRecord struct {
 	BuyerEmail      *string                 `json:"buyer_email,omitempty"`
 	BuyerName       *string                 `json:"buyer_name,omitempty"`
 	BuyerUserID     *string                 `json:"buyer_user_id,omitempty"`
-	CancelDate      *string                 `json:"cancel_date,omitempty" tango:"datetime"`
-	CloseDate       *string                 `json:"close_date,omitempty" tango:"datetime"`
+	CancelDate      *time.Time              `json:"cancel_date,omitempty"`
+	CloseDate       *time.Time              `json:"close_date,omitempty"`
 	CommercialType  *string                 `json:"commercial_type,omitempty"`
 	ContractType    *string                 `json:"contract_type,omitempty"`
 	Description     *string                 `json:"description,omitempty"`
 	DetailFetched   *bool                   `json:"detail_fetched,omitempty"`
-	FirstSeen       *string                 `json:"first_seen,omitempty" tango:"datetime"`
+	FirstSeen       *time.Time              `json:"first_seen,omitempty"`
 	FollowOn        *bool                   `json:"follow_on,omitempty"`
-	IssueDate       *string                 `json:"issue_date,omitempty" tango:"datetime"`
-	LastModDate     *string                 `json:"last_mod_date,omitempty" tango:"datetime"`
-	LastSeen        *string                 `json:"last_seen,omitempty" tango:"datetime"`
+	IssueDate       *time.Time              `json:"issue_date,omitempty"`
+	LastModDate     *time.Time              `json:"last_mod_date,omitempty"`
+	LastSeen        *time.Time              `json:"last_seen,omitempty"`
 	LineItems       []map[string]any        `json:"line_items,omitempty"`
 	LinkCount       *int                    `json:"link_count,omitempty"`
 	ModVersion      *int                    `json:"mod_version,omitempty"`
@@ -289,8 +291,8 @@ type EbuyRequestRecord struct {
 	OcsPhone        *string                 `json:"ocs_phone,omitempty"`
 	OcsTitle        *string                 `json:"ocs_title,omitempty"`
 	Organization    *AwardOffice            `json:"organization,omitempty"`
-	PopEndDate      *string                 `json:"pop_end_date,omitempty" tango:"datetime"`
-	PopStartDate    *string                 `json:"pop_start_date,omitempty" tango:"datetime"`
+	PopEndDate      *time.Time              `json:"pop_end_date,omitempty"`
+	PopStartDate    *time.Time              `json:"pop_start_date,omitempty"`
 	QADocumentCount *int                    `json:"qa_document_count,omitempty"`
 	ReferenceNumber *string                 `json:"reference_number,omitempty"`
 	RequestType     *string                 `json:"request_type,omitempty"`
@@ -315,7 +317,7 @@ func (e EbuyRequestRecord) MarshalJSON() ([]byte, error) { return marshalShaped(
 type SbirTopicRecord struct {
 	Activity                *string                `json:"activity,omitempty"`
 	Agency                  *string                `json:"agency,omitempty"`
-	CloseDate               *string                `json:"close_date,omitempty" tango:"date"`
+	CloseDate               *Date                  `json:"close_date,omitempty"`
 	CycleName               *string                `json:"cycle_name,omitempty"`
 	Description             *string                `json:"description,omitempty"`
 	DocSource               *string                `json:"doc_source,omitempty"`
@@ -323,14 +325,14 @@ type SbirTopicRecord struct {
 	Grant                   *SbirTopicGrant        `json:"grant,omitempty"`
 	ListedOpen              *bool                  `json:"listed_open,omitempty"`
 	OfficialSolicitationURL *string                `json:"official_solicitation_url,omitempty"`
-	OpenDate                *string                `json:"open_date,omitempty" tango:"date"`
+	OpenDate                *Date                  `json:"open_date,omitempty"`
 	Opportunity             *SbirTopicOpportunity  `json:"opportunity,omitempty"`
 	Organization            *AwardOffice           `json:"organization,omitempty"`
-	ReleaseDate             *string                `json:"release_date,omitempty" tango:"date"`
+	ReleaseDate             *Date                  `json:"release_date,omitempty"`
 	Solicitation            *SbirTopicSolicitation `json:"solicitation,omitempty"`
 	SolicitationNumber      *string                `json:"solicitation_number,omitempty"`
 	SolicitationStatus      *string                `json:"solicitation_status,omitempty"`
-	SourceLastUpdated       *string                `json:"source_last_updated,omitempty" tango:"datetime"`
+	SourceLastUpdated       *time.Time             `json:"source_last_updated,omitempty"`
 	Title                   *string                `json:"title,omitempty"`
 	TopicID                 *string                `json:"topic_id,omitempty"`
 	TopicNodeID             *string                `json:"topic_node_id,omitempty"`
@@ -354,7 +356,7 @@ type SbirSolicitationRecord struct {
 	Cycle               *string                    `json:"cycle,omitempty"`
 	CycleName           *string                    `json:"cycle_name,omitempty"`
 	Documents           []SbirSolicitationDocument `json:"documents,omitempty"`
-	EndDate             *string                    `json:"end_date,omitempty" tango:"date"`
+	EndDate             *Date                      `json:"end_date,omitempty"`
 	Organization        *AwardOffice               `json:"organization,omitempty"`
 	OutOfCycle          *bool                      `json:"out_of_cycle,omitempty"`
 	Program             *string                    `json:"program,omitempty"`
@@ -363,8 +365,8 @@ type SbirSolicitationRecord struct {
 	SolicitationID      *string                    `json:"solicitation_id,omitempty"`
 	SolicitationNumber  *string                    `json:"solicitation_number,omitempty"`
 	SolicitationStatus  *string                    `json:"solicitation_status,omitempty"`
-	SourceLastUpdated   *string                    `json:"source_last_updated,omitempty" tango:"datetime"`
-	StartDate           *string                    `json:"start_date,omitempty" tango:"date"`
+	SourceLastUpdated   *time.Time                 `json:"source_last_updated,omitempty"`
+	StartDate           *Date                      `json:"start_date,omitempty"`
 	Title               *string                    `json:"title,omitempty"`
 	Topics              []SbirSolicitationTopic    `json:"topics,omitempty"`
 	Year                *int                       `json:"year,omitempty"`
@@ -383,14 +385,14 @@ func (s SbirSolicitationRecord) MarshalJSON() ([]byte, error) { return marshalSh
 type DibbsRfqRecord struct {
 	DocumentURL           *string      `json:"document_url,omitempty"`
 	IsOpen                *bool        `json:"is_open,omitempty"`
-	IssueDate             *string      `json:"issue_date,omitempty" tango:"date"`
+	IssueDate             *Date        `json:"issue_date,omitempty"`
 	Nomenclature          *string      `json:"nomenclature,omitempty"`
 	NSN                   *string      `json:"nsn,omitempty"`
 	Organization          *AwardOffice `json:"organization,omitempty"`
 	PartNumber            *string      `json:"part_number,omitempty"`
 	PurchaseRequest       *string      `json:"purchase_request,omitempty"`
 	Quantity              *int         `json:"quantity,omitempty"`
-	ReturnByDate          *string      `json:"return_by_date,omitempty" tango:"date"`
+	ReturnByDate          *Date        `json:"return_by_date,omitempty"`
 	SetAside              *bool        `json:"set_aside,omitempty"`
 	Solicitation          *string      `json:"solicitation,omitempty"`
 	SolicitationFormatted *string      `json:"solicitation_formatted,omitempty"`
@@ -411,10 +413,10 @@ func (d DibbsRfqRecord) MarshalJSON() ([]byte, error) { return marshalShaped(d) 
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type DibbsRfpRecord struct {
 	BuyerCode    *string      `json:"buyer_code,omitempty"`
-	ClosesDate   *string      `json:"closes_date,omitempty" tango:"date"`
+	ClosesDate   *Date        `json:"closes_date,omitempty"`
 	DocumentURL  *string      `json:"document_url,omitempty"`
 	IsOpen       *bool        `json:"is_open,omitempty"`
-	IssuedDate   *string      `json:"issued_date,omitempty" tango:"date"`
+	IssuedDate   *Date        `json:"issued_date,omitempty"`
 	Nomenclature *string      `json:"nomenclature,omitempty"`
 	NSN          *string      `json:"nsn,omitempty"`
 	Organization *AwardOffice `json:"organization,omitempty"`
@@ -435,18 +437,18 @@ func (d DibbsRfpRecord) MarshalJSON() ([]byte, error) { return marshalShaped(d) 
 // DibbsAwardRecord is one DLA DIBBS award, as ListDibbsAwards and GetDibbsAward return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type DibbsAwardRecord struct {
-	AwardDate              *string      `json:"award_date,omitempty" tango:"date"`
+	AwardDate              *Date        `json:"award_date,omitempty"`
 	AwardNumber            *string      `json:"award_number,omitempty"`
 	Awardee                *EntityRef   `json:"awardee,omitempty"`
 	AwardeeCAGE            *string      `json:"awardee_cage,omitempty"`
 	DeliveryOrderCounter   *string      `json:"delivery_order_counter,omitempty"`
 	DeliveryOrderNumber    *string      `json:"delivery_order_number,omitempty"`
-	LastModPostingDate     *string      `json:"last_mod_posting_date,omitempty" tango:"date"`
+	LastModPostingDate     *Date        `json:"last_mod_posting_date,omitempty"`
 	Nomenclature           *string      `json:"nomenclature,omitempty"`
 	NSN                    *string      `json:"nsn,omitempty"`
 	Organization           *AwardOffice `json:"organization,omitempty"`
 	PartNumber             *string      `json:"part_number,omitempty"`
-	PostedDate             *string      `json:"posted_date,omitempty" tango:"date"`
+	PostedDate             *Date        `json:"posted_date,omitempty"`
 	PurchaseRequest        *string      `json:"purchase_request,omitempty"`
 	Solicitation           *string      `json:"solicitation,omitempty"`
 	TotalContractPrice     *float64     `json:"total_contract_price,omitempty"`
@@ -495,13 +497,13 @@ func (e EbuyRequestAmendment) MarshalJSON() ([]byte, error) { return marshalShap
 
 // EbuyRequestAttachment is the `attachments` expand of EbuyRequestRecord.
 type EbuyRequestAttachment struct {
-	DocName        *string `json:"doc_name,omitempty"`
-	DocPath        *string `json:"doc_path,omitempty"`
-	DocSeqNum      *int    `json:"doc_seq_num,omitempty"`
-	DocSessionDate *string `json:"doc_session_date,omitempty" tango:"datetime"`
-	DocType        *int    `json:"doc_type,omitempty"`
-	ExtractedText  *string `json:"extracted_text,omitempty"`
-	IsLink         *bool   `json:"is_link,omitempty"`
+	DocName        *string    `json:"doc_name,omitempty"`
+	DocPath        *string    `json:"doc_path,omitempty"`
+	DocSeqNum      *int       `json:"doc_seq_num,omitempty"`
+	DocSessionDate *time.Time `json:"doc_session_date,omitempty"`
+	DocType        *int       `json:"doc_type,omitempty"`
+	ExtractedText  *string    `json:"extracted_text,omitempty"`
+	IsLink         *bool      `json:"is_link,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -531,7 +533,7 @@ func (f ForecastContact) MarshalJSON() ([]byte, error) { return marshalShaped(f)
 // ForecastDisplay is the `display` expand of ForecastRecord.
 type ForecastDisplay struct {
 	Agency               *string          `json:"agency,omitempty"`
-	AnticipatedAwardDate *string          `json:"anticipated_award_date,omitempty" tango:"date"`
+	AnticipatedAwardDate *Date            `json:"anticipated_award_date,omitempty"`
 	ContractVehicle      *string          `json:"contract_vehicle,omitempty"`
 	Description          *string          `json:"description,omitempty"`
 	EstimatedPeriod      *string          `json:"estimated_period,omitempty"`
@@ -568,12 +570,12 @@ func (g GrantAdditionalInfo) MarshalJSON() ([]byte, error) { return marshalShape
 
 // GrantAttachment is the `attachments` expand of GrantRecord.
 type GrantAttachment struct {
-	MimeType   *string `json:"mime_type,omitempty"`
-	Name       *string `json:"name,omitempty"`
-	PostedDate *string `json:"posted_date,omitempty" tango:"datetime"`
-	ResourceID *string `json:"resource_id,omitempty"`
-	Type       *string `json:"type,omitempty"`
-	URL        *string `json:"url,omitempty"`
+	MimeType   *string    `json:"mime_type,omitempty"`
+	Name       *string    `json:"name,omitempty"`
+	PostedDate *time.Time `json:"posted_date,omitempty"`
+	ResourceID *string    `json:"resource_id,omitempty"`
+	Type       *string    `json:"type,omitempty"`
+	URL        *string    `json:"url,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -616,12 +618,12 @@ func (g GrantFundingDetails) MarshalJSON() ([]byte, error) { return marshalShape
 
 // GrantImportantDates is the `important_dates` expand of GrantRecord.
 type GrantImportantDates struct {
-	EstimatedApplicationResponseDate            *string `json:"estimated_application_response_date,omitempty" tango:"date"`
+	EstimatedApplicationResponseDate            *Date   `json:"estimated_application_response_date,omitempty"`
 	EstimatedApplicationResponseDateDescription *string `json:"estimated_application_response_date_description,omitempty"`
-	EstimatedProjectStartDate                   *string `json:"estimated_project_start_date,omitempty" tango:"date"`
-	EstimatedSynopsisPostDate                   *string `json:"estimated_synopsis_post_date,omitempty" tango:"date"`
-	PostedDate                                  *string `json:"posted_date,omitempty" tango:"date"`
-	ResponseDate                                *string `json:"response_date,omitempty" tango:"date"`
+	EstimatedProjectStartDate                   *Date   `json:"estimated_project_start_date,omitempty"`
+	EstimatedSynopsisPostDate                   *Date   `json:"estimated_synopsis_post_date,omitempty"`
+	PostedDate                                  *Date   `json:"posted_date,omitempty"`
+	ResponseDate                                *Date   `json:"response_date,omitempty"`
 	ResponseDateDescription                     *string `json:"response_date_description,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -651,7 +653,7 @@ func (n NoticeAddress) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
 
 // NoticeArchive is the `archive` expand of NoticeRecord.
 type NoticeArchive struct {
-	Date *string `json:"date,omitempty" tango:"date"`
+	Date *Date   `json:"date,omitempty"`
 	Type *string `json:"type,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -709,18 +711,18 @@ func (n NoticeType) MarshalJSON() ([]byte, error) { return marshalShaped(n) }
 
 // OpportunityAttachment is the `attachments` expand of OpportunityRecord and NoticeRecord.
 type OpportunityAttachment struct {
-	AttachmentID     *string `json:"attachment_id,omitempty"`
-	DocRole          *string `json:"doc_role,omitempty"`
-	DocRoleAlt       *string `json:"doc_role_alt,omitempty"`
-	ExtractedText    *string `json:"extracted_text,omitempty"`
-	ExtractionStatus *string `json:"extraction_status,omitempty"`
-	FileSize         *int    `json:"file_size,omitempty"`
-	MimeType         *string `json:"mime_type,omitempty"`
-	Name             *string `json:"name,omitempty"`
-	PostedDate       *string `json:"posted_date,omitempty" tango:"datetime"`
-	ResourceID       *string `json:"resource_id,omitempty"`
-	Type             *string `json:"type,omitempty"`
-	URL              *string `json:"url,omitempty"`
+	AttachmentID     *string    `json:"attachment_id,omitempty"`
+	DocRole          *string    `json:"doc_role,omitempty"`
+	DocRoleAlt       *string    `json:"doc_role_alt,omitempty"`
+	ExtractedText    *string    `json:"extracted_text,omitempty"`
+	ExtractionStatus *string    `json:"extraction_status,omitempty"`
+	FileSize         *int       `json:"file_size,omitempty"`
+	MimeType         *string    `json:"mime_type,omitempty"`
+	Name             *string    `json:"name,omitempty"`
+	PostedDate       *time.Time `json:"posted_date,omitempty"`
+	ResourceID       *string    `json:"resource_id,omitempty"`
+	Type             *string    `json:"type,omitempty"`
+	URL              *string    `json:"url,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -734,7 +736,7 @@ func (o OpportunityAttachment) MarshalJSON() ([]byte, error) { return marshalSha
 // OpportunityAward is the `awards` expand of OpportunityRecord.
 type OpportunityAward struct {
 	AwardAmount   *float64 `json:"award_amount,omitempty"`
-	AwardDate     *string  `json:"award_date,omitempty" tango:"date"`
+	AwardDate     *Date    `json:"award_date,omitempty"`
 	AwardNumber   *string  `json:"award_number,omitempty"`
 	Awardee       *string  `json:"awardee,omitempty"`
 	AwardeeUEI    *string  `json:"awardee_uei,omitempty"`
@@ -901,7 +903,7 @@ func (s SbirSolicitationDocument) MarshalJSON() ([]byte, error) { return marshal
 // SbirSolicitationTopic is the `topics` expand of SbirSolicitationRecord.
 type SbirSolicitationTopic struct {
 	Agency      *string `json:"agency,omitempty"`
-	CloseDate   *string `json:"close_date,omitempty" tango:"date"`
+	CloseDate   *Date   `json:"close_date,omitempty"`
 	Title       *string `json:"title,omitempty"`
 	TopicID     *string `json:"topic_id,omitempty"`
 	TopicNumber *string `json:"topic_number,omitempty"`
@@ -920,7 +922,7 @@ func (s SbirSolicitationTopic) MarshalJSON() ([]byte, error) { return marshalSha
 type SbirTopicGrant struct {
 	GrantID           *int    `json:"grant_id,omitempty"`
 	OpportunityNumber *string `json:"opportunity_number,omitempty"`
-	ResponseDate      *string `json:"response_date,omitempty" tango:"date"`
+	ResponseDate      *Date   `json:"response_date,omitempty"`
 	Title             *string `json:"title,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -934,10 +936,10 @@ func (s SbirTopicGrant) MarshalJSON() ([]byte, error) { return marshalShaped(s) 
 
 // SbirTopicOpportunity is the `opportunity` expand of SbirTopicRecord.
 type SbirTopicOpportunity struct {
-	OpportunityID      *string `json:"opportunity_id,omitempty"`
-	ResponseDeadline   *string `json:"response_deadline,omitempty" tango:"datetime"`
-	SolicitationNumber *string `json:"solicitation_number,omitempty"`
-	Title              *string `json:"title,omitempty"`
+	OpportunityID      *string    `json:"opportunity_id,omitempty"`
+	ResponseDeadline   *time.Time `json:"response_deadline,omitempty"`
+	SolicitationNumber *string    `json:"solicitation_number,omitempty"`
+	Title              *string    `json:"title,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -951,13 +953,13 @@ func (s SbirTopicOpportunity) MarshalJSON() ([]byte, error) { return marshalShap
 // SbirTopicSolicitation is the `solicitation` expand of SbirTopicRecord.
 type SbirTopicSolicitation struct {
 	CycleName          *string `json:"cycle_name,omitempty"`
-	EndDate            *string `json:"end_date,omitempty" tango:"date"`
+	EndDate            *Date   `json:"end_date,omitempty"`
 	OutOfCycle         *bool   `json:"out_of_cycle,omitempty"`
 	Program            *string `json:"program,omitempty"`
 	SolicitationID     *string `json:"solicitation_id,omitempty"`
 	SolicitationNumber *string `json:"solicitation_number,omitempty"`
 	SolicitationStatus *string `json:"solicitation_status,omitempty"`
-	StartDate          *string `json:"start_date,omitempty" tango:"date"`
+	StartDate          *Date   `json:"start_date,omitempty"`
 	Title              *string `json:"title,omitempty"`
 	Year               *int    `json:"year,omitempty"`
 
@@ -1009,20 +1011,20 @@ func (s SledForecastEstimatedValue) MarshalJSON() ([]byte, error) { return marsh
 
 // SledOpportunityAttachment is the `attachments` expand of SledOpportunityRecord.
 type SledOpportunityAttachment struct {
-	CharCount          *int    `json:"char_count,omitempty"`
-	Checksum           *string `json:"checksum,omitempty"`
-	DownloadStatus     *string `json:"download_status,omitempty"`
-	Extension          *string `json:"extension,omitempty"`
-	ExtractedText      *string `json:"extracted_text,omitempty"`
-	ExtractionStatus   *string `json:"extraction_status,omitempty"`
-	FirstSeenAt        *string `json:"first_seen_at,omitempty" tango:"datetime"`
-	IsContested        *bool   `json:"is_contested,omitempty"`
-	IsGeneratedSummary *bool   `json:"is_generated_summary,omitempty"`
-	MimeType           *string `json:"mime_type,omitempty"`
-	Name               *string `json:"name,omitempty"`
-	Pages              *int    `json:"pages,omitempty"`
-	SizeBytes          *int    `json:"size_bytes,omitempty"`
-	WordCount          *int    `json:"word_count,omitempty"`
+	CharCount          *int       `json:"char_count,omitempty"`
+	Checksum           *string    `json:"checksum,omitempty"`
+	DownloadStatus     *string    `json:"download_status,omitempty"`
+	Extension          *string    `json:"extension,omitempty"`
+	ExtractedText      *string    `json:"extracted_text,omitempty"`
+	ExtractionStatus   *string    `json:"extraction_status,omitempty"`
+	FirstSeenAt        *time.Time `json:"first_seen_at,omitempty"`
+	IsContested        *bool      `json:"is_contested,omitempty"`
+	IsGeneratedSummary *bool      `json:"is_generated_summary,omitempty"`
+	MimeType           *string    `json:"mime_type,omitempty"`
+	Name               *string    `json:"name,omitempty"`
+	Pages              *int       `json:"pages,omitempty"`
+	SizeBytes          *int       `json:"size_bytes,omitempty"`
+	WordCount          *int       `json:"word_count,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -1056,7 +1058,7 @@ type SledOpportunityRevision struct {
 	ChangedFields  []string       `json:"changed_fields,omitempty"`
 	Changes        map[string]any `json:"changes,omitempty"`
 	Kind           *string        `json:"kind,omitempty"`
-	ObservedAt     *string        `json:"observed_at,omitempty" tango:"datetime"`
+	ObservedAt     *time.Time     `json:"observed_at,omitempty"`
 	Sequence       *int           `json:"sequence,omitempty"`
 	SourceDeclared *bool          `json:"source_declared,omitempty"`
 

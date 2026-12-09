@@ -3,6 +3,7 @@ package tango
 import (
 	"context"
 	"net/url"
+	"time"
 )
 
 // State, local and education (SLED) procurement — /api/sled/opportunities/ and
@@ -379,7 +380,7 @@ func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunit
 
 // SledCoverage is the per-state coverage rollup GetSledCoverage returns.
 type SledCoverage struct {
-	GeneratedAt *string             `json:"generated_at,omitempty" tango:"datetime"`
+	GeneratedAt *time.Time          `json:"generated_at,omitempty"`
 	Totals      *SledCoverageTotals `json:"totals,omitempty"`
 	// States holds one row per state Tango reads, in state order.
 	States []SledStateCoverage `json:"states,omitempty"`
@@ -419,7 +420,7 @@ type SledStateCoverage struct {
 	// Jurisdictions lists the jurisdiction levels the state's opportunities come from.
 	Jurisdictions []string `json:"jurisdictions,omitempty"`
 	// LastChangeObservedAt is when Tango last saw a solicitation in the state change.
-	LastChangeObservedAt *string `json:"last_change_observed_at,omitempty" tango:"datetime"`
+	LastChangeObservedAt *time.Time `json:"last_change_observed_at,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

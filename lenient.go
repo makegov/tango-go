@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // The API passes many values through as its sources carry them, so one field can arrive as more than one JSON type.
@@ -14,23 +15,15 @@ import (
 //   - an integer field (a count, rank, year, or index) takes a string of digits;
 //   - a float field (an amount, ratio, or fee range) takes a decimal string such as "0", "0.00", or "699912.00";
 //   - a bool field (a flag) takes "Y", "N", "true", or "false", in any case;
+//   - a time.Time field (a datetime) takes ISO 8601 with or without a UTC offset, reading one without as UTC;
 //   - a list of any of these takes its elements in the same forms.
 //
-// A field tagged `tango:"date"` or `tango:"datetime"` is also normalized after it decodes:
-//   - a date sent in compact YYYYMMDD form reads as YYYY-MM-DD;
-//   - a datetime sent without a UTC offset is UTC and reads with a trailing "Z", so every datetime parses with time.RFC3339.
-//
-// A value that fits none of these forms leaves the field unset, and unmarshalShaped keeps it in Extra.
-func decodeField(msg json.RawMessage, f reflect.StructField) (reflect.Value, bool) {
-	target := reflect.New(f.Type).Elem()
+// A Date field reads YYYY-MM-DD and YYYYMMDD itself.
+// A value that fits none of a field's forms, such as a datetime that doesn't parse, leaves the field unset, and unmarshalShaped keeps the value in Extra.
+func decodeField(msg json.RawMessage, typ reflect.Type) (reflect.Value, bool) {
+	target := reflect.New(typ).Elem()
 	if json.Unmarshal(msg, target.Addr().Interface()) != nil && !coerce(msg, target) {
 		return reflect.Value{}, false
-	}
-	switch f.Tag.Get("tango") {
-	case "date":
-		normalizeString(target, compactDate)
-	case "datetime":
-		normalizeString(target, naiveDatetime)
 	}
 	return target, true
 }
@@ -87,6 +80,13 @@ func coerceScalar(msg json.RawMessage, dst reflect.Value) bool {
 	if json.Unmarshal(msg, &s) != nil {
 		return false
 	}
+	if dst.Type() == timeType {
+		t, ok := parseDatetime(s)
+		if ok {
+			dst.Set(reflect.ValueOf(t))
+		}
+		return ok
+	}
 	switch dst.Kind() {
 	case reflect.Int:
 		if !digitsPattern.MatchString(s) {
@@ -121,24 +121,16 @@ func coerceScalar(msg json.RawMessage, dst reflect.Value) bool {
 	return false
 }
 
-var (
-	compactDatePattern   = regexp.MustCompile(`^([0-9]{4})([0-9]{2})([0-9]{2})$`)
-	naiveDatetimePattern = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?$`)
-)
+var timeType = reflect.TypeOf(time.Time{})
 
-func compactDate(s string) string { return compactDatePattern.ReplaceAllString(s, "$1-$2-$3") }
+// datetimeLayouts are the ISO 8601 forms the API's datetimes take: RFC 3339, an offset without its colon, and no offset at all, which is UTC.
+var datetimeLayouts = []string{time.RFC3339Nano, "2006-01-02T15:04:05.999999999Z0700", "2006-01-02T15:04:05.999999999", "2006-01-02T15:04"}
 
-func naiveDatetime(s string) string {
-	if naiveDatetimePattern.MatchString(s) {
-		return s + "Z"
+func parseDatetime(s string) (time.Time, bool) {
+	for _, layout := range datetimeLayouts {
+		if t, err := time.ParseInLocation(layout, s, time.UTC); err == nil {
+			return t, true
+		}
 	}
-	return s
-}
-
-// normalizeString rewrites the string a *string field holds.
-func normalizeString(v reflect.Value, fn func(string) string) {
-	if v.Kind() != reflect.Pointer || v.IsNil() || v.Elem().Kind() != reflect.String {
-		return
-	}
-	v.Elem().SetString(fn(v.Elem().String()))
+	return time.Time{}, false
 }

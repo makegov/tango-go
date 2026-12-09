@@ -675,7 +675,7 @@ Notice shapes accept `attachment_count`, `file_count` and `link_count` (Tango AP
 `caseID` is the UUID returned as `case_id` by `ListProtests`; the route does not accept a case number such as `B-423274` or `26-292`.
 To look a case up by number, call `ListProtests` with `CaseNumber` set and read `case_id` from the result.
 
-> **Typed return.** Returns `*ProtestRecord` with a `*string` field, nil when absent, for every scalar the API serves (`CaseID`, `SourceSystem`, `CaseNumber`, `Title`, `Protester`, `Agency`, `SolicitationNumber`, `CaseType`, `Outcome`, the four dates, `DocketURL`, `DecisionURL`, plus the opt-in `ChallengedParty`, `NAICSCode`, `SizeStandard`, `OutcomeReason`, `Judge`, `Digest` and `DecisionText`), `Organization *AwardOffice`, `Dockets []ProtestDocket`, `Decisions []ProtestDecision`, `ResolvedAgency *ProtestResolvedAgency`, and `ResolvedProtester *ProtestResolvedProtester`. `ListProtests` rows are the same model.
+> **Typed return.** Returns `*ProtestRecord` with a field, nil when absent, for every scalar the API serves: the four dates (`FiledDate`, `PostedDate`, `DecisionDate`, `DueDate`) as `*Date`, and a `*string` for each of `CaseID`, `SourceSystem`, `CaseNumber`, `Title`, `Protester`, `Agency`, `SolicitationNumber`, `CaseType`, `Outcome`, `DocketURL`, `DecisionURL`, plus the opt-in `ChallengedParty`, `NAICSCode`, `SizeStandard`, `OutcomeReason`, `Judge`, `Digest`, and `DecisionText`; and `Organization *AwardOffice`, `Dockets []ProtestDocket`, `Decisions []ProtestDecision`, `ResolvedAgency *ProtestResolvedAgency`, and `ResolvedProtester *ProtestResolvedProtester`. `ListProtests` rows are the same model.
 
 Use `Shape: "...,dockets(*),decisions(*)"` to include the nested docket and decision entries.
 
@@ -705,7 +705,7 @@ Contract Disputes Act appeal decisions from the two boards of contract appeals �
 
 `GET /api/contract_appeals/{uuid}/`.
 
-> **Typed return.** Returns `*ContractAppealRecord` with named fields (`UUID`, `Board`, `DocketNumbers []string`, `DocketSource`, `DocketRaw`, `DecisionDate`, `DecisionDateRaw`, `DecisionDateRepaired`, `Appellant`, `Judge`, `DecisionType`, `DecisionTypeRaw`, `URL`, `DocumentID`, `ListingURL`, `ListingYear`, `FirstListedAt`, `Listed`, `TextStatus`, `TextCharCount`, `DecisionText`, `Extra map[string]any`).
+> **Typed return.** Returns `*ContractAppealRecord` with named fields (`UUID`, `Board`, `DocketNumbers []string`, `DocketSource`, `DocketRaw`, `DecisionDate *Date`, `DecisionDateRaw`, `DecisionDateRepaired`, `Appellant`, `Judge`, `DecisionType`, `DecisionTypeRaw`, `URL`, `DocumentID`, `ListingURL`, `ListingYear`, `FirstListedAt *time.Time`, `Listed`, `TextStatus`, `TextCharCount`, `DecisionText`, `Extra map[string]any`).
 
 > **The decision body is `decision_text`, on the Enterprise plan only.** Below that plan the key is **absent rather than null**, so `DecisionText` stays `nil` — never read `nil` as "this decision has no text". `TextStatus` and `TextCharCount` describe the extracted text at every plan and read as a pair: a status claiming text alongside a zero character count is a document that has not yielded any. Neither `Shape*` preset names `decision_text`; ask for it explicitly.
 
@@ -866,7 +866,7 @@ row, err := client.GetSledOpportunity(ctx, id, &tango.GetEntityOptions{
 
 ### `ListSledOpportunityRevisions(ctx, opportunityID string, *ListSledOpportunityRevisionsOptions) (*PaginatedResponse[SledOpportunityRevision], error)`
 
-`GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: the embedded `PageOptions` (`Page`, `Limit`). Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row is a `SledOpportunityRevision`, the model of the `revisions` expand, carrying `ObservedAt`, `Sequence`, `Kind`, `ChangedFields`, and `SourceDeclared`, plus `Changes` on a Small plan or above. The API sends `observed_at` without an offset; it is UTC, and reads with a `Z`.
+`GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: the embedded `PageOptions` (`Page`, `Limit`). Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row is a `SledOpportunityRevision`, the model of the `revisions` expand, carrying `ObservedAt`, `Sequence`, `Kind`, `ChangedFields`, and `SourceDeclared`, plus `Changes` on a Small plan or above. `ObservedAt` is a `*time.Time`; the API sends it without an offset, and it is UTC.
 
 > **`observed_at` is the scrape that saw the change, not the date the agency made it.** No state portal emits amendment notices, so `kind` is Tango's inference from the diff on about 95% of revisions, resolution is that state's crawl cadence, and history starts when Tango began reading the jurisdiction rather than when the solicitation was posted.
 
@@ -1243,6 +1243,6 @@ These aren't resource methods but are part of the public surface — useful when
 - **`context.Context` is always first.** Even for methods that have no other knobs (`GetVersion`, `ListAPIKeys`), `ctx` is the first arg.
 - **Options structs are pointers.** Passing `nil` is valid for any `*Xxx` opts argument and means "use SDK / server defaults". The SDK never panics on a nil opts.
 - **Required path segments are validated client-side.** Empty `uei`, `key`, `code`, `id`, etc. return `*ValidationError` with `StatusCode: 0` before any network call.
-- **Date fields are strings.** A date reads as `YYYY-MM-DD`, even when the API sends the compact `YYYYMMDD` form, and a datetime as RFC 3339 with its offset, a `Z` added when the API sends none, since such a value is UTC. No `time.Time` parsing layer in the SDK: `time.Parse(time.DateOnly, …)` and `time.Parse(time.RFC3339, …)` read them.
+- **Dates and datetimes are parsed.** A date field is a `*tango.Date`, a calendar date at midnight UTC: it reads `YYYY-MM-DD` and the compact `YYYYMMDD` some sources send, `String()` gives `YYYY-MM-DD`, `Time()` the `time.Time`, and `json.Marshal` writes `YYYY-MM-DD`. A datetime field is a `*time.Time`, read from ISO 8601; a value the API sends without an offset is UTC, and `json.Marshal` writes RFC 3339. A value that doesn't parse lands in the model's `Extra` instead of the field. Filter options that take a date are still strings in the API's `YYYY-MM-DD` form.
 - **Every result is a typed model.** A model decodes field by field, reading each form the API sends a value in (a code sent as a number, a count or amount sent as a string, a flag sent as `"Y"` or `"N"`), so a value that fits none of its field's forms lands in `Extra` instead of failing the call.
 - **The full method count is about 220.** This page lists every one, the iterators in one table under [Request defaults and iterators](#request-defaults-and-iterators). If you find a sibling-SDK method that isn't here, file an issue.

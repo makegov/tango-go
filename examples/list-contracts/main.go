@@ -44,7 +44,7 @@ func main() {
 
 	fmt.Printf("got %d / %d contracts\n", len(page.Results), page.Count)
 	for _, c := range page.Results {
-		fmt.Printf("  %s  %s  %.2f\n", str(c.AwardDate), str(c.PIID), num(c.TotalContractValue))
+		fmt.Printf("  %s  %s  %.2f\n", date(c.AwardDate), str(c.PIID), num(c.TotalContractValue))
 	}
 
 	if info := client.RateLimitInfo(); info != nil {
@@ -59,6 +59,13 @@ func str(s *string) string {
 		return ""
 	}
 	return *s
+}
+
+func date(d *tango.Date) string {
+	if d == nil {
+		return ""
+	}
+	return d.String()
 }
 
 func num(f *float64) float64 {

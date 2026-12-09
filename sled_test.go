@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 func boolPtr(b bool) *bool { return &b }
@@ -238,7 +239,7 @@ func TestGetSledCoverage(t *testing.T) {
 		t.Fatalf("states = %+v", got.States)
 	}
 	tx := got.States[0]
-	if val(tx.State) != "TX" || val(tx.TotalCount) != 3 || tx.ByStatus["closed"] != 1 || len(tx.Jurisdictions) != 2 || val(tx.LastChangeObservedAt) != "2026-09-09T22:10:00Z" || tx.Extra != nil || got.Extra != nil {
+	if val(tx.State) != "TX" || val(tx.TotalCount) != 3 || tx.ByStatus["closed"] != 1 || len(tx.Jurisdictions) != 2 || !val(tx.LastChangeObservedAt).Equal(time.Date(2026, 9, 9, 22, 10, 0, 0, time.UTC)) || tx.Extra != nil || got.Extra != nil {
 		t.Errorf("states[0] = %+v", tx)
 	}
 }

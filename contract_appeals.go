@@ -3,6 +3,7 @@ package tango
 import (
 	"context"
 	"net/url"
+	"time"
 )
 
 // Contract Disputes Act appeal decisions — /api/contract_appeals/.
@@ -33,7 +34,7 @@ type ContractAppealRecord struct {
 
 	// DecisionDate is the parsed date (YYYY-MM-DD).
 	// DecisionDateRaw keeps the board's published wording, and DecisionDateRepaired is true when the parsed date came from a repair pass rather than straight from the listing.
-	DecisionDate         *string `json:"decision_date,omitempty" tango:"date"`
+	DecisionDate         *Date   `json:"decision_date,omitempty"`
 	DecisionDateRaw      *string `json:"decision_date_raw,omitempty"`
 	DecisionDateRepaired *bool   `json:"decision_date_repaired,omitempty"`
 
@@ -55,8 +56,8 @@ type ContractAppealRecord struct {
 
 	// FirstListedAt is when the decision was first observed on a board listing, and Listed reports whether it is still on one.
 	// A board rebuilds its index in place, so a decision can drop off a listing without being withdrawn.
-	FirstListedAt *string `json:"first_listed_at,omitempty" tango:"datetime"`
-	Listed        *bool   `json:"listed,omitempty"`
+	FirstListedAt *time.Time `json:"first_listed_at,omitempty"`
+	Listed        *bool      `json:"listed,omitempty"`
 
 	// TextStatus and TextCharCount describe the extracted decision text without serving it.
 	// They read as a pair: a status that claims text alongside a zero character count is a document that has not yielded any.

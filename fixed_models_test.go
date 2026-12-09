@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 )
 
 // observedTypes reads the pinned prod observations the type map derives from: per resource, per path, the JSON types and string kinds prod sent.
@@ -68,7 +69,14 @@ func accepts(typ reflect.Type, types, kinds []string) bool {
 			case reflect.Bool:
 				ok = ok || jt == "boolean"
 			case reflect.Struct:
-				ok = ok || jt == "object"
+				switch typ.Elem() {
+				case reflect.TypeOf(Date{}):
+					ok = ok || jt == "string" && !slices.ContainsFunc(kinds, func(k string) bool { return k != "date" && k != "compact_date" })
+				case reflect.TypeOf(time.Time{}):
+					ok = ok || jt == "string" && !slices.ContainsFunc(kinds, func(k string) bool { return k != "datetime" })
+				default:
+					ok = ok || jt == "object"
+				}
 			}
 		case reflect.Slice:
 			ok = ok || jt == "array"
@@ -164,7 +172,7 @@ func decodeOne[T any](t *testing.T, raw string) T {
 
 func TestAwardTransactionReadsTheRouteAndTheExpand(t *testing.T) {
 	route := decodeOne[AwardTransaction](t, `{"modification_number":"P00003","transaction_date":"2025-02-14","obligated":125000.5,"description":"INCREMENTAL FUNDING","action_type":{"code":"C","description":"FUNDING ONLY ACTION"}}`)
-	if val(route.ModificationNumber) != "P00003" || val(route.TransactionDate) != "2025-02-14" || val(route.Obligated) != 125000.5 || route.ActionType == nil || val(route.ActionType.Code) != "C" || val(route.ActionType.Description) != "FUNDING ONLY ACTION" || route.Extra != nil {
+	if val(route.ModificationNumber) != "P00003" || route.TransactionDate.String() != "2025-02-14" || val(route.Obligated) != 125000.5 || route.ActionType == nil || val(route.ActionType.Code) != "C" || val(route.ActionType.Description) != "FUNDING ONLY ACTION" || route.Extra != nil {
 		t.Errorf("route row = %+v", route)
 	}
 	expand := decodeOne[AwardTransaction](t, `{"modification_number":"0","transaction_date":"2025-01-10","obligated":2400,"action_type":"C"}`)
@@ -211,7 +219,7 @@ func checkBudgetFlowContracts(t *testing.T, contracts []ContractRecord, truncate
 		t.Fatalf("contracts = %+v, truncated = %v, piids = %v", contracts, truncated, piids)
 	}
 	k := contracts[0]
-	if val(k.NAICSCode) != "541512" || val(k.PIID) != "W91CRB25C0012" || k.PeriodOfPerformance == nil || val(k.PeriodOfPerformance.UltimateCompletionDate) != "2029-03-13" || k.Extra != nil {
+	if val(k.NAICSCode) != "541512" || val(k.PIID) != "W91CRB25C0012" || k.PeriodOfPerformance == nil || k.PeriodOfPerformance.UltimateCompletionDate.String() != "2029-03-13" || k.Extra != nil {
 		t.Errorf("contract = %+v", k)
 	}
 }
@@ -265,7 +273,7 @@ func TestGetVersionDecodes(t *testing.T) {
 
 func TestSledOpportunityRevisionReadsANaiveObservedAtAsUTC(t *testing.T) {
 	r := decodeOne[SledOpportunityRevision](t, `{"observed_at":"2026-10-16T14:11:17","sequence":3,"kind":"title_change","changed_fields":["title"],"changes":{"title":{"from":"Roof Repair","to":"Roof Replacement"}},"source_declared":false}`)
-	if val(r.ObservedAt) != "2026-10-16T14:11:17Z" || val(r.Sequence) != 3 || len(r.ChangedFields) != 1 || r.Changes["title"] == nil || val(r.SourceDeclared) || r.Extra != nil {
+	if !val(r.ObservedAt).Equal(time.Date(2026, 10, 16, 14, 11, 17, 0, time.UTC)) || val(r.Sequence) != 3 || len(r.ChangedFields) != 1 || r.Changes["title"] == nil || val(r.SourceDeclared) || r.Extra != nil {
 		t.Errorf("revision = %+v", r)
 	}
 }

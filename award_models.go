@@ -2,10 +2,12 @@
 
 package tango
 
+import "time"
+
 // ContractRecord is one contract, as ListContracts, GetContract, ListIDVAwards, ListVehicleOrders, and the agency and entity contract lists return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type ContractRecord struct {
-	AwardDate                                        *string                   `json:"award_date,omitempty" tango:"date"`
+	AwardDate                                        *Date                     `json:"award_date,omitempty"`
 	AwardType                                        *CodeDescription          `json:"award_type,omitempty"`
 	AwardingOffice                                   *AwardOffice              `json:"awarding_office,omitempty"`
 	BaseAndExercisedOptionsValue                     *float64                  `json:"base_and_exercised_options_value,omitempty"`
@@ -81,7 +83,7 @@ func (c ContractRecord) MarshalJSON() ([]byte, error) { return marshalShaped(c) 
 // IDVRecord is one indefinite delivery vehicle, as ListIDVs, GetIDV, ListIDVChildIDVs, and ListEntityIDVs return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type IDVRecord struct {
-	AwardDate                                        *string                   `json:"award_date,omitempty" tango:"date"`
+	AwardDate                                        *Date                     `json:"award_date,omitempty"`
 	AwardingOffice                                   *AwardOffice              `json:"awarding_office,omitempty"`
 	Awards                                           []ContractRecord          `json:"awards,omitempty"`
 	CommercialItemAcquisitionProcedures              *string                   `json:"commercial_item_acquisition_procedures,omitempty"`
@@ -165,7 +167,7 @@ func (i IDVRecord) MarshalJSON() ([]byte, error) { return marshalShaped(i) }
 // OTARecord is one other transaction agreement, as ListOTAs, GetOTA, ListOTIDVAwards, and ListEntityOTAs return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type OTARecord struct {
-	AwardDate                                       *string                   `json:"award_date,omitempty" tango:"date"`
+	AwardDate                                       *Date                     `json:"award_date,omitempty"`
 	AwardType                                       *CodeDescription          `json:"award_type,omitempty"`
 	AwardingOffice                                  *AwardOffice              `json:"awarding_office,omitempty"`
 	BaseAndExercisedOptionsValue                    *float64                  `json:"base_and_exercised_options_value,omitempty"`
@@ -205,7 +207,7 @@ func (o OTARecord) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 // OTIDVRecord is one other transaction IDV, as ListOTIDVs, GetOTIDV, and ListEntityOTIDVs return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type OTIDVRecord struct {
-	AwardDate                                       *string                   `json:"award_date,omitempty" tango:"date"`
+	AwardDate                                       *Date                     `json:"award_date,omitempty"`
 	AwardingOffice                                  *AwardOffice              `json:"awarding_office,omitempty"`
 	BaseAndExercisedOptionsValue                    *float64                  `json:"base_and_exercised_options_value,omitempty"`
 	Consortia                                       *bool                     `json:"consortia,omitempty"`
@@ -245,7 +247,7 @@ func (o OTIDVRecord) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
 type VehicleRecord struct {
 	AgencyDetails           *VehicleAgencyDetails      `json:"agency_details,omitempty"`
 	AgencyID                *string                    `json:"agency_id,omitempty"`
-	AwardDate               *string                    `json:"award_date,omitempty" tango:"date"`
+	AwardDate               *Date                      `json:"award_date,omitempty"`
 	AwardeeCount            *int                       `json:"awardee_count,omitempty"`
 	Awardees                []VehicleAwardeeRecord     `json:"awardees,omitempty"`
 	CompetitionDetails      *VehicleCompetitionDetails `json:"competition_details,omitempty"`
@@ -256,8 +258,8 @@ type VehicleRecord struct {
 	HolderCount             *int                       `json:"holder_count,omitempty"`
 	IDVCount                *int                       `json:"idv_count,omitempty"`
 	IsSyntheticSolicitation *bool                      `json:"is_synthetic_solicitation,omitempty"`
-	LastDateToOrder         *string                    `json:"last_date_to_order,omitempty" tango:"date"`
-	LatestAwardDate         *string                    `json:"latest_award_date,omitempty" tango:"date"`
+	LastDateToOrder         *Date                      `json:"last_date_to_order,omitempty"`
+	LatestAwardDate         *Date                      `json:"latest_award_date,omitempty"`
 	Metrics                 *VehicleMetrics            `json:"metrics,omitempty"`
 	NAICSCode               *string                    `json:"naics_code,omitempty"`
 	Name                    *string                    `json:"name,omitempty"`
@@ -270,7 +272,7 @@ type VehicleRecord struct {
 	ProgramAcronym          *string                    `json:"program_acronym,omitempty"`
 	PSCCode                 *string                    `json:"psc_code,omitempty"`
 	SetAside                *string                    `json:"set_aside,omitempty"`
-	SolicitationDate        *string                    `json:"solicitation_date,omitempty" tango:"date"`
+	SolicitationDate        *Date                      `json:"solicitation_date,omitempty"`
 	SolicitationDescription *string                    `json:"solicitation_description,omitempty"`
 	SolicitationIdentifier  *string                    `json:"solicitation_identifier,omitempty"`
 	SolicitationTitle       *string                    `json:"solicitation_title,omitempty"`
@@ -294,7 +296,7 @@ func (v VehicleRecord) MarshalJSON() ([]byte, error) { return marshalShaped(v) }
 // VehicleAwardeeRecord is one IDV awarded under a vehicle, as ListVehicleAwardees and a vehicle's `awardees` expand return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type VehicleAwardeeRecord struct {
-	AwardDate                                        *string                   `json:"award_date,omitempty" tango:"date"`
+	AwardDate                                        *Date                     `json:"award_date,omitempty"`
 	AwardingOffice                                   *AwardOffice              `json:"awarding_office,omitempty"`
 	Awards                                           []ContractRecord          `json:"awards,omitempty"`
 	CommercialItemAcquisitionProcedures              *string                   `json:"commercial_item_acquisition_procedures,omitempty"`
@@ -404,7 +406,7 @@ type SubawardRecord struct {
 	RecipientParentID         *string                     `json:"recipient_parent_id,omitempty"`
 	RecipientParentUEI        *string                     `json:"recipient_parent_uei,omitempty"`
 	RecipientUEI              *string                     `json:"recipient_uei,omitempty"`
-	RetiredAt                 *string                     `json:"retired_at,omitempty" tango:"datetime"`
+	RetiredAt                 *time.Time                  `json:"retired_at,omitempty"`
 	SubawardDetails           *SubawardDetails            `json:"subaward_details,omitempty"`
 	SubawardRecipient         *SubawardRecipient          `json:"subaward_recipient,omitempty"`
 	UsaspendingPermalink      *string                     `json:"usaspending_permalink,omitempty"`
@@ -442,7 +444,7 @@ type SubgrantRecord struct {
 	RecipientParentID         *string                     `json:"recipient_parent_id,omitempty"`
 	RecipientParentUEI        *string                     `json:"recipient_parent_uei,omitempty"`
 	RecipientUEI              *string                     `json:"recipient_uei,omitempty"`
-	RetiredAt                 *string                     `json:"retired_at,omitempty" tango:"datetime"`
+	RetiredAt                 *time.Time                  `json:"retired_at,omitempty"`
 	SubgrantDetails           *SubawardDetails            `json:"subgrant_details,omitempty"`
 	SubgrantRecipient         *SubawardRecipient          `json:"subgrant_recipient,omitempty"`
 	UsaspendingPermalink      *string                     `json:"usaspending_permalink,omitempty"`
@@ -484,8 +486,8 @@ func (g GsaElibraryContractRecord) MarshalJSON() ([]byte, error) { return marsha
 type LcatRecord struct {
 	BusinessSize       *CodeDescription `json:"business_size,omitempty"`
 	Category           *string          `json:"category,omitempty"`
-	ContractEnd        *string          `json:"contract_end,omitempty" tango:"date"`
-	ContractStart      *string          `json:"contract_start,omitempty" tango:"date"`
+	ContractEnd        *Date            `json:"contract_end,omitempty"`
+	ContractStart      *Date            `json:"contract_start,omitempty"`
 	CurrentPrice       *float64         `json:"current_price,omitempty"`
 	EducationLevel     *string          `json:"education_level,omitempty"`
 	ExperienceRange    *string          `json:"experience_range,omitempty"`
@@ -515,7 +517,7 @@ type AwardCompetition struct {
 	ExtentCompeted                  *CodeDescription `json:"extent_competed,omitempty"`
 	NumberOfOffersReceived          *int             `json:"number_of_offers_received,omitempty"`
 	OtherThanFullAndOpenCompetition *CodeDescription `json:"other_than_full_and_open_competition,omitempty"`
-	SolicitationDate                *string          `json:"solicitation_date,omitempty" tango:"date"`
+	SolicitationDate                *Date            `json:"solicitation_date,omitempty"`
 	SolicitationIdentifier          *string          `json:"solicitation_identifier,omitempty"`
 	SolicitationProcedures          *CodeDescription `json:"solicitation_procedures,omitempty"`
 
@@ -550,9 +552,9 @@ func (a AwardLegislativeMandates) MarshalJSON() ([]byte, error) { return marshal
 
 // AwardPeriodOfPerformance is the `period_of_performance` expand of ContractRecord, OTARecord, and OTIDVRecord.
 type AwardPeriodOfPerformance struct {
-	CurrentEndDate         *string `json:"current_end_date,omitempty" tango:"date"`
-	StartDate              *string `json:"start_date,omitempty" tango:"date"`
-	UltimateCompletionDate *string `json:"ultimate_completion_date,omitempty" tango:"date"`
+	CurrentEndDate         *Date `json:"current_end_date,omitempty"`
+	StartDate              *Date `json:"start_date,omitempty"`
+	UltimateCompletionDate *Date `json:"ultimate_completion_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -605,7 +607,7 @@ type AwardTransaction struct {
 	Description        *string          `json:"description,omitempty"`
 	ModificationNumber *string          `json:"modification_number,omitempty"`
 	Obligated          *float64         `json:"obligated,omitempty"`
-	TransactionDate    *string          `json:"transaction_date,omitempty" tango:"date"`
+	TransactionDate    *Date            `json:"transaction_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -633,15 +635,15 @@ func (c CompensatedOfficer) MarshalJSON() ([]byte, error) { return marshalShaped
 // ContractVehicle is the `vehicle` expand of ContractRecord.
 type ContractVehicle struct {
 	AgencyID                *string  `json:"agency_id,omitempty"`
-	AwardDate               *string  `json:"award_date,omitempty" tango:"date"`
+	AwardDate               *Date    `json:"award_date,omitempty"`
 	ContractType            *string  `json:"contract_type,omitempty"`
 	Description             []string `json:"description,omitempty"`
 	FiscalYear              *int     `json:"fiscal_year,omitempty"`
-	LastDateToOrder         *string  `json:"last_date_to_order,omitempty" tango:"date"`
+	LastDateToOrder         *Date    `json:"last_date_to_order,omitempty"`
 	NAICSCode               *string  `json:"naics_code,omitempty"`
 	PSCCode                 *string  `json:"psc_code,omitempty"`
 	SetAside                *string  `json:"set_aside,omitempty"`
-	SolicitationDate        *string  `json:"solicitation_date,omitempty" tango:"date"`
+	SolicitationDate        *Date    `json:"solicitation_date,omitempty"`
 	SolicitationDescription *string  `json:"solicitation_description,omitempty"`
 	SolicitationIdentifier  *string  `json:"solicitation_identifier,omitempty"`
 	SolicitationTitle       *string  `json:"solicitation_title,omitempty"`
@@ -661,10 +663,10 @@ func (c ContractVehicle) MarshalJSON() ([]byte, error) { return marshalShaped(c)
 
 // FSRSDetails is the `fsrs_details` expand of SubawardRecord and SubgrantRecord.
 type FSRSDetails struct {
-	ID               *string `json:"id,omitempty"`
-	LastModifiedDate *string `json:"last_modified_date,omitempty" tango:"datetime"`
-	Month            *int    `json:"month,omitempty"`
-	Year             *int    `json:"year,omitempty"`
+	ID               *string    `json:"id,omitempty"`
+	LastModifiedDate *time.Time `json:"last_modified_date,omitempty"`
+	Month            *int       `json:"month,omitempty"`
+	Year             *int       `json:"year,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -677,7 +679,7 @@ func (f FSRSDetails) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
 
 // GsaElibraryContractIDV is the `idv` expand of GsaElibraryContractRecord.
 type GsaElibraryContractIDV struct {
-	AwardDate *string `json:"award_date,omitempty" tango:"date"`
+	AwardDate *Date   `json:"award_date,omitempty"`
 	Key       *string `json:"key,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -713,8 +715,8 @@ func (i IDVGsaElibrary) MarshalJSON() ([]byte, error) { return marshalShaped(i) 
 
 // IDVPeriodOfPerformance is the `period_of_performance` expand of IDVRecord and VehicleAwardeeRecord.
 type IDVPeriodOfPerformance struct {
-	LastDateToOrder *string `json:"last_date_to_order,omitempty" tango:"date"`
-	StartDate       *string `json:"start_date,omitempty" tango:"date"`
+	LastDateToOrder *Date `json:"last_date_to_order,omitempty"`
+	StartDate       *Date `json:"start_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -727,7 +729,7 @@ func (i IDVPeriodOfPerformance) MarshalJSON() ([]byte, error) { return marshalSh
 
 // LcatIDV is the `idv` expand of LcatRecord.
 type LcatIDV struct {
-	AwardDate *string `json:"award_date,omitempty" tango:"date"`
+	AwardDate *Date   `json:"award_date,omitempty"`
 	Key       *string `json:"key,omitempty"`
 	PIID      *string `json:"piid,omitempty"`
 
@@ -770,12 +772,12 @@ func (r RecipientRef) MarshalJSON() ([]byte, error) { return marshalShaped(r) }
 
 // SubawardDetails is the `subaward_details` and `subgrant_details` expands of SubawardRecord and SubgrantRecord.
 type SubawardDetails struct {
-	ActionDate  *string  `json:"action_date,omitempty" tango:"datetime"`
-	Amount      *float64 `json:"amount,omitempty"`
-	Description *string  `json:"description,omitempty"`
-	FiscalYear  *int     `json:"fiscal_year,omitempty"`
-	Number      *string  `json:"number,omitempty"`
-	Type        *string  `json:"type,omitempty"`
+	ActionDate  *time.Time `json:"action_date,omitempty"`
+	Amount      *float64   `json:"amount,omitempty"`
+	Description *string    `json:"description,omitempty"`
+	FiscalYear  *int       `json:"fiscal_year,omitempty"`
+	Number      *string    `json:"number,omitempty"`
+	Type        *string    `json:"type,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -852,9 +854,9 @@ type VehicleCompetitionDetails struct {
 	CommercialItemAcquisitionProcedures              *string `json:"commercial_item_acquisition_procedures,omitempty"`
 	EvaluatedPreference                              *string `json:"evaluated_preference,omitempty"`
 	ExtentCompeted                                   *string `json:"extent_competed,omitempty"`
-	MostRecentSolicitationDate                       *string `json:"most_recent_solicitation_date,omitempty" tango:"date"`
+	MostRecentSolicitationDate                       *Date   `json:"most_recent_solicitation_date,omitempty"`
 	NumberOfOffersReceived                           *int    `json:"number_of_offers_received,omitempty"`
-	OriginalSolicitationDate                         *string `json:"original_solicitation_date,omitempty" tango:"date"`
+	OriginalSolicitationDate                         *Date   `json:"original_solicitation_date,omitempty"`
 	OtherThanFullAndOpenCompetition                  *string `json:"other_than_full_and_open_competition,omitempty"`
 	SetAside                                         *string `json:"set_aside,omitempty"`
 	SimplifiedProceduresForCertainCommercialItems    *bool   `json:"simplified_procedures_for_certain_commercial_items,omitempty"`
