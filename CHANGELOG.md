@@ -55,7 +55,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **Breaking: `GetNAICSMetrics`, `GetPSCMetrics`, and `GetEntityMetrics` take `*MetricsOptions`** (`FiscalYear`, `GroupBy`, `Rolling`), and `ListMetricsOptions` embeds `MetricsOptions`; pass `nil` for the old request.
 - **Breaking: `GetVehicle` takes `*GetVehicleOptions` and `ListVehicleAwardees` `*ListVehicleAwardeesOptions`**, each adding `Search`, **and `ListVehicleOrders` takes `*ListVehicleOrdersOptions`**, adding `Ordering`; each embeds the options type it replaces.
 - `ShapeBudgetAccountsMinimal` now equals the API's default shape, adding 19 fields, and `ShapeContractAppealsComprehensive` drops `decision_date_raw`, `document_id`, and `listing_url` to match the API's detail default.
-- **Breaking: an `Extra` value is a string or a list wrapped in `Pipe`, `Comma`, or `Repeated`,** which send `a|b`, `a,b`, or one key per item; a bare list, number, bool, or nil returns `*ValidationError`, as does `page`, `cursor`, or `limit`, which belong to the typed paging options. An entry replaces a typed param of the same name, and an empty string or list sends nothing.
+- **Breaking: `Extra` refuses a bare list, a map, `nil`, and the `page`, `cursor`, and `limit` keys** with `*ValidationError`; wrap a list in `Pipe`, `Comma`, or `Repeated`, which send `a|b`, `a,b`, or one key per item, and page through the typed options.
 
 ### Removed
 

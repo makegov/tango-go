@@ -3,6 +3,7 @@ package tango
 import (
 	"context"
 	"errors"
+	"math"
 	"net/http"
 	"net/url"
 	"strings"
@@ -209,8 +210,41 @@ func TestExtraEncodesStringsAndTheListWrappers(t *testing.T) {
 	}
 }
 
-func TestExtraRefusesAnythingButAStringOrAWrapper(t *testing.T) {
-	for name, v := range map[string]any{"bare list": []string{"A", "B"}, "int": 2024, "bool": true, "nil": nil, "struct": struct{}{}} {
+func TestExtraEncodesNumbersInDecimalAndBoolsInLowercase(t *testing.T) {
+	var q url.Values
+	c, _ := newTestClient(t, captureQuery(&q))
+	_, err := c.ListBudgetAccounts(context.Background(), &ListBudgetAccountsOptions{
+		Extra: map[string]any{
+			"fiscal_year":       2024,
+			"enacted_ba__gte":   int64(1000000),
+			"level":             uint8(2),
+			"obligated_total":   1234.5,
+			"enacted_ba__lte":   1e21,
+			"unobligated_pct":   float32(0.1),
+			"data_through_null": true,
+			"is_active":         false,
+		},
+	})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	want := map[string]string{
+		"fiscal_year": "2024", "enacted_ba__gte": "1000000", "level": "2", "obligated_total": "1234.5",
+		"enacted_ba__lte": "1000000000000000000000", "unobligated_pct": "0.1", "data_through_null": "true", "is_active": "false",
+	}
+	for k, v := range want {
+		if got := q.Get(k); got != v {
+			t.Errorf("%s = %q, want %q", k, got, v)
+		}
+	}
+}
+
+func TestExtraRefusesAListMapOrOtherValueUnwrapped(t *testing.T) {
+	values := map[string]any{
+		"bare list": []string{"A", "B"}, "int list": []int{1, 2}, "map": map[string]string{"a": "b"},
+		"nil": nil, "struct": struct{}{}, "NaN": math.NaN(), "infinity": math.Inf(1),
+	}
+	for name, v := range values {
 		t.Run(name, func(t *testing.T) {
 			calls := 0
 			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { calls++ })

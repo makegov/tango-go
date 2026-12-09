@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"math"
 	"net/http"
 	"net/url"
 	"strconv"
@@ -182,15 +183,13 @@ type Repeated []string
 var pagingOptions = map[string]string{"page": "Page", "cursor": "Cursor", "limit": "Limit"}
 
 // applyExtra writes each Extra entry into q, replacing a typed param of the same name; an empty string or list sends nothing.
-// A value must be a string, Pipe, Comma, or Repeated, and a paging key is refused; either mistake is a *ValidationError.
+// A value must be a string, an integer, a finite float, a bool, Pipe, Comma, or Repeated, and a paging key is refused; either mistake is a *ValidationError.
 func applyExtra(q url.Values, extra map[string]any) error {
 	for k, v := range extra {
 		if opt, ok := pagingOptions[k]; ok {
 			return &ValidationError{&APIError{Message: fmt.Sprintf("Extra[%q]: set the typed %s option instead", k, opt)}}
 		}
 		switch t := v.(type) {
-		case string:
-			setIfNotEmpty(q, k, t)
 		case Pipe:
 			setIfNotEmpty(q, k, strings.Join(t, "|"))
 		case Comma:
@@ -200,10 +199,39 @@ func applyExtra(q url.Values, extra map[string]any) error {
 				q[k] = append([]string(nil), t...)
 			}
 		default:
-			return &ValidationError{&APIError{Message: fmt.Sprintf("Extra[%q]: unsupported value type %T; pass a string, or wrap a list in Pipe, Comma, or Repeated", k, v)}}
+			s, ok := scalarParam(v)
+			if !ok {
+				return &ValidationError{&APIError{Message: fmt.Sprintf("Extra[%q]: unsupported value %v (%T); pass a string, number, or bool, or wrap a list in Pipe, Comma, or Repeated", k, v, v)}}
+			}
+			setIfNotEmpty(q, k, s)
 		}
 	}
 	return nil
+}
+
+// scalarParam renders a string, integer, finite float, or bool as the API reads it: a number in plain decimal and a bool as true or false.
+func scalarParam(v any) (string, bool) {
+	switch t := v.(type) {
+	case string:
+		return t, true
+	case bool:
+		return strconv.FormatBool(t), true
+	case int, int8, int16, int32, int64, uint, uint8, uint16, uint32, uint64:
+		return fmt.Sprint(t), true
+	case float32:
+		return finiteDecimal(float64(t), 32)
+	case float64:
+		return finiteDecimal(t, 64)
+	}
+	return "", false
+}
+
+// finiteDecimal formats f without an exponent; NaN and infinities have no decimal form, so they are refused.
+func finiteDecimal(f float64, bitSize int) (string, bool) {
+	if math.IsNaN(f) || math.IsInf(f, 0) {
+		return "", false
+	}
+	return strconv.FormatFloat(f, 'f', -1, bitSize), true
 }
 
 // setIfNotEmpty writes key=value only when value isn't empty/zero.
