@@ -8,7 +8,7 @@ import (
 // ProtestRecord is one protest case, as ListProtests and GetProtest return it.
 // Cases come from GAO, the Court of Federal Claims (COFC), and the SBA Office of Hearings and Appeals (SBA OHA).
 //
-// Every field is optional, because which fields are populated depends on the source system and on the shape requested, so each stays nil when the response leaves it out or sends null.
+// Every field is optional, since what is populated depends on the source system and the shape, so each stays nil when the response omits it or sends null.
 // Dates are YYYY-MM-DD strings.
 //
 // The SBA OHA fields (ChallengedParty, NAICSCode, SizeStandard, OutcomeReason, Judge) are nil on GAO and COFC cases and are returned only when named in the shape.

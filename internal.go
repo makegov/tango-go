@@ -149,7 +149,7 @@ func applyShaping(q url.Values, shape, preset string, serverDefault, flat, flatL
 	return unsent, nil
 }
 
-// PageOptions pages a route that reads page and limit and no cursor or shape: the transaction and assistance sub-routes, webhook endpoints, and, embedded beside their own filters, the budget, budget-flow, and SLED revision lists.
+// PageOptions pages a route that reads page and limit but no cursor or shape; options with filters of their own embed it.
 type PageOptions struct {
 	// Page is the 1-based page number; 0 means the first page.
 	Page int

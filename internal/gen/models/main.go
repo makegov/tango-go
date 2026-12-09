@@ -1,6 +1,6 @@
 // Command models generates the SDK's typed shaped models and their decode fixtures from the pinned shape contract.
 //
-// It reads contract.json, a snapshot of tango's contracts/filter_shape_contract.json trimmed to each resource's runtime.shape tree, and types.json, the JSON type of every field in those trees.
+// It reads contract.json, tango's shape contract trimmed to each resource's shape tree, and types.json, the JSON type of every field in those trees.
 // It refuses to run when the two disagree, so a model can't drift from the contract without this program failing.
 // Run it with go generate from the module root; it rewrites the *_models.go files named in familyFiles and testdata/shaped_models.json.
 package main

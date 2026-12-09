@@ -15,7 +15,7 @@ const (
 )
 
 // Shape presets mirror the canonical defaults in tango-node and tango-python.
-// Under DefaultShapeModeMinimal a call with no Shape sends the preset whose doc names it as the default; pass another preset or your own field list, or set ServerDefaultShape to send none.
+// Under DefaultShapeModeMinimal a call with no Shape sends the preset whose doc names it as the default; set ServerDefaultShape to send none.
 const (
 	// ShapeContractsMinimal — default for ListContracts, GetContract, ListIDVAwards, ListOTIDVAwards, ListEntityContracts, and the agency contract lists.
 	ShapeContractsMinimal = "key,piid,award_date,recipient(display_name),description,total_contract_value"
