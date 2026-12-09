@@ -343,6 +343,7 @@ type VehicleAwardeeRecord struct {
 	SolicitationIdentifier                           *string                   `json:"solicitation_identifier,omitempty"`
 	SubawardsSummary                                 *SubawardsSummary         `json:"subawards_summary,omitempty"`
 	SubcontractingPlan                               *string                   `json:"subcontracting_plan,omitempty"`
+	Title                                            *string                   `json:"title,omitempty"`
 	TotalContractValue                               *float64                  `json:"total_contract_value,omitempty"`
 	TotalEstimatedOrderValue                         *float64                  `json:"total_estimated_order_value,omitempty"`
 	TradeoffProcess                                  *string                   `json:"tradeoff_process,omitempty"`
@@ -350,6 +351,7 @@ type VehicleAwardeeRecord struct {
 	TypeOfFeeForUseOfService                         *string                   `json:"type_of_fee_for_use_of_service,omitempty"`
 	TypeOfIdc                                        *CodeDescription          `json:"type_of_idc,omitempty"`
 	UndefinitizedAction                              *string                   `json:"undefinitized_action,omitempty"`
+	UUID                                             *string                   `json:"uuid,omitempty"`
 	VehicleUUID                                      *string                   `json:"vehicle_uuid,omitempty"`
 	WhoCanUse                                        *string                   `json:"who_can_use,omitempty"`
 
