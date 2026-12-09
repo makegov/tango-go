@@ -69,7 +69,7 @@ type ListContractsOptions struct {
 	Order    string // "asc" | "desc"
 
 	// Extra is an escape hatch for filter keys not yet first-classed on this struct; an entry replaces a typed param of the same name.
-	// Values may be a string, number, bool, or []string (joined with "|"); any other type makes the call return *ValidationError.
+	// Values must be strings, or a list wrapped in Pipe, Comma, or Repeated; any other type, or a paging key, makes the call return *ValidationError.
 	Extra map[string]any
 }
 

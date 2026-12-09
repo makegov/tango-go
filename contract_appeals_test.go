@@ -66,7 +66,7 @@ func TestListContractAppealsFilterMapping(t *testing.T) {
 		},
 		{
 			name:   "extra map",
-			opts:   &ListContractAppealsOptions{Extra: map[string]any{"verbose": true}},
+			opts:   &ListContractAppealsOptions{Extra: map[string]any{"verbose": "true"}},
 			wantQS: map[string]string{"verbose": "true"},
 		},
 	}

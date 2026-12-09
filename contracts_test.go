@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
 )
 
@@ -142,16 +143,6 @@ func TestListContractsFilterMapping(t *testing.T) {
 			wantQS: map[string]string{"custom_filter": "val"},
 		},
 		{
-			name:   "extra map int",
-			opts:   &ListContractsOptions{Extra: map[string]any{"year": 2024}},
-			wantQS: map[string]string{"year": "2024"},
-		},
-		{
-			name:   "extra map bool",
-			opts:   &ListContractsOptions{Extra: map[string]any{"active": true}},
-			wantQS: map[string]string{"active": "true"},
-		},
-		{
 			name:    "zero values omitted",
 			opts:    &ListContractsOptions{},
 			notInQS: []string{"award_date", "awarding_agency", "naics", "psc", "uei", "ordering"},
@@ -195,40 +186,70 @@ func TestIterateContractsBuildsIterator(t *testing.T) {
 	}
 }
 
-func TestExtraEncodesValuesByType(t *testing.T) {
-	var capturedURL string
-	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, err := c.ListContracts(context.Background(), &ListContractsOptions{
+func TestExtraEncodesStringsAndTheListWrappers(t *testing.T) {
+	var q url.Values
+	c, _ := newTestClient(t, captureQuery(&q))
+	_, err := c.ListBudgetAccounts(context.Background(), &ListBudgetAccountsOptions{
 		Extra: map[string]any{
-			"s":    "hello",
-			"i":    42,
-			"i64":  int64(100),
-			"f":    3.14,
-			"b":    false,
-			"list": []string{"A", "B"},
-			"nil":  nil,
+			"enacted_ba__gte":  "1000000",
+			"agency":           Pipe{"EPA", "DOT"},
+			"bureau_name__in":  Comma{"Office of Water", "Federal Highway Administration"},
+			"account_category": Repeated{"discretionary", "mandatory"},
+			"empty":            Pipe{},
 		},
 	})
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
-	assertQueryContains(t, capturedURL, map[string]string{
-		"s": "hello", "i": "42", "i64": "100", "f": "3.14", "b": "false", "list": "A|B",
-	}, []string{"nil"})
+	if q.Get("enacted_ba__gte") != "1000000" || q.Get("agency") != "EPA|DOT" || q.Get("bureau_name__in") != "Office of Water,Federal Highway Administration" {
+		t.Errorf("sent %q", q.Encode())
+	}
+	if got := q["account_category"]; len(got) != 2 || got[0] != "discretionary" || got[1] != "mandatory" || q.Has("empty") {
+		t.Errorf("sent %q", q.Encode())
+	}
 }
 
-func TestExtraRejectsUnsupportedType(t *testing.T) {
-	calls := 0
-	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { calls++ })
-	_, err := c.ListContracts(context.Background(), &ListContractsOptions{
-		Extra: map[string]any{"bad": struct{}{}},
-	})
-	var ve *ValidationError
-	if !errors.As(err, &ve) {
-		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
+func TestExtraRefusesAnythingButAStringOrAWrapper(t *testing.T) {
+	for name, v := range map[string]any{"bare list": []string{"A", "B"}, "int": 2024, "bool": true, "nil": nil, "struct": struct{}{}} {
+		t.Run(name, func(t *testing.T) {
+			calls := 0
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { calls++ })
+			_, err := c.ListContracts(context.Background(), &ListContractsOptions{Extra: map[string]any{"x": v}})
+			if !isValidationError(err) || !strings.Contains(err.Error(), `Extra["x"]`) || calls != 0 {
+				t.Errorf("err = %v after %d calls, want a *ValidationError naming the key before any request", err, calls)
+			}
+		})
 	}
-	if calls != 0 {
-		t.Errorf("server saw %d calls, want 0", calls)
+}
+
+func TestExtraRefusesPagingKeys(t *testing.T) {
+	for key, option := range map[string]string{"page": "Page", "cursor": "Cursor", "limit": "Limit"} {
+		t.Run(key, func(t *testing.T) {
+			calls := 0
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { calls++ })
+			_, err := c.ListContracts(context.Background(), &ListContractsOptions{Extra: map[string]any{key: "2"}})
+			if !isValidationError(err) || !strings.Contains(err.Error(), option) || calls != 0 {
+				t.Errorf("err = %v after %d calls, want a *ValidationError naming %s", err, calls, option)
+			}
+		})
+	}
+}
+
+func TestExtraCannotLoopAnIterator(t *testing.T) {
+	calls := 0
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"count":2,"next":"https://tango.makegov.com/api/entities/?page=2","results":[{"uei":"ZQGGHJH74DW7"}]}`))
+	})
+	it := c.IterateEntities(context.Background(), &ListEntitiesOptions{Extra: map[string]any{"page": "1"}})
+	for it.Next() {
+		if calls > 2 {
+			t.Fatal("the iterator kept fetching the page Extra pinned")
+		}
+	}
+	if !isValidationError(it.Err()) || calls != 0 {
+		t.Errorf("err = %v after %d calls, want *ValidationError before any request", it.Err(), calls)
 	}
 }
 
@@ -252,15 +273,6 @@ func TestListContractsExtraEmptyStringOmitted(t *testing.T) {
 		Extra: map[string]any{"empty_str": ""},
 	})
 	assertQueryContains(t, capturedURL, nil, []string{"empty_str"})
-}
-
-func TestListContractsExtraFloat64(t *testing.T) {
-	var capturedURL string
-	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListContracts(context.Background(), &ListContractsOptions{
-		Extra: map[string]any{"amount": float64(1234.5)},
-	})
-	assertQueryContains(t, capturedURL, map[string]string{"amount": "1234.5"}, nil)
 }
 
 func TestListContractsAwardType(t *testing.T) {

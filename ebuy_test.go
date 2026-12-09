@@ -29,7 +29,7 @@ func TestListEbuyRequestsFilterMapping(t *testing.T) {
 		CloseDateAfter:  "2026-02-01",
 		CloseDateBefore: "2026-02-28",
 		Ordering:        "-close_date",
-		Extra:           map[string]any{"flat": true},
+		Extra:           map[string]any{"flat": "true"},
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)

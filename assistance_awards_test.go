@@ -104,7 +104,7 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 		},
 		{
 			name:   "extra map",
-			opts:   &ListAssistanceAwardsOptions{Extra: map[string]any{"exact": true}},
+			opts:   &ListAssistanceAwardsOptions{Extra: map[string]any{"exact": "true"}},
 			wantQS: map[string]string{"exact": "true"},
 		},
 	}

@@ -169,43 +169,41 @@ func (o *PageOptions) query(defaultLimit int) url.Values {
 	return q
 }
 
-// applyExtra writes each Extra entry into q, replacing a typed param of the same name.
-// Nil or empty values send nothing, a []string joins with "|", and any other type is a *ValidationError.
+// Pipe is an Extra value that sends its items as one "a|b" value, the OR form most filters read.
+type Pipe []string
+
+// Comma is an Extra value that sends its items as one "a,b" value, the form the budget *__in filters, metrics group_by, and a multi-field ordering read.
+type Comma []string
+
+// Repeated is an Extra value that sends each item as its own key=item pair, the form organizations type reads.
+type Repeated []string
+
+// pagingOptions names the typed option for each paging key, which Extra may not set: an iterator whose page Extra pinned would fetch that page forever.
+var pagingOptions = map[string]string{"page": "Page", "cursor": "Cursor", "limit": "Limit"}
+
+// applyExtra writes each Extra entry into q, replacing a typed param of the same name; an empty string or list sends nothing.
+// A value must be a string, Pipe, Comma, or Repeated, and a paging key is refused; either mistake is a *ValidationError.
 func applyExtra(q url.Values, extra map[string]any) error {
 	for k, v := range extra {
-		s, err := extraValue(v)
-		if err != nil {
-			return &ValidationError{&APIError{Message: fmt.Sprintf("Extra[%q]: %v", k, err)}}
+		if opt, ok := pagingOptions[k]; ok {
+			return &ValidationError{&APIError{Message: fmt.Sprintf("Extra[%q]: set the typed %s option instead", k, opt)}}
 		}
-		if s != "" {
-			q.Set(k, s)
+		switch t := v.(type) {
+		case string:
+			setIfNotEmpty(q, k, t)
+		case Pipe:
+			setIfNotEmpty(q, k, strings.Join(t, "|"))
+		case Comma:
+			setIfNotEmpty(q, k, strings.Join(t, ","))
+		case Repeated:
+			if len(t) > 0 {
+				q[k] = append([]string(nil), t...)
+			}
+		default:
+			return &ValidationError{&APIError{Message: fmt.Sprintf("Extra[%q]: unsupported value type %T; pass a string, or wrap a list in Pipe, Comma, or Repeated", k, v)}}
 		}
 	}
 	return nil
-}
-
-func extraValue(v any) (string, error) {
-	switch t := v.(type) {
-	case nil:
-		return "", nil
-	case string:
-		return t, nil
-	case bool:
-		return strconv.FormatBool(t), nil
-	case int:
-		return strconv.Itoa(t), nil
-	case int8, int16, int32, int64:
-		return fmt.Sprint(t), nil
-	case uint, uint8, uint16, uint32, uint64:
-		return fmt.Sprint(t), nil
-	case float32:
-		return strconv.FormatFloat(float64(t), 'f', -1, 32), nil
-	case float64:
-		return strconv.FormatFloat(t, 'f', -1, 64), nil
-	case []string:
-		return strings.Join(t, "|"), nil
-	}
-	return "", fmt.Errorf("unsupported value type %T; pass a string, number, bool, or []string", v)
 }
 
 // setIfNotEmpty writes key=value only when value isn't empty/zero.

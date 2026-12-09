@@ -42,7 +42,7 @@ if page.CountType == "approximate" {
 
 **Shape.** A shaped list or detail call whose `Shape` is empty sends what the client's default shape mode picks: the route's `Shape*` preset unless the client says otherwise (see [Default shapes](#default-shapes)). `ServerDefaultShape: true`, beside `Shape` on `ListOptions` and `GetEntityOptions`, sends no shape, so the API applies its own default; setting both returns `*ValidationError`. `Joiner`, on `ListOptions` and `GetEntityOptions`, goes with `Flat: true`; without it the call returns `*ValidationError`.
 
-**Errors before sending.** An `Extra` value that isn't a string, number, bool, or `[]string` returns `*ValidationError` without a request; a `[]string` is joined with `|`.
+**`Extra`.** An `Extra` entry sends a param the options struct doesn't name, replacing a typed param of the same name. Its value is a string, or a list wrapped in the encoding the route reads: `tango.Pipe{"a", "b"}` sends `a|b` (the OR form most filters read), `tango.Comma{"a", "b"}` sends `a,b` (the budget `*__in` filters, metrics `group_by`, a multi-field ordering), and `tango.Repeated{"a", "b"}` sends one key per item (organizations `type`). An empty string or list sends nothing. Any other value, or a `page`, `cursor`, or `limit` key (set the typed paging option instead), returns `*ValidationError` without a request.
 
 **Iterators.** Every paged list has an `Iterate…` twin that returns `*Iterator[T]`, starts at the caller's own `Page` or `Cursor` (the first page when neither is set), follows `next` by cursor or page after that, and keeps the caller's filters, shape, and limit on every page. The ones not shown beside their list below:
 
