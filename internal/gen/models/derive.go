@@ -193,7 +193,7 @@ func (d *deriver) children(key, opath string) map[string]bool {
 
 func (d *deriver) build(key string, s *shape, cpath, opath string) *node {
 	n := &node{Fields: map[string]string{}, Expands: map[string]*node{}}
-	fields := append(slices.Clone(s.Fields), prodOnly[[2]string{key, strings.TrimSuffix(cpath, ".")}]...)
+	fields := append(slices.Clone(s.Fields), extraKeys(key, strings.TrimSuffix(cpath, "."))...)
 	for _, f := range fields {
 		switch {
 		case f == "*":
@@ -245,12 +245,22 @@ func (d *deriver) expand(key string, s *shape, cpath, opath string) *node {
 	return c
 }
 
+// flag returns the flagFields entry that covers a field, its own or a payload sibling's.
+func (d *deriver) flag(key, cpath string) ([2]string, bool) {
+	for _, at := range payloadSiblings(key, cpath) {
+		if flagFields[at] {
+			return at, true
+		}
+	}
+	return [2]string{}, false
+}
+
 // leaf types one field: from what prod sent when it sent a value, else from tango's model field.
 func (d *deriver) leaf(key, cpath, opath, name string) string {
 	at := d.look(key, opath)
-	if flagFields[[2]string{key, cpath}] {
-		d.used[[2]string{key, cpath}] = true
-		if !at.only("string", "boolean") {
+	if flag, ok := d.flag(key, cpath); ok {
+		d.used[flag] = true
+		if len(at.types) > 0 && !at.only("string", "boolean") {
 			d.errs = append(d.errs, fmt.Sprintf("%s:%s: flagFields types it a bool, but prod sent %v", key, cpath, sortedKeys(at.types)))
 		}
 		return "bool"
@@ -346,9 +356,16 @@ var djangoTypes = map[string]string{
 
 // fromModel reads the type unobserved.json records for a path prod never sent a value at.
 func (d *deriver) fromModel(key, cpath string) string {
-	d.used[[2]string{key, cpath}] = true
-	entry, ok := d.fallback[key][cpath]
-	if !ok {
+	var entry string
+	found := false
+	for _, at := range payloadSiblings(key, cpath) {
+		if e, ok := d.fallback[at[0]][at[1]]; ok {
+			d.used[at] = true
+			entry, found = e, true
+			break
+		}
+	}
+	if !found {
 		d.errs = append(d.errs, fmt.Sprintf("%s:%s: prod never sent a value here; add tango's model field to unobserved.json", key, cpath))
 		return "string"
 	}

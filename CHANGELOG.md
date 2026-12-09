@@ -43,6 +43,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - **`WebhookEndpoint.DisabledReason` and `DisabledAt`,** which say why and when an endpoint stopped receiving deliveries (`admin_disabled`, `auto_sustained_failures`, or `maintenance_freeze`), and **`WebhookSampleDelivery.DeliveryID`**; the API already sent all three, and they sat in `Extra`.
 
+- **`AwardTransaction` types the whole stored transaction** the bare `transactions` leaf returns, on an award or inside an IDV's `awards` (Tango API 5.20.1 fills an IDV's child-award transactions, which were always null): beside the expand's five fields it adds `TransactionNumber`, `LastModifiedDate`, the created, approved, and closed by-and-date fields, `Status` and `ClosedStatus`, the completion and last-order dates, the option and order values, `NonGovernmentalDollars`, the undefinitized-action, contingency, and domestic-or-foreign codes, and `PurchaseCardAsPaymentMethod` as a `*bool`.
+
 - **Award announcements** (Tango API 5.14.0): `ListAwardAnnouncements` / `IterateAwardAnnouncements` / `GetAwardAnnouncement` over `/api/news/award_announcements/`, with `ListAwardAnnouncementsOptions` naming all twenty of the API's filters, the `ShapeAwardAnnouncementsMinimal` / `ShapeAwardAnnouncementsComprehensive` presets, and the `AwardAnnouncementSourceOfficialRelease` / `AwardAnnouncementSourceMakeGovGenerated` constants. The resource is available at every tier.
 
   Every row names its `source`. `official_release` rows are the Department of War's daily contracts release, with the text as published. `makegov_generated` rows are written by MakeGov from FPDS data with a language model and are not government text.
@@ -89,7 +91,6 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - **`json.Marshal` dropped `Extra` on `APIKey`, `EbuyAccess`, `EbuyOpportunity`, and the webhook models;** they now write it back out like the shaped models, and the webhook models and `APIKey` keep a mistyped value in `Extra` instead of failing the decode.
-- **`AssistanceTransaction.ActionDateFiscalYear` reads the digit string an award's bare `transactions` leaf sends.** The leaf skips the API's conversion to an integer, so the year sat in the row's `Extra` and the field read nil.
 - **Iterators start at the caller's `Page` or `Cursor`.** Every iterator fetched the first page, so resuming from a saved cursor or page started over; the first fetch now uses the one the options set.
 - **`ListContractTransactions` and `ListIDVTransactions` no longer send `Cursor`.** Both routes page by page number only, so the API ignored `cursor` and, because `Cursor` wins over `Page` in `ListOptions`, a caller setting both got page 1; the API now returns 400 for it. `Page` is sent instead.
 - **Breaking: `ListAPIKeys` failed on every call.** The API returns a bare array, which the SDK decoded into a map; it now returns `[]APIKey` (`Name`, `Key`, `Created` as a `*time.Time`, `IsActive`).

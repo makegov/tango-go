@@ -46,7 +46,7 @@ func (g *generator) row(key string, n *node, s *shape, path string, routeOnly []
 	set := func(k string, p pair) { sent[k], decoded[k] = p.sent, p.decoded }
 	keys := append([]string{}, s.Fields...)
 	keys = append(keys, routeOnly...)
-	keys = append(keys, prodOnly[[2]string{key, path}]...)
+	keys = append(keys, extraKeys(key, path)...)
 	for _, f := range keys {
 		if f == "*" {
 			continue

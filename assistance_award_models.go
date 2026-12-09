@@ -79,7 +79,7 @@ type AssistanceAwardRecord struct {
 	RecipientAddress                  *AssistanceAwardRecipientAddress `json:"recipient_address,omitempty"`
 	SAINumber                         *string                          `json:"sai_number,omitempty"`
 	Summary                           *string                          `json:"summary,omitempty"`
-	// Transactions also decodes the bare `transactions` leaf, whose rows carry action_date_fiscal_year as a digit string.
+	// Transactions also decodes the bare `transactions` leaf, whose rows carry the same keys.
 	Transactions                     []AssistanceTransaction `json:"transactions,omitempty"`
 	TransactionsCount                *int                    `json:"transactions_count,omitempty"`
 	TreasuryAccountsFundingThisAward *string                 `json:"treasury_accounts_funding_this_award,omitempty"`

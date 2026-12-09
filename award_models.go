@@ -602,12 +602,35 @@ func (a AwardRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(a) 
 
 // AwardTransaction is the `transactions` expand of ContractRecord, IDVRecord, OTARecord, OTIDVRecord, and VehicleAwardeeRecord.
 // ListContractTransactions and ListIDVTransactions return it too.
+// A shape naming transactions without parentheses, on an award or inside an IDV's awards, returns each stored transaction whole and fills every field; the expand and the transaction routes fill only ActionType, Description, ModificationNumber, Obligated, and TransactionDate.
 type AwardTransaction struct {
-	ActionType         *CodeDescription `json:"action_type,omitempty"`
-	Description        *string          `json:"description,omitempty"`
-	ModificationNumber *string          `json:"modification_number,omitempty"`
-	Obligated          *float64         `json:"obligated,omitempty"`
-	TransactionDate    *Date            `json:"transaction_date,omitempty"`
+	ActionType                                     *CodeDescription `json:"action_type,omitempty"`
+	ApprovalDate                                   *Date            `json:"approval_date,omitempty"`
+	ApprovedBy                                     *string          `json:"approved_by,omitempty"`
+	BaseAndAllOptionsValue                         *float64         `json:"base_and_all_options_value,omitempty"`
+	BaseAndExercisedOptionsValue                   *float64         `json:"base_and_exercised_options_value,omitempty"`
+	ClosedBy                                       *string          `json:"closed_by,omitempty"`
+	ClosedDate                                     *Date            `json:"closed_date,omitempty"`
+	ClosedStatus                                   *string          `json:"closed_status,omitempty"`
+	ContingencyHumanitarianOrPeacekeepingOperation *string          `json:"contingency_humanitarian_or_peacekeeping_operation,omitempty"`
+	CreatedBy                                      *string          `json:"created_by,omitempty"`
+	CreatedDate                                    *Date            `json:"created_date,omitempty"`
+	CurrentCompletionDate                          *Date            `json:"current_completion_date,omitempty"`
+	Description                                    *string          `json:"description,omitempty"`
+	DomesticOrForeignEntity                        *string          `json:"domestic_or_foreign_entity,omitempty"`
+	LastDateToOrder                                *Date            `json:"last_date_to_order,omitempty"`
+	LastModifiedBy                                 *string          `json:"last_modified_by,omitempty"`
+	LastModifiedDate                               *time.Time       `json:"last_modified_date,omitempty"`
+	ModificationNumber                             *string          `json:"modification_number,omitempty"`
+	NonGovernmentalDollars                         *float64         `json:"non_governmental_dollars,omitempty"`
+	Obligated                                      *float64         `json:"obligated,omitempty"`
+	PurchaseCardAsPaymentMethod                    *bool            `json:"purchase_card_as_payment_method,omitempty"`
+	Status                                         *string          `json:"status,omitempty"`
+	TotalEstimatedOrderValue                       *float64         `json:"total_estimated_order_value,omitempty"`
+	TransactionDate                                *Date            `json:"transaction_date,omitempty"`
+	TransactionNumber                              *string          `json:"transaction_number,omitempty"`
+	UltimateCompletionDate                         *Date            `json:"ultimate_completion_date,omitempty"`
+	UndefinitizedAction                            *string          `json:"undefinitized_action,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

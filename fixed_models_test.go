@@ -320,3 +320,39 @@ func TestBudgetPagesCarryThePageLevelKeys(t *testing.T) {
 		t.Errorf("iterated quarters summed to %d", rows)
 	}
 }
+
+func TestListIDVsDecodesChildAwardTransactionSnapshots(t *testing.T) {
+	var capturedURL string
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		capturedURL = r.URL.RequestURI()
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"count":1,"next":null,"previous":null,"cursor":null,"previous_cursor":null,"results":[{"key":"CONT_IDV_W91CRB20D0001_9700","awards":[{"key":"CONT_AWD_W91CRB25F0012_9700_W91CRB20D0001_9700","transactions":[{
+			"status":"F","closed_by":null,"obligated":125000.5,"created_by":"buyer.one@example.gov","action_type":"C","approved_by":"approver.two@example.gov",
+			"closed_date":"2025-09-30","description":"INCREMENTAL FUNDING","created_date":"20250314","approval_date":"2025-03-15","closed_status":"N",
+			"last_modified_by":"buyer.one@example.gov","transaction_date":"2025-03-14","last_date_to_order":null,"last_modified_date":"2025-03-15T10:20:30",
+			"transaction_number":"0","modification_number":"P00003","undefinitized_action":"X","current_completion_date":"2026-03-13",
+			"non_governmental_dollars":null,"ultimate_completion_date":"2029-03-13","base_and_all_options_value":250000,"domestic_or_foreign_entity":null,
+			"total_estimated_order_value":null,"purchase_card_as_payment_method":"N","base_and_exercised_options_value":125000.5,
+			"contingency_humanitarian_or_peacekeeping_operation":"X"}]}]}]}`))
+	})
+	page, err := c.ListIDVs(context.Background(), &ListIDVsOptions{ListOptions: ListOptions{Shape: "key,awards(key,transactions)"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertQueryContains(t, capturedURL, map[string]string{"shape": "key,awards(key,transactions)"}, nil)
+	if len(page.Results) != 1 || len(page.Results[0].Awards) != 1 || len(page.Results[0].Awards[0].Transactions) != 1 {
+		t.Fatalf("results = %+v", page.Results)
+	}
+	idv, award := page.Results[0], page.Results[0].Awards[0]
+	tx := award.Transactions[0]
+	if idv.Extra != nil || award.Extra != nil || tx.Extra != nil {
+		t.Fatalf("Extra: idv %v, award %v, transaction %v", idv.Extra, award.Extra, tx.Extra)
+	}
+	if val(tx.Status) != "F" || tx.ClosedBy != nil || val(tx.Obligated) != 125000.5 || val(tx.CreatedBy) != "buyer.one@example.gov" ||
+		tx.ActionType == nil || val(tx.ActionType.Code) != "C" || tx.CreatedDate.String() != "2025-03-14" || tx.ClosedDate.String() != "2025-09-30" ||
+		val(tx.ClosedStatus) != "N" || !val(tx.LastModifiedDate).Equal(time.Date(2025, 3, 15, 10, 20, 30, 0, time.UTC)) || val(tx.TransactionNumber) != "0" ||
+		val(tx.UndefinitizedAction) != "X" || tx.UltimateCompletionDate.String() != "2029-03-13" || val(tx.BaseAndAllOptionsValue) != 250000 ||
+		tx.PurchaseCardAsPaymentMethod == nil || val(tx.PurchaseCardAsPaymentMethod) || val(tx.ContingencyHumanitarianOrPeacekeepingOperation) != "X" {
+		t.Errorf("transaction = %+v", tx)
+	}
+}

@@ -262,14 +262,60 @@ func observedSourcesOf(key string) []source {
 
 // payloads groups the list expands and routes that return one payload, so the derivation merges every place prod sent it and the payload gets one type.
 // Each expand is a (record, path) pair; each route is an observed resource whose rows are the payload.
+// leafKeys are the keys the payload's bare leaf sends beyond the contract's field list; unobserved.json types them under any one of the expands, and flagFields' entries likewise cover the group.
 var payloads = []struct {
-	expands [][2]string
-	routes  []string
+	expands  [][2]string
+	routes   []string
+	leafKeys []string
 }{
 	// An award's transactions expand and the contract and IDV transaction routes all serialize the award's stored transactions; the expand sends action_type as its bare code, the routes as {code, description}.
-	{[][2]string{{"contracts", "transactions"}, {"idvs", "transactions"}, {"otas", "transactions"}, {"otidvs", "transactions"}}, []string{"contracts_transactions", "idvs_transactions"}},
+	// The bare transactions leaf sends each stored transaction whole: tango-etl's TRANSACTION_DATA_FIELDS (jobs/awards/lakehouse/rollup_awards.py), the five the expand names and these.
+	{[][2]string{{"contracts", "transactions"}, {"idvs", "transactions"}, {"otas", "transactions"}, {"otidvs", "transactions"}}, []string{"contracts_transactions", "idvs_transactions"}, []string{
+		"transaction_number", "last_modified_date", "created_by", "created_date", "last_modified_by", "current_completion_date", "ultimate_completion_date",
+		"last_date_to_order", "base_and_all_options_value", "base_and_exercised_options_value", "total_estimated_order_value", "non_governmental_dollars",
+		"undefinitized_action", "contingency_humanitarian_or_peacekeeping_operation", "purchase_card_as_payment_method", "domestic_or_foreign_entity",
+		"approved_by", "approval_date", "status", "closed_status", "closed_by", "closed_date",
+	}},
 	// A SLED opportunity's revisions expand and its revisions route.
-	{[][2]string{{"sled/opportunities", "revisions"}}, []string{"sled-opportunities_revisions"}},
+	{[][2]string{{"sled/opportunities", "revisions"}}, []string{"sled-opportunities_revisions"}, nil},
+}
+
+// extraKeys lists the keys prod sends inside a contract object that its field list leaves out: prodOnly's, and a payload's leaf keys, which a synthetic record shares with its base.
+func extraKeys(key, path string) []string {
+	out := slices.Clone(prodOnly[[2]string{key, path}])
+	if syn, ok := synthetic[key]; ok {
+		key = syn.base
+	}
+	for _, p := range payloads {
+		if slices.Contains(p.expands, [2]string{key, path}) {
+			out = append(out, p.leafKeys...)
+		}
+	}
+	return out
+}
+
+// payloadSiblings lists the same field in every expand of key's payload group, cpath first, for a lookup any of them may answer.
+func payloadSiblings(key, cpath string) [][2]string {
+	out := [][2]string{{key, cpath}}
+	for _, p := range payloads {
+		for _, at := range p.expands {
+			rest, ok := strings.CutPrefix(cpath, at[1]+".")
+			if at[0] != key || !ok {
+				continue
+			}
+			for _, other := range p.expands {
+				if other != at {
+					out = append(out, [2]string{other[0], other[1] + "." + rest})
+				}
+			}
+		}
+	}
+	return out
+}
+
+// typeNotes adds a sentence to a nested type's doc comment.
+var typeNotes = map[string]string{
+	"AwardTransaction": "A shape naming transactions without parentheses, on an award or inside an IDV's awards, returns each stored transaction whole and fills every field; the expand and the transaction routes fill only ActionType, Description, ModificationNumber, Obligated, and TransactionDate.",
 }
 
 // alsoReturnedBy names the client methods that return a nested type as their own rows, for its doc comment.
@@ -326,6 +372,7 @@ var flagFields = map[[2]string]bool{
 	{"otas", "consortia"}:                                                                  true,
 	{"otidvs", "consortia"}:                                                                true,
 	{"dibbs/rfqs", "set_aside"}:                                                            true,
+	{"contracts", "transactions.purchase_card_as_payment_method"}:                          true,
 }
 
 // bareLeaf names the field a bare leaf's string decodes into, for an expand whose leaf, named without parentheses, returns a string instead of the object.

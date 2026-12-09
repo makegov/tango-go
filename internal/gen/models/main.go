@@ -205,7 +205,7 @@ func (g *generator) checkContract() []string {
 }
 
 func (g *generator) compare(key, path string, n *node, s *shape, routeOnly []string) []string {
-	routeOnly = append(slices.Clone(routeOnly), prodOnly[[2]string{key, path}]...)
+	routeOnly = append(slices.Clone(routeOnly), extraKeys(key, path)...)
 	var errs []string
 	want := map[string]bool{}
 	for _, f := range s.Fields {
@@ -545,6 +545,9 @@ func (g *generator) typeDoc(name string, d *def) string {
 			verb = "returns"
 		}
 		doc += fmt.Sprintf("// %s %s it too.\n", oxford(routes), verb)
+	}
+	if note, ok := typeNotes[name]; ok {
+		doc += "// " + note + "\n"
 	}
 	return doc
 }
