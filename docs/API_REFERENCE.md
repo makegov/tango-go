@@ -179,17 +179,17 @@ orgs, _ := client.ListOrganizations(ctx, &tango.ListOrganizationsOptions{
 
 `GET /api/offices/`. Federal contracting offices (FPDS-NG hierarchy). Filter via `Search`.
 
-### `GetOffice(ctx, code string) (*OfficeRecord, error)`
+### `GetOffice(ctx, code string, *GetEntityOptions) (*OfficeRecord, error)`
 
-`GET /api/offices/{code}/`. Code is the FPDS-NG office code.
+`GET /api/offices/{code}/`. Code is the FPDS-NG office code; `nil` options send the API's default shape.
 
 ### `ListDepartments(ctx, *ListOptions) (*PaginatedResponse[DepartmentRecord], error)`
 
 > **Deprecated upstream.** `GET /api/departments/`. Retained for parity. Prefer `ListOrganizations` with `Level: "1"`.
 
-### `GetDepartment(ctx, code string) (*DepartmentRecord, error)`
+### `GetDepartment(ctx, code string, *GetEntityOptions) (*DepartmentRecord, error)`
 
-`GET /api/departments/{code}/`. Returns a typed `*DepartmentRecord` (`Code *int`, `Name`, `Abbreviation`, `CGAC`, `CongressionalJustification`, `Description`, `Website`, `Extra`).
+`GET /api/departments/{code}/`; `nil` options send the API's default shape. Returns a typed `*DepartmentRecord` (`Code *int`, `Name`, `Abbreviation`, `CGAC`, `CongressionalJustification`, `Description`, `Website`, `Extra`).
 The department code is an integer on the wire (the Department of Defense is `97`), so `"97"` and `"097"` both resolve.
 
 ---

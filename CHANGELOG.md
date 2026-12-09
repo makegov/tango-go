@@ -57,6 +57,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - `ShapeBudgetAccountsMinimal` now equals the API's default shape, adding 19 fields, and `ShapeContractAppealsComprehensive` drops `decision_date_raw`, `document_id`, and `listing_url` to match the API's detail default.
 - **Breaking: `Extra` refuses a bare list, a map, `nil`, and the `page`, `cursor`, and `limit` keys** with `*ValidationError`; wrap a list in `Pipe`, `Comma`, or `Repeated`, which send `a|b`, `a,b`, or one key per item, and page through the typed options.
 - **Breaking: a filter the API reads as a list takes `[]string`,** sent `|`-joined where the API ORs it and `,`-joined for every `Ordering` and opportunities `Domain`, so `UEI: "X"` becomes `UEI: []string{"X"}` (see `docs/API_REFERENCE.md`).
+- **Breaking: `GetOffice` and `GetDepartment` take `*GetEntityOptions`, and `ListAgenciesOptions` embeds `ListOptions`,** since all three routes shape their responses; pass `nil` for the old request, and set `Page` and `Limit` through `ListOptions`.
 
 ### Removed
 

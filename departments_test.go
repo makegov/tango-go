@@ -34,7 +34,7 @@ func TestListDepartmentsBuildsCorrectPath(t *testing.T) {
 
 func TestGetDepartmentRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetDepartment(context.Background(), "")
+	_, err := c.GetDepartment(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -44,7 +44,7 @@ func TestGetDepartmentRequiresCode(t *testing.T) {
 func TestGetDepartmentBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetDepartment(context.Background(), "097")
+	_, _ = c.GetDepartment(context.Background(), "097", nil)
 	assertPathContains(t, capturedURL, "/api/departments/097/")
 }
 
@@ -55,7 +55,7 @@ func TestGetDepartmentDecodesIntegerCode(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"abbreviation":"DOD","code":97,"name":"Department of Defense","parent":null}`))
 	})
-	got, err := c.GetDepartment(context.Background(), "097")
+	got, err := c.GetDepartment(context.Background(), "097", nil)
 	if err != nil {
 		t.Fatalf("GetDepartment: %v", err)
 	}

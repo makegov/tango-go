@@ -49,13 +49,13 @@ func (d *DepartmentRecord) UnmarshalJSON(data []byte) error { return unmarshalSh
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (d DepartmentRecord) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
 
-// GetDepartment fetches a single department by its integer code (/api/departments/{code}/).
+// GetDepartment fetches a single department by its integer code (/api/departments/{code}/); opts shapes the response, and nil sends the API's default shape.
 //
 // The code is passed as a string for the path; "97" and "097" both resolve to the Department of Defense.
 // Returns a typed *DepartmentRecord whose Code is an *int, matching the API.
-func (c *Client) GetDepartment(ctx context.Context, code string) (*DepartmentRecord, error) {
+func (c *Client) GetDepartment(ctx context.Context, code string, opts *GetEntityOptions) (*DepartmentRecord, error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "department code is required"}}
 	}
-	return getGeneric[*DepartmentRecord](ctx, c, "/api/departments/"+pathEscape(code)+"/", nil, "")
+	return getShaped[*DepartmentRecord](ctx, c, "/api/departments/"+pathEscape(code)+"/", opts, "")
 }

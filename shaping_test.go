@@ -58,6 +58,8 @@ func shapedGets() []shapedGet {
 			return err
 		}},
 		{"GetNotice", func(c *Client, o *GetEntityOptions) error { _, err := c.GetNotice(ctx, "N", o); return err }},
+		{"GetOffice", func(c *Client, o *GetEntityOptions) error { _, err := c.GetOffice(ctx, "FA8650", o); return err }},
+		{"GetDepartment", func(c *Client, o *GetEntityOptions) error { _, err := c.GetDepartment(ctx, "097", o); return err }},
 		{"GetOpportunity", func(c *Client, o *GetEntityOptions) error { _, err := c.GetOpportunity(ctx, "O", o); return err }},
 		{"GetOTA", func(c *Client, o *GetEntityOptions) error { _, err := c.GetOTA(ctx, "K", o); return err }},
 		{"GetOTIDV", func(c *Client, o *GetEntityOptions) error { _, err := c.GetOTIDV(ctx, "K", o); return err }},

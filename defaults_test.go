@@ -128,6 +128,8 @@ var getDefaultShapes = map[string]string{
 	"GetItDashboard":             ShapeItdashboardInvestmentsComprehensive,
 	"GetAwardAnnouncement":       ShapeAwardAnnouncementsComprehensive,
 	"GetNotice":                  ShapeNoticesMinimal,
+	"GetOffice":                  "",
+	"GetDepartment":              "",
 	"GetOpportunity":             ShapeOpportunitiesMinimal,
 	"GetOTA":                     ShapeOTAsMinimal,
 	"GetOTIDV":                   ShapeOTIDVsMinimal,
