@@ -206,20 +206,6 @@ func TestListSledOpportunityRevisionsRequiresID(t *testing.T) {
 	}
 }
 
-// `changes` needs a Small plan, so naming it in the suggested revision shape
-// would 403 a Free caller on a field they never asked to gate.
-func TestSledRevisionsShapeOmitsPlanGatedChanges(t *testing.T) {
-	fields := strings.Split(ShapeSledRevisionsMinimal, ",")
-	for _, f := range fields {
-		if f == "changes" {
-			t.Fatalf("ShapeSledRevisionsMinimal must not name the Small-gated `changes` leaf: %q", ShapeSledRevisionsMinimal)
-		}
-	}
-	if !strings.Contains(ShapeSledRevisionsMinimal, "changed_fields") {
-		t.Fatalf("ShapeSledRevisionsMinimal should carry `changed_fields`, which every plan can read: %q", ShapeSledRevisionsMinimal)
-	}
-}
-
 // The API resolves the document body only for a caller who names it, so a
 // suggested shape naming it would make every detail fetch pay for it.
 func TestSledShapesDoNotNameThePaidDocumentBody(t *testing.T) {

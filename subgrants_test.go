@@ -58,13 +58,16 @@ func TestListSubgrantsSendsEveryFilter(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
-	want := url.Values{
-		"page": {"2"}, "limit": {"50"}, "shape": {ShapeSubgrantsMinimal}, "flat": {"true"}, "joiner": {"__"},
-		"assistance_listing": {"12.300"}, "award_key": {"ASST_NON_1"}, "fain": {"N00014"},
-		"fiscal_year": {"2025"}, "fiscal_year_gte": {"2024"}, "fiscal_year_lte": {"2026"},
-		"include_retired": {"true"}, "key": {"k1|k2"}, "prime_assistance_group": {"grant|loan"},
-		"prime_uei": {"PRIME1234567"}, "recipient": {"acme"}, "sub_uei": {"SUB123456789"},
-		"ordering": {"-last_modified_date"},
+	want := url.Values{}
+	for k, v := range map[string]string{
+		"page": "2", "limit": "50", "shape": ShapeSubgrantsMinimal, "flat": "true", "joiner": "__",
+		"assistance_listing": "12.300", "award_key": "ASST_NON_1", "fain": "N00014",
+		"fiscal_year": "2025", "fiscal_year_gte": "2024", "fiscal_year_lte": "2026",
+		"include_retired": "true", "key": "k1|k2", "prime_assistance_group": "grant|loan",
+		"prime_uei": "PRIME1234567", "recipient": "acme", "sub_uei": "SUB123456789",
+		"ordering": "-last_modified_date",
+	} {
+		want.Set(k, v)
 	}
 	if q.Encode() != want.Encode() {
 		t.Errorf("query =\n %s\nwant\n %s", q.Encode(), want.Encode())

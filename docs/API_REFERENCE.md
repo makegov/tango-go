@@ -86,7 +86,7 @@ page, err := client.ListAgencies(ctx, &tango.ListAgenciesOptions{
 
 `GET /api/agencies/{code}/`. Fetch a single agency by its CGAC code (e.g. `"9700"` for Defense, `"2000"` for Treasury).
 
-> **Typed return.** Returns `*AgencyRecord`, not `Record`. Pointer fields (`AgencyID`, `Name`, `Abbreviation`, `Code`) distinguish "absent" from "empty"; `Extra map[string]any` preserves forward-compatible fields.
+> **Typed return.** Returns `*AgencyRecord`, not `Record`. Pointer fields (`Code`, `Name`, `Abbreviation`) distinguish "absent" from "empty", `Department` carries the parent department's `name` and `code`, and `Extra map[string]any` preserves forward-compatible fields. `AgencyID` is deprecated and never populated: the API's agency payload has no `agency_id`.
 
 ```go
 agency, err := client.GetAgency(ctx, "9700", nil)

@@ -216,10 +216,9 @@ const (
 		"first_seen_at,last_seen_at,last_change_seen_at," +
 		"organization(*),contact(*),meta(*),attachments(*),revisions(*)"
 
-	// ShapeSledRevisionsMinimal — suggested shape for
-	// ListSledOpportunityRevisions. `changes` is omitted because the per-field
-	// before/after needs a Small plan; name it explicitly when the caller has
-	// one. `changed_fields` is available at every plan.
+	// ShapeSledRevisionsMinimal names the fields of a SLED opportunity revision row.
+	//
+	// Deprecated: ListSledOpportunityRevisions is not a shaped route, so it never sends a shape; every row already carries these fields. Removed in the next major version.
 	ShapeSledRevisionsMinimal = "observed_at,sequence,kind,changed_fields,source_declared"
 
 	// ShapeSledForecastsMinimal — default for ListSledForecasts.

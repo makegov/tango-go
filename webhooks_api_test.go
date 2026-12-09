@@ -156,6 +156,9 @@ func TestCreateWebhookEndpointSendsCorrectBody(t *testing.T) {
 	if body["is_active"] != true {
 		t.Errorf("body.is_active: want true, got %v", body["is_active"])
 	}
+	if _, ok := body["event_types"]; ok {
+		t.Errorf("body carried event_types, which the API drops: %v", body)
+	}
 }
 
 func TestCreateWebhookEndpointBuildsPath(t *testing.T) {
@@ -509,5 +512,21 @@ func TestWebhookAlertPathEscape(t *testing.T) {
 	_, _ = c.GetWebhookAlert(context.Background(), "al/special")
 	if !strings.Contains(capturedURL, "al%2Fspecial") {
 		t.Errorf("expected path to contain al%%2Fspecial, got %q", capturedURL)
+	}
+}
+
+func TestUpdateWebhookEndpointDoesNotSendEventTypes(t *testing.T) {
+	var capturedBody []byte
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		capturedBody, _ = io.ReadAll(r.Body)
+		w.Write([]byte(`{"id":"ep1"}`))
+	})
+	name := "renamed"
+	_, err := c.UpdateWebhookEndpoint(context.Background(), "ep1", WebhookEndpointUpdateInput{Name: &name, EventTypes: []string{"contract.awarded"}})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if string(capturedBody) != `{"name":"renamed"}` {
+		t.Errorf("body = %s, want only name", capturedBody)
 	}
 }

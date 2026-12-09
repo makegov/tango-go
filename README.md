@@ -53,7 +53,7 @@ if err != nil {
     log.Fatal(err)
 }
 for _, agency := range page.Results {
-    fmt.Println(agency["agency_id"], agency["name"])
+    fmt.Println(agency["code"], agency["name"])
 }
 ```
 
