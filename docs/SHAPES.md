@@ -224,7 +224,7 @@ The `Shape*Minimal` presets are tuned for the common list view (results table, f
 
 ## Server-side validation
 
-Shape errors surface as `*tango.ValidationError` (HTTP 400) with the server's parse error on `ResponseData`. Common gotchas:
+Shape errors surface as `*tango.ValidationError` (HTTP 400): `Detail` is `Invalid shape`, each `Issues` entry names a rejected path and its reason (`unknown_field`, `parse_error (...)`), and the body's `available_fields` stays on `ResponseData`. Common gotchas:
 
 - **Field doesn't exist on the resource.** Misspelled `recipiient` → 400. The server lists valid fields in the error body.
 - **Nested syntax on a non-nested field.** `award_date(year)` → 400; `award_date` isn't a parent.

@@ -25,14 +25,15 @@ type APIError struct {
 	// shapes (object, array, string, null).
 	ResponseData any
 
-	// Detail is the API's own explanation from the body's detail, naming the offending parameter or field; empty when the body has none.
+	// Detail is the API's own explanation of the failure: the body's detail, else its error, the key most 4xx bodies use; empty when the body has neither.
 	Detail string
 
-	// Code is the API's machine-readable error code, such as "unknown_query_param", "invalid_value", or "tier_required".
-	// A few views send the HTTP status as an integer code, which reads as its decimal string ("400"). Empty when the body has none.
+	// Code is the API's machine-readable error code, such as "tier_required"; empty when the body has none, as most do.
+	// An integer code reads as its decimal string ("400").
 	Code string
 
-	// Issues lists the body's structured issues, one per rejected parameter or shape path; empty (never nil) on a response error that carried none.
+	// Issues lists the body's structured issues; empty (never nil) on a response error that carried none.
+	// The API sends them only on a shape error, with Path and Reason set.
 	Issues []Issue
 
 	// Cause is the underlying error, if any (e.g. a *json.SyntaxError
@@ -47,12 +48,13 @@ type APIError struct {
 }
 
 // Issue is one structured problem the API found with a request, from an error body's issues list.
+// The API fills only Path and Reason; Location, Expected, Received, and Suggestion stay empty until it sends them.
 type Issue struct {
 	// Path is the parameter, shape path, or body field the issue is about, as the caller sent it ("$" for the whole shape).
 	Path string
 	// Location is where Path lives: "query", "shape", or "body"; empty when the API didn't say.
 	Location string
-	// Reason is the machine-readable cause, such as "unknown_query_param" or "unknown_field".
+	// Reason is the machine-readable cause, such as "unknown_field" or "parse_error (...)".
 	Reason string
 	// Expected describes what the API would accept, as a string or a list of choices; nil when absent.
 	Expected any

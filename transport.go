@@ -283,34 +283,32 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 	}
 }
 
-// newResponseError builds the *APIError for a non-2xx response, reading the body's detail, code, and issues.
+// newResponseError builds the *APIError for a non-2xx response from its body's detail (else error), code, and issues.
 func newResponseError(status int, decoded any) *APIError {
 	e := &APIError{StatusCode: status, ResponseData: decoded, Issues: []Issue{}}
 	obj, ok := decoded.(map[string]any)
 	if !ok {
 		return e
 	}
-	// A tier gate nests its body under detail, so read there when the top level doesn't say.
-	nested, _ := obj["detail"].(map[string]any)
-	if d, ok := obj["detail"].(string); ok {
-		e.Detail = d
-	} else if d, ok := nested["detail"].(string); ok {
-		e.Detail = d
-	}
+	e.Detail = bodyString(obj, "detail", "error")
 	e.Code = errorCode(obj["code"])
-	if e.Code == "" && nested != nil {
-		e.Code = errorCode(nested["code"])
-	}
-	issues, ok := obj["issues"].([]any)
-	if !ok && nested != nil {
-		issues, _ = nested["issues"].([]any)
-	}
+	issues, _ := obj["issues"].([]any)
 	for _, raw := range issues {
 		if item, ok := raw.(map[string]any); ok {
 			e.Issues = append(e.Issues, issueFromMap(item))
 		}
 	}
 	return e
+}
+
+// bodyString returns the first of keys whose value in obj is a non-empty string, or "".
+func bodyString(obj map[string]any, keys ...string) string {
+	for _, key := range keys {
+		if s, ok := obj[key].(string); ok && s != "" {
+			return s
+		}
+	}
+	return ""
 }
 
 // errorCode reads a body's code, which most views send as a string and some as the integer HTTP status.
@@ -340,27 +338,12 @@ func issueFromMap(m map[string]any) Issue {
 }
 
 // errorReason returns the server's own explanation from an error body, e.g. why a 403 refused the request, or "" when it has none.
-// The API sends either {"detail": "..."} or a structured body such as a tier gate's {"error": "...", "code": "tier_required"}, sometimes nested under "detail".
 func errorReason(data any) string {
 	obj, ok := data.(map[string]any)
 	if !ok {
 		return ""
 	}
-	for _, body := range []any{obj, obj["detail"]} {
-		switch b := body.(type) {
-		case string:
-			if b != "" {
-				return b
-			}
-		case map[string]any:
-			for _, key := range []string{"error", "message", "detail"} {
-				if s, ok := b[key].(string); ok && s != "" {
-					return s
-				}
-			}
-		}
-	}
-	return ""
+	return bodyString(obj, "detail", "error", "message")
 }
 
 // buildURL resolves a path against baseURL and appends query params.

@@ -119,13 +119,13 @@ type APIError struct {
     StatusCode   int     // HTTP status, or 0 for transport-level errors
     Message      string  // human-readable
     ResponseData any     // decoded JSON body of the error response (when JSON)
-    Detail       string  // the body's detail, naming the offending parameter or field
-    Code         string  // machine-readable code, e.g. "unknown_query_param"; an integer code reads as "400"
-    Issues       []Issue // one per rejected parameter or shape path; empty when the body has none
+    Detail       string  // the body's detail, else its error
+    Code         string  // machine-readable code, e.g. "tier_required"; an integer code reads as "400"
+    Issues       []Issue // one per rejected shape path; empty when the body has none
 }
 
 type Issue struct {
-    Path, Location, Reason, Suggestion string // Location is "query", "shape", or "body"
+    Path, Location, Reason, Suggestion string // today's API fills Path and Reason only
     Expected, Received                 any
 }
 
@@ -140,7 +140,17 @@ type RateLimitError  struct {              // 429
 type TimeoutError    struct { *APIError }  // client-side timeout; StatusCode == 0
 ```
 
-`Detail`, `Code`, and `Issues` are read from every error response, whatever its status. An unknown query parameter, for example, arrives as a `*ValidationError` whose `Issues[0]` carries the parameter in `Path` and the API's did-you-mean in `Suggestion`.
+`Detail`, `Code`, and `Issues` are read from every error response, whatever its status. What today's API sends:
+
+| Error | Status | Body | Reads as |
+| --- | --- | --- | --- |
+| Unknown query parameter | 400 | `{"error": "Unknown query parameter: 'awarding_agnecy'. Did you mean: 'awarding_agnecy' -> 'awarding_agency'?"}` | `Detail` holds the message and its did-you-mean; `Code` and `Issues` are empty |
+| Shape error | 400 | `{"error": "Invalid shape", "issues": [{"path": "recipient.uei_typo", "reason": "unknown_field"}], "available_fields": {...}}` | `Detail` is `Invalid shape`; each `Issues` entry has `Path` and `Reason` |
+| Tier gate | 403 | `{"error": "...", "code": "tier_required", "required_tier": "Small", "current_tier": "Free", ...}` | `Detail` and `Code` |
+| Rate limit | 429 | `{"detail": "Rate limit exceeded for daily. ...", "wait_in_seconds": 61080}` | `Detail`, plus `RetryAfter` and `LimitType` on `*RateLimitError` |
+| Not found | 404 | `{"error": "No result found matching your query for entity."}` | `Detail` |
+
+The fuller `Code` on every error and `Issues` with `Location`, `Expected`, `Received`, and `Suggestion` arrive with makegov/tango#4385. Until then, check `len(Issues)` before indexing it, and read the parameter a 400 names from `Detail`.
 
 Every typed child embeds `*APIError` and implements `Unwrap() error`, so `errors.As` traverses the chain cleanly:
 

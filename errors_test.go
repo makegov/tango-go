@@ -137,11 +137,12 @@ func TestAPIErrorUnwrapNilSafe(t *testing.T) {
 	}
 }
 
-func TestErrorBodyFieldsParsedOnEveryStatus(t *testing.T) {
+func TestErrorBodiesAsTheAPISendsThem(t *testing.T) {
 	cases := []struct {
 		name       string
 		status     int
 		body       string
+		wantType   any
 		wantDetail string
 		wantCode   string
 		wantIssues []Issue
@@ -149,44 +150,49 @@ func TestErrorBodyFieldsParsedOnEveryStatus(t *testing.T) {
 		{
 			name:       "unknown query param",
 			status:     400,
-			body:       `{"detail":"Unknown query parameter: awarding_agnecy.","error":"Unknown query parameter: awarding_agnecy.","code":"unknown_query_param","issues":[{"path":"awarding_agnecy","location":"query","reason":"unknown_query_param","suggestion":"awarding_agency"}]}`,
-			wantDetail: "Unknown query parameter: awarding_agnecy.",
-			wantCode:   "unknown_query_param",
-			wantIssues: []Issue{{Path: "awarding_agnecy", Location: "query", Reason: "unknown_query_param", Suggestion: "awarding_agency"}},
-		},
-		{
-			name:       "integer code",
-			status:     404,
-			body:       `{"error":"NotFound","message":"No such award.","details":"The requested resource could not be found.","code":404}`,
-			wantCode:   "404",
+			body:       `{"error":"Unknown query parameter: 'awarding_agnecy'. Did you mean: 'awarding_agnecy' -> 'awarding_agency'?"}`,
+			wantType:   &ValidationError{},
+			wantDetail: "Unknown query parameter: 'awarding_agnecy'. Did you mean: 'awarding_agnecy' -> 'awarding_agency'?",
 			wantIssues: []Issue{},
 		},
 		{
-			name:       "nested tier gate",
+			name:       "shape error",
+			status:     400,
+			body:       `{"error":"Invalid shape","issues":[{"path":"recipient.uei_typo","reason":"unknown_field"}],"available_fields":{"fields":["award_date","key","piid","recipient"],"expands":{"recipient":{"fields":["display_name","uei"],"expands":{},"wildcard_fields":false}},"wildcard_fields":false}}`,
+			wantType:   &ValidationError{},
+			wantDetail: "Invalid shape",
+			wantIssues: []Issue{{Path: "recipient.uei_typo", Reason: "unknown_field"}},
+		},
+		{
+			name:       "tier gate",
 			status:     403,
-			body:       `{"detail":{"error":"The 'psc' filter requires a Small plan or higher.","code":"tier_required"}}`,
+			body:       `{"error":"This endpoint requires Small tier or above. Your current tier is Free.","code":"tier_required","required_tier":"Small","current_tier":"Free","upgrade_url":"https://docs.makegov.com/getting-started/pricing/"}`,
+			wantType:   &APIError{},
+			wantDetail: "This endpoint requires Small tier or above. Your current tier is Free.",
 			wantCode:   "tier_required",
 			wantIssues: []Issue{},
 		},
 		{
-			name:       "expected and received",
-			status:     400,
-			body:       `{"detail":"Invalid value.","code":"invalid_value","issues":[{"path":"fiscal_year","location":"query","reason":"invalid_value","expected":"an integer","received":"FY24"}]}`,
-			wantDetail: "Invalid value.",
-			wantCode:   "invalid_value",
-			wantIssues: []Issue{{Path: "fiscal_year", Location: "query", Reason: "invalid_value", Expected: "an integer", Received: "FY24"}},
-		},
-		{
 			name:       "throttled",
 			status:     429,
-			body:       `{"detail":"Rate limit exceeded for burst. Please try again in 4 seconds.","wait_in_seconds":4}`,
-			wantDetail: "Rate limit exceeded for burst. Please try again in 4 seconds.",
+			body:       `{"detail":"Rate limit exceeded for daily. Please try again in 16 hours, 58 minutes.","wait_in_seconds":61080}`,
+			wantType:   &RateLimitError{},
+			wantDetail: "Rate limit exceeded for daily. Please try again in 16 hours, 58 minutes.",
+			wantIssues: []Issue{},
+		},
+		{
+			name:       "not found",
+			status:     404,
+			body:       `{"error":"No result found matching your query for entity."}`,
+			wantType:   &NotFoundError{},
+			wantDetail: "No result found matching your query for entity.",
 			wantIssues: []Issue{},
 		},
 		{
 			name:       "non-JSON body",
 			status:     502,
 			body:       `<html>Bad Gateway</html>`,
+			wantType:   &APIError{},
 			wantIssues: []Issue{},
 		},
 	}
@@ -195,8 +201,11 @@ func TestErrorBodyFieldsParsedOnEveryStatus(t *testing.T) {
 			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 				w.WriteHeader(tc.status)
 				w.Write([]byte(tc.body))
-			})
+			}, WithRetries(0))
 			_, err := c.ListAgencies(context.Background(), nil)
+			if reflect.TypeOf(err) != reflect.TypeOf(tc.wantType) {
+				t.Fatalf("error is %T, want %T: %v", err, tc.wantType, err)
+			}
 			var apiErr *APIError
 			if !errors.As(err, &apiErr) {
 				t.Fatalf("expected *APIError, got %T: %v", err, err)
@@ -208,5 +217,11 @@ func TestErrorBodyFieldsParsedOnEveryStatus(t *testing.T) {
 				t.Errorf("Issues = %#v, want %#v", apiErr.Issues, tc.wantIssues)
 			}
 		})
+	}
+}
+
+func TestErrorCodeReadsAnIntegerAsItsDecimalString(t *testing.T) {
+	if got := errorCode(float64(400)); got != "400" {
+		t.Errorf("errorCode(400) = %q", got)
 	}
 }

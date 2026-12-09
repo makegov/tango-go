@@ -358,7 +358,7 @@ func TestParseIntHeaderInvalid(t *testing.T) {
 }
 
 func TestUnmappedStatusErrorCarriesServerReason(t *testing.T) {
-	const reason = "The 'psc' filter requires a Small plan or higher."
+	const reason = "The 'upc' filter requires a Small plan or higher."
 	cases := []struct {
 		name   string
 		status int
@@ -366,9 +366,7 @@ func TestUnmappedStatusErrorCarriesServerReason(t *testing.T) {
 		want   string
 	}{
 		{"detail string", 403, `{"detail":"G2X shape fields are not allowed for your account."}`, "API request failed with status 403: G2X shape fields are not allowed for your account."},
-		{"flat tier gate", 403, `{"error":"` + reason + `","code":"tier_required"}`, "API request failed with status 403: " + reason},
-		{"nested tier gate", 403, `{"detail":{"error":"` + reason + `","code":"tier_required"}}`, "API request failed with status 403: " + reason},
-		{"JSON without a reason", 403, `{"code":"forbidden"}`, "API request failed with status 403"},
+		{"filter tier gate", 403, `{"error":"` + reason + `","code":"tier_required","required_tier":"Small","current_tier":"Free","filter":"upc","upgrade_url":"https://docs.makegov.com/getting-started/pricing/"}`, "API request failed with status 403: " + reason},
 		{"non-JSON body", 502, `<html>Bad Gateway</html>`, "API request failed with status 502"},
 	}
 	for _, tc := range cases {
