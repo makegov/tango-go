@@ -144,7 +144,11 @@ type AwardOffice struct {
 }
 
 // UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+// It also reads the office object sent as a JSON-encoded string, the form a vehicle's agency_details(*) expand returns.
 func (a *AwardOffice) UnmarshalJSON(data []byte) error {
+	if encoded, ok := bareString(data); ok {
+		return unmarshalShaped([]byte(encoded), a)
+	}
 	return unmarshalShaped(data, a)
 }
 

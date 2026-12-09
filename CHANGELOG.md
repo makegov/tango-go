@@ -90,6 +90,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - **The typed models are generated from a pinned shape contract.** `go generate ./...` runs `internal/gen/models` over tango's contract snapshot and a type map, refuses to run when they disagree, and writes the models and their decode fixtures; CI fails on a stale regeneration (see `docs/ARCHITECTURE.md#generated-models`).
 - **Decode fixtures come from the contract with realistic values,** such as dates and codes as strings and amounts as decimals, rather than values derived from each Go type, and a test requires every contract key at every depth to land in a typed field.
+- **The type map follows prod's responses,** checked by decoding recorded responses from every typed route: IT Dashboard detail codes are ints, MAS SIN NAICS codes strings, protest dockets carry `base_case_number`, and Federal Register `agencies` and SLED `category_codes` get their own structs.
 - **A test checks every typed filter's encoding against a pinned copy of tango's list of multi-value params,** `internal/gen/models/or-filters.json`, so a filter typed or joined differently from how the API splits it fails the build.
 
 ## [0.4.0] - 2026-10-29

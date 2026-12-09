@@ -44,21 +44,21 @@ func (p PSCRecord) MarshalJSON() ([]byte, error) { return marshalShaped(p) }
 // MasSinRecord is one GSA MAS special item number, as ListMasSins and GetMasSin return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type MasSinRecord struct {
-	Description       *string `json:"description,omitempty"`
-	ExpirationDate    *string `json:"expiration_date,omitempty"`
-	LargeCategoryCode *string `json:"large_category_code,omitempty"`
-	LargeCategoryName *string `json:"large_category_name,omitempty"`
-	NAICSCodes        []int   `json:"naics_codes,omitempty"`
-	Olm               *bool   `json:"olm,omitempty"`
-	PSCCode           *string `json:"psc_code,omitempty"`
-	ServiceCommCode   *string `json:"service_comm_code,omitempty"`
-	SetAsideCode      *string `json:"set_aside_code,omitempty"`
-	SIN               *string `json:"sin,omitempty"`
-	StateLocal        *bool   `json:"state_local,omitempty"`
-	SubCategoryCode   *string `json:"sub_category_code,omitempty"`
-	SubCategoryName   *string `json:"sub_category_name,omitempty"`
-	Tdr               *bool   `json:"tdr,omitempty"`
-	Title             *string `json:"title,omitempty"`
+	Description       *string  `json:"description,omitempty"`
+	ExpirationDate    *string  `json:"expiration_date,omitempty"`
+	LargeCategoryCode *string  `json:"large_category_code,omitempty"`
+	LargeCategoryName *string  `json:"large_category_name,omitempty"`
+	NAICSCodes        []string `json:"naics_codes,omitempty"`
+	Olm               *bool    `json:"olm,omitempty"`
+	PSCCode           *string  `json:"psc_code,omitempty"`
+	ServiceCommCode   *string  `json:"service_comm_code,omitempty"`
+	SetAsideCode      *string  `json:"set_aside_code,omitempty"`
+	SIN               *string  `json:"sin,omitempty"`
+	StateLocal        *bool    `json:"state_local,omitempty"`
+	SubCategoryCode   *string  `json:"sub_category_code,omitempty"`
+	SubCategoryName   *string  `json:"sub_category_name,omitempty"`
+	Tdr               *bool    `json:"tdr,omitempty"`
+	Title             *string  `json:"title,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

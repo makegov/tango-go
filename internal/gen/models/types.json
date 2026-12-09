@@ -2200,11 +2200,11 @@
      "change_in_status": "string",
      "current_uii": "string",
      "investment_description": "string",
-     "it_infrastructure_and_management_type": "string",
+     "it_infrastructure_and_management_type": "int",
      "last_updated": "string",
-     "mission_delivery_and_management_support_area": "string",
+     "mission_delivery_and_management_support_area": "int",
      "mission_support_investment_categories": "string",
-     "national_security_system_identifier": "string",
+     "national_security_system_identifier": "int",
      "previous_uii": "string",
      "public_urls": "string",
      "shared_services_category": "string",
@@ -2294,7 +2294,7 @@
  },
  "mas_sins": {
   "_notes": [
-   "`naics_codes` is a JSONField the loader fills with a list of ints (`_parse_naics_codes`)."
+   "`naics_codes` is a JSONField; prod sends it as a list of code strings."
   ],
   "expands": {},
   "fields": {
@@ -2302,7 +2302,7 @@
    "expiration_date": "string",
    "large_category_code": "string",
    "large_category_name": "string",
-   "naics_codes": "[]int",
+   "naics_codes": "[]string",
    "olm": "bool",
    "psc_code": "string",
    "service_comm_code": "string",
@@ -3275,6 +3275,7 @@
     },
     "fields": {
      "agency": "string",
+     "base_case_number": "string",
      "case_number": "string",
      "case_type": "string",
      "challenged_party": "string",

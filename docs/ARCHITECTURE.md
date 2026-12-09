@@ -88,7 +88,8 @@ The endpoints that return no shaped resource keep `Record` (`map[string]any`): t
 
 - `contract.json` is tango's `contracts/filter_shape_contract.json` at the commit its `meta.source` names, trimmed to each resource's `runtime.shape` tree.
 - `types.json` gives the JSON type of every field in those trees, read from tango's shaping code, models, and recorded responses.
-- `config.go` names the records and nested types, and holds the cases the trees can't express: an expand that reuses another model, a leaf with a fixed payload, and a route that adds keys.
+- `config.go` names the records and nested types, and holds the cases the trees can't express: an expand that reuses another model, a leaf with a fixed payload, a route that adds keys, and a key prod sends that the contract's field list leaves out (`prodOnly`).
+- `or-filters.json` is tango's classification of every contract filter param by how the API splits it; `or_filters_test.go` checks each typed filter against it.
 
 The generator refuses to run when `types.json` and `contract.json` disagree on any key, so a contract change has to be typed before the models change. The fixture fills every contract key with a value shaped like what the API sends (dates and codes as strings, amounts as decimals), never one derived from a Go type. The decode tests import each model and require every key, at every depth, to land in a typed field. CI regenerates and fails on any diff. To pick up a new contract, replace the trees in `contract.json`, type the new fields in `types.json`, and regenerate. `AgencyRecord`, `DepartmentRecord`, `ProtestRecord`, `ContractAppealRecord`, and `AssistanceAwardRecord` stay hand-written for their field docs; the generator still types their nested expands, and the same decode tests cover them.
 

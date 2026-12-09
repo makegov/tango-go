@@ -336,49 +336,49 @@ func (e ExclusionRecord) MarshalJSON() ([]byte, error) { return marshalShaped(e)
 // FederalRegisterDocumentRecord is one Federal Register document, as ListFederalRegisterDocuments and GetFederalRegisterDocument return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type FederalRegisterDocumentRecord struct {
-	Abstract                   *string          `json:"abstract,omitempty"`
-	Action                     *string          `json:"action,omitempty"`
-	Agencies                   []map[string]any `json:"agencies,omitempty"`
-	BodyHTMLURL                *string          `json:"body_html_url,omitempty"`
-	CFRReferences              []map[string]any `json:"cfr_references,omitempty"`
-	Citation                   *string          `json:"citation,omitempty"`
-	CommentURL                 *string          `json:"comment_url,omitempty"`
-	CommentsCloseOn            *string          `json:"comments_close_on,omitempty"`
-	CorrectionOf               *string          `json:"correction_of,omitempty"`
-	Corrections                []string         `json:"corrections,omitempty"`
-	Dates                      *string          `json:"dates,omitempty"`
-	DispositionNotes           *string          `json:"disposition_notes,omitempty"`
-	DocketIDs                  []string         `json:"docket_ids,omitempty"`
-	Dockets                    []map[string]any `json:"dockets,omitempty"`
-	DocumentNumber             *string          `json:"document_number,omitempty"`
-	EffectiveOn                *string          `json:"effective_on,omitempty"`
-	EndPage                    *int             `json:"end_page,omitempty"`
-	ExecutiveOrderNotes        *string          `json:"executive_order_notes,omitempty"`
-	ExecutiveOrderNumber       *string          `json:"executive_order_number,omitempty"`
-	HTMLURL                    *string          `json:"html_url,omitempty"`
-	NotReceivedForPublication  *string          `json:"not_received_for_publication,omitempty"`
-	PageLength                 *int             `json:"page_length,omitempty"`
-	PDFURL                     *string          `json:"pdf_url,omitempty"`
-	PresidentialDocumentNumber *string          `json:"presidential_document_number,omitempty"`
-	ProclamationNumber         *string          `json:"proclamation_number,omitempty"`
-	PublicInspectionPDFURL     *string          `json:"public_inspection_pdf_url,omitempty"`
-	PublicationDate            *string          `json:"publication_date,omitempty"`
-	RawTextURL                 *string          `json:"raw_text_url,omitempty"`
-	RegulationIDNumberInfo     map[string]any   `json:"regulation_id_number_info,omitempty"`
-	RegulationIDNumbers        []string         `json:"regulation_id_numbers,omitempty"`
-	RegulationsDotGovInfo      map[string]any   `json:"regulations_dot_gov_info,omitempty"`
-	RegulationsDotGovURL       *string          `json:"regulations_dot_gov_url,omitempty"`
-	Significant                *bool            `json:"significant,omitempty"`
-	SigningDate                *string          `json:"signing_date,omitempty"`
-	StartPage                  *int             `json:"start_page,omitempty"`
-	Subtype                    *string          `json:"subtype,omitempty"`
-	Title                      *string          `json:"title,omitempty"`
-	TOCDoc                     *string          `json:"toc_doc,omitempty"`
-	TOCSubject                 *string          `json:"toc_subject,omitempty"`
-	Topics                     []string         `json:"topics,omitempty"`
-	Type                       *string          `json:"type,omitempty"`
-	UUID                       *string          `json:"uuid,omitempty"`
-	Volume                     *int             `json:"volume,omitempty"`
+	Abstract                   *string                 `json:"abstract,omitempty"`
+	Action                     *string                 `json:"action,omitempty"`
+	Agencies                   []FederalRegisterAgency `json:"agencies,omitempty"`
+	BodyHTMLURL                *string                 `json:"body_html_url,omitempty"`
+	CFRReferences              []map[string]any        `json:"cfr_references,omitempty"`
+	Citation                   *string                 `json:"citation,omitempty"`
+	CommentURL                 *string                 `json:"comment_url,omitempty"`
+	CommentsCloseOn            *string                 `json:"comments_close_on,omitempty"`
+	CorrectionOf               *string                 `json:"correction_of,omitempty"`
+	Corrections                []string                `json:"corrections,omitempty"`
+	Dates                      *string                 `json:"dates,omitempty"`
+	DispositionNotes           *string                 `json:"disposition_notes,omitempty"`
+	DocketIDs                  []string                `json:"docket_ids,omitempty"`
+	Dockets                    []map[string]any        `json:"dockets,omitempty"`
+	DocumentNumber             *string                 `json:"document_number,omitempty"`
+	EffectiveOn                *string                 `json:"effective_on,omitempty"`
+	EndPage                    *int                    `json:"end_page,omitempty"`
+	ExecutiveOrderNotes        *string                 `json:"executive_order_notes,omitempty"`
+	ExecutiveOrderNumber       *string                 `json:"executive_order_number,omitempty"`
+	HTMLURL                    *string                 `json:"html_url,omitempty"`
+	NotReceivedForPublication  *string                 `json:"not_received_for_publication,omitempty"`
+	PageLength                 *int                    `json:"page_length,omitempty"`
+	PDFURL                     *string                 `json:"pdf_url,omitempty"`
+	PresidentialDocumentNumber *string                 `json:"presidential_document_number,omitempty"`
+	ProclamationNumber         *string                 `json:"proclamation_number,omitempty"`
+	PublicInspectionPDFURL     *string                 `json:"public_inspection_pdf_url,omitempty"`
+	PublicationDate            *string                 `json:"publication_date,omitempty"`
+	RawTextURL                 *string                 `json:"raw_text_url,omitempty"`
+	RegulationIDNumberInfo     map[string]any          `json:"regulation_id_number_info,omitempty"`
+	RegulationIDNumbers        []string                `json:"regulation_id_numbers,omitempty"`
+	RegulationsDotGovInfo      map[string]any          `json:"regulations_dot_gov_info,omitempty"`
+	RegulationsDotGovURL       *string                 `json:"regulations_dot_gov_url,omitempty"`
+	Significant                *bool                   `json:"significant,omitempty"`
+	SigningDate                *string                 `json:"signing_date,omitempty"`
+	StartPage                  *int                    `json:"start_page,omitempty"`
+	Subtype                    *string                 `json:"subtype,omitempty"`
+	Title                      *string                 `json:"title,omitempty"`
+	TOCDoc                     *string                 `json:"toc_doc,omitempty"`
+	TOCSubject                 *string                 `json:"toc_subject,omitempty"`
+	Topics                     []string                `json:"topics,omitempty"`
+	Type                       *string                 `json:"type,omitempty"`
+	UUID                       *string                 `json:"uuid,omitempty"`
+	Volume                     *int                    `json:"volume,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -768,17 +768,36 @@ func (e *ExclusionReference) UnmarshalJSON(data []byte) error { return unmarshal
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (e ExclusionReference) MarshalJSON() ([]byte, error) { return marshalShaped(e) }
 
+// FederalRegisterAgency is one of a document's `agencies`, as the Federal Register lists it; ParentID is nil for a top-level agency.
+type FederalRegisterAgency struct {
+	ID       *int    `json:"id,omitempty"`
+	JSONURL  *string `json:"json_url,omitempty"`
+	Name     *string `json:"name,omitempty"`
+	ParentID *int    `json:"parent_id,omitempty"`
+	RawName  *string `json:"raw_name,omitempty"`
+	Slug     *string `json:"slug,omitempty"`
+	URL      *string `json:"url,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (f *FederalRegisterAgency) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, f) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (f FederalRegisterAgency) MarshalJSON() ([]byte, error) { return marshalShaped(f) }
+
 // ItDashboardInvestmentDetails is the `details` expand of ItDashboardInvestmentRecord.
 type ItDashboardInvestmentDetails struct {
 	BusinessCaseURL                         *string `json:"business_case_url,omitempty"`
 	ChangeInStatus                          *string `json:"change_in_status,omitempty"`
 	CurrentUII                              *string `json:"current_uii,omitempty"`
 	InvestmentDescription                   *string `json:"investment_description,omitempty"`
-	ITInfrastructureAndManagementType       *string `json:"it_infrastructure_and_management_type,omitempty"`
+	ITInfrastructureAndManagementType       *int    `json:"it_infrastructure_and_management_type,omitempty"`
 	LastUpdated                             *string `json:"last_updated,omitempty"`
-	MissionDeliveryAndManagementSupportArea *string `json:"mission_delivery_and_management_support_area,omitempty"`
+	MissionDeliveryAndManagementSupportArea *int    `json:"mission_delivery_and_management_support_area,omitempty"`
 	MissionSupportInvestmentCategories      *string `json:"mission_support_investment_categories,omitempty"`
-	NationalSecuritySystemIdentifier        *string `json:"national_security_system_identifier,omitempty"`
+	NationalSecuritySystemIdentifier        *int    `json:"national_security_system_identifier,omitempty"`
 	PreviousUII                             *string `json:"previous_uii,omitempty"`
 	PublicURLs                              *string `json:"public_urls,omitempty"`
 	SharedServicesCategory                  *string `json:"shared_services_category,omitempty"`
@@ -1011,6 +1030,7 @@ func (p ProtestDecision) MarshalJSON() ([]byte, error) { return marshalShaped(p)
 // ProtestDocket is the `dockets` expand of ProtestRecord.
 type ProtestDocket struct {
 	Agency             *string      `json:"agency,omitempty"`
+	BaseCaseNumber     *string      `json:"base_case_number,omitempty"`
 	CaseNumber         *string      `json:"case_number,omitempty"`
 	CaseType           *string      `json:"case_type,omitempty"`
 	ChallengedParty    *string      `json:"challenged_party,omitempty"`

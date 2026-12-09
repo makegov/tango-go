@@ -174,7 +174,7 @@ type SledOpportunityRecord struct {
 	Attachments              []SledOpportunityAttachment `json:"attachments,omitempty"`
 	BidOpeningDate           *string                     `json:"bid_opening_date,omitempty"`
 	BidOpeningRaw            *string                     `json:"bid_opening_raw,omitempty"`
-	CategoryCodes            []any                       `json:"category_codes,omitempty"`
+	CategoryCodes            []SledCategoryCode          `json:"category_codes,omitempty"`
 	Contact                  *Contact                    `json:"contact,omitempty"`
 	DelistedAt               *string                     `json:"delisted_at,omitempty"`
 	Description              *string                     `json:"description,omitempty"`
@@ -868,8 +868,8 @@ type OpportunitySetAside struct {
 
 // UnmarshalJSON also accepts the bare string a shape naming the field without parentheses returns, into Description.
 func (o *OpportunitySetAside) UnmarshalJSON(data []byte) error {
-	if s, ok := bareString(data); ok {
-		o.Description = &s
+	if bare, ok := bareString(data); ok {
+		o.Description = &bare
 		return nil
 	}
 	return unmarshalShaped(data, o)
@@ -969,6 +969,26 @@ func (s *SbirTopicSolicitation) UnmarshalJSON(data []byte) error { return unmars
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (s SbirTopicSolicitation) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledCategoryCode is one of a SLED opportunity's `category_codes`, a code tagged with its scheme (`nigp`, `unspsc`, `naics`, `text`, or `unknown`); a legacy row's bare code string lands in Code.
+type SledCategoryCode struct {
+	Code   *string `json:"code,omitempty"`
+	Scheme *string `json:"scheme,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON also accepts a bare string, into Code.
+func (s *SledCategoryCode) UnmarshalJSON(data []byte) error {
+	if bare, ok := bareString(data); ok {
+		s.Code = &bare
+		return nil
+	}
+	return unmarshalShaped(data, s)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledCategoryCode) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // SledForecastEstimatedValue is the `estimated_value` expand of SledForecastRecord.
 type SledForecastEstimatedValue struct {

@@ -498,3 +498,25 @@ func TestShapedModelFieldsStayNilWhenAbsent(t *testing.T) {
 		t.Errorf("walked %d model types, want the generated set", len(seen))
 	}
 }
+
+func TestVehicleAgencyDetailsReadsAnOfficeSentAsAString(t *testing.T) {
+	raw := `{"agency_details":{"awarding_office":"{\"office_code\": \"6395\", \"office_name\": null, \"department_code\": null}","funding_office":{"office_code":"CL000","organization_id":"de7791b0-2552-5303-9c41-e87e8e19ec42"}}}`
+	var v VehicleRecord
+	if err := json.Unmarshal([]byte(raw), &v); err != nil {
+		t.Fatal(err)
+	}
+	d := v.AgencyDetails
+	if d == nil || d.AwardingOffice == nil || val(d.AwardingOffice.OfficeCode) != "6395" || d.FundingOffice == nil || val(d.FundingOffice.OfficeCode) != "CL000" || d.Extra != nil {
+		t.Errorf("agency_details = %+v", d)
+	}
+}
+
+func TestSledCategoryCodesReadObjectsAndBareCodes(t *testing.T) {
+	var o SledOpportunityRecord
+	if err := json.Unmarshal([]byte(`{"category_codes":[{"code":"801200","scheme":"unspsc"},"92045"]}`), &o); err != nil {
+		t.Fatal(err)
+	}
+	if len(o.CategoryCodes) != 2 || val(o.CategoryCodes[0].Scheme) != "unspsc" || val(o.CategoryCodes[1].Code) != "92045" || o.CategoryCodes[1].Scheme != nil || o.Extra != nil {
+		t.Errorf("category_codes = %+v, extra = %v", o.CategoryCodes, o.Extra)
+	}
+}

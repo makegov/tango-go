@@ -36,6 +36,7 @@ func (g *generator) row(key string, n *node, s *shape, path string, routeOnly []
 	out := map[string]any{}
 	keys := append([]string{}, s.Fields...)
 	keys = append(keys, routeOnly...)
+	keys = append(keys, prodOnly[[2]string{key, path}]...)
 	for _, f := range keys {
 		if f == "*" {
 			continue
@@ -248,7 +249,9 @@ func sampleString(n string) string {
 		return "Department of the Army"
 	case has(n, "description", "text", "summary", "note", "digest", "snippet", "reason", "comment"):
 		return "Base year of IT modernization support services for the program office."
-	case has(n, "status", "type", "kind", "category", "method", "scheme", "source", "basis", "procedure"):
+	case n == "scheme":
+		return "unspsc"
+	case has(n, "status", "type", "kind", "category", "method", "source", "basis", "procedure"):
 		return "active"
 	}
 	return "Engineering support services"

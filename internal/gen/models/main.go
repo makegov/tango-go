@@ -193,6 +193,7 @@ func (g *generator) checkContract() []string {
 }
 
 func (g *generator) compare(key, path string, n *node, s *shape, routeOnly []string) []string {
+	routeOnly = append(slices.Clone(routeOnly), prodOnly[[2]string{key, path}]...)
 	var errs []string
 	want := map[string]bool{}
 	for _, f := range s.Fields {
@@ -464,7 +465,7 @@ func (g *generator) defineAll() {
 		g.define(r.key, g.types[r.key], "", r.name)
 	}
 	for _, ls := range leafStructs {
-		d := &def{families: map[string]bool{}}
+		d := &def{families: map[string]bool{}, leafInto: ls.leafInto}
 		for f, t := range ls.fields {
 			goType, ok := scalarTypes[t]
 			if !ok {
@@ -543,12 +544,20 @@ func (g *generator) emitType(b *bytes.Buffer, name string, d *def) {
 				field = m.goName
 			}
 		}
-		fmt.Fprintf(b, "// UnmarshalJSON also accepts the bare string a shape naming the field without parentheses returns, into %s.\n", field)
-		fmt.Fprintf(b, "func (%s *%s) UnmarshalJSON(data []byte) error {\n\tif s, ok := bareString(data); ok {\n\t\t%s.%s = &s\n\t\treturn nil\n\t}\n\treturn unmarshalShaped(data, %s)\n}\n\n", recv, name, recv, field, recv)
+		why := "the bare string a shape naming the field without parentheses returns"
+		if isLeafStruct(name) {
+			why = "a bare string"
+		}
+		fmt.Fprintf(b, "// UnmarshalJSON also accepts %s, into %s.\n", why, field)
+		fmt.Fprintf(b, "func (%s *%s) UnmarshalJSON(data []byte) error {\n\tif bare, ok := bareString(data); ok {\n\t\t%s.%s = &bare\n\t\treturn nil\n\t}\n\treturn unmarshalShaped(data, %s)\n}\n\n", recv, name, recv, field, recv)
 	} else {
 		fmt.Fprintf(b, "// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.\nfunc (%s *%s) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, %s) }\n\n", recv, name, recv)
 	}
 	fmt.Fprintf(b, "// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.\nfunc (%s %s) MarshalJSON() ([]byte, error) { return marshalShaped(%s) }\n\n", recv, name, recv)
+}
+
+func isLeafStruct(name string) bool {
+	return slices.ContainsFunc(leafStructs, func(ls leafStruct) bool { return ls.name == name })
 }
 
 // emitFiles renders every generated file: records in their listed order, then nested types by name.

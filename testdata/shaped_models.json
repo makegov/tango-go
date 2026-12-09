@@ -1212,8 +1212,13 @@
   "action": "Engineering support services",
   "agencies": [
    {
-    "amount": 1250.75,
-    "name": "Office of Acquisition Management"
+    "id": 97,
+    "json_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
+    "name": "Department of the Army",
+    "parent_id": 97,
+    "raw_name": "Department of the Army",
+    "slug": "Engineering support services",
+    "url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view"
    }
   ],
   "body_html_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
@@ -1717,11 +1722,11 @@
    "change_in_status": "active",
    "current_uii": "Engineering support services",
    "investment_description": "Base year of IT modernization support services for the program office.",
-   "it_infrastructure_and_management_type": "active",
+   "it_infrastructure_and_management_type": 12,
    "last_updated": "2025-03-14",
-   "mission_delivery_and_management_support_area": "Engineering support services",
+   "mission_delivery_and_management_support_area": 37,
    "mission_support_investment_categories": "Engineering support services",
-   "national_security_system_identifier": "A21",
+   "national_security_system_identifier": 97,
    "previous_uii": "Engineering support services",
    "public_urls": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
    "shared_services_category": "active",
@@ -1808,8 +1813,8 @@
   "large_category_code": "A21",
   "large_category_name": "Department of the Army",
   "naics_codes": [
-   541512,
-   541513
+   "541512",
+   "541512-2"
   ],
   "olm": true,
   "psc_code": "D302",
@@ -2457,6 +2462,7 @@
   "dockets": [
    {
     "agency": "Department of the Army",
+    "base_case_number": "A21",
     "case_number": "A21",
     "case_type": "active",
     "challenged_party": "Engineering support services",
@@ -2687,10 +2693,9 @@
   "bid_opening_date": "2025-03-14",
   "bid_opening_raw": "Engineering support services",
   "category_codes": [
-   "D302",
    {
-    "code": "92045",
-    "scheme": "NIGP"
+    "code": "A21",
+    "scheme": "unspsc"
    }
   ],
   "contact": {
