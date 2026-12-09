@@ -68,12 +68,10 @@ func TestListIDVTransactionsBuildsPath(t *testing.T) {
 	assertPathContains(t, capturedURL, "/api/idvs/IDV-TX-KEY/transactions/")
 }
 
-func TestListIDVTransactionsPagesByPageNotCursor(t *testing.T) {
+func TestListIDVTransactionsSendsOnlyPageAndLimit(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListIDVTransactions(context.Background(), "KEY1", &ListOptions{
-		Page: 3, Limit: 20, Cursor: "abc123",
-	})
+	_, _ = c.ListIDVTransactions(context.Background(), "KEY1", &TransactionsOptions{Page: 3, Limit: 20})
 	u, err := url.Parse(capturedURL)
 	if err != nil {
 		t.Fatalf("parse %q: %v", capturedURL, err)

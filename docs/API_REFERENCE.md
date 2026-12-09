@@ -241,9 +241,9 @@ for _, y := range years {
 
 `GET /api/contracts/{key}/subawards/`. Subawards reported against one prime contract. Takes the same subaward filters as `ListEntitySubawards`.
 
-### `ListContractTransactions(ctx, key string, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListContractTransactions(ctx, key string, *TransactionsOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract. The route pages with `Page` and `Limit` and takes no filters. `Cursor` is not sent, since the route has no cursor and the API returns 400 for a query param it doesn't read.
+`GET /api/contracts/{key}/transactions/`. The transaction history behind one contract. The route reads only `page` and `limit`, so `TransactionsOptions` carries just `Page` and `Limit`: it takes no filters, and the API returns 400 for `shape` or `ordering` there.
 
 ---
 
@@ -322,9 +322,9 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 `GET /api/idvs/{key}/idvs/`. Child IDVs nested under a parent IDV.
 
-### `ListIDVTransactions(ctx, key string, *ListOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVTransactions(ctx, key string, *TransactionsOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. The route pages with `Page` and `Limit` and takes no filters. `Cursor` is not sent, since the route has no cursor and the API returns 400 for a query param it doesn't read.
+`GET /api/idvs/{key}/transactions/`. Raw transaction history backing an IDV. Takes `TransactionsOptions` (`Page`, `Limit`), like `ListContractTransactions`.
 
 ### `ListIDVLcats(ctx, key string, *EntityLcatsOptions) (*PaginatedResponse[Record], error)`
 

@@ -316,7 +316,7 @@ func TestListContractSubawardsForwardsSubawardFilters(t *testing.T) {
 func TestListContractTransactionsPaginates(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListContractTransactions(context.Background(), "KEY-1", &ListOptions{Page: 2, Limit: 100, Cursor: "abc123"})
+	_, _ = c.ListContractTransactions(context.Background(), "KEY-1", &TransactionsOptions{Page: 2, Limit: 100})
 	u, err := url.Parse(capturedURL)
 	if err != nil {
 		t.Fatalf("parse %q: %v", capturedURL, err)

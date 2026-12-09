@@ -86,10 +86,21 @@ func (o *ListOptions) applyTo(q url.Values, r route) {
 	}
 }
 
-// transactionQuery builds the query for a /transactions/ route, which pages by page number only.
-func transactionQuery(o *ListOptions) url.Values {
+// TransactionsOptions pages a contract or IDV /transactions/ route, which reads only page and limit: it takes no filters, and the API rejects shape and ordering there.
+type TransactionsOptions struct {
+	// Page is the 1-based page number.
+	Page int
+	// Limit is the page size; 0 means "use the server default".
+	Limit int
+}
+
+func (o *TransactionsOptions) toQuery() url.Values {
 	q := url.Values{}
-	o.applyTo(q, pageRoute)
+	if o == nil {
+		return q
+	}
+	setIfNonZeroInt(q, "page", o.Page)
+	setIfNonZeroInt(q, "limit", o.Limit)
 	return q
 }
 
