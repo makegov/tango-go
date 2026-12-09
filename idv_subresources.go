@@ -4,10 +4,9 @@ import (
 	"context"
 )
 
-// ListIDVAwards lists task-order awards under a parent IDV
-// (/api/idvs/{key}/awards/). Filtering mirrors ListIDVs; pagination is
-// cursor-based on the server side.
-func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListIDVsOptions) (*PaginatedResponse[Record], error) {
+// ListIDVAwards lists the task-order awards under a parent IDV (/api/idvs/{key}/awards/).
+// The rows are contracts, so it takes the contract filters (ListContractsOptions), and it pages by cursor.
+func (c *Client) ListIDVAwards(ctx context.Context, key string, opts *ListContractsOptions) (*PaginatedResponse[Record], error) {
 	if key == "" {
 		return nil, &ValidationError{&APIError{Message: "IDV key is required"}}
 	}

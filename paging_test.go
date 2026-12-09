@@ -39,6 +39,10 @@ func pagedCalls() []pagedCall {
 			_, err := c.ListIDVs(ctx, &ListIDVsOptions{ListOptions: lo})
 			return err
 		}},
+		{"ListIDVAwards", true, func(c *Client, lo ListOptions) error {
+			_, err := c.ListIDVAwards(ctx, "K", &ListContractsOptions{ListOptions: lo})
+			return err
+		}},
 		{"ListIDVChildIDVs", true, func(c *Client, lo ListOptions) error {
 			_, err := c.ListIDVChildIDVs(ctx, "K", &ListIDVsOptions{ListOptions: lo})
 			return err

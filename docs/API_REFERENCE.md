@@ -189,7 +189,7 @@ When both an alias and a canonical field are set, the alias wins (mirrors Node).
 
 `RecipientUEI` / `UEI` accepts several UEIs joined by `|` (Tango API 5.11.0+), returning awards to any of them, up to 500 per request. The same holds for `UEI` on `ListIDVsOptions`, `ListOTAsOptions` and `ListOTIDVsOptions`.
 
-`CommercialItemAcquisitionProcedures` (Tango API 5.10.0+) filters by the FPDS commercial item acquisition procedures code, case-insensitive: `A` (commercial products/services), `B` (products or services pursuant to FAR 12.102(f)), `C` (services pursuant to FAR 12.102(g)), `D` (commercial procedures not used) or `E` (DoD Section 803 Commercial Solutions Opening). Join codes with `|` for OR (for example `"A|E"`); an unknown or multi-character code matches nothing. It is on `ListContractsOptions` and `ListIDVsOptions` (so also `ListIDVAwards` and `ListIDVChildIDVs`); the API does not offer it on OTAs or OTIDVs.
+`CommercialItemAcquisitionProcedures` (Tango API 5.10.0+) filters by the FPDS commercial item acquisition procedures code, case-insensitive: `A` (commercial products/services), `B` (products or services pursuant to FAR 12.102(f)), `C` (services pursuant to FAR 12.102(g)), `D` (commercial procedures not used) or `E` (DoD Section 803 Commercial Solutions Opening). Join codes with `|` for OR (for example `"A|E"`); an unknown or multi-character code matches nothing. It is on `ListContractsOptions` (so also `ListIDVAwards`) and `ListIDVsOptions` (so also `ListIDVChildIDVs`); the API does not offer it on OTAs or OTIDVs.
 
 **Sorting.** Two ways:
 
@@ -314,9 +314,9 @@ IDVs (indefinite delivery vehicles) are parent "vehicle award" records that can 
 
 ### `IterateIDVs(ctx, *ListIDVsOptions) *Iterator[Record]`
 
-### `ListIDVAwards(ctx, key string, *ListIDVsOptions) (*PaginatedResponse[Record], error)`
+### `ListIDVAwards(ctx, key string, *ListContractsOptions) (*PaginatedResponse[Record], error)`
 
-`GET /api/idvs/{key}/awards/`. Lists task-order child awards under a parent IDV. Re-uses `ListIDVsOptions` for filter fidelity.
+`GET /api/idvs/{key}/awards/`. Lists task-order child awards under a parent IDV. The rows are contracts, so it takes the contract filters in `ListContractsOptions` (`AwardType`, `ObligatedGte`/`Lte`, `PopEndDateGte`/`Lte`, and the rest), and it pages by cursor.
 
 ### `ListIDVChildIDVs(ctx, key string, *ListIDVsOptions) (*PaginatedResponse[Record], error)`
 
