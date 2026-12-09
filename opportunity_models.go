@@ -1,7 +1,5 @@
 package tango
 
-import "encoding/json"
-
 // OpportunityRecord is one SAM.gov opportunity, as ListOpportunities and GetOpportunity return it; read an eBuy row with AsEbuyOpportunity.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type OpportunityRecord struct {
@@ -51,19 +49,6 @@ func (o *OpportunityRecord) UnmarshalJSON(data []byte) error { return unmarshalS
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (o OpportunityRecord) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
-
-// AsEbuyOpportunity reads a ListOpportunities or IterateOpportunities row from the eBuy listing, whose domain is "ebuy"; ok is false for a SAM row.
-// The API doesn't shape eBuy rows, so most of their keys sit in Extra until this regroups them.
-func (o OpportunityRecord) AsEbuyOpportunity() (opp EbuyOpportunity, ok bool) {
-	row := Record{}
-	if raw, err := json.Marshal(o); err == nil {
-		_ = json.Unmarshal(raw, &row)
-	}
-	for k, v := range o.Extra {
-		row[k] = v
-	}
-	return EbuyOpportunityFromRecord(row)
-}
 
 // NoticeRecord is one SAM.gov notice, as ListNotices and GetNotice return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.

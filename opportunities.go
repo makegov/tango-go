@@ -98,7 +98,7 @@ func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesO
 }
 
 // IterateOpportunities walks every opportunity matching opts.
-// Its rows follow the same rules as ListOpportunities, so EbuyOpportunityFromRecord picks out the eBuy rows.
+// Its rows follow the same rules as ListOpportunities, so OpportunityRecord.AsEbuyOpportunity picks out the eBuy rows.
 func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) *Iterator[OpportunityRecord] {
 	return iterate(ctx, opts, c.ListOpportunities)
 }
@@ -130,9 +130,7 @@ type EbuyOpportunity struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON decodes one eBuy row, collecting the keys the struct does not name into Extra.
-//
-// It shares EbuyOpportunityFromRecord's decoding, so a named field of an unexpected type lands in Extra rather than failing the decode.
+// UnmarshalJSON decodes one eBuy row, collecting the keys the struct does not name, and a named field of an unexpected type, into Extra.
 func (o *EbuyOpportunity) UnmarshalJSON(data []byte) error {
 	var m map[string]any
 	if err := json.Unmarshal(data, &m); err != nil {
@@ -142,15 +140,23 @@ func (o *EbuyOpportunity) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// EbuyOpportunityFromRecord decodes a raw opportunities-list Record into an EbuyOpportunity.
-//
-// ok is false when the row's domain is not "ebuy", which is every SAM row.
-// It never fails on an eBuy row: a field whose value is neither a string nor null is kept in Extra.
-func EbuyOpportunityFromRecord(r Record) (opp EbuyOpportunity, ok bool) {
-	if domain, _ := r["domain"].(string); domain != "ebuy" {
+// AsEbuyOpportunity reads a ListOpportunities or IterateOpportunities row from the eBuy listing, whose domain is "ebuy"; ok is false for a SAM row.
+// Of an eBuy row's fields OpportunityRecord names only title and description, so the rest sit in Extra until this regroups them.
+func (o OpportunityRecord) AsEbuyOpportunity() (opp EbuyOpportunity, ok bool) {
+	if domain, _ := o.Extra["domain"].(string); domain != "ebuy" {
 		return EbuyOpportunity{}, false
 	}
-	return ebuyOpportunityFromMap(r), true
+	row := make(map[string]any, len(o.Extra)+2)
+	for k, v := range o.Extra {
+		row[k] = v
+	}
+	if o.Title != nil {
+		row["title"] = *o.Title
+	}
+	if o.Description != nil {
+		row["description"] = *o.Description
+	}
+	return ebuyOpportunityFromMap(row), true
 }
 
 func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {

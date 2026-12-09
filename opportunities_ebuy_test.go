@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"reflect"
+	"sort"
 	"testing"
 )
 
@@ -149,17 +150,20 @@ func TestListOpportunitiesPlainPageIsUnchanged(t *testing.T) {
 	}
 }
 
-func TestEbuyOpportunityFromRecordRejectsNonEbuyRows(t *testing.T) {
-	cases := map[string]Record{
-		"nil record":     nil,
-		"no domain":      {"title": "x"},
-		"sam domain":     {"domain": "sam", "notice_id": "n-1"},
-		"null domain":    {"domain": nil, "request_id": "RFQ1"},
-		"numeric domain": {"domain": 7.0},
+func TestAsEbuyOpportunityRejectsNonEbuyRows(t *testing.T) {
+	cases := map[string]string{
+		"no domain":      `{"title":"x"}`,
+		"sam domain":     `{"domain":"sam","notice_id":"n-1"}`,
+		"null domain":    `{"domain":null,"request_id":"RFQ1"}`,
+		"numeric domain": `{"domain":7}`,
 	}
-	for name, r := range cases {
+	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {
-			got, ok := EbuyOpportunityFromRecord(r)
+			var row OpportunityRecord
+			if err := json.Unmarshal([]byte(body), &row); err != nil {
+				t.Fatal(err)
+			}
+			got, ok := row.AsEbuyOpportunity()
 			if ok || !reflect.DeepEqual(got, EbuyOpportunity{}) {
 				t.Errorf("got (%+v, %v), want zero value and false", got, ok)
 			}
@@ -167,16 +171,37 @@ func TestEbuyOpportunityFromRecordRejectsNonEbuyRows(t *testing.T) {
 	}
 }
 
-func TestEbuyOpportunityFromRecordKeepsUnexpectedTypesInExtra(t *testing.T) {
-	got, ok := EbuyOpportunityFromRecord(Record{"domain": "ebuy", "request_id": 1835158.0, "title": "Laptops"})
+func TestAsEbuyOpportunityKeepsUnexpectedTypesInExtra(t *testing.T) {
+	var row OpportunityRecord
+	if err := json.Unmarshal([]byte(`{"domain":"ebuy","request_id":1835158,"title":"Laptops"}`), &row); err != nil {
+		t.Fatal(err)
+	}
+	got, ok := row.AsEbuyOpportunity()
 	if !ok {
 		t.Fatal("an eBuy row should decode")
 	}
-	if got.RequestID != nil || got.Title == nil || *got.Title != "Laptops" {
+	if got.RequestID != nil || val(got.Title) != "Laptops" {
 		t.Errorf("RequestID=%v Title=%v", got.RequestID, got.Title)
 	}
 	if !reflect.DeepEqual(got.Extra, map[string]any{"request_id": 1835158.0}) {
 		t.Errorf("Extra: %v", got.Extra)
+	}
+}
+
+func TestOpportunityRecordNamesOnlyTitleAndDescriptionOfAnEbuyRow(t *testing.T) {
+	ebuyKeys := shapedFields(reflect.TypeOf(EbuyOpportunity{}))
+	var shared []string
+	for key := range shapedFields(reflect.TypeOf(OpportunityRecord{})) {
+		if _, ok := ebuyKeys[key]; ok {
+			shared = append(shared, key)
+		}
+	}
+	sort.Strings(shared)
+	if !reflect.DeepEqual(shared, []string{"description", "title"}) {
+		t.Errorf("OpportunityRecord types the eBuy keys %v; AsEbuyOpportunity reads only title and description from typed fields", shared)
+	}
+	if len(ebuyKeys) < 14 {
+		t.Errorf("EbuyOpportunity names %d keys, want its 14", len(ebuyKeys))
 	}
 }
 
