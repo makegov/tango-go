@@ -56,8 +56,10 @@ func TestListWebhookEndpointsBuildsPath(t *testing.T) {
 func TestListWebhookEndpointsWithPagination(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListWebhookEndpoints(context.Background(), &ListOptions{Limit: 10})
-	assertQueryContains(t, capturedURL, map[string]string{"limit": "10"}, nil)
+	_, _ = c.ListWebhookEndpoints(context.Background(), &ListWebhookEndpointsOptions{Page: 2, Limit: 10})
+	if got := capturedURL; got != "/api/webhooks/endpoints/?limit=10&page=2" {
+		t.Errorf("URL = %q, want only page and limit", got)
+	}
 }
 
 // ---------------------------------------------------------------------------

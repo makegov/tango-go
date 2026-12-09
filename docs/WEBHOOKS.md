@@ -168,7 +168,7 @@ An endpoint is the URL Tango POSTs to, paired with a signing secret.
 
 | Method | Endpoint | Notes |
 | ------ | -------- | ----- |
-| `ListWebhookEndpoints(ctx, *ListOptions)` | `GET /api/webhooks/endpoints/` | Returns `*PaginatedResponse[WebhookEndpoint]`. |
+| `ListWebhookEndpoints(ctx, *ListWebhookEndpointsOptions)` | `GET /api/webhooks/endpoints/` | Returns `*PaginatedResponse[WebhookEndpoint]`. Pages with `Page` and `Limit`. |
 | `GetWebhookEndpoint(ctx, id)` | `GET /api/webhooks/endpoints/{id}/` | |
 | `CreateWebhookEndpoint(ctx, WebhookEndpointCreateInput)` | `POST /api/webhooks/endpoints/` | `Name` + `CallbackURL` required client-side. |
 | `UpdateWebhookEndpoint(ctx, id, WebhookEndpointUpdateInput)` | `PATCH /api/webhooks/endpoints/{id}/` | Pointer fields — nil means "don't change". |
@@ -189,7 +189,7 @@ secret := *created.Secret  // pointer field — present on create
 fmt.Println("secret:", secret)
 
 // List
-list, _ := client.ListWebhookEndpoints(ctx, &tango.ListOptions{Limit: 25})
+list, _ := client.ListWebhookEndpoints(ctx, &tango.ListWebhookEndpointsOptions{Limit: 25})
 for _, ep := range list.Results {
     fmt.Println(*ep.ID, *ep.Name, *ep.CallbackURL, *ep.IsActive)
 }
@@ -212,7 +212,7 @@ Alerts are the filter-based subscription API. They replaced subject-based subscr
 
 | Method | Endpoint | Notes |
 | ------ | -------- | ----- |
-| `ListWebhookAlerts(ctx, *ListOptions)` | `GET /api/webhooks/alerts/` | Returns `*PaginatedResponse[WebhookAlert]`. |
+| `ListWebhookAlerts(ctx, *ListWebhookAlertsOptions)` | `GET /api/webhooks/alerts/` | Returns `*PaginatedResponse[WebhookAlert]`. Pages with `Page` and `PageSize` (sent as `page_size`, which this route reads instead of `limit`); the server caps the page size by plan. |
 | `GetWebhookAlert(ctx, id)` | `GET /api/webhooks/alerts/{id}/` | |
 | `CreateWebhookAlert(ctx, WebhookAlertCreateInput)` | `POST /api/webhooks/alerts/` | `Name`, `QueryType`, `Filters` required. |
 | `UpdateWebhookAlert(ctx, id, WebhookAlertUpdateInput)` | `PATCH /api/webhooks/alerts/{id}/` | Only `Name`, `Frequency`, `CronExpression`, `IsActive` are writable. |

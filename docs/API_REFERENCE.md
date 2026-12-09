@@ -1132,7 +1132,7 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 | Method | Endpoint |
 | ------ | -------- |
 | `ListWebhookEventTypes(ctx)` → `*WebhookEventTypesResponse` | `GET /api/webhooks/event-types/` |
-| `ListWebhookEndpoints(ctx, *ListOptions)` → `*PaginatedResponse[WebhookEndpoint]` | `GET /api/webhooks/endpoints/` |
+| `ListWebhookEndpoints(ctx, *ListWebhookEndpointsOptions)` → `*PaginatedResponse[WebhookEndpoint]` | `GET /api/webhooks/endpoints/` |
 | `GetWebhookEndpoint(ctx, id)` → `*WebhookEndpoint` | `GET /api/webhooks/endpoints/{id}/` |
 | `CreateWebhookEndpoint(ctx, WebhookEndpointCreateInput)` → `*WebhookEndpoint` | `POST /api/webhooks/endpoints/` |
 | `UpdateWebhookEndpoint(ctx, id, WebhookEndpointUpdateInput)` → `*WebhookEndpoint` | `PATCH /api/webhooks/endpoints/{id}/` |
@@ -1146,7 +1146,7 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 
 | Method | Endpoint |
 | ------ | -------- |
-| `ListWebhookAlerts(ctx, *ListOptions)` → `*PaginatedResponse[WebhookAlert]` | `GET /api/webhooks/alerts/` (sends `Limit` as `page_size`) |
+| `ListWebhookAlerts(ctx, *ListWebhookAlertsOptions)` → `*PaginatedResponse[WebhookAlert]` | `GET /api/webhooks/alerts/` (pages with `Page` and `PageSize`, sent as `page_size`) |
 | `GetWebhookAlert(ctx, id)` → `*WebhookAlert` | `GET /api/webhooks/alerts/{id}/` |
 | `CreateWebhookAlert(ctx, WebhookAlertCreateInput)` → `*WebhookAlert` | `POST /api/webhooks/alerts/` |
 | `UpdateWebhookAlert(ctx, id, WebhookAlertUpdateInput)` → `*WebhookAlert` | `PATCH /api/webhooks/alerts/{id}/` |

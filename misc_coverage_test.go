@@ -210,8 +210,10 @@ func TestUnmarshalWithExtraInvalidJSON(t *testing.T) {
 func TestListWebhookAlertsWithPagination(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListWebhookAlerts(context.Background(), &ListOptions{Page: 2, Limit: 5})
-	assertQueryContains(t, capturedURL, map[string]string{"page": "2", "page_size": "5"}, []string{"limit"})
+	_, _ = c.ListWebhookAlerts(context.Background(), &ListWebhookAlertsOptions{Page: 2, PageSize: 5})
+	if got := capturedURL; got != "/api/webhooks/alerts/?page=2&page_size=5" {
+		t.Errorf("URL = %q, want only page and page_size", got)
+	}
 }
 
 // ---------------------------------------------------------------------------

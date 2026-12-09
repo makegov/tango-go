@@ -24,14 +24,28 @@ func (c *Client) ListWebhookEventTypes(ctx context.Context) (*WebhookEventTypesR
 	return getGeneric[*WebhookEventTypesResponse](ctx, c, "/api/webhooks/event-types/", nil)
 }
 
+// ListWebhookEndpointsOptions pages ListWebhookEndpoints; the route takes no filters or shape.
+type ListWebhookEndpointsOptions struct {
+	// Page is the 1-based page number.
+	Page int
+	// Limit is the page size; 0 means "use the server default".
+	Limit int
+}
+
+func (o *ListWebhookEndpointsOptions) toQuery() url.Values {
+	q := url.Values{}
+	if o == nil {
+		return q
+	}
+	setIfNonZeroInt(q, "page", o.Page)
+	setIfNonZeroInt(q, "limit", o.Limit)
+	return q
+}
+
 // ListWebhookEndpoints returns the caller's configured webhook endpoints.
 // GET /api/webhooks/endpoints/.
-func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *ListOptions) (*PaginatedResponse[WebhookEndpoint], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q, pageRoute)
-	}
-	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", q)
+func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *ListWebhookEndpointsOptions) (*PaginatedResponse[WebhookEndpoint], error) {
+	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", opts.toQuery())
 }
 
 // GetWebhookEndpoint fetches a single endpoint by id.
@@ -109,21 +123,28 @@ func (c *Client) GetWebhookSamplePayload(ctx context.Context, eventType string) 
 // Webhook alerts (filter-subscription convenience API)
 // ---------------------------------------------------------------------------
 
+// ListWebhookAlertsOptions pages ListWebhookAlerts; the route takes no filters or shape.
+type ListWebhookAlertsOptions struct {
+	// Page is the 1-based page number.
+	Page int
+	// PageSize is the page size, sent as page_size: this route ignores limit. The server caps it by plan; 0 means "use the server default".
+	PageSize int
+}
+
+func (o *ListWebhookAlertsOptions) toQuery() url.Values {
+	q := url.Values{}
+	if o == nil {
+		return q
+	}
+	setIfNonZeroInt(q, "page", o.Page)
+	setIfNonZeroInt(q, "page_size", o.PageSize)
+	return q
+}
+
 // ListWebhookAlerts returns the caller's filter-based subscriptions.
 // GET /api/webhooks/alerts/.
-//
-// This route sizes its pages with page_size rather than limit, so opts.Limit is sent as page_size.
-// The server caps the page size by plan.
-func (c *Client) ListWebhookAlerts(ctx context.Context, opts *ListOptions) (*PaginatedResponse[WebhookAlert], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q, pageRoute)
-		if limit := q.Get("limit"); limit != "" {
-			q.Del("limit")
-			q.Set("page_size", limit)
-		}
-	}
-	return listGeneric[WebhookAlert](ctx, c, "/api/webhooks/alerts/", q)
+func (c *Client) ListWebhookAlerts(ctx context.Context, opts *ListWebhookAlertsOptions) (*PaginatedResponse[WebhookAlert], error) {
+	return listGeneric[WebhookAlert](ctx, c, "/api/webhooks/alerts/", opts.toQuery())
 }
 
 // GetWebhookAlert fetches a single alert by id.
