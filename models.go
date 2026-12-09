@@ -153,15 +153,13 @@ func (w WebhookSamplePayloadResponse) MarshalJSON() ([]byte, error) { return mar
 
 // WebhookTestDeliveryResult is the response from TestWebhookEndpoint.
 type WebhookTestDeliveryResult struct {
-	Success        *bool   `json:"success,omitempty"`
-	StatusCode     *int    `json:"status_code,omitempty"`
-	ResponseTimeMs *int    `json:"response_time_ms,omitempty"`
-	EndpointURL    *string `json:"endpoint_url,omitempty"`
-	Message        *string `json:"message,omitempty"`
-	Error          *string `json:"error,omitempty"`
-	// ResponseBody stays nil: the API doesn't echo the endpoint's reply, so the test can't be used to read an internal service.
-	ResponseBody *string        `json:"response_body,omitempty"`
-	TestPayload  map[string]any `json:"test_payload,omitempty"`
+	Success        *bool          `json:"success,omitempty"`
+	StatusCode     *int           `json:"status_code,omitempty"`
+	ResponseTimeMs *int           `json:"response_time_ms,omitempty"`
+	EndpointURL    *string        `json:"endpoint_url,omitempty"`
+	Message        *string        `json:"message,omitempty"`
+	Error          *string        `json:"error,omitempty"`
+	TestPayload    map[string]any `json:"test_payload,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

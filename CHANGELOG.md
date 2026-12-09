@@ -18,6 +18,7 @@ This project follows [Semantic Versioning](https://semver.org/).
   - `GetNAICSMetrics`, `GetPSCMetrics`, `GetEntityMetrics`, and `ListMetrics` return `*MetricsResponse`, its periods as `[]MetricsPeriod`.
   - `GetVersion` returns `*APIVersion`, `GetSledCoverage` `*SledCoverage`, and `ListSledOpportunityRevisions` and its iterator `SledOpportunityRevision`, the model of the `revisions` expand.
 - **`Record` is gone,** since no method returns a `map[string]any` any more.
+- **`WebhookTestDeliveryResult.ResponseBody` is gone.** The API never returns the endpoint's reply from a test delivery, so the field was always nil; read `StatusCode` and `Message`, and your endpoint's own logs for the body.
 
 ### Added
 
