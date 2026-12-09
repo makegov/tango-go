@@ -2,6 +2,7 @@ package tango
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/url"
 	"testing"
@@ -24,47 +25,48 @@ func TestDefaultShapeModeOnListGetAndIterator(t *testing.T) {
 	routes := []struct {
 		name   string
 		preset string
-		call   func(c *Client, shape string) error
+		call   func(c *Client, shape string, serverDefault bool) error
 	}{
-		{"ListContracts", ShapeContractsMinimal, func(c *Client, shape string) error {
-			_, err := c.ListContracts(ctx, &ListContractsOptions{ListOptions: ListOptions{Shape: shape}})
+		{"ListContracts", ShapeContractsMinimal, func(c *Client, shape string, serverDefault bool) error {
+			_, err := c.ListContracts(ctx, &ListContractsOptions{ListOptions: ListOptions{Shape: shape, ServerDefaultShape: serverDefault}})
 			return err
 		}},
-		{"IterateContracts", ShapeContractsMinimal, func(c *Client, shape string) error {
-			it := c.IterateContracts(ctx, &ListContractsOptions{ListOptions: ListOptions{Shape: shape}})
+		{"IterateContracts", ShapeContractsMinimal, func(c *Client, shape string, serverDefault bool) error {
+			it := c.IterateContracts(ctx, &ListContractsOptions{ListOptions: ListOptions{Shape: shape, ServerDefaultShape: serverDefault}})
 			for it.Next() {
 				_ = it.Item()
 			}
 			return it.Err()
 		}},
-		{"GetContract", ShapeContractsMinimal, func(c *Client, shape string) error {
-			_, err := c.GetContract(ctx, "K", &GetEntityOptions{Shape: shape})
+		{"GetContract", ShapeContractsMinimal, func(c *Client, shape string, serverDefault bool) error {
+			_, err := c.GetContract(ctx, "K", &GetEntityOptions{Shape: shape, ServerDefaultShape: serverDefault})
 			return err
 		}},
-		{"GetEntity", ShapeEntitiesComprehensive, func(c *Client, shape string) error {
-			_, err := c.GetEntity(ctx, "UEI1", &GetEntityOptions{Shape: shape})
+		{"GetEntity", ShapeEntitiesComprehensive, func(c *Client, shape string, serverDefault bool) error {
+			_, err := c.GetEntity(ctx, "UEI1", &GetEntityOptions{Shape: shape, ServerDefaultShape: serverDefault})
 			return err
 		}},
 	}
 	cases := []struct {
-		mode      DefaultShapeMode
-		shape     string
-		wantShape string
-		wantSent  bool
+		mode          DefaultShapeMode
+		shape         string
+		serverDefault bool
+		wantShape     string
+		wantSent      bool
 	}{
-		{DefaultShapeModeMinimal, "", "<preset>", true},
-		{DefaultShapeModeMinimal, "key,piid", "key,piid", true},
-		{DefaultShapeModeMinimal, ShapeServerDefault, "", false},
-		{DefaultShapeModeAPIDefault, "", "", false},
-		{DefaultShapeModeAPIDefault, "key,piid", "key,piid", true},
-		{DefaultShapeModeAPIDefault, ShapeServerDefault, "", false},
+		{DefaultShapeModeMinimal, "", false, "<preset>", true},
+		{DefaultShapeModeMinimal, "key,piid", false, "key,piid", true},
+		{DefaultShapeModeMinimal, "", true, "", false},
+		{DefaultShapeModeAPIDefault, "", false, "", false},
+		{DefaultShapeModeAPIDefault, "key,piid", false, "key,piid", true},
+		{DefaultShapeModeAPIDefault, "", true, "", false},
 	}
 	for _, r := range routes {
 		for _, tc := range cases {
-			t.Run(r.name+"/"+string(tc.mode)+"/"+tc.shape, func(t *testing.T) {
+			t.Run(fmt.Sprintf("%s/%s/%q/%v", r.name, tc.mode, tc.shape, tc.serverDefault), func(t *testing.T) {
 				var q url.Values
 				c, _ := newTestClient(t, captureQuery(&q), WithDefaultShapeMode(tc.mode))
-				if err := r.call(c, tc.shape); err != nil {
+				if err := r.call(c, tc.shape, tc.serverDefault); err != nil {
 					t.Fatal(err)
 				}
 				want := tc.wantShape

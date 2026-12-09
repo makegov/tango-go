@@ -88,9 +88,12 @@ func TestListsSendDefaultLimitAndShape(t *testing.T) {
 			if q.Get("limit") != "3" || q.Get("shape") != "a,b" {
 				t.Errorf("caller's limit and shape lost: %q", q.Encode())
 			}
-			_ = pc.call(c, ListOptions{Shape: ShapeServerDefault})
+			_ = pc.call(c, ListOptions{ServerDefaultShape: true})
 			if q.Has("shape") {
-				t.Errorf("ShapeServerDefault sent %q", q.Encode())
+				t.Errorf("ServerDefaultShape sent %q", q.Encode())
+			}
+			if err := pc.call(c, ListOptions{Shape: "a", ServerDefaultShape: true}); !isValidationError(err) {
+				t.Errorf("Shape with ServerDefaultShape returned %v, want *ValidationError", err)
 			}
 		})
 	}
@@ -158,9 +161,12 @@ func TestShapedGetsSendDefaultShape(t *testing.T) {
 			if q.Has("limit") {
 				t.Errorf("detail GET sent limit: %q", q.Encode())
 			}
-			_ = g.call(c, &GetEntityOptions{Shape: ShapeServerDefault})
+			_ = g.call(c, &GetEntityOptions{ServerDefaultShape: true})
 			if q.Has("shape") {
-				t.Errorf("ShapeServerDefault sent %q", q.Encode())
+				t.Errorf("ServerDefaultShape sent %q", q.Encode())
+			}
+			if err := g.call(c, &GetEntityOptions{Shape: "a", ServerDefaultShape: true}); !isValidationError(err) {
+				t.Errorf("Shape with ServerDefaultShape returned %v, want *ValidationError", err)
 			}
 		})
 	}

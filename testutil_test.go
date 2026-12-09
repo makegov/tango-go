@@ -2,6 +2,7 @@ package tango
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/url"
 	"reflect"
@@ -90,4 +91,9 @@ func assertPathContains(t *testing.T, rawURI, substr string) {
 	if !strings.Contains(rawURI, substr) {
 		t.Errorf("expected URL %q to contain %q", rawURI, substr)
 	}
+}
+
+func isValidationError(err error) bool {
+	var ve *ValidationError
+	return errors.As(err, &ve)
 }

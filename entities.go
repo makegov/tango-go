@@ -77,8 +77,11 @@ func (c *Client) GetEntity(ctx context.Context, key string, opts *GetEntityOptio
 
 // GetEntityOptions controls shaping for GetEntity and every other shaped detail GET.
 type GetEntityOptions struct {
-	// Shape is the field selector. Empty sends what the client's DefaultShapeMode picks, the route's preset unless set otherwise; ShapeServerDefault sends none, so the API applies its own default.
+	// Shape is the field selector. Empty sends what the client's DefaultShapeMode picks, the route's preset unless set otherwise.
 	Shape string
+	// ServerDefaultShape sends no shape, so the API applies its own default for the route, whatever the client's DefaultShapeMode.
+	// Setting it with Shape makes the call return *ValidationError.
+	ServerDefaultShape bool
 	// Flat collapses nested objects into joined keys.
 	Flat bool
 	// FlatLists flattens list-valued nested fields as well; only meaningful with Flat.
@@ -98,5 +101,9 @@ func (o *GetEntityOptions) toQuery(defaultShape string) (url.Values, string, err
 		o = &GetEntityOptions{}
 	}
 	q := url.Values{}
-	return q, applyShaping(q, o.Shape, defaultShape, o.Flat, o.FlatLists, o.Joiner), nil
+	preset, err := applyShaping(q, o.Shape, defaultShape, o.ServerDefaultShape, o.Flat, o.FlatLists, o.Joiner)
+	if err != nil {
+		return nil, "", err
+	}
+	return q, preset, nil
 }

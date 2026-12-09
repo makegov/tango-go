@@ -28,8 +28,12 @@ type ListOptions struct {
 	Cursor string
 
 	// Shape is the comma-separated field selector: a Shape* preset or your own.
-	// Empty sends what the client's DefaultShapeMode picks, the route's preset unless set otherwise; ShapeServerDefault sends none, so the API applies its own default.
+	// Empty sends what the client's DefaultShapeMode picks, the route's preset unless set otherwise.
 	Shape string
+
+	// ServerDefaultShape sends no shape, so the API applies its own default for the route, whatever the client's DefaultShapeMode.
+	// Setting it with Shape makes the call return *ValidationError.
+	ServerDefaultShape bool
 
 	// Flat collapses nested objects into dot-separated keys in the
 	// response. Default false.
@@ -98,7 +102,7 @@ func (o *ListOptions) applyTo(q url.Values, r route) (string, error) {
 		}
 	}
 	setLimit(q, "limit", lo.Limit, r.limit)
-	return applyShaping(q, lo.Shape, r.shape, lo.Flat, lo.FlatLists, lo.Joiner), nil
+	return applyShaping(q, lo.Shape, r.shape, lo.ServerDefaultShape, lo.Flat, lo.FlatLists, lo.Joiner)
 }
 
 // setLimit writes the caller's page size, or the route's default when the caller set none.
@@ -112,15 +116,16 @@ func setLimit(q url.Values, key string, limit, defaultLimit int) {
 }
 
 // applyShaping writes the shape, flat, flat_lists, and joiner params; joiner goes only with flat, since the API reads it only there.
-// It returns preset when the caller set no shape, so (*Client).do can send it under DefaultShapeModeMinimal; ShapeServerDefault returns "".
-func applyShaping(q url.Values, shape, preset string, flat, flatLists bool, joiner string) string {
+// It returns preset when the caller set neither a shape nor serverDefault, so (*Client).do can send it under DefaultShapeModeMinimal.
+func applyShaping(q url.Values, shape, preset string, serverDefault, flat, flatLists bool, joiner string) (string, error) {
 	var unsent string
-	switch shape {
-	case "":
-		unsent = preset
-	case ShapeServerDefault:
-	default:
+	switch {
+	case serverDefault && shape != "":
+		return "", &ValidationError{&APIError{Message: "Shape and ServerDefaultShape are both set; set one"}}
+	case shape != "":
 		q.Set("shape", shape)
+	case !serverDefault:
+		unsent = preset
 	}
 	if flat {
 		q.Set("flat", "true")
@@ -129,7 +134,7 @@ func applyShaping(q url.Values, shape, preset string, flat, flatLists bool, join
 	if flatLists {
 		q.Set("flat_lists", "true")
 	}
-	return unsent
+	return unsent, nil
 }
 
 // PageOptions pages a route that reads page and limit and no cursor or shape: the transaction and assistance sub-routes, webhook endpoints, and, embedded beside their own filters, the budget, budget-flow, and SLED revision lists.

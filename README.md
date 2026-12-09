@@ -155,7 +155,7 @@ A call that leaves `Shape` empty sends the route's `Shape*` preset: the SDK's mi
 client := tango.NewClient(tango.WithDefaultShapeMode(tango.DefaultShapeModeAPIDefault))
 ```
 
-A call's own `Shape` always wins over the mode: a field list or preset is sent as given, and `tango.ShapeServerDefault` sends no shape in either mode. See [`docs/SHAPES.md`](docs/SHAPES.md#default-shapes).
+A call's own shaping always wins over the mode: a `Shape` field list or preset is sent as given, and `ServerDefaultShape: true` sends no shape in either mode. See [`docs/SHAPES.md`](docs/SHAPES.md#default-shapes).
 
 ### Pagination
 

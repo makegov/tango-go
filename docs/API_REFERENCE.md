@@ -40,7 +40,7 @@ if page.CountType == "approximate" {
 
 **Page size.** A list whose `Limit` is 0 sends `limit=25`, except the contract, IDV, and assistance transaction routes (`100`), the assistance award listings (`10`), and `ListWebhookAlerts`, which sends no page size. The server clamps an oversized `Limit`; the SDK never caps it.
 
-**Shape.** A shaped list or detail call whose `Shape` is empty sends what the client's default shape mode picks: the route's `Shape*` preset unless the client says otherwise (see [Default shapes](#default-shapes)). `tango.ShapeServerDefault` sends no shape, so the API applies its own default. `Joiner`, on `ListOptions` and `GetEntityOptions`, is sent only with `Flat: true`.
+**Shape.** A shaped list or detail call whose `Shape` is empty sends what the client's default shape mode picks: the route's `Shape*` preset unless the client says otherwise (see [Default shapes](#default-shapes)). `ServerDefaultShape: true`, beside `Shape` on `ListOptions` and `GetEntityOptions`, sends no shape, so the API applies its own default; setting both returns `*ValidationError`. `Joiner`, on `ListOptions` and `GetEntityOptions`, is sent only with `Flat: true`.
 
 **Errors before sending.** An `Extra` value that isn't a string, number, bool, or `[]string` returns `*ValidationError` without a request; a `[]string` is joined with `|`.
 
@@ -76,7 +76,7 @@ A shaped list, get, or iterator whose `Shape` is empty sends what the client's d
 client := tango.NewClient(tango.WithDefaultShapeMode(tango.DefaultShapeModeAPIDefault))
 ```
 
-A call's own `Shape` always wins over the mode: a field list or preset is sent as given, and `tango.ShapeServerDefault` sends no shape in either mode. Both modes decode into the same typed models; a field a model doesn't name lands in its `Extra`. Any other mode value is ignored.
+A call's own shaping always wins over the mode: a `Shape` field list or preset is sent as given, and `ServerDefaultShape: true` sends no shape in either mode. Both modes decode into the same typed models; a field a model doesn't name lands in its `Extra`. Any other mode value is ignored.
 
 ## Contents
 
