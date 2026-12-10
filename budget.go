@@ -99,7 +99,7 @@ func (r BudgetSourceAnomalyRow) MarshalJSON() ([]byte, error) { return marshalSh
 // The record is wide and shape-driven; ShapeBudgetAccountsMinimal is a compact starting point.
 // The server's default shape includes data_through_period, account_category and source_anomalies, which BudgetAccountRecord types.
 // The default ordering is newest fiscal year first, then largest enacted_ba, with null enacted_ba (credit financing accounts) last.
-// Every dollar and ratio metric takes an exact filter here; reach its __gte and __lte bounds through Extra.
+// Every dollar and ratio metric takes an exact filter and its __gte and __lte bounds.
 type ListBudgetAccountsOptions struct {
 	ListOptions
 
@@ -152,35 +152,35 @@ type ListBudgetAccountsOptions struct {
 	// BureauNameContains is a case-insensitive substring match on the bureau name (bureau_name__icontains).
 	BureauNameContains string
 
-	// Metric filters match one value exactly. Dollar amounts are in dollars; percentages are the API's own values.
-	RequestedBA                     string
-	EnactedBA                       string
-	EnactedBAYoYPct                 string
-	EnactedBA5yrCAGR                string
-	BAGrowthNextYearPct             string
-	Apportioned                     string
-	ApportionedToEnactedPct         string
-	ApportionedToEnactedPctCapped   string
-	ObligatedTotal                  string
-	ObligatedYoYPct                 string
-	ObligatedToApportionedPct       string
-	ObligatedToApportionedPctCapped string
-	ObligatedToEnactedPct           string
-	ObligatedToEnactedPctCapped     string
-	OutlayedTotal                   string
-	OutlayedToObligatedPct          string
-	OutlayedToObligatedPctCapped    string
-	UnobligatedBalance              string
-	UnobligatedPct                  string
-	ContractObligated               string
-	ContractOutlayed                string
-	ContractShareOfObligatedCapped  string
-	AssistanceObligated             string
-	AssistanceOutlayed              string
-	ActualVsRequestedContract       string
-	ActualVsRequestedContractCapped string
+	// Metric filters: each dollar or ratio metric matches one value exactly, and its Gte and Lte twins are the inclusive bounds (__gte, __lte). Dollar amounts are in dollars; percentages are the API's own values.
+	RequestedBA, RequestedBAGte, RequestedBALte                                                             string
+	EnactedBA, EnactedBAGte, EnactedBALte                                                                   string
+	EnactedBAYoYPct, EnactedBAYoYPctGte, EnactedBAYoYPctLte                                                 string
+	EnactedBA5yrCAGR, EnactedBA5yrCAGRGte, EnactedBA5yrCAGRLte                                              string
+	BAGrowthNextYearPct, BAGrowthNextYearPctGte, BAGrowthNextYearPctLte                                     string
+	Apportioned, ApportionedGte, ApportionedLte                                                             string
+	ApportionedToEnactedPct, ApportionedToEnactedPctGte, ApportionedToEnactedPctLte                         string
+	ApportionedToEnactedPctCapped, ApportionedToEnactedPctCappedGte, ApportionedToEnactedPctCappedLte       string
+	ObligatedTotal, ObligatedTotalGte, ObligatedTotalLte                                                    string
+	ObligatedYoYPct, ObligatedYoYPctGte, ObligatedYoYPctLte                                                 string
+	ObligatedToApportionedPct, ObligatedToApportionedPctGte, ObligatedToApportionedPctLte                   string
+	ObligatedToApportionedPctCapped, ObligatedToApportionedPctCappedGte, ObligatedToApportionedPctCappedLte string
+	ObligatedToEnactedPct, ObligatedToEnactedPctGte, ObligatedToEnactedPctLte                               string
+	ObligatedToEnactedPctCapped, ObligatedToEnactedPctCappedGte, ObligatedToEnactedPctCappedLte             string
+	OutlayedTotal, OutlayedTotalGte, OutlayedTotalLte                                                       string
+	OutlayedToObligatedPct, OutlayedToObligatedPctGte, OutlayedToObligatedPctLte                            string
+	OutlayedToObligatedPctCapped, OutlayedToObligatedPctCappedGte, OutlayedToObligatedPctCappedLte          string
+	UnobligatedBalance, UnobligatedBalanceGte, UnobligatedBalanceLte                                        string
+	UnobligatedPct, UnobligatedPctGte, UnobligatedPctLte                                                    string
+	ContractObligated, ContractObligatedGte, ContractObligatedLte                                           string
+	ContractOutlayed, ContractOutlayedGte, ContractOutlayedLte                                              string
+	ContractShareOfObligatedCapped, ContractShareOfObligatedCappedGte, ContractShareOfObligatedCappedLte    string
+	AssistanceObligated, AssistanceObligatedGte, AssistanceObligatedLte                                     string
+	AssistanceOutlayed, AssistanceOutlayedGte, AssistanceOutlayedLte                                        string
+	ActualVsRequestedContract, ActualVsRequestedContractGte, ActualVsRequestedContractLte                   string
+	ActualVsRequestedContractCapped, ActualVsRequestedContractCappedGte, ActualVsRequestedContractCappedLte string
 
-	// Extra carries filter keys without a typed field, such as the metric range filters (for example "enacted_ba__gte").
+	// Extra carries filter keys without a typed field.
 	Extra map[string]any
 }
 
@@ -216,35 +216,37 @@ func (o *ListBudgetAccountsOptions) toQuery(r route) (url.Values, string, error)
 	setComma(q, "fiscal_year__in", o.FiscalYearIn)
 	setComma(q, "subfunction_code__in", o.SubfunctionCodeIn)
 	setIfNotEmpty(q, "bureau_name__icontains", o.BureauNameContains)
-	for key, value := range map[string]string{
-		"requested_ba":                        o.RequestedBA,
-		"enacted_ba":                          o.EnactedBA,
-		"enacted_ba_yoy_pct":                  o.EnactedBAYoYPct,
-		"enacted_ba_5yr_cagr":                 o.EnactedBA5yrCAGR,
-		"ba_growth_next_year_pct":             o.BAGrowthNextYearPct,
-		"apportioned":                         o.Apportioned,
-		"apportioned_to_enacted_pct":          o.ApportionedToEnactedPct,
-		"apportioned_to_enacted_pct_capped":   o.ApportionedToEnactedPctCapped,
-		"obligated_total":                     o.ObligatedTotal,
-		"obligated_yoy_pct":                   o.ObligatedYoYPct,
-		"obligated_to_apportioned_pct":        o.ObligatedToApportionedPct,
-		"obligated_to_apportioned_pct_capped": o.ObligatedToApportionedPctCapped,
-		"obligated_to_enacted_pct":            o.ObligatedToEnactedPct,
-		"obligated_to_enacted_pct_capped":     o.ObligatedToEnactedPctCapped,
-		"outlayed_total":                      o.OutlayedTotal,
-		"outlayed_to_obligated_pct":           o.OutlayedToObligatedPct,
-		"outlayed_to_obligated_pct_capped":    o.OutlayedToObligatedPctCapped,
-		"unobligated_balance":                 o.UnobligatedBalance,
-		"unobligated_pct":                     o.UnobligatedPct,
-		"contract_obligated":                  o.ContractObligated,
-		"contract_outlayed":                   o.ContractOutlayed,
-		"contract_share_of_obligated_capped":  o.ContractShareOfObligatedCapped,
-		"assistance_obligated":                o.AssistanceObligated,
-		"assistance_outlayed":                 o.AssistanceOutlayed,
-		"actual_vs_requested_contract":        o.ActualVsRequestedContract,
-		"actual_vs_requested_contract_capped": o.ActualVsRequestedContractCapped,
+	for _, m := range []struct{ key, exact, gte, lte string }{
+		{"requested_ba", o.RequestedBA, o.RequestedBAGte, o.RequestedBALte},
+		{"enacted_ba", o.EnactedBA, o.EnactedBAGte, o.EnactedBALte},
+		{"enacted_ba_yoy_pct", o.EnactedBAYoYPct, o.EnactedBAYoYPctGte, o.EnactedBAYoYPctLte},
+		{"enacted_ba_5yr_cagr", o.EnactedBA5yrCAGR, o.EnactedBA5yrCAGRGte, o.EnactedBA5yrCAGRLte},
+		{"ba_growth_next_year_pct", o.BAGrowthNextYearPct, o.BAGrowthNextYearPctGte, o.BAGrowthNextYearPctLte},
+		{"apportioned", o.Apportioned, o.ApportionedGte, o.ApportionedLte},
+		{"apportioned_to_enacted_pct", o.ApportionedToEnactedPct, o.ApportionedToEnactedPctGte, o.ApportionedToEnactedPctLte},
+		{"apportioned_to_enacted_pct_capped", o.ApportionedToEnactedPctCapped, o.ApportionedToEnactedPctCappedGte, o.ApportionedToEnactedPctCappedLte},
+		{"obligated_total", o.ObligatedTotal, o.ObligatedTotalGte, o.ObligatedTotalLte},
+		{"obligated_yoy_pct", o.ObligatedYoYPct, o.ObligatedYoYPctGte, o.ObligatedYoYPctLte},
+		{"obligated_to_apportioned_pct", o.ObligatedToApportionedPct, o.ObligatedToApportionedPctGte, o.ObligatedToApportionedPctLte},
+		{"obligated_to_apportioned_pct_capped", o.ObligatedToApportionedPctCapped, o.ObligatedToApportionedPctCappedGte, o.ObligatedToApportionedPctCappedLte},
+		{"obligated_to_enacted_pct", o.ObligatedToEnactedPct, o.ObligatedToEnactedPctGte, o.ObligatedToEnactedPctLte},
+		{"obligated_to_enacted_pct_capped", o.ObligatedToEnactedPctCapped, o.ObligatedToEnactedPctCappedGte, o.ObligatedToEnactedPctCappedLte},
+		{"outlayed_total", o.OutlayedTotal, o.OutlayedTotalGte, o.OutlayedTotalLte},
+		{"outlayed_to_obligated_pct", o.OutlayedToObligatedPct, o.OutlayedToObligatedPctGte, o.OutlayedToObligatedPctLte},
+		{"outlayed_to_obligated_pct_capped", o.OutlayedToObligatedPctCapped, o.OutlayedToObligatedPctCappedGte, o.OutlayedToObligatedPctCappedLte},
+		{"unobligated_balance", o.UnobligatedBalance, o.UnobligatedBalanceGte, o.UnobligatedBalanceLte},
+		{"unobligated_pct", o.UnobligatedPct, o.UnobligatedPctGte, o.UnobligatedPctLte},
+		{"contract_obligated", o.ContractObligated, o.ContractObligatedGte, o.ContractObligatedLte},
+		{"contract_outlayed", o.ContractOutlayed, o.ContractOutlayedGte, o.ContractOutlayedLte},
+		{"contract_share_of_obligated_capped", o.ContractShareOfObligatedCapped, o.ContractShareOfObligatedCappedGte, o.ContractShareOfObligatedCappedLte},
+		{"assistance_obligated", o.AssistanceObligated, o.AssistanceObligatedGte, o.AssistanceObligatedLte},
+		{"assistance_outlayed", o.AssistanceOutlayed, o.AssistanceOutlayedGte, o.AssistanceOutlayedLte},
+		{"actual_vs_requested_contract", o.ActualVsRequestedContract, o.ActualVsRequestedContractGte, o.ActualVsRequestedContractLte},
+		{"actual_vs_requested_contract_capped", o.ActualVsRequestedContractCapped, o.ActualVsRequestedContractCappedGte, o.ActualVsRequestedContractCappedLte},
 	} {
-		setIfNotEmpty(q, key, value)
+		setIfNotEmpty(q, m.key, m.exact)
+		setIfNotEmpty(q, m.key+"__gte", m.gte)
+		setIfNotEmpty(q, m.key+"__lte", m.lte)
 	}
 	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "search", o.Search)
@@ -350,8 +352,8 @@ type BudgetAccountRecipient struct {
 	ContractObligated     *float64     `json:"contract_obligated,omitempty"`
 	ContractOutlayed      *float64     `json:"contract_outlayed,omitempty"`
 	NContracts            *int         `json:"n_contracts,omitempty"`
-	// Contracts holds the row's largest contracts by obligation, at most 10, each with key, piid, award_date, naics_code, psc_code, obligated, and period_of_performance.
-	Contracts []ContractRecord `json:"contracts,omitempty"`
+	// Contracts holds the row's largest contracts by obligation, at most 10.
+	Contracts []BudgetFlowContract `json:"contracts,omitempty"`
 	// ContractsTruncated is true when the row had more contracts than Contracts holds; PIIDs then lists every one of them.
 	ContractsTruncated *bool    `json:"contracts_truncated,omitempty"`
 	PIIDs              []string `json:"piids,omitempty"`
@@ -379,6 +381,27 @@ func (b *BudgetRecipient) UnmarshalJSON(data []byte) error { return unmarshalSha
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (b BudgetRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
+
+// BudgetFlowContract is one contract behind a BudgetAccountRecipient or EntityBudgetFlow row, in the minimal shape those routes send rather than a whole ContractRecord.
+type BudgetFlowContract struct {
+	// Key is the contract's key, resolvable through GetContract.
+	Key       *string  `json:"key,omitempty"`
+	PIID      *string  `json:"piid,omitempty"`
+	AwardDate *Date    `json:"award_date,omitempty"`
+	NAICSCode *string  `json:"naics_code,omitempty"`
+	PSCCode   *string  `json:"psc_code,omitempty"`
+	Obligated *float64 `json:"obligated,omitempty"`
+	// PeriodOfPerformance carries StartDate, CurrentEndDate, and UltimateCompletionDate.
+	PeriodOfPerformance *AwardPeriodOfPerformance `json:"period_of_performance,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (b *BudgetFlowContract) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, b) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (b BudgetFlowContract) MarshalJSON() ([]byte, error) { return marshalShaped(b) }
 
 // GetBudgetAccountQuarters lists the quarterly TAS-grain obligation and outlay flow for one account-year (/api/budget/accounts/{id}/quarters/).
 //

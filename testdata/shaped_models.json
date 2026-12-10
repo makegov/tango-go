@@ -5911,8 +5911,40 @@
       "Engineering support services-2"
      ],
      "changes": {
-      "count": 2,
-      "source": "upstream"
+      "category_codes": {
+       "from": [
+        "91536"
+       ],
+       "to": [
+        "91536",
+        "92045"
+       ]
+      },
+      "description": {
+       "to": {
+        "length": 1089,
+        "truncated": "Base year of IT modernization support services for the program office."
+       }
+      },
+      "due_date": {
+       "from": "2025-03-14T15:04:05Z",
+       "to": "2025-03-21T15:04:05Z"
+      },
+      "files": {
+       "added": [
+        "addendum-1.pdf"
+       ],
+       "removed": [
+        "specs-v1.pdf"
+       ],
+       "replaced": [
+        "pricing.xlsx"
+       ]
+      },
+      "title": {
+       "from": "Roof Repair",
+       "to": "Roof Replacement"
+      }
      },
      "kind": "active",
      "observed_at": "2025-03-14T15:04:05Z",
@@ -5997,8 +6029,41 @@
       "Engineering support services-2"
      ],
      "changes": {
-      "count": 2,
-      "source": "upstream"
+      "category_codes": {
+       "from": [
+        "91536"
+       ],
+       "to": [
+        "91536",
+        "92045"
+       ]
+      },
+      "description": {
+       "from": null,
+       "to": {
+        "length": 1089,
+        "truncated": "Base year of IT modernization support services for the program office."
+       }
+      },
+      "due_date": {
+       "from": "2025-03-14T15:04:05",
+       "to": "2025-03-21T15:04:05Z"
+      },
+      "files": {
+       "added": [
+        "addendum-1.pdf"
+       ],
+       "removed": [
+        "specs-v1.pdf"
+       ],
+       "replaced": [
+        "pricing.xlsx"
+       ]
+      },
+      "title": {
+       "from": "Roof Repair",
+       "to": "Roof Replacement"
+      }
      },
      "kind": "active",
      "observed_at": "2025-03-14T15:04:05",

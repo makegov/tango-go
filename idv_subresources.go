@@ -74,3 +74,10 @@ func (c *Client) ListIDVLcats(ctx context.Context, key string, opts *EntityLcats
 	}
 	return listGeneric[LcatRecord](ctx, c, "/api/idvs/"+pathEscape(key)+"/lcats/", q, preset)
 }
+
+// IterateIDVLcats walks every labor category attached to the IDV.
+func (c *Client) IterateIDVLcats(ctx context.Context, key string, opts *EntityLcatsOptions) *Iterator[LcatRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error) {
+		return c.ListIDVLcats(ctx, key, o)
+	})
+}

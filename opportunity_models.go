@@ -1055,12 +1055,12 @@ func (s SledOpportunityMeta) MarshalJSON() ([]byte, error) { return marshalShape
 // SledOpportunityRevision is the `revisions` expand of SledOpportunityRecord.
 // ListSledOpportunityRevisions returns it too.
 type SledOpportunityRevision struct {
-	ChangedFields  []string       `json:"changed_fields,omitempty"`
-	Changes        map[string]any `json:"changes,omitempty"`
-	Kind           *string        `json:"kind,omitempty"`
-	ObservedAt     *time.Time     `json:"observed_at,omitempty"`
-	Sequence       *int           `json:"sequence,omitempty"`
-	SourceDeclared *bool          `json:"source_declared,omitempty"`
+	ChangedFields  []string             `json:"changed_fields,omitempty"`
+	Changes        *SledRevisionChanges `json:"changes,omitempty"`
+	Kind           *string              `json:"kind,omitempty"`
+	ObservedAt     *time.Time           `json:"observed_at,omitempty"`
+	Sequence       *int                 `json:"sequence,omitempty"`
+	SourceDeclared *bool                `json:"source_declared,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }

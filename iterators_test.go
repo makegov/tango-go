@@ -95,6 +95,9 @@ func iterCases() []iterCase {
 		{"IterateEntityOTIDVs", true, func(c *Client) (int, error) {
 			return drain(c.IterateEntityOTIDVs(ctx, "UEI1", &EntitySubresourceOptions{ListOptions: lo}))
 		}},
+		{"IterateEntityLcats", false, func(c *Client) (int, error) {
+			return drain(c.IterateEntityLcats(ctx, "UEI1", &EntityLcatsOptions{ListOptions: lo}))
+		}},
 		{"IterateEntitySubawards", false, func(c *Client) (int, error) {
 			return drain(c.IterateEntitySubawards(ctx, "UEI1", &EntitySubawardsOptions{ListOptions: lo}))
 		}},
@@ -103,6 +106,9 @@ func iterCases() []iterCase {
 		}},
 		{"IterateIDVChildIDVs", true, func(c *Client) (int, error) {
 			return drain(c.IterateIDVChildIDVs(ctx, "K", &ListIDVsOptions{ListOptions: lo}))
+		}},
+		{"IterateIDVLcats", false, func(c *Client) (int, error) {
+			return drain(c.IterateIDVLcats(ctx, "K", &EntityLcatsOptions{ListOptions: lo}))
 		}},
 		{"IterateIDVTransactions", false, func(c *Client) (int, error) {
 			return drain(c.IterateIDVTransactions(ctx, "K", &PageOptions{Limit: 7}))

@@ -57,8 +57,8 @@ if page.CountType == "approximate" {
 | `IterateBudgetAccountQuarters` / `IterateBudgetAccountRecipients(ctx, id, opts)` | the budget account sub-routes |
 | `IterateBusinessTypes`, `IterateDepartments(ctx, *ListOptions)` | the reference lists |
 | `IterateContractSubawards(ctx, key, *EntitySubawardsOptions)`, `IterateContractTransactions(ctx, key, *PageOptions)` | the contract sub-routes |
-| `IterateEntity{Contracts,IDVs,OTAs,OTIDVs}(ctx, uei, *EntitySubresourceOptions)`, `IterateEntitySubawards`, `IterateEntityBudgetFlows` | the entity sub-routes |
-| `IterateIDVAwards(ctx, key, *ListContractsOptions)`, `IterateIDVChildIDVs`, `IterateIDVTransactions` | the IDV sub-routes |
+| `IterateEntity{Contracts,IDVs,OTAs,OTIDVs}(ctx, uei, *EntitySubresourceOptions)`, `IterateEntitySubawards`, `IterateEntityLcats`, `IterateEntityBudgetFlows` | the entity sub-routes |
+| `IterateIDVAwards(ctx, key, *ListContractsOptions)`, `IterateIDVChildIDVs`, `IterateIDVTransactions`, `IterateIDVLcats` | the IDV sub-routes |
 | `IterateMasSins`, `IterateNAICS`, `IterateOffices`, `IterateOrganizations`, `IteratePSC`, `IterateSubawards` | their lists |
 | `IterateSledOpportunityRevisions(ctx, id, *ListSledOpportunityRevisionsOptions)` | `ListSledOpportunityRevisions` |
 | `IterateVehicleAwardees`, `IterateVehicleOrders(ctx, uuid, opts)` | the vehicle sub-routes |
@@ -294,7 +294,7 @@ for _, y := range page.Results[0].ObligationsByFiscalYear {
 
 ## Budget
 
-One row per federal account and fiscal year, covering the budget lifecycle from request through outlay. The record is wide and shape-driven; `ShapeBudgetAccountsMinimal` equals the API's own default shape. Every dollar and ratio metric has a typed exact-match filter; its `__gte` and `__lte` bounds (for example `enacted_ba__gte`) are reachable through `Extra`.
+One row per federal account and fiscal year, covering the budget lifecycle from request through outlay. The record is wide and shape-driven; `ShapeBudgetAccountsMinimal` equals the API's own default shape. Every dollar and ratio metric has a typed exact-match filter and typed inclusive bounds: `EnactedBA` sends `enacted_ba`, `EnactedBAGte` sends `enacted_ba__gte`, and `EnactedBALte` sends `enacted_ba__lte`, and likewise for the other 25.
 
 ### `ListBudgetAccounts(ctx, *ListBudgetAccountsOptions) (*PaginatedResponse[BudgetAccountRecord], error)`
 
@@ -335,7 +335,7 @@ Walks every budget-account rollup matching opts.
 
 ### `GetBudgetAccountRecipients(ctx, id string, *BudgetAccountRecipientsOptions) (*BudgetAccountPage[BudgetAccountRecipient], error)`
 
-`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first, on a `BudgetAccountPage` carrying `FederalAccountSymbol` and `FiscalYear`. Options: `PageOptions` (`Page`, `Limit`) and `FundingOrganizationID`. Each `BudgetAccountRecipient` carries its resolved `FundingOffice` (`*AwardOffice`) and `Recipient` (`*BudgetRecipient`), and its largest contracts as `[]ContractRecord`, at most 10; a row past the cap sets `ContractsTruncated` and lists every PIID in `PIIDs`.
+`GET /api/budget/accounts/{id}/recipients/`. Funding-office by recipient contract flows, largest first, on a `BudgetAccountPage` carrying `FederalAccountSymbol` and `FiscalYear`. Options: `PageOptions` (`Page`, `Limit`) and `FundingOrganizationID`. Each `BudgetAccountRecipient` carries its resolved `FundingOffice` (`*AwardOffice`) and `Recipient` (`*BudgetRecipient`), and its largest contracts as `[]BudgetFlowContract`, at most 10; a row past the cap sets `ContractsTruncated` and lists every PIID in `PIIDs`. A `BudgetFlowContract` is the minimal contract the route sends, not a whole `ContractRecord`: `Key`, `PIID`, `AwardDate`, `NAICSCode`, `PSCCode`, `Obligated`, and a `PeriodOfPerformance` (`*AwardPeriodOfPerformance`) with its start, current end, and ultimate completion dates.
 
 ---
 
@@ -546,7 +546,7 @@ All take a UEI plus `*EntitySubresourceOptions` (embeds `ListOptions` + `Orderin
 | `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` | `GET /api/entities/{uei}/lcats/` |
 | `GetEntityBudgetFlows(ctx, uei, *EntityBudgetFlowsOptions)` | `GET /api/entities/{uei}/budget-flows/` |
 
-They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns an `*EntityBudgetFlowsPage`, whose `UEI` and `FiscalYear` (nil without a `FiscalYear` filter) are the page-level keys the API sends, of `EntityBudgetFlow` rows: an account-year's `FederalAccountSymbol` and `FiscalYear`, its budget context in `Account` (`*BudgetFlowAccount`), the `FundingOffice`, the contract totals, and the row's largest contracts as `[]ContractRecord`, with `ContractsTruncated` and `PIIDs` as on `BudgetAccountRecipient`. Empty UEI is rejected client-side as `*ValidationError`.
+They return `ContractRecord`, `IDVRecord`, `OTARecord`, `OTIDVRecord`, `SubawardRecord`, and `LcatRecord` rows respectively; `GetEntityBudgetFlows` returns an `*EntityBudgetFlowsPage`, whose `UEI` and `FiscalYear` (nil without a `FiscalYear` filter) are the page-level keys the API sends, of `EntityBudgetFlow` rows: an account-year's `FederalAccountSymbol` and `FiscalYear`, its budget context in `Account` (`*BudgetFlowAccount`), the `FundingOffice`, the contract totals, and the row's largest contracts as `[]BudgetFlowContract`, with `ContractsTruncated` and `PIIDs` as on `BudgetAccountRecipient`. Empty UEI is rejected client-side as `*ValidationError`.
 
 `EntitySubawardsOptions` carries the subaward filters (`AwardKey`, `PrimeUEI`, `SubUEI`, `AwardingAgency`, `FundingAgency`, `FiscalYear[Gte/Lte]`, `Recipient`) plus `Ordering`. `EntityBudgetFlowsOptions` embeds `PageOptions` (`Page`, `Limit`) beside `FiscalYear`; budget flows are contract-side only.
 
@@ -870,13 +870,15 @@ row, err := client.GetSledOpportunity(ctx, id, &tango.GetEntityOptions{
 
 `GET /api/sled/opportunities/{opportunityID}/revisions/`. Paging: the embedded `PageOptions` (`Page`, `Limit`). Filters: `Kind`, `SourceDeclared`, `Observed[After/Before]`. The route isn't shaped: every row is a `SledOpportunityRevision`, the model of the `revisions` expand, carrying `ObservedAt`, `Sequence`, `Kind`, `ChangedFields`, and `SourceDeclared`, plus `Changes` on a Small plan or above. `ObservedAt` is a `*time.Time`; the API sends it without an offset, and it is UTC.
 
+`Changes` is a `*SledRevisionChanges` with one field per field that can move, nil unless it moved this revision. `Title`, `Description`, `SourceStatus`, `Agency`, `SolicitationNumber`, and the three `Contact…` fields are `*SledRevisionTextChange`, whose `From` and `To` are `*SledRevisionText`: `Text` holds the value, cut to its first 500 characters when `Length` (the full length) is set. `DueDate` (the move behind `response_deadline`) and `PostedDate` are `*SledRevisionDateChange` with `*time.Time` sides, `CategoryCodes` is the sorted codes before and after, and `Files` lists the paths `Added`, `Removed`, and `Replaced` (same path, new content). A `From` is nil when the field was empty before.
+
 > **`observed_at` is the scrape that saw the change, not the date the agency made it.** No state portal emits amendment notices, so `kind` is Tango's inference from the diff on about 95% of revisions, resolution is that state's crawl cadence, and history starts when Tango began reading the jurisdiction rather than when the solicitation was posted.
 
 Unlike the `revisions(*)` expand, this route serves `enrichment` rows — Tango's own detail fetch filling in coverage rather than an agency amendment. Pass `Kind: "enrichment"` for only those. `changes` (the per-field before and after) needs a Small plan; `changed_fields` names what moved at every plan.
 
 ### `GetSledCoverage(ctx) (*SledCoverage, error)`
 
-`GET /api/sled/opportunities/coverage/`. Takes no parameters; neither shaped nor paginated. Returns `GeneratedAt`, corpus `Totals` (`*SledCoverageTotals`: opportunity, forecast, and jurisdiction counts and a count per status), and one `SledStateCoverage` per state (its total, a count per status, its jurisdiction levels, and `LastChangeObservedAt`).
+`GET /api/sled/opportunities/coverage/`. Takes no parameters; neither shaped nor paginated. Returns `GeneratedAt`, corpus `Totals` (`*SledCoverageTotals`: opportunity, forecast, and jurisdiction counts and a count per status), and one `SledStateCoverage` per state (its total, a count per status, its jurisdiction levels, and `LastChangeObservedAt`). Each count per status is a `*SledStatusCounts` with `Open`, `Closed`, `Awarded`, `Cancelled`, and `Unknown`; the API sends all five, zero included.
 
 > **Call this before treating a per-state count as market size.** A thin result for a state is at least as likely to be a portal Tango does not read as a quiet market, and that is the ambiguity this endpoint exists to resolve.
 
@@ -1073,7 +1075,7 @@ The embedded `EntityLcatsOptions` carries `Ordering`, `Search`, plus the standar
 
 Same dispatch rules as `ListLcats`; the iterator walks pages of the dispatched endpoint.
 
-See also: `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` and `ListIDVLcats(ctx, key, *EntityLcatsOptions)` for direct sub-resource calls when you already know the owner type.
+See also: `ListEntityLcats(ctx, uei, *EntityLcatsOptions)` and `ListIDVLcats(ctx, key, *EntityLcatsOptions)`, and their iterators `IterateEntityLcats` and `IterateIDVLcats`, for direct sub-resource calls when you already know the owner type.
 
 ---
 

@@ -75,7 +75,7 @@ func accepts(typ reflect.Type, types, kinds []string) bool {
 				case reflect.TypeOf(time.Time{}):
 					ok = ok || jt == "string" && !slices.ContainsFunc(kinds, func(k string) bool { return k != "datetime" })
 				default:
-					ok = ok || jt == "object"
+					ok = ok || jt == "object" || jt == "string" && readsBareString(typ.Elem())
 				}
 			}
 		case reflect.Slice:
@@ -90,6 +90,11 @@ func accepts(typ reflect.Type, types, kinds []string) bool {
 		}
 	}
 	return true
+}
+
+// readsBareString reports whether a struct's decoder takes a JSON string as well as an object, as SledCategoryCode and SledRevisionText do.
+func readsBareString(typ reflect.Type) bool {
+	return json.Unmarshal([]byte(`"x"`), reflect.New(typ).Interface()) == nil
 }
 
 // fieldAt walks typ along an observed path ("contracts[].period_of_performance.start_date") by json names; open is true when the path ends inside a map, whose keys are data.
@@ -213,14 +218,31 @@ const budgetFlowContracts = `"contracts":[{"key":"CONT_AWD_W91CRB25C0012_9700_-N
 
 const budgetFlowOffice = `"funding_organization_id":"7c1f9e3a-0f0b-5a54-9a7d-1f2e3d4c5b6a","funding_office":{"organization_id":"7c1f9e3a-0f0b-5a54-9a7d-1f2e3d4c5b6a","office_code":"W91CRB","office_name":"W6QK ACC-APG","agency_code":"2100","agency_name":"Department of the Army","department_code":"097","department_name":"Department of Defense"}`
 
-func checkBudgetFlowContracts(t *testing.T, contracts []ContractRecord, truncated *bool, piids []string) {
+func checkBudgetFlowContracts(t *testing.T, contracts []BudgetFlowContract, truncated *bool, piids []string) {
 	t.Helper()
 	if len(contracts) != 1 || len(piids) != 2 || !val(truncated) {
 		t.Fatalf("contracts = %+v, truncated = %v, piids = %v", contracts, truncated, piids)
 	}
 	k := contracts[0]
-	if val(k.NAICSCode) != "541512" || val(k.PIID) != "W91CRB25C0012" || k.PeriodOfPerformance == nil || k.PeriodOfPerformance.UltimateCompletionDate.String() != "2029-03-13" || k.Extra != nil {
+	if val(k.Key) != "CONT_AWD_W91CRB25C0012_9700_-NONE-_-NONE-" || val(k.NAICSCode) != "541512" || val(k.PIID) != "W91CRB25C0012" || k.AwardDate.String() != "2025-03-14" ||
+		val(k.PSCCode) != "D302" || val(k.Obligated) != 125000.5 || k.PeriodOfPerformance == nil || k.PeriodOfPerformance.UltimateCompletionDate.String() != "2029-03-13" || k.Extra != nil {
 		t.Errorf("contract = %+v", k)
+	}
+}
+
+func TestBudgetFlowContractTypesOnlyWhatTheRoutesSend(t *testing.T) {
+	obs := observedTypes(t)
+	typ := reflect.TypeOf(BudgetFlowContract{})
+	fields := shapedFields(typ)
+	if len(fields) < 7 {
+		t.Fatalf("BudgetFlowContract has %d typed fields", len(fields))
+	}
+	for _, resource := range []string{"budget-accounts_recipients", "entities_budget_flows"} {
+		for name := range fields {
+			if _, ok := obs[resource]["contracts[]."+name]; !ok {
+				t.Errorf("%s: BudgetFlowContract types %s, which the route doesn't send", resource, name)
+			}
+		}
 	}
 }
 
@@ -273,8 +295,70 @@ func TestGetVersionDecodes(t *testing.T) {
 
 func TestSledOpportunityRevisionReadsANaiveObservedAtAsUTC(t *testing.T) {
 	r := decodeOne[SledOpportunityRevision](t, `{"observed_at":"2026-10-16T14:11:17","sequence":3,"kind":"title_change","changed_fields":["title"],"changes":{"title":{"from":"Roof Repair","to":"Roof Replacement"}},"source_declared":false}`)
-	if !val(r.ObservedAt).Equal(time.Date(2026, 10, 16, 14, 11, 17, 0, time.UTC)) || val(r.Sequence) != 3 || len(r.ChangedFields) != 1 || r.Changes["title"] == nil || val(r.SourceDeclared) || r.Extra != nil {
+	if !val(r.ObservedAt).Equal(time.Date(2026, 10, 16, 14, 11, 17, 0, time.UTC)) || val(r.Sequence) != 3 || len(r.ChangedFields) != 1 || r.Changes == nil || r.Changes.Title == nil || val(r.SourceDeclared) || r.Extra != nil {
 		t.Errorf("revision = %+v", r)
+	}
+}
+
+func TestSledRevisionChangesReadEachFieldsForm(t *testing.T) {
+	r := decodeOne[SledOpportunityRevision](t, `{"changes":{
+		"title":{"from":"Roof Repair","to":"Roof Replacement"},
+		"description":{"from":null,"to":{"truncated":"Furnish and install","length":1089}},
+		"agency":{"from":"Parks","to":"Parks and Recreation"},
+		"due_date":{"from":"2026-09-16T22:00:00+00:00","to":"2026-09-23T22:00:00Z"},
+		"posted_date":{"from":"2026-09-01T00:00:00+00:00","to":"2026-09-02T00:00:00+00:00"},
+		"category_codes":{"from":["91536"],"to":["91536","92045"]},
+		"files":{"added":["addendum-1.pdf"],"removed":[],"replaced":["pricing.xlsx"]}}}`)
+	c := r.Changes
+	if c == nil || r.Extra != nil || c.Extra != nil {
+		t.Fatalf("changes = %+v, revision Extra = %v", c, r.Extra)
+	}
+	if c.Title == nil || val(c.Title.From.Text) != "Roof Repair" || c.Title.From.Length != nil || val(c.Title.To.Text) != "Roof Replacement" || c.Title.Extra != nil {
+		t.Errorf("title = %+v", c.Title)
+	}
+	if c.Description == nil || c.Description.From != nil || val(c.Description.To.Text) != "Furnish and install" || val(c.Description.To.Length) != 1089 || c.Description.To.Extra != nil {
+		t.Errorf("description = %+v", c.Description)
+	}
+	if c.Agency == nil || val(c.Agency.To.Text) != "Parks and Recreation" || c.SourceStatus != nil || c.ContactName != nil {
+		t.Errorf("agency = %+v, source_status = %+v", c.Agency, c.SourceStatus)
+	}
+	if c.DueDate == nil || !val(c.DueDate.From).Equal(time.Date(2026, 9, 16, 22, 0, 0, 0, time.UTC)) || !val(c.DueDate.To).Equal(time.Date(2026, 9, 23, 22, 0, 0, 0, time.UTC)) || c.DueDate.Extra != nil || c.PostedDate == nil {
+		t.Errorf("due_date = %+v", c.DueDate)
+	}
+	if c.CategoryCodes == nil || !slices.Equal(c.CategoryCodes.From, []string{"91536"}) || !slices.Equal(c.CategoryCodes.To, []string{"91536", "92045"}) {
+		t.Errorf("category_codes = %+v", c.CategoryCodes)
+	}
+	if c.Files == nil || !slices.Equal(c.Files.Added, []string{"addendum-1.pdf"}) || c.Files.Removed == nil || len(c.Files.Removed) != 0 || !slices.Equal(c.Files.Replaced, []string{"pricing.xlsx"}) {
+		t.Errorf("files = %+v", c.Files)
+	}
+	back, err := json.Marshal(c.Title)
+	if err != nil || string(back) != `{"from":"Roof Repair","to":"Roof Replacement"}` {
+		t.Errorf("title re-encodes as %s (%v), want the bare strings the API sent", back, err)
+	}
+}
+
+func TestSledRevisionChangesTypeEveryObservedPath(t *testing.T) {
+	obs := observedTypes(t)
+	typ := reflect.TypeOf(SledOpportunityRevision{})
+	checked := 0
+	for resource, prefix := range map[string]string{"sled/opportunities": "revisions[].", "sled-opportunities_revisions": ""} {
+		for path, p := range obs[resource] {
+			rest, ok := strings.CutPrefix(path, prefix)
+			if !ok || !strings.HasPrefix(rest, "changes.") {
+				continue
+			}
+			checked++
+			field, open, found := fieldAt(typ, rest)
+			switch {
+			case !found || open:
+				t.Errorf("%s %s: no typed field", resource, path)
+			case !accepts(field, p.Types, stringKinds(p.StringKind)):
+				t.Errorf("%s %s: %s doesn't read prod's %v", resource, path, field, p.Types)
+			}
+		}
+	}
+	if checked < 40 {
+		t.Fatalf("checked %d observed changes paths, want at least 40", checked)
 	}
 }
 

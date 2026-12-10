@@ -183,6 +183,7 @@ var fieldOverride = map[[2]string]string{
 	{"news/award_announcements", "corrections"}:            "[]AwardAnnouncementCorrection",
 	{"federal_register", "agencies"}:                       "[]FederalRegisterAgency",
 	{"sled/opportunities", "category_codes"}:               "[]SledCategoryCode",
+	{"sled/opportunities", "revisions.changes"}:            "*SledRevisionChanges",
 }
 
 // subsetType is a model a fieldless-expand node reuses when its fields are a subset of the model's, with equal types.

@@ -2,6 +2,7 @@ package tango
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 	"time"
 )
@@ -380,6 +381,117 @@ func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunit
 	})
 }
 
+// SledRevisionChanges is a SledOpportunityRevision's `changes`: the before and after of each field that moved, nil for a field that didn't.
+// Keys are the producer's field names, so DueDate is the move behind the API's response_deadline.
+type SledRevisionChanges struct {
+	Title              *SledRevisionTextChange  `json:"title,omitempty"`
+	Description        *SledRevisionTextChange  `json:"description,omitempty"`
+	SourceStatus       *SledRevisionTextChange  `json:"source_status,omitempty"`
+	Agency             *SledRevisionTextChange  `json:"agency,omitempty"`
+	SolicitationNumber *SledRevisionTextChange  `json:"solicitation_number,omitempty"`
+	ContactName        *SledRevisionTextChange  `json:"contact_name,omitempty"`
+	ContactEmail       *SledRevisionTextChange  `json:"contact_email,omitempty"`
+	ContactPhone       *SledRevisionTextChange  `json:"contact_phone,omitempty"`
+	DueDate            *SledRevisionDateChange  `json:"due_date,omitempty"`
+	PostedDate         *SledRevisionDateChange  `json:"posted_date,omitempty"`
+	CategoryCodes      *SledRevisionCodesChange `json:"category_codes,omitempty"`
+	Files              *SledRevisionFilesChange `json:"files,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledRevisionChanges) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledRevisionChanges) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledRevisionTextChange is a text field's before and after; From is nil when the field was empty before.
+type SledRevisionTextChange struct {
+	From *SledRevisionText `json:"from,omitempty"`
+	To   *SledRevisionText `json:"to,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledRevisionTextChange) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledRevisionTextChange) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledRevisionText is one side of a text change.
+// The API sends a value of up to 500 characters whole, as a bare string, and a longer one as its first 500 characters plus its full length.
+type SledRevisionText struct {
+	// Text is the value, or its first 500 characters when Length is set.
+	Text *string `json:"truncated,omitempty"`
+	// Length is the full value's length, set only when Text was cut.
+	Length *int `json:"length,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON also accepts a bare string, a whole value, into Text.
+func (s *SledRevisionText) UnmarshalJSON(data []byte) error {
+	if bare, ok := bareString(data); ok {
+		s.Text = &bare
+		return nil
+	}
+	return unmarshalShaped(data, s)
+}
+
+// MarshalJSON writes a whole value back as the bare string the API sent, and a cut one as its object.
+func (s SledRevisionText) MarshalJSON() ([]byte, error) {
+	if s.Text != nil && s.Length == nil && len(s.Extra) == 0 {
+		return json.Marshal(*s.Text)
+	}
+	return marshalShaped(s)
+}
+
+// SledRevisionDateChange is a date field's before and after; From is nil when the field was empty before.
+type SledRevisionDateChange struct {
+	From *time.Time `json:"from,omitempty"`
+	To   *time.Time `json:"to,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledRevisionDateChange) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledRevisionDateChange) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledRevisionCodesChange is the move of a solicitation's category codes: the sorted codes before and after, without their schemes, so a code re-tagged from one scheme to another is not a revision.
+type SledRevisionCodesChange struct {
+	From []string `json:"from,omitempty"`
+	To   []string `json:"to,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledRevisionCodesChange) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledRevisionCodesChange) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledRevisionFilesChange is the move of a solicitation's documents, each list naming file paths.
+type SledRevisionFilesChange struct {
+	Added   []string `json:"added,omitempty"`
+	Removed []string `json:"removed,omitempty"`
+	// Replaced names the documents whose path stayed and whose content changed: an agency swapping a PDF under the same name.
+	Replaced []string `json:"replaced,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledRevisionFilesChange) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledRevisionFilesChange) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
 // SledCoverage is the per-state coverage rollup GetSledCoverage returns.
 type SledCoverage struct {
 	GeneratedAt *time.Time          `json:"generated_at,omitempty"`
@@ -401,8 +513,8 @@ type SledCoverageTotals struct {
 	Opportunities        *int `json:"opportunities,omitempty"`
 	Forecasts            *int `json:"forecasts,omitempty"`
 	JurisdictionsCovered *int `json:"jurisdictions_covered,omitempty"`
-	// ByStatus counts opportunities in each status, every status present even at zero.
-	ByStatus map[string]int `json:"by_status,omitempty"`
+	// ByStatus counts opportunities in each status.
+	ByStatus *SledStatusCounts `json:"by_status,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -417,8 +529,8 @@ func (s SledCoverageTotals) MarshalJSON() ([]byte, error) { return marshalShaped
 type SledStateCoverage struct {
 	State      *string `json:"state,omitempty"`
 	TotalCount *int    `json:"total_count,omitempty"`
-	// ByStatus counts the state's opportunities in each status, every status present even at zero.
-	ByStatus map[string]int `json:"by_status,omitempty"`
+	// ByStatus counts the state's opportunities in each status.
+	ByStatus *SledStatusCounts `json:"by_status,omitempty"`
 	// Jurisdictions lists the jurisdiction levels the state's opportunities come from.
 	Jurisdictions []string `json:"jurisdictions,omitempty"`
 	// LastChangeObservedAt is when Tango last saw a solicitation in the state change.
@@ -432,6 +544,25 @@ func (s *SledStateCoverage) UnmarshalJSON(data []byte) error { return unmarshalS
 
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (s SledStateCoverage) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledStatusCounts counts solicitations in each status SledOpportunityRecord.Status takes.
+// The API sends all five on every row, a status with no solicitations as 0, so a bucket can be read without checking it was sent.
+type SledStatusCounts struct {
+	Open      *int `json:"open,omitempty"`
+	Closed    *int `json:"closed,omitempty"`
+	Awarded   *int `json:"awarded,omitempty"`
+	Cancelled *int `json:"cancelled,omitempty"`
+	// Unknown counts solicitations with no response deadline and nothing else saying they closed, which Tango won't call open.
+	Unknown *int `json:"unknown,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledStatusCounts) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, s) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledStatusCounts) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
 // GetSledCoverage fetches the per-state coverage rollup.
 //

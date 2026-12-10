@@ -220,6 +220,13 @@ func (c *Client) ListEntityLcats(ctx context.Context, uei string, opts *EntityLc
 	return listGeneric[LcatRecord](ctx, c, "/api/entities/"+pathEscape(uei)+"/lcats/", q, preset)
 }
 
+// IterateEntityLcats walks every labor category the entity advertises.
+func (c *Client) IterateEntityLcats(ctx context.Context, uei string, opts *EntityLcatsOptions) *Iterator[LcatRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *EntityLcatsOptions) (*PaginatedResponse[LcatRecord], error) {
+		return c.ListEntityLcats(ctx, uei, o)
+	})
+}
+
 // EntityBudgetFlowsOptions controls GetEntityBudgetFlows.
 //
 // The route takes page, limit and one narrowing filter; its rows are fixed rather than shape-driven.
@@ -259,8 +266,8 @@ type EntityBudgetFlow struct {
 	ContractObligated     *float64     `json:"contract_obligated,omitempty"`
 	ContractOutlayed      *float64     `json:"contract_outlayed,omitempty"`
 	NContracts            *int         `json:"n_contracts,omitempty"`
-	// Contracts holds the row's largest contracts by obligation, at most 10, each with key, piid, award_date, naics_code, psc_code, obligated, and period_of_performance.
-	Contracts []ContractRecord `json:"contracts,omitempty"`
+	// Contracts holds the row's largest contracts by obligation, at most 10.
+	Contracts []BudgetFlowContract `json:"contracts,omitempty"`
 	// ContractsTruncated is true when the row had more contracts than Contracts holds; PIIDs then lists every one of them.
 	ContractsTruncated *bool    `json:"contracts_truncated,omitempty"`
 	PIIDs              []string `json:"piids,omitempty"`

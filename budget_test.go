@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -102,9 +103,9 @@ func TestListBudgetAccountsFilterMapping(t *testing.T) {
 			},
 		},
 		{
-			name:   "extra forwards range filters",
-			opts:   &ListBudgetAccountsOptions{Extra: map[string]any{"enacted_ba__gte": "1000000"}},
-			wantQS: map[string]string{"enacted_ba__gte": "1000000"},
+			name:   "extra forwards a key the options don't name",
+			opts:   &ListBudgetAccountsOptions{Extra: map[string]any{"future_filter": "1"}},
+			wantQS: map[string]string{"future_filter": "1"},
 		},
 		{
 			name:    "zero values omitted",
@@ -331,6 +332,41 @@ func TestListBudgetAccountsLegacyAndMetricFilters(t *testing.T) {
 	for k, v := range want {
 		if q.Get(k) != v {
 			t.Errorf("%s = %q, want %q", k, q.Get(k), v)
+		}
+	}
+}
+
+func TestListBudgetAccountsMetricRangeFilters(t *testing.T) {
+	metrics := map[string]string{
+		"RequestedBA": "requested_ba", "EnactedBA": "enacted_ba", "EnactedBAYoYPct": "enacted_ba_yoy_pct", "EnactedBA5yrCAGR": "enacted_ba_5yr_cagr",
+		"BAGrowthNextYearPct": "ba_growth_next_year_pct", "Apportioned": "apportioned", "ApportionedToEnactedPct": "apportioned_to_enacted_pct",
+		"ApportionedToEnactedPctCapped": "apportioned_to_enacted_pct_capped", "ObligatedTotal": "obligated_total", "ObligatedYoYPct": "obligated_yoy_pct",
+		"ObligatedToApportionedPct": "obligated_to_apportioned_pct", "ObligatedToApportionedPctCapped": "obligated_to_apportioned_pct_capped",
+		"ObligatedToEnactedPct": "obligated_to_enacted_pct", "ObligatedToEnactedPctCapped": "obligated_to_enacted_pct_capped", "OutlayedTotal": "outlayed_total",
+		"OutlayedToObligatedPct": "outlayed_to_obligated_pct", "OutlayedToObligatedPctCapped": "outlayed_to_obligated_pct_capped", "UnobligatedBalance": "unobligated_balance",
+		"UnobligatedPct": "unobligated_pct", "ContractObligated": "contract_obligated", "ContractOutlayed": "contract_outlayed",
+		"ContractShareOfObligatedCapped": "contract_share_of_obligated_capped", "AssistanceObligated": "assistance_obligated", "AssistanceOutlayed": "assistance_outlayed",
+		"ActualVsRequestedContract": "actual_vs_requested_contract", "ActualVsRequestedContractCapped": "actual_vs_requested_contract_capped",
+	}
+	opts := &ListBudgetAccountsOptions{}
+	v := reflect.ValueOf(opts).Elem()
+	for name := range metrics {
+		for suffix, value := range map[string]string{"Gte": "100", "Lte": "200"} {
+			f := v.FieldByName(name + suffix)
+			if !f.IsValid() {
+				t.Fatalf("ListBudgetAccountsOptions has no %s%s", name, suffix)
+			}
+			f.SetString(value)
+		}
+	}
+	var q url.Values
+	c, _ := newTestClient(t, captureQuery(&q))
+	if _, err := c.ListBudgetAccounts(context.Background(), opts); err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	for _, key := range metrics {
+		if q.Get(key+"__gte") != "100" || q.Get(key+"__lte") != "200" || q.Has(key) {
+			t.Errorf("%s: sent __gte=%q __lte=%q exact=%q", key, q.Get(key+"__gte"), q.Get(key+"__lte"), q.Get(key))
 		}
 	}
 }
