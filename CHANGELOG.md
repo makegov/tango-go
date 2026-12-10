@@ -39,6 +39,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - **`ListContractTransactions` and `ListIDVTransactions` no longer send `Cursor`.** Both routes page by page number only, so the API ignored `cursor` and, because `Cursor` wins over `Page` in `ListOptions`, a caller setting both got page 1; the API now returns 400 for it. `Page` is sent instead.
 
+### Internal / Infra
+
+- **Releases cut on labeled merge**: a merged PR labeled `version:patch`, `version:minor`, or `version:major` bumps `Version` and the README banner, graduates the changelog, tags, and publishes the GitHub Release with that version's notes; `skip version` keeps a PR out.
+- **Changelog fragments**: a PR adds `changelog.d/<branch>.md` instead of editing `CHANGELOG.md`, and the changelog check enforces it. See `CONTRIBUTING.md`.
+- **Docs dispatch holds no credential**: `docs-dispatch.yml` assumes an AWS role over GitHub OIDC and invokes the `sdk-docs-dispatch` Lambda instead of minting a GitHub App token.
+
 ## [0.4.0] - 2026-10-29
 
 ### Added
