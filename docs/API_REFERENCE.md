@@ -294,7 +294,7 @@ for _, y := range page.Results[0].ObligationsByFiscalYear {
 
 ## Budget
 
-One row per federal account and fiscal year, covering the budget lifecycle from request through outlay. The record is wide and shape-driven; `ShapeBudgetAccountsMinimal` equals the API's own default shape. Every dollar and ratio metric has a typed exact-match filter and typed inclusive bounds: `EnactedBA` sends `enacted_ba`, `EnactedBAGte` sends `enacted_ba__gte`, and `EnactedBALte` sends `enacted_ba__lte`, and likewise for the other 25.
+One row per federal account and fiscal year, covering the budget lifecycle from request through outlay. The record is wide and shape-driven; `ShapeBudgetAccountsMinimal` equals the API's own default shape. Every dollar and ratio metric has a typed exact-match filter; its `__gte` and `__lte` bounds (for example `enacted_ba__gte`) are reachable through `Extra`.
 
 ### `ListBudgetAccounts(ctx, *ListBudgetAccountsOptions) (*PaginatedResponse[BudgetAccountRecord], error)`
 
