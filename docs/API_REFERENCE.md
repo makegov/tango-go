@@ -679,6 +679,8 @@ To look a case up by number, call `ListProtests` with `CaseNumber` set and read 
 
 Use `Shape: "...,dockets(*),decisions(*)"` to include the nested docket and decision entries.
 
+> **`decision_text` needs an Enterprise plan, on the case and on each docket.** Below that plan the key is **absent rather than null** (withheld and named in `meta.upgrade_hints`), so `DecisionText` stays `nil` on the case and on every `ProtestDocket`, whether you name `decision_text`, `dockets(decision_text)`, `dockets`, or `dockets(*)`. `ShapeProtestsMinimal` names neither `decision_text` nor `dockets`.
+
 ---
 
 ## Contract appeals
@@ -852,7 +854,7 @@ This data does not join to the federal data: no UEI, no PIID, no agency-hierarch
 
 > **`meta.attachment_count` can be lower than `len(attachments)`.** Some portals auto-generate a cover sheet alongside the real documents; it is listed and flagged `is_generated_summary`, but excluded from the count and from `has_documents`. The count answers "does this record hold its solicitation package"; the array answers "what files exist".
 
-`size_bytes` and `char_count` only mean something as a pair — 3 MB that yielded no characters is a scan awaiting OCR. `raw(*)` needs a Small plan or above and is explicitly unstable: its shape varies by portal platform.
+`size_bytes` and `char_count` only mean something as a pair — 3 MB that yielded no characters is a scan awaiting OCR. `raw(*)` needs a Small plan or above and is explicitly unstable: its shape varies by portal platform. The `changes` inside `revisions(*)`, which `ShapeSledOpportunitiesComprehensive` names, needs a Small plan too: below it each revision's `changes` key is absent rather than null (withheld and named in `meta.upgrade_hints`), so `SledOpportunityRevision.Changes` stays `nil`; `changed_fields` names what moved at every plan.
 
 > **The document body is `attachments(extracted_text)`, on a Small plan or above** (API 4.25.1+). It must be **named** — no `Shape*` preset includes it and `attachments(*)` does not carry it, because the API resolves the body only for a caller who asked. Its key is **absent rather than null** whenever the text is not being served: below Small (withheld and named in `meta.upgrade_hints`), on a contested document, or where it could not be resolved. A **contested document never returns text at any plan**, because its stored bytes disagree with what the record advertised.
 >

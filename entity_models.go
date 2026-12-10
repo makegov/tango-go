@@ -1030,6 +1030,7 @@ func (p *ProtestDecision) UnmarshalJSON(data []byte) error { return unmarshalSha
 func (p ProtestDecision) MarshalJSON() ([]byte, error) { return marshalShaped(p) }
 
 // ProtestDocket is the `dockets` expand of ProtestRecord.
+// DecisionText needs an Enterprise plan, like the case's; below that plan the key is absent rather than null.
 type ProtestDocket struct {
 	Agency             *string      `json:"agency,omitempty"`
 	BaseCaseNumber     *string      `json:"base_case_number,omitempty"`

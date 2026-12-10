@@ -12,7 +12,7 @@ import (
 // Dates are YYYY-MM-DD strings.
 //
 // The SBA OHA fields (ChallengedParty, NAICSCode, SizeStandard, OutcomeReason, Judge) are nil on GAO and COFC cases and are returned only when named in the shape.
-// Digest and DecisionText are also returned only when named; DecisionText needs an Enterprise plan.
+// Digest and DecisionText are also returned only when named; DecisionText needs an Enterprise plan, on the case and on each of its Dockets, and below that plan the key is absent rather than null.
 // Dockets, Decisions, ResolvedAgency and ResolvedProtester are expands and are returned only when named in the shape (for example `dockets(*)`); the resolved_* expands need a Pro plan or above.
 type ProtestRecord struct {
 	CaseID             *string `json:"case_id,omitempty"`
@@ -139,7 +139,7 @@ func (c *Client) IterateProtests(ctx context.Context, opts *ListProtestsOptions)
 //
 // The route does not accept a case number such as "B-423274" or "26-292"; to find a case by number, call ListProtests with CaseNumber set and read `case_id` from the result.
 // Returns a typed *ProtestRecord.
-// Use a shape such as "case_id,title,dockets(*),decisions(*)" to include the nested docket and decision entries.
+// Use a shape such as "case_id,title,dockets(*),decisions(*)" to include the nested docket and decision entries; below the Enterprise plan each docket comes back without decision_text, absent rather than null.
 func (c *Client) GetProtest(ctx context.Context, caseID string, opts *GetEntityOptions) (*ProtestRecord, error) {
 	if caseID == "" {
 		return nil, &ValidationError{&APIError{Message: "protest case_id is required"}}

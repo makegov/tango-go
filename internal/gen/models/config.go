@@ -316,6 +316,7 @@ func payloadSiblings(key, cpath string) [][2]string {
 // typeNotes adds a sentence to a nested type's doc comment.
 var typeNotes = map[string]string{
 	"AwardTransaction": "A shape naming transactions without parentheses, on an award or inside an IDV's awards, returns each stored transaction whole and fills every field; the expand and the transaction routes fill only ActionType, Description, ModificationNumber, Obligated, and TransactionDate.",
+	"ProtestDocket":    "DecisionText needs an Enterprise plan, like the case's; below that plan the key is absent rather than null.",
 }
 
 // alsoReturnedBy names the client methods that return a nested type as their own rows, for its doc comment.

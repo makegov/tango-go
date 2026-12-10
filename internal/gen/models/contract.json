@@ -1,8 +1,8 @@
 {
  "meta": {
-  "api_version": "5.20.1",
+  "api_version": "5.20.2",
   "schema_version": 2,
-  "source": "makegov/tango contracts/filter_shape_contract.json at commit 35ce9e40c"
+  "source": "makegov/tango contracts/filter_shape_contract.json at commit 6e0d593eb"
  },
  "resources": {
   "agencies": {

@@ -340,6 +340,8 @@ func (c *Client) IterateSledOpportunities(ctx context.Context, opts *ListSledOpp
 // Searching document text and reading it are separate. Search matches inside
 // attachment text on every plan and returns no fragment of it; the body is a
 // per-record read.
+//
+// Each revision's per-field before/after ("changes") in the revisions(*) expand also needs a Small plan; below it the key is absent rather than null and named in meta.upgrade_hints, and "changed_fields" names what moved at every plan.
 func (c *Client) GetSledOpportunity(ctx context.Context, opportunityID string, opts *GetEntityOptions) (*SledOpportunityRecord, error) {
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "sled opportunity_id is required"}}
