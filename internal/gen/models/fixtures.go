@@ -126,14 +126,15 @@ func overrideSample(goType string) (pair, error) {
 		changes := func(due string) map[string]any {
 			return map[string]any{
 				"title":          map[string]any{"from": "Roof Repair", "to": "Roof Replacement"},
-				"description":    map[string]any{"from": nil, "to": map[string]any{"truncated": "Base year of IT modernization support services for the program office.", "length": 1089}},
+				"description":    map[string]any{"from": "Replace the roof.", "to": map[string]any{"truncated": "Base year of IT modernization support services for the program office.", "length": 1089}},
+				"contact_name":   map[string]any{"from": nil, "to": "Pat Lee"},
 				"due_date":       map[string]any{"from": due, "to": "2025-03-21T15:04:05Z"},
 				"category_codes": map[string]any{"from": []any{"91536"}, "to": []any{"91536", "92045"}},
 				"files":          map[string]any{"added": []any{"addendum-1.pdf"}, "removed": []any{"specs-v1.pdf"}, "replaced": []any{"pricing.xlsx"}},
 			}
 		}
 		decoded := changes("2025-03-14T15:04:05Z")
-		delete(decoded["description"].(map[string]any), "from")
+		delete(decoded["contact_name"].(map[string]any), "from")
 		v = pair{changes("2025-03-14T15:04:05"), decoded}
 	case "AwardOffice":
 		v = same(map[string]any{"office_code": "W91CRB", "office_name": "W6QK ACC-APG", "agency_code": "2100", "agency_name": "Department of the Army", "department_code": "9700", "department_name": "Department of Defense", "organization_id": "7c1f9e3a-0f0b-5a54-9a7d-1f2e3d4c5b6a"})

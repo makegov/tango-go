@@ -384,18 +384,18 @@ func (c *Client) IterateSledOpportunityRevisions(ctx context.Context, opportunit
 // SledRevisionChanges is a SledOpportunityRevision's `changes`: the before and after of each field that moved, nil for a field that didn't.
 // Keys are the producer's field names, so DueDate is the move behind the API's response_deadline.
 type SledRevisionChanges struct {
-	Title              *SledRevisionTextChange  `json:"title,omitempty"`
-	Description        *SledRevisionTextChange  `json:"description,omitempty"`
-	SourceStatus       *SledRevisionTextChange  `json:"source_status,omitempty"`
-	Agency             *SledRevisionTextChange  `json:"agency,omitempty"`
-	SolicitationNumber *SledRevisionTextChange  `json:"solicitation_number,omitempty"`
-	ContactName        *SledRevisionTextChange  `json:"contact_name,omitempty"`
-	ContactEmail       *SledRevisionTextChange  `json:"contact_email,omitempty"`
-	ContactPhone       *SledRevisionTextChange  `json:"contact_phone,omitempty"`
-	DueDate            *SledRevisionDateChange  `json:"due_date,omitempty"`
-	PostedDate         *SledRevisionDateChange  `json:"posted_date,omitempty"`
-	CategoryCodes      *SledRevisionCodesChange `json:"category_codes,omitempty"`
-	Files              *SledRevisionFilesChange `json:"files,omitempty"`
+	Title              *SledRevisionTextChange        `json:"title,omitempty"`
+	Description        *SledRevisionDescriptionChange `json:"description,omitempty"`
+	SourceStatus       *SledRevisionTextChange        `json:"source_status,omitempty"`
+	Agency             *SledRevisionTextChange        `json:"agency,omitempty"`
+	SolicitationNumber *SledRevisionTextChange        `json:"solicitation_number,omitempty"`
+	ContactName        *SledRevisionTextChange        `json:"contact_name,omitempty"`
+	ContactEmail       *SledRevisionTextChange        `json:"contact_email,omitempty"`
+	ContactPhone       *SledRevisionTextChange        `json:"contact_phone,omitempty"`
+	DueDate            *SledRevisionDateChange        `json:"due_date,omitempty"`
+	PostedDate         *SledRevisionDateChange        `json:"posted_date,omitempty"`
+	CategoryCodes      *SledRevisionCodesChange       `json:"category_codes,omitempty"`
+	Files              *SledRevisionFilesChange       `json:"files,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -406,10 +406,10 @@ func (s *SledRevisionChanges) UnmarshalJSON(data []byte) error { return unmarsha
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (s SledRevisionChanges) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
-// SledRevisionTextChange is a text field's before and after; From is nil when the field was empty before.
+// SledRevisionTextChange is a short text field's before and after; From is nil when the field was empty before.
 type SledRevisionTextChange struct {
-	From *SledRevisionText `json:"from,omitempty"`
-	To   *SledRevisionText `json:"to,omitempty"`
+	From *string `json:"from,omitempty"`
+	To   *string `json:"to,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -420,7 +420,23 @@ func (s *SledRevisionTextChange) UnmarshalJSON(data []byte) error { return unmar
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (s SledRevisionTextChange) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
 
-// SledRevisionText is one side of a text change.
+// SledRevisionDescriptionChange is the description's before and after, each of which can arrive cut short; From is nil when the description was empty before.
+type SledRevisionDescriptionChange struct {
+	From *SledRevisionText `json:"from,omitempty"`
+	To   *SledRevisionText `json:"to,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (s *SledRevisionDescriptionChange) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, s)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (s SledRevisionDescriptionChange) MarshalJSON() ([]byte, error) { return marshalShaped(s) }
+
+// SledRevisionText is one side of a description change.
 // The API sends a value of up to 500 characters whole, as a bare string, and a longer one as its first 500 characters plus its full length.
 type SledRevisionText struct {
 	// Text is the value, or its first 500 characters when Length is set.

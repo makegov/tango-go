@@ -303,7 +303,8 @@ func TestSledOpportunityRevisionReadsANaiveObservedAtAsUTC(t *testing.T) {
 func TestSledRevisionChangesReadEachFieldsForm(t *testing.T) {
 	r := decodeOne[SledOpportunityRevision](t, `{"changes":{
 		"title":{"from":"Roof Repair","to":"Roof Replacement"},
-		"description":{"from":null,"to":{"truncated":"Furnish and install","length":1089}},
+		"description":{"from":"Replace the roof.","to":{"truncated":"Furnish and install","length":1089}},
+		"contact_name":{"from":null,"to":"Pat Lee"},
 		"agency":{"from":"Parks","to":"Parks and Recreation"},
 		"due_date":{"from":"2026-09-16T22:00:00+00:00","to":"2026-09-23T22:00:00Z"},
 		"posted_date":{"from":"2026-09-01T00:00:00+00:00","to":"2026-09-02T00:00:00+00:00"},
@@ -313,14 +314,14 @@ func TestSledRevisionChangesReadEachFieldsForm(t *testing.T) {
 	if c == nil || r.Extra != nil || c.Extra != nil {
 		t.Fatalf("changes = %+v, revision Extra = %v", c, r.Extra)
 	}
-	if c.Title == nil || val(c.Title.From.Text) != "Roof Repair" || c.Title.From.Length != nil || val(c.Title.To.Text) != "Roof Replacement" || c.Title.Extra != nil {
+	if c.Title == nil || val(c.Title.From) != "Roof Repair" || val(c.Title.To) != "Roof Replacement" || c.Title.Extra != nil {
 		t.Errorf("title = %+v", c.Title)
 	}
-	if c.Description == nil || c.Description.From != nil || val(c.Description.To.Text) != "Furnish and install" || val(c.Description.To.Length) != 1089 || c.Description.To.Extra != nil {
+	if d := c.Description; d == nil || val(d.From.Text) != "Replace the roof." || d.From.Length != nil || val(d.To.Text) != "Furnish and install" || val(d.To.Length) != 1089 || d.Extra != nil || d.To.Extra != nil {
 		t.Errorf("description = %+v", c.Description)
 	}
-	if c.Agency == nil || val(c.Agency.To.Text) != "Parks and Recreation" || c.SourceStatus != nil || c.ContactName != nil {
-		t.Errorf("agency = %+v, source_status = %+v", c.Agency, c.SourceStatus)
+	if c.ContactName == nil || c.ContactName.From != nil || val(c.ContactName.To) != "Pat Lee" || c.Agency == nil || val(c.Agency.To) != "Parks and Recreation" || c.SourceStatus != nil {
+		t.Errorf("contact_name = %+v, agency = %+v, source_status = %+v", c.ContactName, c.Agency, c.SourceStatus)
 	}
 	if c.DueDate == nil || !val(c.DueDate.From).Equal(time.Date(2026, 9, 16, 22, 0, 0, 0, time.UTC)) || !val(c.DueDate.To).Equal(time.Date(2026, 9, 23, 22, 0, 0, 0, time.UTC)) || c.DueDate.Extra != nil || c.PostedDate == nil {
 		t.Errorf("due_date = %+v", c.DueDate)
@@ -331,9 +332,9 @@ func TestSledRevisionChangesReadEachFieldsForm(t *testing.T) {
 	if c.Files == nil || !slices.Equal(c.Files.Added, []string{"addendum-1.pdf"}) || c.Files.Removed == nil || len(c.Files.Removed) != 0 || !slices.Equal(c.Files.Replaced, []string{"pricing.xlsx"}) {
 		t.Errorf("files = %+v", c.Files)
 	}
-	back, err := json.Marshal(c.Title)
-	if err != nil || string(back) != `{"from":"Roof Repair","to":"Roof Replacement"}` {
-		t.Errorf("title re-encodes as %s (%v), want the bare strings the API sent", back, err)
+	back, err := json.Marshal(c.Description)
+	if err != nil || string(back) != `{"from":"Replace the roof.","to":{"length":1089,"truncated":"Furnish and install"}}` {
+		t.Errorf("description re-encodes as %s (%v), want the forms the API sent", back, err)
 	}
 }
 

@@ -5920,7 +5920,11 @@
         "92045"
        ]
       },
+      "contact_name": {
+       "to": "Pat Lee"
+      },
       "description": {
+       "from": "Replace the roof.",
        "to": {
         "length": 1089,
         "truncated": "Base year of IT modernization support services for the program office."
@@ -6038,8 +6042,12 @@
         "92045"
        ]
       },
-      "description": {
+      "contact_name": {
        "from": null,
+       "to": "Pat Lee"
+      },
+      "description": {
+       "from": "Replace the roof.",
        "to": {
         "length": 1089,
         "truncated": "Base year of IT modernization support services for the program office."

@@ -18,7 +18,7 @@ This project follows [Semantic Versioning](https://semver.org/).
   - `GetNAICSMetrics`, `GetPSCMetrics`, `GetEntityMetrics`, and `ListMetrics` return `*MetricsResponse`, its periods as `[]MetricsPeriod`.
   - `GetVersion` returns `*APIVersion`, `GetSledCoverage` `*SledCoverage`, and `ListSledOpportunityRevisions` and its iterator `SledOpportunityRevision`, the model of the `revisions` expand.
   - A SLED coverage row's `ByStatus` is a `*SledStatusCounts` with `Open`, `Closed`, `Awarded`, `Cancelled`, and `Unknown`, the five statuses the API always sends, rather than a map keyed by status.
-  - A SLED revision's `Changes` is a `*SledRevisionChanges` with one field per field that can move: a text field's `From` and `To` are `*SledRevisionText` (`Text`, plus the full `Length` when the API cut a value over 500 characters), `DueDate` and `PostedDate` have `*time.Time` sides, `CategoryCodes` has the sorted codes before and after, and `Files` lists the paths `Added`, `Removed`, and `Replaced`.
+  - A SLED revision's `Changes` is a `*SledRevisionChanges` with one field per field that can move: a short text field's `From` and `To` are `*string`, the description's are `*SledRevisionText` (`Text`, plus the full `Length` when the API cut a value over 500 characters), `DueDate` and `PostedDate` have `*time.Time` sides, `CategoryCodes` has the sorted codes before and after, and `Files` lists the paths `Added`, `Removed`, and `Replaced`.
 - **`Record` is gone,** since no method returns a `map[string]any` any more.
 - **`WebhookTestDeliveryResult.ResponseBody` is gone.** The API never returns the endpoint's reply from a test delivery, so the field was always nil; read `StatusCode` and `Message`, and your endpoint's own logs for the body.
 
