@@ -2,12 +2,12 @@ name: Version
 
 # Folds changelog fragments on every merge to main, and releases when a PR merged since the last `v*` tag carries a `version:*` label.
 #
-# The bump is the highest `version:*` label across those PRs; `skip version` drops a PR from the tally, and with no label left the run only commits the fold.
+# release-plan takes the highest `version:*` label across those PRs, and a `skip version` label drops a PR from the tally; with no label left, release-cut only commits the fold.
 # Counting every PR since the last tag, not just the one merged, lets a later merge or a manual run catch up a failed run.
 #
 # workflow_dispatch cuts a release with no new merge: `version_type` forces the bump, and `auto` aggregates labels as a push does.
 #
-# Pushes use GITHUB_TOKEN, which starts no workflow, so this run starts release.yml on the new tag and docs-dispatch.yml on main itself.
+# Pushes use GITHUB_TOKEN, which starts no workflow, so release-cut starts release.yml on the new tag and docs-dispatch.yml on main itself.
 
 on:
   push:
@@ -29,12 +29,12 @@ concurrency:
 permissions:
   contents: write
   pull-requests: read
-  actions: write # gh workflow run release.yml and docs-dispatch.yml
+  actions: write # release-cut runs release.yml and docs-dispatch.yml
 
 jobs:
-  # Purpose: Folds changelog fragments on every merge to main, and bumps, tags, and starts the release when a merged PR carries a version label.
+  # Purpose: Folds changelog fragments on every merge to main, and bumps, tags, and releases when a merged PR carries a version label.
   version:
-    name: Fold, bump, and tag
+    name: Fold, bump, and release
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -45,154 +45,48 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      # Stages the folded CHANGELOG.md and the fragment deletions; the commit below carries them.
       - name: Fold changelog fragments
-        id: fold
-        uses: makegov/mg-tools/.github/actions/changelog-fold@main
+        uses: makegov/actions/changelog-fold@v1
         with:
           push: "false"
 
-      - name: Decide the bump
-        id: bump
-        env:
-          GH_TOKEN: ${{ github.token }}
-          FORCED: ${{ inputs.version_type }}
-        run: |
-          set -euo pipefail
-          if [ -n "${FORCED:-}" ] && [ "$FORCED" != "auto" ]; then
-            echo "Forced bump: $FORCED"
-            echo "type=$FORCED" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          last_tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null || true)"
-          if [ -n "$last_tag" ]; then
-            range="$last_tag..HEAD"
-          else
-            range="HEAD"
-          fi
-          echo "Last release tag: ${last_tag:-none}"
-
-          # Merge commits lead with the PR number and squash commits end with it; matching only there keeps other issue refs out of the tally.
-          prs="$(git log "$range" --pretty=%s \
-                 | sed -nE -e 's/^Merge pull request #([0-9]+) .*/\1/p' \
-                           -e 's/.*\(#([0-9]+)\)$/\1/p' \
-                 | sort -un)"
-          if [ -z "$prs" ]; then
-            echo "No PRs merged since ${last_tag:-the first commit}; nothing to release."
-            exit 0
-          fi
-
-          best=0
-          for pr in $prs; do
-            # main takes direct pushes, so a trailing `(#N)` can name an issue; the next run re-reads a PR a transient failure skipped.
-            if ! labels="$(gh pr view "$pr" --json labels --jq '.labels[].name')"; then
-              echo "::warning::Could not read labels for #$pr; it is left out of this run's tally."
-              continue
-            fi
-            rank=0
-            skip=false
-            while IFS= read -r label; do
-              case "$label" in
-                "skip version") skip=true ;;
-                version:major) rank=$(( rank > 3 ? rank : 3 )) ;;
-                version:minor) rank=$(( rank > 2 ? rank : 2 )) ;;
-                version:patch) rank=$(( rank > 1 ? rank : 1 )) ;;
-              esac
-            done <<< "$labels"
-            if [ "$skip" = true ]; then
-              echo "#$pr: skip version"
-              continue
-            fi
-            echo "#$pr: rank $rank"
-            best=$(( best > rank ? best : rank ))
-          done
-
-          case "$best" in
-            3) echo "type=major" >> "$GITHUB_OUTPUT" ;;
-            2) echo "type=minor" >> "$GITHUB_OUTPUT" ;;
-            1) echo "type=patch" >> "$GITHUB_OUTPUT" ;;
-            *) echo "No version:* label on a PR merged since ${last_tag:-the first commit}; nothing to release." ;;
-          esac
-
       - name: Set up Go
-        if: steps.bump.outputs.type != ''
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
 
-      # The bump refuses rather than half-writes: a version line it can't find exactly once, sources that disagree, or an empty `## [Unreleased]`.
-      - name: Bump the version and graduate the changelog
-        if: steps.bump.outputs.type != ''
-        id: version
-        env:
-          BUMP: ${{ steps.bump.outputs.type }}
-          TZ: America/New_York
+      # Fails when version.go and the README banner disagree, before anything is planned.
+      - name: Read the current version
+        id: current
         run: |
           set -euo pipefail
-          version="$(go run ./internal/cmd/release bump "$BUMP")"
+          version="$(go run ./internal/cmd/release current)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      # A module version is immutable once the proxy has fetched it, so the tag is tested before it exists.
+      - name: Plan the release
+        id: plan
+        uses: makegov/actions/release-plan@v1
+        with:
+          version-type: ${{ inputs.version_type || 'auto' }}
+          current-version: ${{ steps.current.outputs.version }}
+          github-token: ${{ github.token }}
+
+      - name: Bump version.go and the README banner
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: go run ./internal/cmd/release bump "$VERSION"
+
+      # A module version is immutable once the proxy has fetched it, so the release commit is tested before its tag exists.
       - name: Test the release commit
-        if: steps.bump.outputs.type != ''
+        if: steps.plan.outputs.release == 'true'
         run: go test ./...
 
-      - name: Commit and push the fold
-        if: steps.bump.outputs.type == '' && steps.fold.outputs.folded != '0'
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- CHANGELOG.md changelog.d
-          git diff --exit-code
-          git commit -m "chore(changelog): fold fragments [skip ci]"
-          git push origin HEAD:main
-
-      # `--atomic` keeps the tag off the remote if main moved under the push. `git diff --exit-code` fails on a change the explicit paths missed.
-      - name: Commit, tag, and push the release
-        if: steps.bump.outputs.type != ''
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- version.go README.md CHANGELOG.md changelog.d
-          git diff --exit-code
-          git commit -m "chore(release): v$VERSION [skip ci]"
-          git tag -a "v$VERSION" -m "v$VERSION"
-          git push --atomic origin HEAD:main "v$VERSION"
-
-      - name: Start the release workflow
-        if: steps.bump.outputs.type != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: gh workflow run release.yml --ref "v$VERSION"
-
-      - name: Start docs dispatch
-        if: steps.bump.outputs.type != '' || steps.fold.outputs.folded != '0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run docs-dispatch.yml --ref main
-
-      - name: Summary
-        if: always()
-        env:
-          FOLDED: ${{ steps.fold.outputs.folded }}
-          FRAGMENTS: ${{ steps.fold.outputs.fragments }}
-          BUMP: ${{ steps.bump.outputs.type }}
-          VERSION: ${{ steps.version.outputs.version }}
-          REPO: ${{ github.repository }}
-        run: |
-          {
-            if [ -n "$FOLDED" ] && [ "$FOLDED" != "0" ]; then
-              echo "- **Folded:** $FOLDED fragment(s): $FRAGMENTS"
-            fi
-            if [ -n "$VERSION" ]; then
-              echo "- **Released:** [v$VERSION](https://github.com/$REPO/releases/tag/v$VERSION) ($BUMP bump); release.yml publishes the GitHub Release and refreshes the module proxy."
-            elif [ -z "$BUMP" ]; then
-              echo "- **No release:** no \`version:*\` label on a PR merged since the last tag."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit, tag, and release
+        uses: makegov/actions/release-cut@v1
+        with:
+          release: ${{ steps.plan.outputs.release }}
+          version: ${{ steps.plan.outputs.version }}
+          dispatch: release.yml
+          dispatch-main: docs-dispatch.yml
+          github-token: ${{ github.token }}

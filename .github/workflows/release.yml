@@ -1,8 +1,9 @@
 name: Release
 
-# Publishes the GitHub Release for a `vX.Y.Z` tag with its CHANGELOG.md section as notes, then asks proxy.golang.org for the tag so pkg.go.dev indexes it.
+# Makes sure a `vX.Y.Z` tag has a GitHub Release, with its CHANGELOG.md section as notes, then asks proxy.golang.org for the tag so pkg.go.dev indexes it.
 #
-# A GITHUB_TOKEN tag fires no push, so the version workflow starts this with `gh workflow run release.yml --ref vX.Y.Z`; a hand-pushed tag fires `push`.
+# The version workflow's release-cut creates the Release and starts this with `gh workflow run release.yml --ref vX.Y.Z`, since a GITHUB_TOKEN tag fires no push.
+# A hand-pushed tag fires `push`, and this run creates its Release.
 
 on:
   push:
@@ -14,7 +15,7 @@ permissions:
   contents: write
 
 jobs:
-  # Purpose: Creates the GitHub Release for a version tag and refreshes the Go module proxy.
+  # Purpose: Creates the GitHub Release for a hand-pushed version tag and refreshes the Go module proxy for every version tag.
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -41,7 +42,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: go run ./internal/cmd/release notes "$TAG" > "$RUNNER_TEMP/release-notes.md"
 
-      # Editing on a re-run keeps the notes in step with the tag's CHANGELOG.md instead of failing on the existing release.
+      # release-cut's Release already carries these notes plus a compare link, so an existing Release is left as it is.
       - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -49,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+            echo "The $TAG release already exists; leaving it as it is."
           else
             gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag
           fi

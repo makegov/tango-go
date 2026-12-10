@@ -19,20 +19,13 @@ const fixtureReadme = `# Tango Go SDK
 > **In development — v0.4.0.** Pre-1.0.
 `
 
-const fixtureChangelog = `<!-- markdownlint-disable MD024 MD013 -->
-# Changelog
+const fixtureChangelog = `# Changelog
 
 ## [Unreleased]
 
 ### Added
 
-- **New thing:** it does stuff.
-
-### Changed
-
-### Fixed
-
-- **Old thing:** it works now.
+- **New thing.**
 
 ## [0.4.0] - 2026-10-29
 
@@ -41,10 +34,13 @@ const fixtureChangelog = `<!-- markdownlint-disable MD024 MD013 -->
 - **DIBBS FSC filter.**
 `
 
+var fixtureFiles = []string{"version.go", "README.md", "CHANGELOG.md"}
+
 func writeRepo(t *testing.T, files map[string]string) string {
 	t.Helper()
 	root := t.TempDir()
-	for name, content := range map[string]string{"version.go": fixtureVersionGo, "README.md": fixtureReadme, "CHANGELOG.md": fixtureChangelog} {
+	defaults := map[string]string{"version.go": fixtureVersionGo, "README.md": fixtureReadme, "CHANGELOG.md": fixtureChangelog}
+	for name, content := range defaults {
 		if override, ok := files[name]; ok {
 			content = override
 		}
@@ -64,96 +60,60 @@ func readFile(t *testing.T, root, name string) string {
 	return string(b)
 }
 
-func TestNextVersion(t *testing.T) {
-	cases := []struct{ current, kind, want string }{
-		{"0.4.0", "patch", "0.4.1"},
-		{"0.4.7", "minor", "0.5.0"},
-		{"0.4.7", "major", "1.0.0"},
-		{"1.9.9", "minor", "1.10.0"},
-		{"2.3.4", "major", "3.0.0"},
+func TestCurrent(t *testing.T) {
+	root := writeRepo(t, nil)
+	var out bytes.Buffer
+	if err := run([]string{"current", "-root", root}, &out); err != nil {
+		t.Fatal(err)
 	}
-	for _, c := range cases {
-		got, err := nextVersion(c.current, c.kind)
-		if err != nil || got != c.want {
-			t.Errorf("nextVersion(%q, %q) = %q, %v; want %q", c.current, c.kind, got, err, c.want)
-		}
-	}
-	if _, err := nextVersion("0.4.0", "skip"); err == nil {
-		t.Error("nextVersion accepted an unknown bump type")
+	if got := out.String(); got != "0.4.0\n" {
+		t.Errorf("current = %q, want 0.4.0", got)
 	}
 }
 
-func TestBumpRewritesEverySourceAndGraduatesChangelog(t *testing.T) {
+func TestBumpRewritesEverySourceAndLeavesChangelog(t *testing.T) {
 	root := writeRepo(t, nil)
 	var out bytes.Buffer
-	if err := run([]string{"bump", "-root", root, "-date", "2026-12-10", "minor"}, &out); err != nil {
+	if err := run([]string{"bump", "-root", root, "v0.5.0"}, &out); err != nil {
 		t.Fatal(err)
 	}
 	if got := out.String(); got != "0.5.0\n" {
 		t.Errorf("stdout = %q, want the new version", got)
 	}
-	if got := readFile(t, root, "version.go"); got != strings.Replace(fixtureVersionGo, `"0.4.0"`, `"0.5.0"`, 1) {
+	if got, want := readFile(t, root, "version.go"), strings.Replace(fixtureVersionGo, `"0.4.0"`, `"0.5.0"`, 1); got != want {
 		t.Errorf("version.go:\n%s", got)
 	}
-	if got := readFile(t, root, "README.md"); !strings.Contains(got, "In development — v0.5.0.") {
+	if got, want := readFile(t, root, "README.md"), strings.Replace(fixtureReadme, "v0.4.0", "v0.5.0", 1); got != want {
 		t.Errorf("README.md:\n%s", got)
 	}
-	want := `<!-- markdownlint-disable MD024 MD013 -->
-# Changelog
-
-## [Unreleased]
-
-## [0.5.0] - 2026-12-10
-
-### Added
-
-- **New thing:** it does stuff.
-
-### Fixed
-
-- **Old thing:** it works now.
-
-## [0.4.0] - 2026-10-29
-
-### Added
-
-- **DIBBS FSC filter.**
-`
-	if got := readFile(t, root, "CHANGELOG.md"); got != want {
-		t.Errorf("CHANGELOG.md:\n%s\nwant:\n%s", got, want)
-	}
-}
-
-func TestBumpWithNoEarlierRelease(t *testing.T) {
-	root := writeRepo(t, map[string]string{"CHANGELOG.md": "# Changelog\n\n## [Unreleased]\n\n### Added\n\n- **First.**\n"})
-	if err := run([]string{"bump", "-root", root, "-date", "2026-12-10", "patch"}, &bytes.Buffer{}); err != nil {
-		t.Fatal(err)
-	}
-	want := "# Changelog\n\n## [Unreleased]\n\n## [0.4.1] - 2026-12-10\n\n### Added\n\n- **First.**\n"
-	if got := readFile(t, root, "CHANGELOG.md"); got != want {
-		t.Errorf("CHANGELOG.md = %q, want %q", got, want)
+	if got := readFile(t, root, "CHANGELOG.md"); got != fixtureChangelog {
+		t.Errorf("CHANGELOG.md changed:\n%s", got)
 	}
 }
 
 func TestBumpRefusesAndWritesNothing(t *testing.T) {
-	cases := map[string]map[string]string{
-		"sources disagree":         {"README.md": strings.Replace(fixtureReadme, "v0.4.0", "v0.3.1", 1)},
-		"README banner reworded":   {"README.md": "# Tango Go SDK\n\nVersion 0.4.0.\n"},
-		"README banner twice":      {"README.md": fixtureReadme + fixtureReadme},
-		"version const missing":    {"version.go": "package tango\n"},
-		"two Unreleased headings":  {"CHANGELOG.md": fixtureChangelog + "\n## [Unreleased]\n"},
-		"no Unreleased heading":    {"CHANGELOG.md": "# Changelog\n\n## [0.4.0] - 2026-10-29\n\n- x\n"},
-		"Unreleased only headings": {"CHANGELOG.md": "# Changelog\n\n## [Unreleased]\n\n### Added\n\n### Fixed\n\n## [0.4.0] - 2026-10-29\n\n- x\n"},
-		"target already released":  {"CHANGELOG.md": fixtureChangelog + "\n## [0.5.0] - 2026-11-01\n\n- x\n"},
+	cases := []struct {
+		name    string
+		version string
+		files   map[string]string
+	}{
+		{"sources disagree", "0.5.0", map[string]string{"README.md": strings.Replace(fixtureReadme, "v0.4.0", "v0.3.1", 1)}},
+		{"README banner reworded", "0.5.0", map[string]string{"README.md": "# Tango Go SDK\n\nVersion 0.4.0.\n"}},
+		{"README banner twice", "0.5.0", map[string]string{"README.md": fixtureReadme + fixtureReadme}},
+		{"version const missing", "0.5.0", map[string]string{"version.go": "package tango\n"}},
+		{"same version", "0.4.0", nil},
+		{"older version", "0.3.9", nil},
+		{"major below current", "0.10.0", map[string]string{"version.go": strings.Replace(fixtureVersionGo, "0.4.0", "0.11.0", 1), "README.md": strings.Replace(fixtureReadme, "0.4.0", "0.11.0", 1)}},
+		{"not semver", "0.5", nil},
 	}
-	for name, files := range cases {
-		t.Run(name, func(t *testing.T) {
-			root := writeRepo(t, files)
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			root := writeRepo(t, c.files)
 			before := map[string]string{}
-			for _, f := range []string{"version.go", "README.md", "CHANGELOG.md"} {
+			for _, f := range fixtureFiles {
 				before[f] = readFile(t, root, f)
 			}
-			if err := run([]string{"bump", "-root", root, "-date", "2026-12-10", "minor"}, &bytes.Buffer{}); err == nil {
+			if err := run([]string{"bump", "-root", root, c.version}, &bytes.Buffer{}); err == nil {
 				t.Fatal("bump succeeded")
 			}
 			for f, content := range before {
@@ -162,13 +122,6 @@ func TestBumpRefusesAndWritesNothing(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestBumpRejectsBadDate(t *testing.T) {
-	root := writeRepo(t, nil)
-	if err := run([]string{"bump", "-root", root, "-date", "12/10/2026", "patch"}, &bytes.Buffer{}); err == nil {
-		t.Fatal("bump accepted a non-ISO date")
 	}
 }
 
@@ -200,11 +153,7 @@ func TestRepoVersionSourcesAgree(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	changelog := readFile(t, root, "CHANGELOG.md")
-	if n := strings.Count(changelog, "\n"+unreleasedHeading+"\n"); n != 1 {
-		t.Errorf("CHANGELOG.md has %d %s headings, want 1", n, unreleasedHeading)
-	}
-	if _, err := releaseNotes(changelog, version); err != nil {
+	if _, err := releaseNotes(readFile(t, root, "CHANGELOG.md"), version); err != nil {
 		t.Errorf("version.go says %s: %v", version, err)
 	}
 }
