@@ -64,13 +64,46 @@ TANGO_API_KEY=... make integration
 
 - [ ] `make ci` is green locally.
 - [ ] New exported identifiers have godoc.
-- [ ] `CHANGELOG.md` has an entry under `## [Unreleased]` in the appropriate section (`Added`, `Changed`, `Fixed`, `Removed`).
+- [ ] The change has a changelog fragment, `changelog.d/<branch>.md` (see [Changelog](#changelog)).
+- [ ] The PR carries `version:patch`, `version:minor`, `version:major`, or `skip version` (see [Releasing](#releasing)).
 - [ ] If the change is user-facing, `docs/` and `README.md` are updated.
 - [ ] No new external runtime dependencies (or you've gotten a thumbs-up in an issue first).
 
+## Changelog
+
+A PR that changes code adds its changelog entry as `changelog.d/<branch>.md`, named after the branch with each `/` turned into `-`: branch `feat/idv-subresources` writes `changelog.d/feat-idv-subresources.md`. Don't edit `CHANGELOG.md`; the changelog check fails a PR that does, and the version workflow folds each fragment into `## [Unreleased]` when the PR merges. MakeGov contributors can run `mgt changelog new`; anyone else writes the file by hand:
+
+```markdown
+### Added
+
+- **`ListWidgets`**: lists widgets over `/api/widgets/`.
+```
+
+Use one `###` heading per section the PR touches (`Added`, `Changed`, `Breaking`, `Deprecated`, `Removed`, `Fixed`, `Security`, or `Internal / Infra`), each with `- ` bullets. The one direct edit to `CHANGELOG.md` allowed is fixing a bullet already there, on a PR labeled `changelog: correction`.
+
 ## Releasing
 
-Releases are tag-driven. Pushing a `vX.Y.Z` tag triggers `.github/workflows/release.yml`, which runs the test suite, creates a GitHub Release with auto-generated notes, and pings `proxy.golang.org` so pkg.go.dev indexes the new tag.
+A PR releases when it merges with a version label:
+
+| Label | Release |
+| --- | --- |
+| `version:patch` | `0.4.0` → `0.4.1`: fixes and changes that leave the API as it is. |
+| `version:minor` | `0.4.0` → `0.5.0`: new API. Before 1.0, a breaking change takes `version:minor` too. |
+| `version:major` | `0.4.0` → `1.0.0`, and after 1.0, a breaking change. |
+| `skip version` | Leaves the PR out of the next release. |
+
+On every merge to `main`, `.github/workflows/version.yml` folds the changelog fragments. If any PR merged since the last `v*` tag carries a version label, it takes the highest one, bumps `Version` in `version.go` and the README banner with `internal/cmd/release`, and runs the tests. It then moves `## [Unreleased]` under `## [X.Y.Z] - YYYY-MM-DD`, commits, tags `vX.Y.Z`, and publishes the GitHub Release with that section as its notes. Last, it starts `.github/workflows/release.yml`, which asks `proxy.golang.org` for the tag so pkg.go.dev indexes it. An unlabeled merge only folds. The shared steps come from [makegov/actions](https://github.com/makegov/actions).
+
+To release without a new merge, run the version workflow from Actions ▸ Version ▸ Run workflow, or:
+
+```bash
+gh workflow run version.yml -f version_type=auto   # the labels since the last tag decide
+gh workflow run version.yml -f version_type=patch  # force a patch release
+```
+
+- A release with an empty `## [Unreleased]` fails rather than publishing empty notes: add a fragment, or label the PR `skip version`.
+- If `release.yml` fails after the tag exists, re-run it with `gh workflow run release.yml --ref vX.Y.Z`. A hand-pushed `vX.Y.Z` tag runs it too and gets its GitHub Release there, provided `CHANGELOG.md` at that tag has a `## [X.Y.Z]` section.
+- The README's `In development — vX.Y.Z.` banner is a version source. Rewording it means changing `internal/cmd/release` too, and that package's tests fail until both agree.
 
 ## Reporting issues
 
