@@ -1,25 +1,31 @@
 name: Release
 
-# Tag-driven release.
-# Push a `vX.Y.Z` tag → run tests one last time, create a GitHub Release
-# with auto-generated notes, then ping proxy.golang.org so pkg.go.dev
-# picks the new version up promptly.
+# Publishes the GitHub Release for a `vX.Y.Z` tag with its CHANGELOG.md section as notes, then asks proxy.golang.org for the tag so pkg.go.dev indexes it.
+#
+# A GITHUB_TOKEN tag fires no push, so the version workflow starts this with `gh workflow run release.yml --ref vX.Y.Z`; a hand-pushed tag fires `push`.
 
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # Purpose: Creates the GitHub Release for a version tag and refreshes the Go module proxy.
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
+      - name: Refuse a branch
+        if: github.ref_type != 'tag'
+        run: |
+          echo "::error::Run this on a version tag: gh workflow run release.yml --ref vX.Y.Z"
+          exit 1
+
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -30,22 +36,28 @@ jobs:
       - name: Sanity test
         run: go test ./...
 
-      - name: Create GitHub Release
+      - name: Extract the release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: go run ./internal/cmd/release notes "$TAG" > "$RUNNER_TEMP/release-notes.md"
+
+      # Editing on a re-run keeps the notes in step with the tag's CHANGELOG.md instead of failing on the existing release.
+      - name: Create the GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" \
-            --title "$TAG" \
-            --generate-notes \
-            --notes-start-tag "$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || echo '')" \
-            --verify-tag
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          else
+            gh release create "$TAG" --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md" --verify-tag
+          fi
 
       - name: Refresh pkg.go.dev (proxy.golang.org)
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          # Hitting the module proxy's .info endpoint is the canonical way
-          # to nudge pkg.go.dev into indexing a new tag.
+          # Fetching the tag's .info through the module proxy is what makes pkg.go.dev index a new version.
           curl -fsSL "https://proxy.golang.org/github.com/makegov/tango-go/@v/${TAG}.info" \
             || echo "proxy.golang.org refresh failed (non-fatal); pkg.go.dev will catch up eventually"
