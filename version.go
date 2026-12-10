@@ -1,5 +1,4 @@
 package tango
 
-// Version is the tango-go SDK version. Keep in sync with CHANGELOG.md
-// and the git tag at release time.
+// Version is the tango-go SDK version. The version workflow bumps it when a labeled PR merges, so a PR leaves it alone.
 const Version = "0.4.0"

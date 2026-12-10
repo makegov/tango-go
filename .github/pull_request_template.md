@@ -19,6 +19,7 @@ How did you verify this works? Examples:
 
 - [ ] `make ci` is green locally
 - [ ] New exported identifiers have godoc
-- [ ] `CHANGELOG.md` updated under `## [Unreleased]`
+- [ ] Changelog fragment added as `changelog.d/<branch>.md`
+- [ ] Labeled `version:patch`, `version:minor`, `version:major`, or `skip version`
 - [ ] Docs and `README.md` updated if user-facing
 - [ ] No new external runtime dependencies (or discussed in an issue)

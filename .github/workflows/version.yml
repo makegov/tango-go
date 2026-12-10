@@ -1,0 +1,92 @@
+name: Version
+
+# Folds changelog fragments on every merge to main, and releases when a PR merged since the last `v*` tag carries a `version:*` label.
+#
+# release-plan takes the highest `version:*` label across those PRs, and a `skip version` label drops a PR from the tally; with no label left, release-cut only commits the fold.
+# Counting every PR since the last tag, not just the one merged, lets a later merge or a manual run catch up a failed run.
+#
+# workflow_dispatch cuts a release with no new merge: `version_type` forces the bump, and `auto` aggregates labels as a push does.
+#
+# Pushes use GITHUB_TOKEN, which starts no workflow, so release-cut starts release.yml on the new tag and docs-dispatch.yml on main itself.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version_type:
+        description: "Bump type: 'auto' aggregates version:* labels since the last tag"
+        required: true
+        default: auto
+        type: choice
+        options: [auto, patch, minor, major]
+
+# Serialized so two quick merges can't race to push and tag.
+concurrency:
+  group: version
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: read
+  actions: write # release-cut runs release.yml and docs-dispatch.yml
+
+jobs:
+  # Purpose: Folds changelog fragments on every merge to main, and bumps, tags, and releases when a merged PR carries a version label.
+  version:
+    name: Fold, bump, and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # `main`, not the triggering SHA: a run queued behind another must start from that run's commit, or its push is non-fast-forward.
+      - name: Checkout main
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Fold changelog fragments
+        uses: makegov/actions/changelog-fold@v1
+        with:
+          push: "false"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      # Fails when version.go and the README banner disagree, before anything is planned.
+      - name: Read the current version
+        id: current
+        run: |
+          set -euo pipefail
+          version="$(go run ./internal/cmd/release current)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Plan the release
+        id: plan
+        uses: makegov/actions/release-plan@v1
+        with:
+          version-type: ${{ inputs.version_type || 'auto' }}
+          current-version: ${{ steps.current.outputs.version }}
+          github-token: ${{ github.token }}
+
+      - name: Bump version.go and the README banner
+        if: steps.plan.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: go run ./internal/cmd/release bump "$VERSION"
+
+      # A module version is immutable once the proxy has fetched it, so the release commit is tested before its tag exists.
+      - name: Test the release commit
+        if: steps.plan.outputs.release == 'true'
+        run: go test ./...
+
+      - name: Commit, tag, and release
+        uses: makegov/actions/release-cut@v1
+        with:
+          release: ${{ steps.plan.outputs.release }}
+          version: ${{ steps.plan.outputs.version }}
+          dispatch: release.yml
+          dispatch-main: docs-dispatch.yml
+          github-token: ${{ github.token }}

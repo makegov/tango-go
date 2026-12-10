@@ -116,6 +116,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **The pinned shape contract is tango's 5.20.3** (`internal/gen/models/contract.json`, from commit 7549d9efc); only its version changed from 5.20.1, so regeneration changes no model. Tango API 5.20.2 withholds a protest docket's `decision_text` below the Enterprise plan, like the case's, so the protest docs and the `ProtestRecord`, `ProtestDocket`, and `GetProtest` doc comments say the key is absent rather than null below that plan, and the `GetSledOpportunity` docs say the same of each revision's `changes` in the `revisions(*)` expand below Small. Its other fixes need no SDK change: a GSA eLibrary contract with no UEI reads `UEI` as nil instead of `"None"`, `meta(notice_type(code,type))` on opportunities and notices fills `Meta.NoticeType` instead of returning a 400, and a vehicle's `opportunity(office)` fills `Opportunity.Office` instead of returning a 500. Tango API 5.20.3 sends opportunity, notice, attachment, and notice-history datetimes in UTC as `+00:00` with whole seconds, a form the models already parse.
 - **A test checks every typed filter's encoding against a pinned copy of tango's list of multi-value params,** `internal/gen/models/or-filters.json`, so a filter typed or joined differently from how the API splits it fails the build.
 
+### Internal / Infra
+
+- **Releases cut on labeled merge**: a merged PR labeled `version:patch`, `version:minor`, or `version:major` bumps `Version` and the README banner, graduates the changelog, tags, and publishes the GitHub Release with that version's notes; `skip version` keeps a PR out.
+- **Changelog fragments**: a PR adds `changelog.d/<branch>.md` instead of editing `CHANGELOG.md`, and the changelog check enforces it. See `CONTRIBUTING.md`.
+- **Docs dispatch holds no credential**: `docs-dispatch.yml` assumes an AWS role over GitHub OIDC and invokes the `sdk-docs-dispatch` Lambda instead of minting a GitHub App token.
+
 ## [0.4.0] - 2026-10-29
 
 ### Added
