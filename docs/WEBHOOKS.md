@@ -144,6 +144,7 @@ X-Tango-Webhook-Signature: t=<unix seconds>,v1=<hex>[,v1=<hex>]
 - `t` is when Tango built the request; a retry is re-signed with a fresh `t`. A `t` more than the tolerance (300 seconds by default) from your clock, in either direction, is rejected, so a captured delivery can't be replayed later.
 - During a secret rotation the header carries one `v1` per active secret, the new one first. Verification succeeds when any `v1` matches any secret you configured.
 - Elements are parsed by key, not position, and keys other than `t` and `v1` are ignored, so a future `v2` won't break your receiver.
+- A header with no `t` or more than one is malformed. `v1` values are compared case-insensitively.
 - Comparison is constant-time (`crypto/hmac.Equal`).
 
 ### Rotating a secret

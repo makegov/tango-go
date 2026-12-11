@@ -92,7 +92,8 @@ type TimestampedSignature struct {
 }
 
 // ParseTimestamped decomposes an X-Tango-Webhook-Signature value by key, ignoring keys other than t and v1.
-// It returns ErrMissingSignature for an empty header and ErrMalformedSignature when t is absent or not an integer, or there is no v1.
+// It returns ErrMissingSignature for an empty header, and ErrMalformedSignature unless there is exactly one integer t and at least one v1.
+// Signatures holds each v1 lowercased.
 func ParseTimestamped(header string) (TimestampedSignature, error) {
 	if strings.TrimSpace(header) == "" {
 		return TimestampedSignature{}, ErrMissingSignature
@@ -104,12 +105,12 @@ func ParseTimestamped(header string) (TimestampedSignature, error) {
 		switch key {
 		case "t":
 			ts, ok := parseUnixSeconds(value)
-			if !ok {
+			if !ok || haveTimestamp {
 				return TimestampedSignature{}, ErrMalformedSignature
 			}
 			parsed.Timestamp, haveTimestamp = ts, true
 		case "v1":
-			parsed.Signatures = append(parsed.Signatures, value)
+			parsed.Signatures = append(parsed.Signatures, strings.ToLower(value))
 		}
 	}
 	if !haveTimestamp || len(parsed.Signatures) == 0 {

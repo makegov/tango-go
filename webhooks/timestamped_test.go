@@ -65,6 +65,8 @@ func TestVerifyTimestampedSpecVectors(t *testing.T) {
 		{"no t", "v1=" + good, vectorTimestamp, ErrMalformedSignature},
 		{"non-integer t", "t=abc,v1=" + good, vectorTimestamp, ErrMalformedSignature},
 		{"signed t", "t=+1700000000,v1=" + good, vectorTimestamp, ErrMalformedSignature},
+		{"two t", "t=1700000000,t=1700000000,v1=" + good, vectorTimestamp, ErrMalformedSignature},
+		{"uppercase v1", "t=1700000000,v1=" + strings.ToUpper(good), vectorTimestamp, nil},
 		{"empty", "", vectorTimestamp, ErrMissingSignature},
 	}
 	for _, tc := range cases {
@@ -121,7 +123,7 @@ func TestVerifyTimestampedRejectsNonPositiveTolerance(t *testing.T) {
 }
 
 func TestParseTimestamped(t *testing.T) {
-	got, err := ParseTimestamped("t=1700000000,v1=aa,v2=zz,v1=bb")
+	got, err := ParseTimestamped("t=1700000000,v1=AA,v2=zz,v1=bb")
 	if err != nil {
 		t.Fatal(err)
 	}
