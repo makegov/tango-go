@@ -18,19 +18,18 @@ func TestIteratorWalksPageBasedPagination(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			// next URL uses page= (not cursor=) to trigger the page-based path
-			w.Write([]byte(`{"count":3,"next":"http://x/?page=2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":3,"next":"http://x/api/entities/?page=2","results":[{"uei":"a"},{"uei":"b"}]}`))
 		default:
-			w.Write([]byte(`{"count":3,"next":null,"results":[{"k":"c"}]}`))
+			w.Write([]byte(`{"count":3,"next":null,"results":[{"uei":"c"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
 
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iter := c.IterateContracts(context.Background(), nil)
+	iter := c.IterateEntities(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, val(iter.Item().UEI))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -48,15 +47,15 @@ func TestIteratorPageBasedNextURLInvalidPage(t *testing.T) {
 		calls++
 		w.Header().Set("Content-Type", "application/json")
 		// Return a next URL with invalid page= to trigger done path
-		w.Write([]byte(`{"count":99,"next":"http://x/?page=notanumber","results":[{"k":"a"}]}`))
+		w.Write([]byte(`{"count":99,"next":"http://x/?page=notanumber","results":[{"uei":"a"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iter := c.IterateContracts(context.Background(), nil)
+	iter := c.IterateEntities(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, val(iter.Item().UEI))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("unexpected iterator error: %v", err)
@@ -75,15 +74,15 @@ func TestIteratorNextURLNoPageNoCursorStops(t *testing.T) {
 		calls++
 		w.Header().Set("Content-Type", "application/json")
 		// No page or cursor in next
-		w.Write([]byte(`{"count":99,"next":"http://x/?something=else","results":[{"k":"a"}]}`))
+		w.Write([]byte(`{"count":99,"next":"http://x/?something=else","results":[{"uei":"a"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iter := c.IterateContracts(context.Background(), nil)
+	iter := c.IterateEntities(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, val(iter.Item().UEI))
 	}
 	// Should stop after 1 page
 	if len(keys) == 0 {
@@ -145,7 +144,7 @@ func TestExtractCursorEdgeCases(t *testing.T) {
 // TestDecodePaginatedEdgeCases covers decodePaginated edge cases.
 func TestDecodePaginatedEmptyResults(t *testing.T) {
 	raw := []byte(`{"count":0,"next":null,"previous":null,"results":[]}`)
-	resp, err := decodePaginated[Record](raw)
+	resp, err := decodePaginated[map[string]any](raw)
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
@@ -159,7 +158,7 @@ func TestDecodePaginatedEmptyResults(t *testing.T) {
 
 func TestDecodePaginatedInvalidJSON(t *testing.T) {
 	raw := []byte(`not-json`)
-	_, err := decodePaginated[Record](raw)
+	_, err := decodePaginated[map[string]any](raw)
 	if err == nil {
 		t.Error("expected error for invalid JSON")
 	}
@@ -168,7 +167,7 @@ func TestDecodePaginatedInvalidJSON(t *testing.T) {
 func TestDecodePaginatedInvalidResults(t *testing.T) {
 	// results field is not a JSON array
 	raw := []byte(`{"count":1,"results":"not-an-array"}`)
-	_, err := decodePaginated[Record](raw)
+	_, err := decodePaginated[map[string]any](raw)
 	if err == nil {
 		t.Error("expected error for invalid results field")
 	}
@@ -178,26 +177,19 @@ func TestDecodePaginatedInvalidResults(t *testing.T) {
 func TestApplyToListOptionsCursorTakesPrecedence(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListAgencies(context.Background(), &ListAgenciesOptions{
-		Page:  2,
-		Limit: 10,
-		// Note: ListAgenciesOptions doesn't embed ListOptions, so we test applyTo directly
-	})
+	_, _ = c.ListAgencies(context.Background(), &ListAgenciesOptions{ListOptions: ListOptions{Page: 2, Limit: 10}})
 	// Page 2 with no cursor should include page=2
 	assertQueryContains(t, capturedURL, map[string]string{"page": "2"}, nil)
 }
 
 // TestListOptionsCursorWinsOverPage exercises applyTo cursor precedence.
-func TestListOptionsCursorWinsOverPage(t *testing.T) {
-	var capturedURL string
-	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListContracts(context.Background(), &ListContractsOptions{
-		ListOptions: ListOptions{
-			Cursor: "cursor-abc",
-			Page:   5, // should be ignored
-		},
-	})
-	assertQueryContains(t, capturedURL, map[string]string{"cursor": "cursor-abc"}, []string{"page"})
+func TestListOptionsPageOnACursorRouteIsRefused(t *testing.T) {
+	sent := false
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) { sent = true })
+	_, err := c.ListContracts(context.Background(), &ListContractsOptions{ListOptions: ListOptions{Cursor: "cursor-abc", Page: 5}})
+	if !isValidationError(err) || !strings.Contains(err.Error(), "Cursor") || sent {
+		t.Errorf("err = %v (sent: %v), want a *ValidationError naming Cursor before any request", err, sent)
+	}
 }
 
 // TestListOptionsFlatLists exercises the FlatLists branch.
@@ -225,7 +217,7 @@ func TestListResponseCarriesMetaAndAgencyDiagnostics(t *testing.T) {
 			"warnings":["Agency filter 'awarding_agency': 'NOTANAGENCY' did not match any organization and was ignored.", 7]
 		}}`))
 	})
-	resp, err := c.ListContracts(context.Background(), &ListContractsOptions{AwardingAgency: "HUD|NOTANAGENCY", FundingAgency: "9700"})
+	resp, err := c.ListContracts(context.Background(), &ListContractsOptions{AwardingAgency: []string{"HUD", "NOTANAGENCY"}, FundingAgency: []string{"9700"}})
 	if err != nil {
 		t.Fatalf("ListContracts: %v", err)
 	}
@@ -260,7 +252,7 @@ func TestAgencyDiagnosticsAreEmptyWithoutMeta(t *testing.T) {
 	if resp.Meta != nil || resp.AgencyWarnings() != nil || len(resp.UnresolvedAgencyTokens()) != 0 || len(resp.ResolvedAgencies()) != 0 {
 		t.Errorf("want empty diagnostics, got meta=%v", resp.Meta)
 	}
-	var nilResp *PaginatedResponse[Record]
+	var nilResp *PaginatedResponse[map[string]any]
 	if nilResp.AgencyWarnings() != nil || len(nilResp.UnresolvedAgencyTokens()) != 0 || len(nilResp.ResolvedAgencies()) != 0 {
 		t.Error("a nil response should report no diagnostics")
 	}
@@ -308,12 +300,67 @@ func TestDecodePaginatedUpstreamWarnings(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			resp, err := decodePaginated[Record]([]byte(tc.body))
+			resp, err := decodePaginated[map[string]any]([]byte(tc.body))
 			if err != nil {
 				t.Fatalf("decodePaginated: %v", err)
 			}
 			if !reflect.DeepEqual(resp.UpstreamWarnings, tc.want) {
 				t.Errorf("UpstreamWarnings: got %#v, want %#v", resp.UpstreamWarnings, tc.want)
+			}
+		})
+	}
+}
+
+func TestIteratorsResumeWhereTheCallerAsked(t *testing.T) {
+	cases := []struct {
+		name     string
+		param    string
+		wantSent []string
+		iterate  func(c *Client) ([]string, error)
+	}{
+		{"cursor", "cursor", []string{"RESUME", "NEXT"}, func(c *Client) ([]string, error) {
+			var got []string
+			for rec, err := range c.IterateContracts(context.Background(), &ListContractsOptions{ListOptions: ListOptions{Cursor: "RESUME"}}).Seq() {
+				if err != nil {
+					return nil, err
+				}
+				got = append(got, val(rec.Key))
+			}
+			return got, nil
+		}},
+		{"page", "page", []string{"5", "6"}, func(c *Client) ([]string, error) {
+			var got []string
+			for rec, err := range c.IterateEntities(context.Background(), &ListEntitiesOptions{ListOptions: ListOptions{Page: 5}}).Seq() {
+				if err != nil {
+					return nil, err
+				}
+				got = append(got, val(rec.UEI))
+			}
+			return got, nil
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var sent []string
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				sent = append(sent, r.URL.Query().Get(tc.param))
+				w.Header().Set("Content-Type", "application/json")
+				if len(sent) == 1 {
+					next := "https://tango.makegov.com/api/contracts/?cursor=NEXT"
+					if tc.param == "page" {
+						next = "https://tango.makegov.com/api/entities/?page=6"
+					}
+					w.Write([]byte(`{"count":2,"next":"` + next + `","results":[{"key":"CONT_AWD_1","uei":"ZQGGHJH74DW7"}]}`))
+					return
+				}
+				w.Write([]byte(`{"count":2,"next":null,"results":[{"key":"CONT_AWD_2","uei":"J7M9HPTGJ1S9"}]}`))
+			})
+			got, err := tc.iterate(c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Join(sent, ",") != strings.Join(tc.wantSent, ",") || len(got) != 2 {
+				t.Errorf("sent %s=%v and got %v, want %v and two rows", tc.param, sent, got, tc.wantSent)
 			}
 		})
 	}

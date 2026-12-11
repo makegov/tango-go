@@ -1,12 +1,15 @@
 package tango
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"time"
+)
 
-// AssistanceAwardRecord is the typed return of GetAssistanceGrant, GetAssistanceLoan, GetAssistanceDirectPayment and GetAssistanceOther.
+// AssistanceAwardRecord is one financial-assistance award, as the grant, loan, direct-payment, and other assistance lists and gets return it.
 //
-// Its named fields are the endpoints' default shape.
+// Its fields cover every field and expand the endpoints' shapes allow; the default shape fills the first block.
 // Every field is a pointer (or a slice) so nil means "absent": a shape that leaves a field out, or a null the server sent, never reads as "" or 0.
-// Fields a shape adds beyond the default (summary, listings(...), transactions, obligations_by_fiscal_year(...) and the rest) land in Extra.
+// Extra keeps every key the struct doesn't name, such as the dotted keys of a flat response.
 type AssistanceAwardRecord struct {
 	// Key is the canonical award identifier every detail and sub-route URL takes.
 	Key *string `json:"key,omitempty"`
@@ -15,8 +18,8 @@ type AssistanceAwardRecord struct {
 	URI  *string `json:"uri,omitempty"`
 
 	// AwardDate is YYYY-MM-DD.
-	AwardDate  *string `json:"award_date,omitempty"`
-	FiscalYear *int    `json:"fiscal_year,omitempty"`
+	AwardDate  *Date `json:"award_date,omitempty"`
+	FiscalYear *int  `json:"fiscal_year,omitempty"`
 
 	AssistanceType *AssistanceTypeRef `json:"assistance_type,omitempty"`
 	// RecordType is "1" (aggregate), "2" (non-aggregate) or "3" (non-aggregate to an individual, PII-redacted).
@@ -43,15 +46,55 @@ type AssistanceAwardRecord struct {
 	PlaceOfPerformance  *AssistancePlaceOfPerformance  `json:"place_of_performance,omitempty"`
 	PeriodOfPerformance *AssistancePeriodOfPerformance `json:"period_of_performance,omitempty"`
 
-	// Extra captures any field outside the default shape. Not serialized on the way out.
+	AssistanceTypesCount              *int                             `json:"assistance_types_count,omitempty"`
+	AwardAmountBasis                  *string                          `json:"award_amount_basis,omitempty"`
+	AwardRecipientBasis               *string                          `json:"award_recipient_basis,omitempty"`
+	AwardTotalFaceValueOfLoan         *float64                         `json:"award_total_face_value_of_loan,omitempty"`
+	AwardTotalLoanSubsidyCost         *float64                         `json:"award_total_loan_subsidy_cost,omitempty"`
+	AwardTotalNonFederalFunding       *float64                         `json:"award_total_non_federal_funding,omitempty"`
+	AwardTotalObligated               *float64                         `json:"award_total_obligated,omitempty"`
+	AwardTotalOutlayed                *float64                         `json:"award_total_outlayed,omitempty"`
+	BusinessFundsIndicator            *string                          `json:"business_funds_indicator,omitempty"`
+	Covid19Obligated                  *float64                         `json:"covid19_obligated,omitempty"`
+	Covid19Outlayed                   *float64                         `json:"covid19_outlayed,omitempty"`
+	DisasterEmergencyFundCodes        *string                          `json:"disaster_emergency_fund_codes,omitempty"`
+	FederalAccountsFundingThisAward   *string                          `json:"federal_accounts_funding_this_award,omitempty"`
+	FormerAwardKeys                   []string                         `json:"former_award_keys,omitempty"`
+	FundingOpportunityGoalsText       *string                          `json:"funding_opportunity_goals_text,omitempty"`
+	FundingOpportunityNumber          *string                          `json:"funding_opportunity_number,omitempty"`
+	IIJAObligated                     *float64                         `json:"iija_obligated,omitempty"`
+	IIJAOutlayed                      *float64                         `json:"iija_outlayed,omitempty"`
+	IndirectCostFederalShareAmount    *float64                         `json:"indirect_cost_federal_share_amount,omitempty"`
+	InsuranceCoverageAmount           *float64                         `json:"insurance_coverage_amount,omitempty"`
+	LastActionDate                    *Date                            `json:"last_action_date,omitempty"`
+	LastModifiedDate                  *time.Time                       `json:"last_modified_date,omitempty"`
+	Listings                          []AssistanceAwardListing         `json:"listings,omitempty"`
+	ListingsCount                     *int                             `json:"listings_count,omitempty"`
+	NonFederalFundingAmount           *float64                         `json:"non_federal_funding_amount,omitempty"`
+	ObjectClassesFundingThisAward     *string                          `json:"object_classes_funding_this_award,omitempty"`
+	ObligationsByFiscalYear           []FiscalYearObligation           `json:"obligations_by_fiscal_year,omitempty"`
+	Officers                          *AwardOfficers                   `json:"officers,omitempty"`
+	ProgramActivitiesFundingThisAward *string                          `json:"program_activities_funding_this_award,omitempty"`
+	PurposesDiffer                    *bool                            `json:"purposes_differ,omitempty"`
+	RecipientAddress                  *AssistanceAwardRecipientAddress `json:"recipient_address,omitempty"`
+	SAINumber                         *string                          `json:"sai_number,omitempty"`
+	Summary                           *string                          `json:"summary,omitempty"`
+	// Transactions also decodes the bare `transactions` leaf, whose rows carry the same keys.
+	Transactions                     []AssistanceTransaction `json:"transactions,omitempty"`
+	TransactionsCount                *int                    `json:"transactions_count,omitempty"`
+	TreasuryAccountsFundingThisAward *string                 `json:"treasury_accounts_funding_this_award,omitempty"`
+
+	// Extra captures any field outside the typed surface.
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistanceAwardRecord) UnmarshalJSON(data []byte) error {
-	type alias AssistanceAwardRecord
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceAwardRecord) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceTypeRef is an award's GSDM assistance type, such as {"code":"F001","description":"Grant"}.
 type AssistanceTypeRef struct {
@@ -68,9 +111,11 @@ func (a *AssistanceTypeRef) UnmarshalJSON(data []byte) error {
 		a.Code = &code
 		return nil
 	}
-	type alias AssistanceTypeRef
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceTypeRef) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceListingRef is an assistance listing (CFDA) number with its title from the catalog ListAssistanceListings serves.
 type AssistanceListingRef struct {
@@ -80,11 +125,13 @@ type AssistanceListingRef struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistanceListingRef) UnmarshalJSON(data []byte) error {
-	type alias AssistanceListingRef
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceListingRef) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AwardOffice is an award's awarding or funding office, resolved to Tango's organization tree.
 type AwardOffice struct {
@@ -99,11 +146,17 @@ type AwardOffice struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+// It also reads the office object sent as a JSON-encoded string, the form a vehicle's agency_details(*) expand returns.
 func (a *AwardOffice) UnmarshalJSON(data []byte) error {
-	type alias AwardOffice
-	return unmarshalWithExtra(data, (*alias)(a))
+	if encoded, ok := bareString(data); ok {
+		return unmarshalShaped([]byte(encoded), a)
+	}
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AwardOffice) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceRecipient is an assistance award's recipient: one shared record per recipient, shaped like an entity, whether or not it has a UEI.
 // Its values all come from the recipient's latest filing.
@@ -123,11 +176,13 @@ type AssistanceRecipient struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistanceRecipient) UnmarshalJSON(data []byte) error {
-	type alias AssistanceRecipient
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceRecipient) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceRecipientOwner is a recipient's parent organization.
 type AssistanceRecipientOwner struct {
@@ -139,11 +194,13 @@ type AssistanceRecipientOwner struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistanceRecipientOwner) UnmarshalJSON(data []byte) error {
-	type alias AssistanceRecipientOwner
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceRecipientOwner) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceRecipientBusinessType is one of a recipient's business types, in USAspending's recipient-type codes rather than SAM.gov's.
 type AssistanceRecipientBusinessType struct {
@@ -153,11 +210,13 @@ type AssistanceRecipientBusinessType struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistanceRecipientBusinessType) UnmarshalJSON(data []byte) error {
-	type alias AssistanceRecipientBusinessType
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceRecipientBusinessType) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistancePlaceOfPerformance is where an assistance award is performed.
 // Code and Scope tell a county-wide place from a state-wide one.
@@ -179,57 +238,61 @@ type AssistancePlaceOfPerformance struct {
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistancePlaceOfPerformance) UnmarshalJSON(data []byte) error {
-	type alias AssistancePlaceOfPerformance
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistancePlaceOfPerformance) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistancePeriodOfPerformance is an assistance award's period of performance (YYYY-MM-DD).
 type AssistancePeriodOfPerformance struct {
-	StartDate      *string `json:"start_date,omitempty"`
-	CurrentEndDate *string `json:"current_end_date,omitempty"`
+	StartDate      *Date `json:"start_date,omitempty"`
+	CurrentEndDate *Date `json:"current_end_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistancePeriodOfPerformance) UnmarshalJSON(data []byte) error {
-	type alias AssistancePeriodOfPerformance
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistancePeriodOfPerformance) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceTransaction is one action on an assistance award, as the transactions sub-routes return it.
 type AssistanceTransaction struct {
 	Key                *string `json:"key,omitempty"`
 	ModificationNumber *string `json:"modification_number,omitempty"`
 	// TransactionDate is YYYY-MM-DD.
-	TransactionDate *string `json:"transaction_date,omitempty"`
+	TransactionDate *Date `json:"transaction_date,omitempty"`
 	// ActionType is a GSDM action type code such as "A1" (new award); it says what the action was, not whether money moved.
-	ActionType                     *string  `json:"action_type,omitempty"`
-	AssistanceTypeCode             *string  `json:"assistance_type_code,omitempty"`
-	CorrectionDeleteIndicator      *string  `json:"correction_delete_indicator,omitempty"`
-	CFDANumber                     *string  `json:"cfda_number,omitempty"`
-	Obligated                      *float64 `json:"obligated,omitempty"`
-	PragmaticObligations           *float64 `json:"pragmatic_obligations,omitempty"`
-	NonFederalFundingAmount        *float64 `json:"non_federal_funding_amount,omitempty"`
-	IndirectCostFederalShareAmount *float64 `json:"indirect_cost_federal_share_amount,omitempty"`
-	FaceValueOfLoan                *float64 `json:"face_value_of_loan,omitempty"`
-	LoanSubsidyCost                *float64 `json:"loan_subsidy_cost,omitempty"`
-	AwardAmountBasis               *string  `json:"award_amount_basis,omitempty"`
-	AwardRecipientBasis            *string  `json:"award_recipient_basis,omitempty"`
-	ActionDateFiscalYear           *int     `json:"action_date_fiscal_year,omitempty"`
-	LastModifiedDate               *string  `json:"last_modified_date,omitempty"`
-	InitialReportDate              *string  `json:"initial_report_date,omitempty"`
+	ActionType                     *string    `json:"action_type,omitempty"`
+	AssistanceTypeCode             *string    `json:"assistance_type_code,omitempty"`
+	CorrectionDeleteIndicator      *string    `json:"correction_delete_indicator,omitempty"`
+	CFDANumber                     *string    `json:"cfda_number,omitempty"`
+	Obligated                      *float64   `json:"obligated,omitempty"`
+	PragmaticObligations           *float64   `json:"pragmatic_obligations,omitempty"`
+	NonFederalFundingAmount        *float64   `json:"non_federal_funding_amount,omitempty"`
+	IndirectCostFederalShareAmount *float64   `json:"indirect_cost_federal_share_amount,omitempty"`
+	FaceValueOfLoan                *float64   `json:"face_value_of_loan,omitempty"`
+	LoanSubsidyCost                *float64   `json:"loan_subsidy_cost,omitempty"`
+	AwardAmountBasis               *string    `json:"award_amount_basis,omitempty"`
+	AwardRecipientBasis            *string    `json:"award_recipient_basis,omitempty"`
+	ActionDateFiscalYear           *int       `json:"action_date_fiscal_year,omitempty"`
+	LastModifiedDate               *time.Time `json:"last_modified_date,omitempty"`
+	InitialReportDate              *time.Time `json:"initial_report_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (a *AssistanceTransaction) UnmarshalJSON(data []byte) error {
-	type alias AssistanceTransaction
-	return unmarshalWithExtra(data, (*alias)(a))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *AssistanceTransaction) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceTransaction) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // AssistanceAwardListing is an assistance award's money under one assistance listing, as the listings sub-routes return it.
 // An award funded under several programs has one per program; IsPrimary marks the one the award's cfda_number names.
@@ -244,14 +307,16 @@ type AssistanceAwardListing struct {
 	LoanSubsidyCost                *float64 `json:"loan_subsidy_cost,omitempty"`
 	TransactionsCount              *int     `json:"transactions_count,omitempty"`
 	// FirstActionDate and LastActionDate are YYYY-MM-DD.
-	FirstActionDate *string `json:"first_action_date,omitempty"`
-	LastActionDate  *string `json:"last_action_date,omitempty"`
+	FirstActionDate *Date `json:"first_action_date,omitempty"`
+	LastActionDate  *Date `json:"last_action_date,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
 func (a *AssistanceAwardListing) UnmarshalJSON(data []byte) error {
-	type alias AssistanceAwardListing
-	return unmarshalWithExtra(data, (*alias)(a))
+	return unmarshalShaped(data, a)
 }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a AssistanceAwardListing) MarshalJSON() ([]byte, error) { return marshalShaped(a) }

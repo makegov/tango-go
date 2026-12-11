@@ -26,17 +26,17 @@ func TestListContractAppealsFilterMapping(t *testing.T) {
 			name: "all filters",
 			opts: &ListContractAppealsOptions{
 				ListOptions:        ListOptions{Limit: 25, Shape: ShapeContractAppealsMinimal},
-				Board:              "cbca",
-				Docket:             "CBCA 1234",
-				Appellant:          "Acme Corp",
-				Judge:              "Somers",
-				DecisionType:       "denied",
+				Board:              []string{"cbca"},
+				Docket:             []string{"CBCA 1234"},
+				Appellant:          []string{"Acme Corp"},
+				Judge:              []string{"Somers"},
+				DecisionType:       []string{"denied"},
 				DecisionDateAfter:  "2024-01-01",
 				DecisionDateBefore: "2024-12-31",
 				Listed:             boolPtr(true),
 				DocumentID:         "doc-9",
 				Search:             "differing site conditions",
-				Ordering:           "-decision_date",
+				Ordering:           []string{"-decision_date"},
 			},
 			wantQS: map[string]string{
 				"board":                "cbca",
@@ -66,7 +66,7 @@ func TestListContractAppealsFilterMapping(t *testing.T) {
 		},
 		{
 			name:   "extra map",
-			opts:   &ListContractAppealsOptions{Extra: map[string]any{"verbose": true}},
+			opts:   &ListContractAppealsOptions{Extra: map[string]any{"verbose": "true"}},
 			wantQS: map[string]string{"verbose": "true"},
 		},
 	}
@@ -100,8 +100,8 @@ func TestListContractAppealsDecodesResults(t *testing.T) {
 	if len(page.Results) != 1 {
 		t.Fatalf("want 1 result, got %d", len(page.Results))
 	}
-	if page.Results[0]["board"] != "asbca" {
-		t.Errorf("board: want asbca, got %#v", page.Results[0]["board"])
+	if val(page.Results[0].Board) != "asbca" {
+		t.Errorf("board: want asbca, got %#v", page.Results[0].Board)
 	}
 }
 
@@ -172,7 +172,7 @@ func TestContractAppealRecordUnmarshalFullRow(t *testing.T) {
 	assertStrPtr(t, "uuid", rec.UUID, "3f2b")
 	assertStrPtr(t, "board", rec.Board, "cbca")
 	assertStrPtr(t, "appellant", rec.Appellant, "Acme Corp")
-	assertStrPtr(t, "decision_date", rec.DecisionDate, "2024-06-04")
+	assertDate(t, "decision_date", rec.DecisionDate, "2024-06-04")
 	assertStrPtr(t, "decision_text", rec.DecisionText, "OPINION BY ADMINISTRATIVE JUDGE")
 	if len(rec.DocketNumbers) != 2 || rec.DocketNumbers[1] != "CBCA 1235" {
 		t.Errorf("docket_numbers: want both dockets, got %#v", rec.DocketNumbers)

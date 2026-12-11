@@ -4,111 +4,110 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"time"
 )
 
 // ListOpportunitiesOptions filters /api/opportunities/.
 type ListOpportunitiesOptions struct {
 	ListOptions
 
+	// Exact asks for an exact Count rather than the API's estimate past 1,000 matches; every page pays for a full count.
+	Exact bool
+
 	Active                 *bool
-	Agency                 string
+	Agency                 []string
 	FirstNoticeDateAfter   string
 	FirstNoticeDateBefore  string
 	LastNoticeDateAfter    string
 	LastNoticeDateBefore   string
-	NAICS                  string
-	NoticeType             string
-	Ordering               string
-	PlaceOfPerformance     string
-	PSC                    string
+	NAICS                  []string
+	NoticeType             []string
+	Ordering               []string
+	PlaceOfPerformance     []string
+	PSC                    []string
 	ResponseDeadlineAfter  string
 	ResponseDeadlineBefore string
 	Search                 string
-	SetAside               string
-	SolicitationNumber     string
-	// OpportunityID matches the identifier the detail endpoint takes; join several with "|".
-	OpportunityID string
+	SetAside               []string
+	SolicitationNumber     []string
+	// OpportunityID matches the identifier the detail endpoint takes; several match any of them.
+	OpportunityID []string
 
 	// Awarded keeps opportunities that have an award (true) or have none (false), whether the award was posted on the opportunity or linked to it from a separate award notice.
 	// It searches every opportunity rather than only active ones. Tango API 5.5.0 and later.
 	Awarded *bool
-	// AwardeeUEI matches the awardee's UEI, case-insensitive; join several with "|". It searches every opportunity rather than only active ones. Tango API 5.5.0 and later.
-	AwardeeUEI string
+	// AwardeeUEI matches the awardee's UEI, case-insensitive; several match any of them. It searches every opportunity rather than only active ones. Tango API 5.5.0 and later.
+	AwardeeUEI []string
 	// Domain picks which listing to search; the API defaults to "sam" and returns *ValidationError (HTTP 400) for a value it doesn't accept.
-	Domain string
+	Domain []string
 
 	Extra map[string]any
 }
 
-func (o *ListOpportunitiesOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListOpportunitiesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListOpportunitiesOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
+	if o.Exact {
+		q.Set("exact", "true")
+	}
 	setIfNotNilBool(q, "active", o.Active)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "first_notice_date_after", o.FirstNoticeDateAfter)
 	setIfNotEmpty(q, "first_notice_date_before", o.FirstNoticeDateBefore)
 	setIfNotEmpty(q, "last_notice_date_after", o.LastNoticeDateAfter)
 	setIfNotEmpty(q, "last_notice_date_before", o.LastNoticeDateBefore)
-	setIfNotEmpty(q, "naics", o.NAICS)
-	setIfNotEmpty(q, "notice_type", o.NoticeType)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	setIfNotEmpty(q, "place_of_performance", o.PlaceOfPerformance)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "naics", o.NAICS)
+	setPipe(q, "notice_type", o.NoticeType)
+	setComma(q, "ordering", o.Ordering)
+	setPipe(q, "place_of_performance", o.PlaceOfPerformance)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "response_deadline_after", o.ResponseDeadlineAfter)
 	setIfNotEmpty(q, "response_deadline_before", o.ResponseDeadlineBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "set_aside", o.SetAside)
-	setIfNotEmpty(q, "opportunity_id", o.OpportunityID)
-	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
+	setPipe(q, "set_aside", o.SetAside)
+	setPipe(q, "opportunity_id", o.OpportunityID)
+	setPipe(q, "solicitation_number", o.SolicitationNumber)
 	setIfNotNilBool(q, "awarded", o.Awarded)
-	setIfNotEmpty(q, "awardee_uei", o.AwardeeUEI)
-	setIfNotEmpty(q, "domain", o.Domain)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setPipe(q, "awardee_uei", o.AwardeeUEI)
+	setComma(q, "domain", o.Domain)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListOpportunities queries /api/opportunities/.
 //
-// Every row is a Record; the request's domain query parameter decides what the rows hold.
+// Every row is an OpportunityRecord; the request's domain query parameter decides what the rows hold.
 // With no domain (or "sam") each row is a SAM.gov opportunity shaped by Shape, and no row carries a domain key.
 // domain=ebuy needs eBuy access (a linked GSA Schedule contract): without it the API returns 403, and where eBuy isn't enabled it returns 400.
-// When domain includes "ebuy" the API ignores Shape for every row: eBuy rows carry domain "ebuy" and a fixed set of fields, which EbuyOpportunityFromRecord decodes into an EbuyOpportunity.
+// When domain includes "ebuy" the API ignores Shape for every row: eBuy rows carry domain "ebuy" and a fixed set of fields, which OpportunityRecord.AsEbuyOpportunity decodes into an EbuyOpportunity.
 // A combined "sam,ebuy" listing returns its SAM rows first, each carrying domain "sam" and the API's full unshaped fields (a notice with no parent opportunity carries notice_id instead of opportunity_id), followed by its eBuy rows.
 // A combined listing reports the parts it could not include in this page in UpstreamWarnings, and when it cannot know the total it sends a null count, which Count reports as the number of rows on this page.
-func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
+func (c *Client) ListOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) (*PaginatedResponse[OpportunityRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeOpportunitiesMinimal))
+	if err != nil {
+		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/opportunities/", q)
+	return listGeneric[OpportunityRecord](ctx, c, "/api/opportunities/", q, preset)
 }
 
 // IterateOpportunities walks every opportunity matching opts.
-// Its rows follow the same rules as ListOpportunities, so EbuyOpportunityFromRecord picks out the eBuy rows.
-func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListOpportunitiesOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListOpportunities(ctx, &next)
-		},
-	}
+// Its rows follow the same rules as ListOpportunities, so OpportunityRecord.AsEbuyOpportunity picks out the eBuy rows.
+func (c *Client) IterateOpportunities(ctx context.Context, opts *ListOpportunitiesOptions) *Iterator[OpportunityRecord] {
+	return iterate(ctx, opts, c.ListOpportunities)
 }
 
 // EbuyOpportunity is a row of the opportunities list that came from the eBuy listing, which is any row whose domain is "ebuy".
 //
 // The API does not apply Shape to these rows and always sends every field below; any of them except Domain can be null.
-// Decode one from a ListOpportunities or IterateOpportunities row with EbuyOpportunityFromRecord.
+// Decode one from a ListOpportunities or IterateOpportunities row with OpportunityRecord.AsEbuyOpportunity.
 type EbuyOpportunity struct {
 	// Domain is always "ebuy".
 	Domain          string  `json:"domain"`
@@ -123,18 +122,18 @@ type EbuyOpportunity struct {
 	BuyerName       *string `json:"buyer_name,omitempty"`
 	BuyerDepartment *string `json:"buyer_department,omitempty"`
 	BuyerAgency     *string `json:"buyer_agency,omitempty"`
-	// PostedAt and ClosesAt are ISO 8601 datetimes, kept as the strings the API sent.
-	PostedAt *string `json:"posted_at,omitempty"`
-	ClosesAt *string `json:"closes_at,omitempty"`
+	// PostedAt and ClosesAt read ISO 8601, a value with no offset being UTC.
+	PostedAt *time.Time `json:"posted_at,omitempty"`
+	ClosesAt *time.Time `json:"closes_at,omitempty"`
 
-	// Extra holds every key the struct does not name, plus any named key whose value was neither a string nor null, so nothing the API sent is lost.
-	// Not serialized on the way out.
+	// Extra holds every key the struct does not name, plus any named key whose value was neither a string nor null, or a datetime that doesn't parse, so nothing the API sent is lost.
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON decodes one eBuy row, collecting the keys the struct does not name into Extra.
-//
-// It shares EbuyOpportunityFromRecord's decoding, so a named field of an unexpected type lands in Extra rather than failing the decode.
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (o EbuyOpportunity) MarshalJSON() ([]byte, error) { return marshalShaped(o) }
+
+// UnmarshalJSON decodes one eBuy row, collecting the keys the struct does not name, and a named field of an unexpected type, into Extra.
 func (o *EbuyOpportunity) UnmarshalJSON(data []byte) error {
 	var m map[string]any
 	if err := json.Unmarshal(data, &m); err != nil {
@@ -144,15 +143,23 @@ func (o *EbuyOpportunity) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-// EbuyOpportunityFromRecord decodes a ListOpportunities or IterateOpportunities row into an EbuyOpportunity.
-//
-// ok is false when the row's domain is not "ebuy", which is every SAM row; use that row as the Record it already is.
-// It never fails on an eBuy row: a field whose value is neither a string nor null is kept in Extra.
-func EbuyOpportunityFromRecord(r Record) (opp EbuyOpportunity, ok bool) {
-	if domain, _ := r["domain"].(string); domain != "ebuy" {
+// AsEbuyOpportunity reads a ListOpportunities or IterateOpportunities row from the eBuy listing, whose domain is "ebuy"; ok is false for a SAM row.
+// Of an eBuy row's fields OpportunityRecord names only title and description, so the rest sit in Extra until this regroups them.
+func (o OpportunityRecord) AsEbuyOpportunity() (opp EbuyOpportunity, ok bool) {
+	if domain, _ := o.Extra["domain"].(string); domain != "ebuy" {
 		return EbuyOpportunity{}, false
 	}
-	return ebuyOpportunityFromMap(r), true
+	row := make(map[string]any, len(o.Extra)+2)
+	for k, v := range o.Extra {
+		row[k] = v
+	}
+	if o.Title != nil {
+		row["title"] = *o.Title
+	}
+	if o.Description != nil {
+		row["description"] = *o.Description
+	}
+	return ebuyOpportunityFromMap(row), true
 }
 
 func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
@@ -169,8 +176,10 @@ func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
 		"buyer_name":       &out.BuyerName,
 		"buyer_department": &out.BuyerDepartment,
 		"buyer_agency":     &out.BuyerAgency,
-		"posted_at":        &out.PostedAt,
-		"closes_at":        &out.ClosesAt,
+	}
+	times := map[string]**time.Time{
+		"posted_at": &out.PostedAt,
+		"closes_at": &out.ClosesAt,
 	}
 	for k, v := range m {
 		s, isString := v.(string)
@@ -183,6 +192,15 @@ func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
 				*dst = &s
 			}
 			continue
+		}
+		if _, ok := times[k]; ok && v == nil {
+			continue
+		}
+		if dst, ok := times[k]; ok && isString {
+			if t, parsed := parseDatetime(s); parsed {
+				*dst = &t
+				continue
+			}
 		}
 		if out.Extra == nil {
 			out.Extra = map[string]any{}
@@ -197,73 +215,69 @@ func ebuyOpportunityFromMap(m map[string]any) EbuyOpportunity {
 type ListNoticesOptions struct {
 	ListOptions
 
+	// Exact asks for an exact Count rather than the API's estimate past 1,000 matches; every page pays for a full count.
+	Exact bool
+
 	Active                 *bool
-	Agency                 string
-	NAICS                  string
-	NoticeType             string
+	Agency                 []string
+	NAICS                  []string
+	NoticeType             []string
 	PostedDateAfter        string
 	PostedDateBefore       string
-	PSC                    string
+	PSC                    []string
 	ResponseDeadlineAfter  string
 	ResponseDeadlineBefore string
 	Search                 string
-	SetAside               string
-	SolicitationNumber     string
-
-	// NoticeID is not sent: /api/notices/ has no notice_id filter, and the API returns 400 for a query param it doesn't read. Fetch one notice with GetNotice.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	NoticeID string
-	// Department is not sent: /api/notices/ has no department filter, and the API returns 400 for a query param it doesn't read. Use Agency, which resolves a department's name, code, or abbreviation.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	Department string
-	// Office is not sent: /api/notices/ has no office filter, and the API returns 400 for a query param it doesn't read. Use Agency with the office's organization UUID.
-	//
-	// Deprecated: ignored; removed in the next major version.
-	Office string
+	SetAside               []string
+	SolicitationNumber     []string
 
 	Extra map[string]any
 }
 
-func (o *ListNoticesOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListNoticesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListNoticesOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
+	if o.Exact {
+		q.Set("exact", "true")
+	}
 	setIfNotNilBool(q, "active", o.Active)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "naics", o.NAICS)
-	setIfNotEmpty(q, "notice_type", o.NoticeType)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "naics", o.NAICS)
+	setPipe(q, "notice_type", o.NoticeType)
 	setIfNotEmpty(q, "posted_date_after", o.PostedDateAfter)
 	setIfNotEmpty(q, "posted_date_before", o.PostedDateBefore)
-	setIfNotEmpty(q, "psc", o.PSC)
+	setPipe(q, "psc", o.PSC)
 	setIfNotEmpty(q, "response_deadline_after", o.ResponseDeadlineAfter)
 	setIfNotEmpty(q, "response_deadline_before", o.ResponseDeadlineBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "set_aside", o.SetAside)
-	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setPipe(q, "set_aside", o.SetAside)
+	setPipe(q, "solicitation_number", o.SolicitationNumber)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListNotices queries /api/notices/.
-func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
+func (c *Client) ListNotices(ctx context.Context, opts *ListNoticesOptions) (*PaginatedResponse[NoticeRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeNoticesMinimal))
+	if err != nil {
+		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/notices/", q)
+	return listGeneric[NoticeRecord](ctx, c, "/api/notices/", q, preset)
 }
 
 // ListForecastsOptions filters /api/forecasts/.
 type ListForecastsOptions struct {
 	ListOptions
 
-	Agency          string
+	Agency          []string
 	AwardDateAfter  string
 	AwardDateBefore string
 	FiscalYear      string
@@ -271,26 +285,29 @@ type ListForecastsOptions struct {
 	FiscalYearLte   string
 	ModifiedAfter   string
 	ModifiedBefore  string
-	NAICSCode       string
-	NAICSStartsWith string
-	Ordering        string
-	Search          string
-	SourceSystem    string
-	Status          string
+	NAICSCode       []string
+	NAICSStartsWith []string
+	Ordering        []string
+	Search          []string
+	SourceSystem    []string
+	Status          []string
 
-	// ID matches the forecast id the detail endpoint takes; join several with "|".
-	ID string
+	// ID matches the forecast id the detail endpoint takes; several match any of them.
+	ID []string
 
 	Extra map[string]any
 }
 
-func (o *ListForecastsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListForecastsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListForecastsOptions{}
 	}
-	o.ListOptions.applyTo(q)
-	setIfNotEmpty(q, "agency", o.Agency)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "award_date_after", o.AwardDateAfter)
 	setIfNotEmpty(q, "award_date_before", o.AwardDateBefore)
 	setIfNotEmpty(q, "fiscal_year", o.FiscalYear)
@@ -298,165 +315,135 @@ func (o *ListForecastsOptions) toQuery() url.Values {
 	setIfNotEmpty(q, "fiscal_year_lte", o.FiscalYearLte)
 	setIfNotEmpty(q, "modified_after", o.ModifiedAfter)
 	setIfNotEmpty(q, "modified_before", o.ModifiedBefore)
-	setIfNotEmpty(q, "naics_code", o.NAICSCode)
-	setIfNotEmpty(q, "naics_starts_with", o.NAICSStartsWith)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "source_system", o.SourceSystem)
-	setIfNotEmpty(q, "id", o.ID)
-	setIfNotEmpty(q, "status", o.Status)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setPipe(q, "naics_code", o.NAICSCode)
+	setPipe(q, "naics_starts_with", o.NAICSStartsWith)
+	setComma(q, "ordering", o.Ordering)
+	setPipe(q, "search", o.Search)
+	setPipe(q, "source_system", o.SourceSystem)
+	setPipe(q, "id", o.ID)
+	setPipe(q, "status", o.Status)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListForecasts queries /api/forecasts/.
-func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
+func (c *Client) ListForecasts(ctx context.Context, opts *ListForecastsOptions) (*PaginatedResponse[ForecastRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeForecastsMinimal))
+	if err != nil {
+		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/forecasts/", q)
+	return listGeneric[ForecastRecord](ctx, c, "/api/forecasts/", q, preset)
 }
 
 // ListGrantsOptions filters /api/grants/.
 type ListGrantsOptions struct {
 	ListOptions
 
-	Agency             string
+	Agency             []string
 	ApplicantTypes     string
 	CFDANumber         string
-	GrantID            string
+	GrantID            []string
 	FundingCategories  string
 	FundingInstruments string
 	OpportunityNumber  string
-	Ordering           string
+	Ordering           []string
 	PostedDateAfter    string
 	PostedDateBefore   string
 	ResponseDateAfter  string
 	ResponseDateBefore string
-	Search             string
+	Search             []string
 	Status             string
 
 	Extra map[string]any
 }
 
-func (o *ListGrantsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListGrantsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListGrantsOptions{}
 	}
-	o.ListOptions.applyTo(q)
-	setIfNotEmpty(q, "agency", o.Agency)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "applicant_types", o.ApplicantTypes)
 	setIfNotEmpty(q, "cfda_number", o.CFDANumber)
-	setIfNotEmpty(q, "grant_id", o.GrantID)
+	setPipe(q, "grant_id", o.GrantID)
 	setIfNotEmpty(q, "funding_categories", o.FundingCategories)
 	setIfNotEmpty(q, "funding_instruments", o.FundingInstruments)
 	setIfNotEmpty(q, "opportunity_number", o.OpportunityNumber)
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "posted_date_after", o.PostedDateAfter)
 	setIfNotEmpty(q, "posted_date_before", o.PostedDateBefore)
 	setIfNotEmpty(q, "response_date_after", o.ResponseDateAfter)
 	setIfNotEmpty(q, "response_date_before", o.ResponseDateBefore)
-	setIfNotEmpty(q, "search", o.Search)
+	setPipe(q, "search", o.Search)
 	setIfNotEmpty(q, "status", o.Status)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListGrants queries /api/grants/.
-func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
+func (c *Client) ListGrants(ctx context.Context, opts *ListGrantsOptions) (*PaginatedResponse[GrantRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeGrantsMinimal))
+	if err != nil {
+		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/grants/", q)
+	return listGeneric[GrantRecord](ctx, c, "/api/grants/", q, preset)
 }
 
 // IterateNotices walks every notice matching opts.
-func (c *Client) IterateNotices(ctx context.Context, opts *ListNoticesOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListNoticesOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListNotices(ctx, &next)
-		},
-	}
+func (c *Client) IterateNotices(ctx context.Context, opts *ListNoticesOptions) *Iterator[NoticeRecord] {
+	return iterate(ctx, opts, c.ListNotices)
 }
 
 // IterateForecasts walks every forecast matching opts.
-func (c *Client) IterateForecasts(ctx context.Context, opts *ListForecastsOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListForecastsOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListForecasts(ctx, &next)
-		},
-	}
+func (c *Client) IterateForecasts(ctx context.Context, opts *ListForecastsOptions) *Iterator[ForecastRecord] {
+	return iterate(ctx, opts, c.ListForecasts)
 }
 
 // IterateGrants walks every grant matching opts.
-func (c *Client) IterateGrants(ctx context.Context, opts *ListGrantsOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListGrantsOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListGrants(ctx, &next)
-		},
-	}
+func (c *Client) IterateGrants(ctx context.Context, opts *ListGrantsOptions) *Iterator[GrantRecord] {
+	return iterate(ctx, opts, c.ListGrants)
 }
 
 // GetOpportunity fetches a single opportunity by its identifier
 // (/api/opportunities/{opportunity_id}/).
-func (c *Client) GetOpportunity(ctx context.Context, opportunityID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetOpportunity(ctx context.Context, opportunityID string, opts *GetEntityOptions) (*OpportunityRecord, error) {
 	if opportunityID == "" {
 		return nil, &ValidationError{&APIError{Message: "opportunity_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts.toQuery())
+	return getShaped[*OpportunityRecord](ctx, c, "/api/opportunities/"+pathEscape(opportunityID)+"/", opts, ShapeOpportunitiesMinimal)
 }
 
 // GetNotice fetches a single notice by its identifier
 // (/api/notices/{notice_id}/).
-func (c *Client) GetNotice(ctx context.Context, noticeID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetNotice(ctx context.Context, noticeID string, opts *GetEntityOptions) (*NoticeRecord, error) {
 	if noticeID == "" {
 		return nil, &ValidationError{&APIError{Message: "notice_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts.toQuery())
+	return getShaped[*NoticeRecord](ctx, c, "/api/notices/"+pathEscape(noticeID)+"/", opts, ShapeNoticesMinimal)
 }
 
 // GetForecast fetches a single procurement forecast by its identifier
 // (/api/forecasts/{id}/).
-func (c *Client) GetForecast(ctx context.Context, id string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetForecast(ctx context.Context, id string, opts *GetEntityOptions) (*ForecastRecord, error) {
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "forecast id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts.toQuery())
+	return getShaped[*ForecastRecord](ctx, c, "/api/forecasts/"+pathEscape(id)+"/", opts, ShapeForecastsMinimal)
 }
 
 // GetGrant fetches a single grant opportunity by its identifier
 // (/api/grants/{grant_id}/).
-func (c *Client) GetGrant(ctx context.Context, grantID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetGrant(ctx context.Context, grantID string, opts *GetEntityOptions) (*GrantRecord, error) {
 	if grantID == "" {
 		return nil, &ValidationError{&APIError{Message: "grant_id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts.toQuery())
+	return getShaped[*GrantRecord](ctx, c, "/api/grants/"+pathEscape(grantID)+"/", opts, ShapeGrantsMinimal)
 }

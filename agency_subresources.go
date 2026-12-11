@@ -14,13 +14,9 @@ import (
 type AgencyContractsOptions struct {
 	ListOptions
 
-	// Joiner is the separator used when flat=true to join nested keys.
-	// Default on the server side is ".". Only meaningful when Flat is set.
-	Joiner string
-
 	// Ordering is the server-side sort spec. Endpoint-specific allowlist;
 	// prefix with "-" for descending.
-	Ordering string
+	Ordering []string
 
 	// Search is a free-text search filter.
 	Search string
@@ -29,45 +25,59 @@ type AgencyContractsOptions struct {
 	Extra map[string]any
 }
 
-func (o *AgencyContractsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *AgencyContractsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &AgencyContractsOptions{}
 	}
-	o.ListOptions.applyTo(q)
-	if o.Flat && o.Joiner != "" {
-		q.Set("joiner", o.Joiner)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
 	}
-	setIfNotEmpty(q, "ordering", o.Ordering)
+	setComma(q, "ordering", o.Ordering)
 	setIfNotEmpty(q, "search", o.Search)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // listAgencyContracts implements the shared plumbing for the
 // /api/agencies/{code}/contracts/{which}/ endpoint family. "which" is
 // "awarding" or "funding".
-func (c *Client) listAgencyContracts(ctx context.Context, code, which string, opts *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) listAgencyContracts(ctx context.Context, code, which string, opts *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 	if code == "" {
 		return nil, &ValidationError{&APIError{Message: "agency code is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
+	q, preset, err := opts.toQuery(cursorRoute(ShapeContractsMinimal))
+	if err != nil {
+		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", q)
+	return listGeneric[ContractRecord](ctx, c, "/api/agencies/"+pathEscape(code)+"/contracts/"+which+"/", q, preset)
 }
 
 // ListAgencyAwardingContracts lists contracts where the given agency is
 // the awarding agency (/api/agencies/{code}/contracts/awarding/).
-func (c *Client) ListAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 	return c.listAgencyContracts(ctx, code, "awarding", opts)
 }
 
 // ListAgencyFundingContracts lists contracts where the given agency is
 // the funding agency (/api/agencies/{code}/contracts/funding/).
-func (c *Client) ListAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[Record], error) {
+func (c *Client) ListAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
 	return c.listAgencyContracts(ctx, code, "funding", opts)
+}
+
+// IterateAgencyAwardingContracts walks every contract the agency awarded, following the cursor.
+func (c *Client) IterateAgencyAwardingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[ContractRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
+		return c.ListAgencyAwardingContracts(ctx, code, o)
+	})
+}
+
+// IterateAgencyFundingContracts walks every contract the agency funded, following the cursor.
+func (c *Client) IterateAgencyFundingContracts(ctx context.Context, code string, opts *AgencyContractsOptions) *Iterator[ContractRecord] {
+	return iterate(ctx, opts, func(ctx context.Context, o *AgencyContractsOptions) (*PaginatedResponse[ContractRecord], error) {
+		return c.ListAgencyFundingContracts(ctx, code, o)
+	})
 }

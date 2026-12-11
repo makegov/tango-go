@@ -22,7 +22,7 @@ func TestAgencyContractsOptionsFilterMapping(t *testing.T) {
 		{
 			name: "ordering and search",
 			opts: &AgencyContractsOptions{
-				Ordering: "-award_date",
+				Ordering: []string{"-award_date"},
 				Search:   "cloud",
 			},
 			wantQS: map[string]string{
@@ -33,16 +33,9 @@ func TestAgencyContractsOptionsFilterMapping(t *testing.T) {
 		{
 			name: "joiner only sent when Flat=true",
 			opts: &AgencyContractsOptions{
-				ListOptions: ListOptions{Flat: true},
-				Joiner:      ".",
+				ListOptions: ListOptions{Flat: true, Joiner: "."},
 			},
 			wantQS: map[string]string{"flat": "true", "joiner": "."},
-		},
-		{
-			name:    "joiner not sent when Flat=false",
-			opts:    &AgencyContractsOptions{Joiner: "."},
-			wantQS:  map[string]string{},
-			notInQS: []string{"joiner"},
 		},
 		{
 			name:   "extra map",

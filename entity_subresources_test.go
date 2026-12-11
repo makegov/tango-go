@@ -23,8 +23,7 @@ func TestEntitySubresourceOptionsFilterMapping(t *testing.T) {
 			name: "all options",
 			opts: &EntitySubresourceOptions{
 				ListOptions: ListOptions{Limit: 10, Shape: "contracts(minimal)"},
-				Joiner:      ".",
-				Ordering:    "-award_date",
+				Ordering:    []string{"-award_date"},
 				Search:      "software",
 			},
 			wantQS: map[string]string{
@@ -32,16 +31,13 @@ func TestEntitySubresourceOptionsFilterMapping(t *testing.T) {
 				"shape":    "contracts(minimal)",
 				"ordering": "-award_date",
 				"search":   "software",
-				// joiner only sent when Flat=true AND Joiner is set
 			},
-			// joiner not sent because Flat=false
 			notInQS: []string{"joiner"},
 		},
 		{
 			name: "joiner sent when Flat=true",
 			opts: &EntitySubresourceOptions{
-				ListOptions: ListOptions{Flat: true},
-				Joiner:      "__",
+				ListOptions: ListOptions{Flat: true, Joiner: "__"},
 			},
 			wantQS: map[string]string{
 				"flat":   "true",
@@ -133,7 +129,7 @@ func TestEntitySubawardsOptionsFilterMapping(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListEntitySubawards(context.Background(), "UEI12345", &EntitySubawardsOptions{
-		Ordering: "last_modified_date",
+		Ordering: []string{"last_modified_date"},
 		Extra:    map[string]any{"flag": "v2"},
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -178,7 +174,7 @@ func TestEntityLcatsOptionsFilterMapping(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListEntityLcats(context.Background(), "UEI12345", &EntityLcatsOptions{
-		Ordering: "labor_category",
+		Ordering: []string{"labor_category"},
 		Search:   "software",
 		Extra:    map[string]any{"region": "west"},
 	})
@@ -200,7 +196,7 @@ func TestListEntitySubresourcePathEscape(t *testing.T) {
 func TestGetEntityBudgetFlowsSendsOnlyItsOwnParams(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, err := c.GetEntityBudgetFlows(context.Background(), "UEI12345", &EntityBudgetFlowsOptions{Page: 3, Limit: 25, FiscalYear: 2024})
+	_, err := c.GetEntityBudgetFlows(context.Background(), "UEI12345", &EntityBudgetFlowsOptions{PageOptions: PageOptions{Page: 3, Limit: 25}, FiscalYear: 2024})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -215,13 +211,13 @@ func TestListEntitySubawardsFilterMapping(t *testing.T) {
 		AwardKey:       "CONT_AWD_1",
 		PrimeUEI:       "PRIME1234567",
 		SubUEI:         "SUB123456789",
-		AwardingAgency: "9700",
-		FundingAgency:  "2100",
+		AwardingAgency: []string{"9700"},
+		FundingAgency:  []string{"2100"},
 		FiscalYear:     "2025",
 		FiscalYearGte:  "2020",
 		FiscalYearLte:  "2026",
-		Recipient:      "acme",
-		Ordering:       "-last_modified_date",
+		Recipient:      []string{"acme"},
+		Ordering:       []string{"-last_modified_date"},
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
 		"award_key":       "CONT_AWD_1",

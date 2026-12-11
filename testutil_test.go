@@ -1,11 +1,33 @@
 package tango
 
 import (
+	"context"
+	"errors"
 	"net/http"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 )
+
+func val[T any](p *T) T {
+	if p == nil {
+		var zero T
+		return zero
+	}
+	return *p
+}
+
+// extraOf adapts a typed getter so one table can cover getters of different models.
+func extraOf[T any](get func(*Client, context.Context, string, *GetEntityOptions) (*T, error)) func(*Client, context.Context, string, *GetEntityOptions) (map[string]any, error) {
+	return func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (map[string]any, error) {
+		rec, err := get(c, ctx, id, opts)
+		if err != nil {
+			return nil, err
+		}
+		return reflect.ValueOf(rec).Elem().FieldByName("Extra").Interface().(map[string]any), nil
+	}
+}
 
 // emptyListHandler returns a minimal valid paginated response with zero results.
 func emptyListHandler(w http.ResponseWriter, r *http.Request) {
@@ -59,5 +81,18 @@ func assertPathContains(t *testing.T, rawURI, substr string) {
 	t.Helper()
 	if !strings.Contains(rawURI, substr) {
 		t.Errorf("expected URL %q to contain %q", rawURI, substr)
+	}
+}
+
+func isValidationError(err error) bool {
+	var ve *ValidationError
+	return errors.As(err, &ve)
+}
+
+// assertDate checks a Date field against its YYYY-MM-DD form.
+func assertDate(t *testing.T, field string, got *Date, want string) {
+	t.Helper()
+	if got == nil || got.String() != want {
+		t.Errorf("field %q: want %s, got %v", field, want, got)
 	}
 }

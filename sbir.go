@@ -17,7 +17,7 @@ type ListSbirTopicsOptions struct {
 	Activity string
 
 	// Agency is a partial, case-insensitive match on the raw agency text (for example "DOD" or "NIH"); it is not organization-resolved.
-	Agency             string
+	Agency             []string
 	TopicNumber        string
 	SolicitationNumber string
 	// CycleName is the topic's DSIP solicitation cycle, exact (for example "DOD_SBIR_2026_P1_CBZ"); Tango API 5.3.1 and later.
@@ -34,20 +34,23 @@ type ListSbirTopicsOptions struct {
 	ReleaseDateBefore string
 
 	Search string
-	// Ordering is one of activity, close_date, modified, open_date, release_date or year; prefix "-" for descending.
-	Ordering string
+	// Ordering lists sort fields, each one of activity, close_date, modified, open_date, release_date or year; prefix "-" for descending.
+	Ordering []string
 
 	Extra map[string]any
 }
 
-func (o *ListSbirTopicsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListSbirTopicsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListSbirTopicsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "activity", o.Activity)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "topic_number", o.TopicNumber)
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
 	setIfNotEmpty(q, "cycle_name", o.CycleName)
@@ -60,40 +63,33 @@ func (o *ListSbirTopicsOptions) toQuery() url.Values {
 	setIfNotEmpty(q, "release_date_after", o.ReleaseDateAfter)
 	setIfNotEmpty(q, "release_date_before", o.ReleaseDateBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setComma(q, "ordering", o.Ordering)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListSbirTopics queries /api/sbir/topics/.
-func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/topics/", opts.toQuery())
+func (c *Client) ListSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) (*PaginatedResponse[SbirTopicRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeSbirTopicsMinimal))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[SbirTopicRecord](ctx, c, "/api/sbir/topics/", q, preset)
 }
 
 // IterateSbirTopics walks every topic matching opts.
-func (c *Client) IterateSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListSbirTopicsOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListSbirTopics(ctx, &next)
-		},
-	}
+func (c *Client) IterateSbirTopics(ctx context.Context, opts *ListSbirTopicsOptions) *Iterator[SbirTopicRecord] {
+	return iterate(ctx, opts, c.ListSbirTopics)
 }
 
 // GetSbirTopic fetches one topic by its topic id (/api/sbir/topics/{topic_id}/).
-func (c *Client) GetSbirTopic(ctx context.Context, topicID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetSbirTopic(ctx context.Context, topicID string, opts *GetEntityOptions) (*SbirTopicRecord, error) {
 	if topicID == "" {
 		return nil, &ValidationError{&APIError{Message: "SBIR topic id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sbir/topics/"+pathEscape(topicID)+"/", opts.toQuery())
+	return getShaped[*SbirTopicRecord](ctx, c, "/api/sbir/topics/"+pathEscape(topicID)+"/", opts, ShapeSbirTopicsMinimal)
 }
 
 // ListSbirSolicitationsOptions filters /api/sbir/solicitations/.
@@ -120,18 +116,21 @@ type ListSbirSolicitationsOptions struct {
 	EndDateBefore   string
 
 	Search string
-	// Ordering is one of activity, end_date, modified, start_date or year; prefix "-" for descending.
-	Ordering string
+	// Ordering lists sort fields, each one of activity, end_date, modified, start_date or year; prefix "-" for descending.
+	Ordering []string
 
 	Extra map[string]any
 }
 
-func (o *ListSbirSolicitationsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListSbirSolicitationsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListSbirSolicitationsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "activity", o.Activity)
 	setIfNotEmpty(q, "program", o.Program)
 	setIfNotEmpty(q, "solicitation_number", o.SolicitationNumber)
@@ -144,38 +143,31 @@ func (o *ListSbirSolicitationsOptions) toQuery() url.Values {
 	setIfNotEmpty(q, "end_date_after", o.EndDateAfter)
 	setIfNotEmpty(q, "end_date_before", o.EndDateBefore)
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setComma(q, "ordering", o.Ordering)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListSbirSolicitations queries /api/sbir/solicitations/.
-func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/sbir/solicitations/", opts.toQuery())
+func (c *Client) ListSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) (*PaginatedResponse[SbirSolicitationRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeSbirSolicitationsMinimal))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/", q, preset)
 }
 
 // IterateSbirSolicitations walks every solicitation matching opts.
-func (c *Client) IterateSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListSbirSolicitationsOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListSbirSolicitations(ctx, &next)
-		},
-	}
+func (c *Client) IterateSbirSolicitations(ctx context.Context, opts *ListSbirSolicitationsOptions) *Iterator[SbirSolicitationRecord] {
+	return iterate(ctx, opts, c.ListSbirSolicitations)
 }
 
 // GetSbirSolicitation fetches one solicitation by its solicitation id (/api/sbir/solicitations/{solicitation_id}/).
-func (c *Client) GetSbirSolicitation(ctx context.Context, solicitationID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetSbirSolicitation(ctx context.Context, solicitationID string, opts *GetEntityOptions) (*SbirSolicitationRecord, error) {
 	if solicitationID == "" {
 		return nil, &ValidationError{&APIError{Message: "SBIR solicitation id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/sbir/solicitations/"+pathEscape(solicitationID)+"/", opts.toQuery())
+	return getShaped[*SbirSolicitationRecord](ctx, c, "/api/sbir/solicitations/"+pathEscape(solicitationID)+"/", opts, ShapeSbirSolicitationsMinimal)
 }

@@ -10,7 +10,7 @@ import (
 
 func TestLiveListAgencies(t *testing.T) {
 	c := newLiveClient(t)
-	page, err := c.ListAgencies(ctx(t), &tango.ListAgenciesOptions{Limit: 5})
+	page, err := c.ListAgencies(ctx(t), &tango.ListAgenciesOptions{ListOptions: tango.ListOptions{Limit: 5}})
 	if err != nil {
 		t.Fatalf("ListAgencies: %v", err)
 	}
@@ -21,7 +21,7 @@ func TestLiveListAgencies(t *testing.T) {
 
 func TestLiveGetAgency(t *testing.T) {
 	c := newLiveClient(t)
-	agency, err := c.GetAgency(ctx(t), "9700")
+	agency, err := c.GetAgency(ctx(t), "9700", nil)
 	if err != nil {
 		t.Fatalf("GetAgency(9700): %v", err)
 	}
@@ -48,7 +48,7 @@ func TestLiveListNAICS(t *testing.T) {
 
 func TestLiveGetNAICS(t *testing.T) {
 	c := newLiveClient(t)
-	rec, err := c.GetNAICS(ctx(t), "541512")
+	rec, err := c.GetNAICS(ctx(t), "541512", nil)
 	if err != nil {
 		t.Fatalf("GetNAICS(541512): %v", err)
 	}
@@ -63,7 +63,7 @@ func TestLiveGetVersion(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetVersion: %v", err)
 	}
-	if rec == nil {
-		t.Error("expected non-nil version record")
+	if rec == nil || rec.Version == nil || *rec.Version == "" {
+		t.Errorf("expected the API's contract version, got %+v", rec)
 	}
 }

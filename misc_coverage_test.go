@@ -1,7 +1,6 @@
 // misc_coverage_test.go covers small edge cases across multiple files
 // that would otherwise remain untested: negative retries, empty body paths
-// in generics, GetOTIDV options, ListPSC nil opts, and unmarshalWithExtra
-// non-object JSON.
+// in generics, GetOTIDV options, and ListPSC nil opts.
 package tango
 
 import (
@@ -53,11 +52,11 @@ func TestGetOTIDVWithFlatOptions(t *testing.T) {
 // ListPSC nil opts (covers the nil short-circuit branch)
 // ---------------------------------------------------------------------------
 
-func TestListPSCNilOptsNoQueryParams(t *testing.T) {
+func TestListPSCNilOptsSendsOnlyDefaultLimit(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListPSC(context.Background(), nil)
-	assertQueryContains(t, capturedURL, map[string]string{}, []string{"page", "limit"})
+	assertQueryContains(t, capturedURL, map[string]string{"limit": "25"}, []string{"page", "shape"})
 }
 
 // ---------------------------------------------------------------------------
@@ -70,7 +69,7 @@ func TestGetGenericDecodeError(t *testing.T) {
 		// Return invalid JSON to trigger decode error in getGeneric
 		w.Write([]byte(`{not valid json`))
 	})
-	_, err := c.GetAgency(context.Background(), "9700")
+	_, err := c.GetAgency(context.Background(), "9700", nil)
 	if err == nil {
 		t.Fatal("expected error for malformed JSON response")
 	}
@@ -159,7 +158,7 @@ func TestPostGenericDecodeError(t *testing.T) {
 
 func TestGetEntityMetricsRequiresPeriodGrouping(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetEntityMetrics(context.Background(), "UEI12345", 12, "")
+	_, err := c.GetEntityMetrics(context.Background(), "UEI12345", 12, "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -172,34 +171,10 @@ func TestGetEntityMetricsRequiresPeriodGrouping(t *testing.T) {
 
 func TestGetPSCMetricsRequiresPeriodGrouping(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetPSCMetrics(context.Background(), "D302", 6, "")
+	_, err := c.GetPSCMetrics(context.Background(), "D302", 6, "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
-	}
-}
-
-// ---------------------------------------------------------------------------
-// models.go unmarshalWithExtra edge cases
-// ---------------------------------------------------------------------------
-
-func TestUnmarshalWithExtraNonPointerNoop(t *testing.T) {
-	// Passing non-pointer to unmarshalWithExtra doesn't blow up
-	// (The alias trick means we normally pass pointer; but directly it should handle it)
-	raw := []byte(`{"agency_id":"A"}`)
-	var rec AgencyRecord
-	// Normal unmarshal via json.Unmarshal (which calls UnmarshalJSON)
-	if err := (&rec).UnmarshalJSON(raw); err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
-func TestUnmarshalWithExtraInvalidJSON(t *testing.T) {
-	// Invalid JSON should return error
-	raw := []byte(`{not json`)
-	var rec AgencyRecord
-	if err := rec.UnmarshalJSON(raw); err == nil {
-		t.Error("expected error for invalid JSON input")
 	}
 }
 
@@ -210,8 +185,10 @@ func TestUnmarshalWithExtraInvalidJSON(t *testing.T) {
 func TestListWebhookAlertsWithPagination(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListWebhookAlerts(context.Background(), &ListOptions{Page: 2, Limit: 5})
-	assertQueryContains(t, capturedURL, map[string]string{"page": "2", "page_size": "5"}, []string{"limit"})
+	_, _ = c.ListWebhookAlerts(context.Background(), &ListWebhookAlertsOptions{Page: 2, PageSize: 5})
+	if got := capturedURL; got != "/api/webhooks/alerts/?page=2&page_size=5" {
+		t.Errorf("URL = %q, want only page and page_size", got)
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -234,8 +211,8 @@ func TestListIDVChildIDVsNilOpts(t *testing.T) {
 func TestListVehicleOrdersWithPagination(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListVehicleOrders(context.Background(), "uuid1", &ListOptions{Limit: 10})
-	assertQueryContains(t, capturedURL, map[string]string{"limit": "10"}, nil)
+	_, _ = c.ListVehicleOrders(context.Background(), "uuid1", &ListVehicleOrdersOptions{ListOptions: ListOptions{Limit: 10}, Ordering: []string{"-obligated"}})
+	assertQueryContains(t, capturedURL, map[string]string{"limit": "10", "ordering": "-obligated"}, nil)
 }
 
 // ---------------------------------------------------------------------------

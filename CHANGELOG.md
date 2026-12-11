@@ -1,4 +1,4 @@
-<!-- markdownlint-disable MD024, MD013 -->
+<!-- markdownlint-disable MD024 MD013 -->
 # Changelog
 
 All notable changes to `github.com/makegov/tango-go` will be documented in this file.
@@ -10,30 +10,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Opportunities `Domain` filter:** `ListOpportunitiesOptions` gains `Domain`, sent as `domain`, which picks which listing to search. The API defaults to `"sam"` and returns `*ValidationError` (HTTP 400) for a value it doesn't accept. Empty by default, so existing calls send the same request.
-- **eBuy rows on the opportunities list:** `EbuyOpportunity` and `EbuyOpportunityFromRecord(row)` decode a `ListOpportunities` or `IterateOpportunities` row whose `domain` is `"ebuy"` into a typed struct with the eBuy listing's fixed fields (`RequestID`, `RequestType`, `Title`, `Description`, `SetAsideType`, `ContractType`, `AwardMethod`, `ReferenceNumber`, `BuyerName`, `BuyerDepartment`, `BuyerAgency`, `PostedAt`, and `ClosesAt`, every one nullable), keeping unrecognized keys in `Extra`; any other row reports `ok == false`. When `domain` includes `ebuy` the API does not apply `shape` to any row, so a combined `sam,ebuy` listing's SAM rows carry `domain: "sam"` and every field the API sent. `ListOpportunities` still returns every row as a `Record`, so existing rows are unchanged.
 - **`PaginatedResponse.UpstreamWarnings`:** the parts of a combined listing the API couldn't include in this page, such as `ebuy: unavailable`; nil when the response sends none. `Count` handling is unchanged.
-
-- **Financial-assistance awards** (Tango API 5.12.0): USAspending grants, loans, direct payments and other assistance, over `/api/assistance/grants/`, `/api/assistance/loans/`, `/api/assistance/direct_payments/` and `/api/assistance/other/`. Each group gets a `List…` / `Iterate…` / `Get…` trio plus its two sub-routes: `ListAssistanceGrants`, `IterateAssistanceGrants`, `GetAssistanceGrant`, `ListAssistanceGrantTransactions` and `ListAssistanceGrantListings`, and the same for `Loan(s)`, `DirectPayment(s)` and `Other`.
-
-  The four lists share `ListAssistanceAwardsOptions`, which names every filter the API takes: the award filters assistance shares with contracts (`Key`, `UEI`, `Recipient`, `AwardingAgency`, `FundingAgency`, the award-date, fiscal-year and period-of-performance ranges, `ObligatedGte` / `ObligatedLte`, `Search`, `Ordering`) plus `FAIN`, `URI`, `CFDANumber`, `AssistanceType`, `RecordType`, `BusinessFundsIndicator`, `DisasterEmergencyFundCode`, `FundingOpportunityNumber`, `PopState`, `PopCountry`, `PopZip` and `Joiner`. The lists page by cursor only. Grant awards are not the grant opportunities `ListGrants` serves.
-
-  `Get…` returns a typed `*AssistanceAwardRecord` whose fields are the default shape, with nested `AssistanceTypeRef`, `AssistanceListingRef`, `AwardOffice`, `AssistanceRecipient`, `AssistancePlaceOfPerformance` and `AssistancePeriodOfPerformance`; anything a shape adds lands in `Extra`. A shape naming the bare `assistance_type` leaf, which the API returns as a code string rather than an object, fills `AssistanceType.Code`. A retired key resolves to the award that now carries it.
-
-  The sub-routes return typed rows (`AssistanceTransaction`, `AssistanceAwardListing`) and take `AssistanceSubresourceOptions` (`Page`, `Limit`) rather than `ListOptions`, because they reject a shape or filter with a 400.
 
 - **Award announcements** (Tango API 5.14.0): `ListAwardAnnouncements` / `IterateAwardAnnouncements` / `GetAwardAnnouncement` over `/api/news/award_announcements/`, with `ListAwardAnnouncementsOptions` naming all twenty of the API's filters, the `ShapeAwardAnnouncementsMinimal` / `ShapeAwardAnnouncementsComprehensive` presets, and the `AwardAnnouncementSourceOfficialRelease` / `AwardAnnouncementSourceMakeGovGenerated` constants. The resource is available at every tier.
 
   Every row names its `source`. `official_release` rows are the Department of War's daily contracts release, with the text as published. `makegov_generated` rows are written by MakeGov from FPDS data with a language model and are not government text.
 
   `GetAwardAnnouncement` takes the announcement's `uuid`, and its default shape carries `text` and the `awardees` and `organization` expands. `text` is left out of the list default, since it can run past 16,000 characters. Announcements DoD later withdrew are hidden from lists unless `IncludeWithdrawn` is true, and stay retrievable by `uuid`. `Ordering: "rank"` requires a non-empty `Search`, matching the API. Alerts use query type `award_announcement` and deliver `alerts.award_announcement.match`.
-
-### Changed
-
-- `ObligationsByFiscalYear` documents that it also decodes the `obligations_by_fiscal_year(...)` expand on an assistance award row or `AssistanceAwardRecord.Extra`.
-
-### Deprecated
-
-- **`ListNoticesOptions.NoticeID`, `Department`, and `Office` are no longer sent.** `/api/notices/` never had these filters, so the API ignored them and returned unfiltered results; it now returns 400 for any query param it doesn't read. The fields still compile, are marked `Deprecated:`, and go in the next major version. Use `Agency` to filter by organization and `GetNotice` to fetch one notice.
 
 ### Fixed
 

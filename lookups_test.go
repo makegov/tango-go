@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"testing"
 )
 
@@ -17,24 +18,24 @@ func TestListAgenciesFilterMapping(t *testing.T) {
 		{
 			name:    "nil opts",
 			opts:    nil,
-			wantQS:  map[string]string{},
-			notInQS: []string{"page", "limit", "search"},
+			wantQS:  map[string]string{"limit": "25"},
+			notInQS: []string{"page", "search"},
 		},
 		{
 			name:   "page and limit",
-			opts:   &ListAgenciesOptions{Page: 2, Limit: 10},
+			opts:   &ListAgenciesOptions{ListOptions: ListOptions{Page: 2, Limit: 10}},
 			wantQS: map[string]string{"page": "2", "limit": "10"},
 		},
 		{
 			name:    "search",
-			opts:    &ListAgenciesOptions{Search: "defense"},
+			opts:    &ListAgenciesOptions{Search: []string{"defense"}},
 			wantQS:  map[string]string{"search": "defense"},
 			notInQS: []string{"page"},
 		},
 		{
-			name:   "limit capped at 100",
-			opts:   &ListAgenciesOptions{Limit: 9999},
-			wantQS: map[string]string{"limit": "100"},
+			name:   "limit sent uncapped",
+			opts:   &ListAgenciesOptions{ListOptions: ListOptions{Limit: 9999}},
+			wantQS: map[string]string{"limit": "9999"},
 		},
 	}
 
@@ -50,7 +51,7 @@ func TestListAgenciesFilterMapping(t *testing.T) {
 
 func TestGetAgencyRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetAgency(context.Background(), "")
+	_, err := c.GetAgency(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -60,7 +61,7 @@ func TestGetAgencyRequiresCode(t *testing.T) {
 func TestGetAgencyBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetAgency(context.Background(), "9700")
+	_, _ = c.GetAgency(context.Background(), "9700", nil)
 	assertPathContains(t, capturedURL, "/api/agencies/9700/")
 }
 
@@ -69,7 +70,7 @@ func TestGetAgencyDecodesTypedRecord(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"agency_id":"DOD001","name":"Department of Defense","abbreviation":"DoD","code":"9700"}`))
 	})
-	rec, err := c.GetAgency(context.Background(), "9700")
+	rec, err := c.GetAgency(context.Background(), "9700", nil)
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
@@ -97,8 +98,8 @@ func TestListOrganizationsFilterMapping(t *testing.T) {
 		{
 			name: "all filters",
 			opts: &ListOrganizationsOptions{
-				Search:          "army",
-				Type:            "department",
+				Search:          []string{"army"},
+				Type:            []string{"DEPARTMENT"},
 				Level:           "1",
 				CGAC:            "021",
 				Parent:          "DOD",
@@ -106,7 +107,7 @@ func TestListOrganizationsFilterMapping(t *testing.T) {
 			},
 			wantQS: map[string]string{
 				"search":           "army",
-				"type":             "department",
+				"type":             "DEPARTMENT",
 				"level":            "1",
 				"cgac":             "021",
 				"parent":           "DOD",
@@ -132,7 +133,7 @@ func TestListOrganizationsFilterMapping(t *testing.T) {
 
 func TestGetOrganizationRequiresKey(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetOrganization(context.Background(), "")
+	_, err := c.GetOrganization(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -142,7 +143,7 @@ func TestGetOrganizationRequiresKey(t *testing.T) {
 func TestGetOrganizationBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetOrganization(context.Background(), "DoD")
+	_, _ = c.GetOrganization(context.Background(), "DoD", nil)
 	assertPathContains(t, capturedURL, "/api/organizations/DoD/")
 }
 
@@ -187,7 +188,7 @@ func TestListNAICSFilterMapping(t *testing.T) {
 
 func TestGetNAICSRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetNAICS(context.Background(), "")
+	_, err := c.GetNAICS(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -197,13 +198,13 @@ func TestGetNAICSRequiresCode(t *testing.T) {
 func TestGetNAICSBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetNAICS(context.Background(), "541512")
+	_, _ = c.GetNAICS(context.Background(), "541512", nil)
 	assertPathContains(t, capturedURL, "/api/naics/541512/")
 }
 
 func TestGetPSCRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetPSC(context.Background(), "")
+	_, err := c.GetPSC(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -213,7 +214,7 @@ func TestGetPSCRequiresCode(t *testing.T) {
 func TestGetPSCBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetPSC(context.Background(), "D302")
+	_, _ = c.GetPSC(context.Background(), "D302", nil)
 	assertPathContains(t, capturedURL, "/api/psc/D302/")
 }
 
@@ -240,13 +241,13 @@ func TestListSubawardsFilterMapping(t *testing.T) {
 				AwardKey:       "CONT-KEY",
 				PrimeUEI:       "PRIME001",
 				SubUEI:         "SUB001",
-				AwardingAgency: "9700",
-				FundingAgency:  "9800",
+				AwardingAgency: []string{"9700"},
+				FundingAgency:  []string{"9800"},
 				FiscalYear:     "2024",
 				FiscalYearGte:  "2022",
 				FiscalYearLte:  "2025",
-				Recipient:      "Acme Sub",
-				Ordering:       "last_modified_date",
+				Recipient:      []string{"Acme Sub"},
+				Ordering:       []string{"last_modified_date"},
 			},
 			wantQS: map[string]string{
 				"award_key":       "CONT-KEY",
@@ -313,4 +314,14 @@ func TestListPSCForwardsHasAwards(t *testing.T) {
 
 	_, _ = c.ListPSC(context.Background(), &ListPSCOptions{ListOptions: ListOptions{Limit: 5}})
 	assertQueryContains(t, capturedURL, map[string]string{"limit": "5"}, []string{"has_awards"})
+}
+
+func TestListOrganizationsSendsEachTypeAsItsOwnKey(t *testing.T) {
+	var capturedURL string
+	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
+	_, _ = c.ListOrganizations(context.Background(), &ListOrganizationsOptions{Type: []string{"AGENCY", "OFFICE"}})
+	u, _ := url.Parse(capturedURL)
+	if got := u.Query()["type"]; len(got) != 2 || got[0] != "AGENCY" || got[1] != "OFFICE" {
+		t.Errorf("type = %q, want [AGENCY OFFICE] as repeated keys", got)
+	}
 }

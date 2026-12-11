@@ -26,21 +26,20 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 		{
 			name: "every filter",
 			opts: &ListAssistanceAwardsOptions{
-				ListOptions:               ListOptions{Limit: 25, Cursor: "abc", Shape: "key,title", Flat: true, FlatLists: true},
-				Joiner:                    "__",
-				Key:                       "ASST_NON_1_075|ASST_NON_2_075",
-				FAIN:                      "2303OHAIPP",
-				URI:                       "AGG-1",
-				FundingOpportunityNumber:  "USDA-FS-2024-CWDG-CWSF",
-				UEI:                       "CBD4TX1Y41D5",
-				Recipient:                 "ohio department",
-				AwardingAgency:            "HHS",
-				FundingAgency:             "7590",
-				CFDANumber:                "93.778|93.767",
-				AssistanceType:            "F001",
-				RecordType:                "2",
-				BusinessFundsIndicator:    "NON",
-				DisasterEmergencyFundCode: "L",
+				ListOptions:               ListOptions{Limit: 25, Cursor: "abc", Shape: "key,title", Flat: true, FlatLists: true, Joiner: "__"},
+				Key:                       []string{"ASST_NON_1_075", "ASST_NON_2_075"},
+				FAIN:                      []string{"2303OHAIPP"},
+				URI:                       []string{"AGG-1"},
+				FundingOpportunityNumber:  []string{"USDA-FS-2024-CWDG-CWSF"},
+				UEI:                       []string{"CBD4TX1Y41D5"},
+				Recipient:                 []string{"ohio department"},
+				AwardingAgency:            []string{"HHS"},
+				FundingAgency:             []string{"7590"},
+				CFDANumber:                []string{"93.778", "93.767"},
+				AssistanceType:            []string{"F001"},
+				RecordType:                []string{"2"},
+				BusinessFundsIndicator:    []string{"NON"},
+				DisasterEmergencyFundCode: []string{"L"},
 				AwardDate:                 "2024-09-11",
 				AwardDateGte:              "2024-01-01",
 				AwardDateLte:              "2024-12-31",
@@ -51,13 +50,13 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 				FiscalYear:                "2024",
 				FiscalYearGte:             "2023",
 				FiscalYearLte:             "2025",
-				PopState:                  "OH|VA",
-				PopCountry:                "USA",
-				PopZip:                    "43215",
+				PopState:                  []string{"OH", "VA"},
+				PopCountry:                []string{"USA"},
+				PopZip:                    []string{"43215"},
 				ObligatedGte:              "1000",
 				ObligatedLte:              "500000",
 				Search:                    "wildfire resilience",
-				Ordering:                  "-pragmatic_obligations",
+				Ordering:                  []string{"-pragmatic_obligations"},
 			},
 			wantQS: map[string]string{
 				"limit":                        "25",
@@ -105,7 +104,7 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 		},
 		{
 			name:   "extra map",
-			opts:   &ListAssistanceAwardsOptions{Extra: map[string]any{"exact": true}},
+			opts:   &ListAssistanceAwardsOptions{Extra: map[string]any{"exact": "true"}},
 			wantQS: map[string]string{"exact": "true"},
 		},
 	}
@@ -230,7 +229,7 @@ func TestGetAssistanceLoanDecodesDefaultShape(t *testing.T) {
 	if got.URI != nil {
 		t.Errorf("uri: want nil for a JSON null, got %q", *got.URI)
 	}
-	assertStrPtr(t, "award_date", got.AwardDate, "2026-10-15")
+	assertDate(t, "award_date", got.AwardDate, "2026-10-15")
 	if got.FiscalYear == nil || *got.FiscalYear != 2027 {
 		t.Errorf("fiscal_year: want 2027, got %v", got.FiscalYear)
 	}
@@ -270,12 +269,12 @@ func TestGetAssistanceLoanDecodesDefaultShape(t *testing.T) {
 	}
 }
 
-func TestGetAssistanceGrantPassesShapeAndKeepsExtra(t *testing.T) {
+func TestGetAssistanceGrantPassesShapeAndDecodesExpands(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		capturedURL = r.URL.RequestURI()
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"key":"ASST_NON_2303OHAIPP_075","assistance_type":"F001","summary":"Adoption incentives","listings":[{"cfda_number":"93.603","is_primary":true}]}`))
+		w.Write([]byte(`{"key":"ASST_NON_2303OHAIPP_075","assistance_type":"F001","summary":"Adoption incentives","listings":[{"cfda_number":"93.603","is_primary":true}],"future_field":1}`))
 	})
 	got, err := c.GetAssistanceGrant(context.Background(), "ASST_NON_2303OHAIPP_075", &GetEntityOptions{
 		Shape: "key,assistance_type,summary,listings(cfda_number,is_primary)",
@@ -292,24 +291,23 @@ func TestGetAssistanceGrantPassesShapeAndKeepsExtra(t *testing.T) {
 	if got.AssistanceType.Description != nil {
 		t.Errorf("assistance_type.description: want nil from a bare code, got %q", *got.AssistanceType.Description)
 	}
-	if got.Extra["summary"] != "Adoption incentives" {
-		t.Errorf("Extra[summary]: got %#v", got.Extra["summary"])
+	assertStrPtr(t, "summary", got.Summary, "Adoption incentives")
+	if len(got.Listings) != 1 || got.Listings[0].IsPrimary == nil || !*got.Listings[0].IsPrimary {
+		t.Errorf("listings: got %+v", got.Listings)
 	}
-	if _, ok := got.Extra["listings"]; !ok {
-		t.Errorf("Extra[listings]: missing from %v", got.Extra)
+	assertStrPtr(t, "listings[0].cfda_number", got.Listings[0].CFDANumber, "93.603")
+	if len(got.Extra) != 1 || got.Extra["future_field"] != float64(1) {
+		t.Errorf("Extra: want only future_field, got %v", got.Extra)
 	}
 }
 
-func TestAssistanceAwardRecordObligationsByFiscalYearFromExtra(t *testing.T) {
+func TestAssistanceAwardRecordDecodesObligationsByFiscalYear(t *testing.T) {
 	var rec AssistanceAwardRecord
 	raw := `{"key":"ASST_NON_2303OHAIPP_075","obligations_by_fiscal_year":[{"fiscal_year":2023,"obligated":1500.25},{"fiscal_year":2024,"obligated":40000.0}]}`
 	if err := json.Unmarshal([]byte(raw), &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	years, err := ObligationsByFiscalYear(rec.Extra)
-	if err != nil {
-		t.Fatalf("ObligationsByFiscalYear: %v", err)
-	}
+	years := rec.ObligationsByFiscalYear
 	if len(years) != 2 || years[1].FiscalYear == nil || *years[1].FiscalYear != 2024 || years[0].Obligated == nil || *years[0].Obligated != 1500.25 {
 		t.Errorf("years: want 2023=1500.25 and 2024, got %+v", years)
 	}
@@ -328,7 +326,7 @@ func TestListAssistanceGrantTransactionsDecodesTypedRows(t *testing.T) {
 			"action_date_fiscal_year":2024,"last_modified_date":"2024-09-20T20:44:06Z","initial_report_date":"2024-09-20T20:44:06Z"
 		}]}`))
 	})
-	page, err := c.ListAssistanceGrantTransactions(context.Background(), "ASST_NON_2303OHAIPP_075", &AssistanceSubresourceOptions{Page: 2, Limit: 50})
+	page, err := c.ListAssistanceGrantTransactions(context.Background(), "ASST_NON_2303OHAIPP_075", &PageOptions{Page: 2, Limit: 50})
 	if err != nil {
 		t.Fatalf("ListAssistanceGrantTransactions: %v", err)
 	}
@@ -368,8 +366,8 @@ func TestListAssistanceLoanListingsDecodesTypedRows(t *testing.T) {
 		t.Fatalf("ListAssistanceLoanListings: %v", err)
 	}
 	u, _ := url.Parse(capturedURL)
-	if u.RawQuery != "" {
-		t.Errorf("nil opts should send no query, got %q", u.RawQuery)
+	if u.RawQuery != "limit=10" {
+		t.Errorf("nil opts should send only the default limit=10, got %q", u.RawQuery)
 	}
 	if len(page.Results) != 2 {
 		t.Fatalf("want 2 results, got %d", len(page.Results))
@@ -381,7 +379,7 @@ func TestListAssistanceLoanListingsDecodesTypedRows(t *testing.T) {
 	if primary.LoanSubsidyCost == nil || *primary.LoanSubsidyCost != 1200.5 {
 		t.Errorf("loan_subsidy_cost: want 1200.5, got %v", primary.LoanSubsidyCost)
 	}
-	assertStrPtr(t, "last_action_date", primary.LastActionDate, "2026-10-15")
+	assertDate(t, "last_action_date", primary.LastActionDate, "2026-10-15")
 	if other.IsPrimary == nil || *other.IsPrimary {
 		t.Errorf("is_primary: want a present false, got %v", other.IsPrimary)
 	}
@@ -406,11 +404,11 @@ func TestIterateAssistanceDirectPaymentsFollowsCursor(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
 
 	var keys []string
-	for row, err := range c.IterateAssistanceDirectPayments(context.Background(), &ListAssistanceAwardsOptions{RecordType: "2"}).Seq() {
+	for row, err := range c.IterateAssistanceDirectPayments(context.Background(), &ListAssistanceAwardsOptions{RecordType: []string{"2"}}).Seq() {
 		if err != nil {
 			t.Fatalf("iterate: %v", err)
 		}
-		keys = append(keys, row["key"].(string))
+		keys = append(keys, val(row.Key))
 	}
 	if len(keys) != 2 || keys[0] != "A" || keys[1] != "B" {
 		t.Fatalf("keys: want [A B], got %v", keys)
@@ -428,7 +426,7 @@ func TestIterateAssistanceAwardsNilOpts(t *testing.T) {
 	ctx := context.Background()
 	srv, calls := makeSinglePageServer(t)
 	c := NewClient(WithAPIKey("k"), WithBaseURL(srv.URL), WithRetries(0))
-	iterators := []*Iterator[Record]{
+	iterators := []*Iterator[AssistanceAwardRecord]{
 		c.IterateAssistanceGrants(ctx, nil),
 		c.IterateAssistanceLoans(ctx, nil),
 		c.IterateAssistanceDirectPayments(ctx, nil),
@@ -472,5 +470,28 @@ func TestAssistanceTypeRefUnmarshal(t *testing.T) {
 			}
 			assertStrPtr(t, "description", ref.Description, tc.wantDesc)
 		})
+	}
+}
+
+func TestAssistanceTransactionReadsTheBareLeafsStringFiscalYear(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"key":"ASST_NON_2303OHAIPP_075","transactions":[
+			{"key":"ASST_NON_2303OHAIPP_075_0","modification_number":"0","transaction_date":"2024-09-20","action_type":"A","obligated":250000.0,"action_date_fiscal_year":"2024"},
+			{"key":"ASST_NON_2303OHAIPP_075_1","modification_number":"1","transaction_date":"2025-01-10","action_type":"C","obligated":-1200.5,"action_date_fiscal_year":"FY25"}
+		]}`))
+	})
+	rec, err := c.GetAssistanceGrant(context.Background(), "ASST_NON_2303OHAIPP_075", &GetEntityOptions{Shape: "key,transactions"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rec.Transactions) != 2 {
+		t.Fatalf("transactions = %+v", rec.Transactions)
+	}
+	if first := rec.Transactions[0]; val(first.ActionDateFiscalYear) != 2024 || first.Extra != nil {
+		t.Errorf("digit string: ActionDateFiscalYear=%v Extra=%v", first.ActionDateFiscalYear, first.Extra)
+	}
+	if second := rec.Transactions[1]; second.ActionDateFiscalYear != nil || second.Extra["action_date_fiscal_year"] != "FY25" {
+		t.Errorf("non-digit string: ActionDateFiscalYear=%v Extra=%v", second.ActionDateFiscalYear, second.Extra)
 	}
 }

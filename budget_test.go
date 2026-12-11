@@ -2,9 +2,9 @@ package tango
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -51,7 +51,7 @@ func TestListBudgetAccountsFilterMapping(t *testing.T) {
 				SubfunctionCode:      "051",
 				AccountCategory:      "budgetary",
 				Search:               "operations",
-				Ordering:             "-enacted_ba",
+				Ordering:             []string{"-enacted_ba"},
 			},
 			wantQS: map[string]string{
 				"federal_account_symbol":   "097-0100",
@@ -189,7 +189,7 @@ func TestGetBudgetAccountRecipientsBuildsPath(t *testing.T) {
 func TestGetBudgetAccountQuartersSendsOnlyItsOwnParams(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, err := c.GetBudgetAccountQuarters(context.Background(), "42", &BudgetAccountQuartersOptions{Page: 2, Limit: 50, TAS: "097-2020/2021-0100"})
+	_, err := c.GetBudgetAccountQuarters(context.Background(), "42", &BudgetAccountQuartersOptions{PageOptions: PageOptions{Page: 2, Limit: 50}, TAS: "097-2020/2021-0100"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -200,7 +200,7 @@ func TestGetBudgetAccountQuartersSendsOnlyItsOwnParams(t *testing.T) {
 func TestGetBudgetAccountRecipientsSendsOnlyItsOwnParams(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, err := c.GetBudgetAccountRecipients(context.Background(), "42", &BudgetAccountRecipientsOptions{Limit: 10, FundingOrganizationID: "0b6d3c1e-0000-4000-8000-000000000000"})
+	_, err := c.GetBudgetAccountRecipients(context.Background(), "42", &BudgetAccountRecipientsOptions{PageOptions: PageOptions{Limit: 10}, FundingOrganizationID: "0b6d3c1e-0000-4000-8000-000000000000"})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -224,14 +224,11 @@ func TestBudgetSourceAnomaliesDecodesListRows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListBudgetAccounts: %v", err)
 	}
-	if got := page.Results[1]["account_category"]; got != BudgetAccountCategoryCreditFinancing {
+	if got := val(page.Results[1].AccountCategory); got != BudgetAccountCategoryCreditFinancing {
 		t.Errorf("account_category = %v, want credit_financing", got)
 	}
 
-	anomalies, err := BudgetSourceAnomalies(page.Results[0])
-	if err != nil {
-		t.Fatalf("BudgetSourceAnomalies: %v", err)
-	}
+	anomalies := page.Results[0].SourceAnomalies
 	if len(anomalies) != 1 {
 		t.Fatalf("got %d anomalies, want 1", len(anomalies))
 	}
@@ -256,32 +253,9 @@ func TestBudgetSourceAnomaliesDecodesListRows(t *testing.T) {
 		t.Errorf("source row = %+v", row)
 	}
 
-	clean, err := BudgetSourceAnomalies(page.Results[1])
-	if err != nil {
-		t.Fatalf("BudgetSourceAnomalies(clean): %v", err)
-	}
+	clean := page.Results[1].SourceAnomalies
 	if clean == nil || len(clean) != 0 {
 		t.Errorf("clean row = %#v, want empty non-nil slice", clean)
-	}
-}
-
-func TestBudgetDataThroughPeriod(t *testing.T) {
-	cases := map[string]struct {
-		row    Record
-		want   int
-		wantOK bool
-	}{
-		"json number": {Record{"data_through_period": json.Number("9")}, 9, true},
-		"float":       {Record{"data_through_period": float64(12)}, 12, true},
-		"null":        {Record{"data_through_period": nil}, 0, false},
-		"absent":      {Record{"fiscal_year": 2026}, 0, false},
-		"fractional":  {Record{"data_through_period": 9.5}, 0, false},
-	}
-	for name, tc := range cases {
-		got, ok := BudgetDataThroughPeriod(tc.row)
-		if got != tc.want || ok != tc.wantOK {
-			t.Errorf("%s: got (%d, %v), want (%d, %v)", name, got, ok, tc.want, tc.wantOK)
-		}
 	}
 }
 
@@ -291,28 +265,72 @@ func TestShapeBudgetAccountsMinimalPutsDataThroughPeriodAfterFiscalYear(t *testi
 	}
 }
 
-func TestBudgetSourceAnomaliesAbsentOrNull(t *testing.T) {
-	for name, row := range map[string]Record{
-		"absent": {"federal_account_symbol": "097-0100"},
-		"null":   {"source_anomalies": nil},
-	} {
-		got, err := BudgetSourceAnomalies(row)
-		if err != nil || got != nil {
-			t.Errorf("%s: got %#v, %v; want nil, nil", name, got, err)
-		}
-	}
-}
-
-func TestBudgetSourceAnomaliesRejectsNonList(t *testing.T) {
-	if _, err := BudgetSourceAnomalies(Record{"source_anomalies": "oops"}); err == nil {
-		t.Error("expected an error for a non-list source_anomalies")
-	}
-}
-
 func TestListBudgetAccountsForwardsAgency(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListBudgetAccounts(context.Background(), &ListBudgetAccountsOptions{Agency: "EPA|DOT"})
+	_, _ = c.ListBudgetAccounts(context.Background(), &ListBudgetAccountsOptions{Agency: []string{"EPA", "DOT"}})
 	assertPathContains(t, capturedURL, "/api/budget/accounts/")
 	assertQueryContains(t, capturedURL, map[string]string{"agency": "EPA|DOT"}, []string{"agency_code"})
+}
+
+func TestListBudgetAccountsLegacyAndMetricFilters(t *testing.T) {
+	var q url.Values
+	c, _ := newTestClient(t, captureQuery(&q))
+	_, err := c.ListBudgetAccounts(context.Background(), &ListBudgetAccountsOptions{
+		AgencyCodeIn:                    []string{"097", "075"},
+		BEACategoryIn:                   []string{"discretionary", "mandatory"},
+		BureauNameIn:                    []string{"Army", "Navy"},
+		FederalAccountSymbolIn:          []string{"097-0100", "097-0300"},
+		FiscalYearIn:                    []string{"2024", "2025"},
+		SubfunctionCodeIn:               []string{"051", "053"},
+		BureauNameContains:              "army",
+		RequestedBA:                     "1",
+		EnactedBA:                       "2",
+		EnactedBAYoYPct:                 "3",
+		EnactedBA5yrCAGR:                "4",
+		BAGrowthNextYearPct:             "5",
+		Apportioned:                     "6",
+		ApportionedToEnactedPct:         "7",
+		ApportionedToEnactedPctCapped:   "8",
+		ObligatedTotal:                  "9",
+		ObligatedYoYPct:                 "10",
+		ObligatedToApportionedPct:       "11",
+		ObligatedToApportionedPctCapped: "12",
+		ObligatedToEnactedPct:           "13",
+		ObligatedToEnactedPctCapped:     "14",
+		OutlayedTotal:                   "15",
+		OutlayedToObligatedPct:          "16",
+		OutlayedToObligatedPctCapped:    "17",
+		UnobligatedBalance:              "18",
+		UnobligatedPct:                  "19",
+		ContractObligated:               "20",
+		ContractOutlayed:                "21",
+		ContractShareOfObligatedCapped:  "22",
+		AssistanceObligated:             "23",
+		AssistanceOutlayed:              "24",
+		ActualVsRequestedContract:       "25",
+		ActualVsRequestedContractCapped: "26",
+	})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	want := map[string]string{
+		"agency_code__in": "097,075", "bea_category__in": "discretionary,mandatory", "bureau_name__in": "Army,Navy",
+		"federal_account_symbol__in": "097-0100,097-0300", "fiscal_year__in": "2024,2025", "subfunction_code__in": "051,053",
+		"bureau_name__icontains": "army",
+		"requested_ba":           "1", "enacted_ba": "2", "enacted_ba_yoy_pct": "3", "enacted_ba_5yr_cagr": "4",
+		"ba_growth_next_year_pct": "5", "apportioned": "6", "apportioned_to_enacted_pct": "7",
+		"apportioned_to_enacted_pct_capped": "8", "obligated_total": "9", "obligated_yoy_pct": "10",
+		"obligated_to_apportioned_pct": "11", "obligated_to_apportioned_pct_capped": "12",
+		"obligated_to_enacted_pct": "13", "obligated_to_enacted_pct_capped": "14", "outlayed_total": "15",
+		"outlayed_to_obligated_pct": "16", "outlayed_to_obligated_pct_capped": "17", "unobligated_balance": "18",
+		"unobligated_pct": "19", "contract_obligated": "20", "contract_outlayed": "21",
+		"contract_share_of_obligated_capped": "22", "assistance_obligated": "23", "assistance_outlayed": "24",
+		"actual_vs_requested_contract": "25", "actual_vs_requested_contract_capped": "26",
+	}
+	for k, v := range want {
+		if q.Get(k) != v {
+			t.Errorf("%s = %q, want %q", k, q.Get(k), v)
+		}
+	}
 }

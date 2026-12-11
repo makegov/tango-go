@@ -12,10 +12,10 @@ This Go SDK ships the full transport, error model, retry/rate-limit handling and
 
 ## Features
 
-- **Dynamic response shaping** — request exactly the fields you need via 29 built-in shape presets or a custom comma-separated field selector.
+- **Dynamic response shaping** — every shaped route sends its built-in preset by default; pass another of the 43 presets or a custom comma-separated field selector to request exactly the fields you need.
 - **Typed errors** — `*AuthError`, `*NotFoundError`, `*ValidationError`, `*RateLimitError`, `*TimeoutError`, `*APIError`, all composable via `errors.As` / `errors.Is`.
-- **Smart retries** — automatic backoff on 5xx / 408 / 429 / transport errors, honoring the server's `Retry-After` header.
-- **Generic pagination** — `PaginatedResponse[T]` envelope + `Iterator[T]` that walks every page for you.
+- **Smart retries** — `GET` requests back off and retry on 5xx, 408, short 429 waits, timeouts, and transport errors, honoring the server's own wait; writes are never retried.
+- **Generic pagination** — `PaginatedResponse[T]` envelope + an `Iterator[T]` beside every paged list that walks every page for you.
 - **Webhook signing** — drop-in HMAC-SHA256 verification, `http.Handler` middleware included.
 - **Standard-library only** — no transitive dependencies.
 
@@ -53,7 +53,9 @@ if err != nil {
     log.Fatal(err)
 }
 for _, agency := range page.Results {
-    fmt.Println(agency["agency_id"], agency["name"])
+    if agency.Code != nil && agency.Name != nil {
+        fmt.Println(*agency.Code, *agency.Name)
+    }
 }
 ```
 
@@ -62,7 +64,7 @@ for _, agency := range page.Results {
 `GetAgency` returns a typed `*AgencyRecord` — use the named fields, or `agency.Extra` for anything the server adds that isn't first-classed yet.
 
 ```go
-agency, err := client.GetAgency(ctx, "9700")
+agency, err := client.GetAgency(ctx, "9700", nil)
 if err != nil {
     log.Fatal(err)
 }
@@ -74,7 +76,7 @@ fmt.Println(*agency.Name) // "Department of Defense"
 ```go
 page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
     ListOptions:    tango.ListOptions{Limit: 25, Shape: tango.ShapeContractsMinimal},
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
     AwardDateGte:   "2024-01-01",
     Sort:           "award_date",
     Order:          "desc",
@@ -85,12 +87,14 @@ page, err := client.ListContracts(ctx, &tango.ListContractsOptions{
 
 ```go
 iter := client.IterateContracts(ctx, &tango.ListContractsOptions{
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
     FiscalYear:     "2025",
 })
 for iter.Next() {
     c := iter.Item()
-    fmt.Println(c["piid"], c["total_contract_value"])
+    if c.PIID != nil && c.TotalContractValue != nil {
+        fmt.Println(*c.PIID, *c.TotalContractValue)
+    }
 }
 if err := iter.Err(); err != nil {
     log.Fatal(err)
@@ -143,9 +147,19 @@ page, _ = client.ListContracts(ctx, &tango.ListContractsOptions{
 })
 ```
 
+### Default shapes
+
+A call that leaves `Shape` empty sends the route's `Shape*` preset: the SDK's minimal default, so a call with no shape gets the same fields in every Tango SDK. That is `tango.DefaultShapeModeMinimal`, and it is the default. To take the API's own default for the route instead, which is usually wider, switch the whole client:
+
+```go
+client := tango.NewClient(tango.WithDefaultShapeMode(tango.DefaultShapeModeAPIDefault))
+```
+
+A call's own shaping always wins over the mode: a `Shape` field list or preset is sent as given, and `ServerDefaultShape: true` sends no shape in either mode. See [`docs/SHAPES.md`](docs/SHAPES.md#default-shapes).
+
 ### Pagination
 
-List endpoints support both page-based (`Page`) and cursor-based (`Cursor`) pagination. `PaginatedResponse[T]` carries both `Next` (the full URL) and `Cursor` (extracted from `Next` for keyset endpoints). On a combined opportunities listing, `UpstreamWarnings` lists the parts the API could not include in that page, such as `ebuy: unavailable`.
+Each list route pages one way, and the SDK sends only that route's paging param. The award lists (contracts, IDVs, OTAs, OTIDVs, their entity, agency, and IDV sub-lists, and the four assistance award lists) page by `Cursor`; every other list pages by `Page`. `PaginatedResponse[T]` carries both `Next` (the full URL) and `Cursor` (extracted from `Next` for keyset endpoints). On a combined opportunities listing, `UpstreamWarnings` lists the parts the API could not include in that page, such as `ebuy: unavailable`.
 
 ```go
 page, _ := client.ListIDVs(ctx, &tango.ListIDVsOptions{
@@ -175,7 +189,7 @@ info := client.RateLimitInfo()
 fmt.Printf("%d/%d remaining; resets in %ds\n", info.Remaining, info.Limit, info.ResetIn)
 ```
 
-The client also automatically retries 429s, honoring `Retry-After`.
+The client retries a `GET` that hits a 429 when the server's wait is 10 seconds or less. A longer wait, such as a daily-limit lockout, comes back at once as `*RateLimitError` with the full wait in `RetryAfter`.
 
 ### Webhook verification
 
@@ -204,7 +218,7 @@ ok := webhooks.Verify(rawBody, r.Header.Get(webhooks.SignatureHeader), secret)
 Every error returned by the SDK can be unwrapped to one of the typed error types:
 
 ```go
-_, err := client.GetAgency(ctx, "bogus")
+_, err := client.GetAgency(ctx, "bogus", nil)
 var nf *tango.NotFoundError
 if errors.As(err, &nf) {
     // handle 404 specifically
@@ -218,33 +232,41 @@ if errors.As(err, &rle) {
 // Catch-all
 var apiErr *tango.APIError
 if errors.As(err, &apiErr) {
-    log.Printf("status=%d data=%v", apiErr.StatusCode, apiErr.ResponseData)
+    log.Printf("status=%d code=%s detail=%s", apiErr.StatusCode, apiErr.Code, apiErr.Detail)
+    for _, issue := range apiErr.Issues {
+        log.Printf("%s: %s", issue.Path, issue.Reason)
+    }
 }
 ```
+
+`Detail` is the body's `detail`, else its `error`, which is what most of today's 4xx bodies send (an unknown query parameter's did-you-mean included). Today's API sends `Code` on a few errors such as a tier gate, and `Issues` only on a shape error, as `Path` and `Reason`; the full `Code` and `Issues` arrive with makegov/tango#4385. See [`docs/CLIENT.md`](docs/CLIENT.md#error-model).
 
 `tango.IsRetryable(err)` reports whether the SDK considers `err` retryable (it already retries internally — this helper is for callers building their own retry policies).
 
 ## API Methods
 
-The SDK exposes about 140 methods on `*Client` covering the public resources the sibling Node/Python SDKs cover. The most-used 15 are listed here; the **full method-by-method reference lives in [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)**.
+The SDK exposes about 220 methods on `*Client` covering the public resources the sibling Node/Python SDKs cover. The most-used 15 are listed here; the **full method-by-method reference lives in [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md)**.
+
+Every list, iterator, and get on a shaped resource returns a typed model (`ContractRecord`, `EntityRecord`, `OpportunityRecord`, and so on). Every field is a pointer, slice, or map that stays nil when your shape leaves it out, nested expands are typed structs, and `Extra` keeps any key the model doesn't name. The fixed-schema endpoints return typed structs too: transactions return `AwardTransaction`, metrics `*MetricsResponse`, version `*APIVersion`, and so on.
 
 | Resource | List | Get | Iterate |
 | ---- | ---- | ---- | ---- |
-| Agencies | `ListAgencies` | `GetAgency` *(typed: `*AgencyRecord`)* | — |
+| Agencies | `ListAgencies` | `GetAgency` | — |
 | Contracts | `ListContracts` | `GetContract` | `IterateContracts` |
 | Entities | `ListEntities` | `GetEntity` | `IterateEntities` |
 | IDVs | `ListIDVs` | `GetIDV` | `IterateIDVs` |
 | Vehicles | `ListVehicles` | `GetVehicle` | `IterateVehicles` |
 | OTAs | `ListOTAs` | `GetOTA` | `IterateOTAs` |
 | OTIDVs | `ListOTIDVs` | `GetOTIDV` | `IterateOTIDVs` |
-| Opportunities | `ListOpportunities` _(eBuy rows decode with `EbuyOpportunityFromRecord`)_ | `GetOpportunity` | `IterateOpportunities` |
+| Opportunities | `ListOpportunities` _(eBuy rows decode with `AsEbuyOpportunity`)_ | `GetOpportunity` | `IterateOpportunities` |
 | Notices | `ListNotices` | `GetNotice` | `IterateNotices` |
 | Forecasts | `ListForecasts` | `GetForecast` | `IterateForecasts` |
 | Grants | `ListGrants` | `GetGrant` | `IterateGrants` |
-| Financial-assistance awards _(grants, loans, direct payments, other)_ | `ListAssistanceGrants` / `Loans` / `DirectPayments` / `Other` | `GetAssistanceGrant` / `Loan` / `DirectPayment` / `Other` _(typed: `*AssistanceAwardRecord`)_ | `IterateAssistance…` |
+| Financial-assistance awards _(grants, loans, direct payments, other)_ | `ListAssistanceGrants` / `Loans` / `DirectPayments` / `Other` | `GetAssistanceGrant` / `Loan` / `DirectPayment` / `Other` | `IterateAssistance…` |
+| Subgrants _(assistance subawards)_ | `ListSubgrants`, `ListAssistance{Grant,Loan,DirectPayment,Other}Subgrants`, `ListEntitySubgrants` | `GetSubgrant` | `IterateSubgrants` and siblings |
 | Budget accounts | `ListBudgetAccounts` | `GetBudgetAccount` | `IterateBudgetAccounts` |
-| Protests | `ListProtests` | `GetProtest` *(typed: `*ProtestRecord`)* | `IterateProtests` |
-| Contract appeals | `ListContractAppeals` | `GetContractAppeal` *(typed: `*ContractAppealRecord`)* | `IterateContractAppeals` |
+| Protests | `ListProtests` | `GetProtest` | `IterateProtests` |
+| Contract appeals | `ListContractAppeals` | `GetContractAppeal` | `IterateContractAppeals` |
 | Federal Register documents | `ListFederalRegisterDocuments` | `GetFederalRegisterDocument` *(by uuid)* | `IterateFederalRegisterDocuments` |
 | Award announcements *(the Department of War's daily contracts release, plus `makegov_generated` rows written by MakeGov from FPDS data with a language model, which are not government text)* | `ListAwardAnnouncements` | `GetAwardAnnouncement` *(by uuid)* | `IterateAwardAnnouncements` |
 | SLED opportunities / forecasts | `ListSledOpportunities` / `ListSledForecasts` | `GetSledOpportunity` / `GetSledForecast` | `IterateSledOpportunities` / `IterateSledForecasts` |
@@ -308,7 +330,7 @@ In-repo guides under [`docs/`](docs/):
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — package layout, request lifecycle, design rationale
 - [`docs/CLIENT.md`](docs/CLIENT.md) — `NewClient` options, env vars, retry semantics, error model, rate-limit observability, iterator surface
-- [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) — method-by-method reference for every public method (~94)
+- [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) — method-by-method reference for every public method (about 220)
 - [`docs/SHAPES.md`](docs/SHAPES.md) — shape grammar, the 21 `Shape*` presets, `Flat` / `FlatLists`, trade-offs
 - [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md) — receiving deliveries, CRUD methods, troubleshooting
 

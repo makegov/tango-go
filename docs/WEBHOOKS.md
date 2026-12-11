@@ -152,7 +152,7 @@ func TestHandler(t *testing.T) {
 }
 ```
 
-## Managing endpoints + alerts via the API
+## Managing endpoints and alerts via the API
 
 All CRUD methods are on `*tango.Client`. They require **Large / Enterprise** tier access on the Tango side.
 
@@ -168,7 +168,7 @@ An endpoint is the URL Tango POSTs to, paired with a signing secret.
 
 | Method | Endpoint | Notes |
 | ------ | -------- | ----- |
-| `ListWebhookEndpoints(ctx, *ListOptions)` | `GET /api/webhooks/endpoints/` | Returns `*PaginatedResponse[WebhookEndpoint]`. |
+| `ListWebhookEndpoints(ctx, *PageOptions)` | `GET /api/webhooks/endpoints/` | Returns `*PaginatedResponse[WebhookEndpoint]`. Pages with `Page` and `Limit`. |
 | `GetWebhookEndpoint(ctx, id)` | `GET /api/webhooks/endpoints/{id}/` | |
 | `CreateWebhookEndpoint(ctx, WebhookEndpointCreateInput)` | `POST /api/webhooks/endpoints/` | `Name` + `CallbackURL` required client-side. |
 | `UpdateWebhookEndpoint(ctx, id, WebhookEndpointUpdateInput)` | `PATCH /api/webhooks/endpoints/{id}/` | Pointer fields — nil means "don't change". |
@@ -189,7 +189,7 @@ secret := *created.Secret  // pointer field — present on create
 fmt.Println("secret:", secret)
 
 // List
-list, _ := client.ListWebhookEndpoints(ctx, &tango.ListOptions{Limit: 25})
+list, _ := client.ListWebhookEndpoints(ctx, &tango.PageOptions{Limit: 25})
 for _, ep := range list.Results {
     fmt.Println(*ep.ID, *ep.Name, *ep.CallbackURL, *ep.IsActive)
 }
@@ -204,7 +204,7 @@ _, _ = client.UpdateWebhookEndpoint(ctx, *created.ID, tango.WebhookEndpointUpdat
 _ = client.DeleteWebhookEndpoint(ctx, *created.ID)
 ```
 
-`WebhookEndpoint` fields are all pointers (`*string`, `*bool`) so the zero value distinguishes "absent" from "explicit empty". Forward-compatible fields the server adds end up in `WebhookEndpoint.Extra` (a `map[string]any`).
+`WebhookEndpoint` fields are all pointers (`*string`, `*bool`, and `*time.Time` for `CreatedAt`, `UpdatedAt`, and `DisabledAt`) so the zero value distinguishes "absent" from "explicit empty". `DisabledReason` says why an endpoint stopped receiving deliveries (`admin_disabled`, `auto_sustained_failures`, or `maintenance_freeze`). Forward-compatible fields the server adds end up in `WebhookEndpoint.Extra` (a `map[string]any`).
 
 ### Alerts
 
@@ -212,7 +212,7 @@ Alerts are the filter-based subscription API. They replaced subject-based subscr
 
 | Method | Endpoint | Notes |
 | ------ | -------- | ----- |
-| `ListWebhookAlerts(ctx, *ListOptions)` | `GET /api/webhooks/alerts/` | Returns `*PaginatedResponse[WebhookAlert]`. |
+| `ListWebhookAlerts(ctx, *ListWebhookAlertsOptions)` | `GET /api/webhooks/alerts/` | Returns `*PaginatedResponse[WebhookAlert]`. Pages with `Page` and `PageSize` (sent as `page_size`, which this route reads instead of `limit`); the server caps the page size by plan. |
 | `GetWebhookAlert(ctx, id)` | `GET /api/webhooks/alerts/{id}/` | |
 | `CreateWebhookAlert(ctx, WebhookAlertCreateInput)` | `POST /api/webhooks/alerts/` | `Name`, `QueryType`, `Filters` required. |
 | `UpdateWebhookAlert(ctx, id, WebhookAlertUpdateInput)` | `PATCH /api/webhooks/alerts/{id}/` | Only `Name`, `Frequency`, `CronExpression`, `IsActive` are writable. |
@@ -278,7 +278,7 @@ if result.Error != nil {
 }
 ```
 
-`success: false` with a populated `StatusCode` + `ResponseBody` means Tango reached your endpoint but got a non-2xx response back. Check your handler's logs.
+`success: false` with a populated `StatusCode` means Tango reached your endpoint but got a non-2xx response back. The API doesn't echo your endpoint's response body, so check your handler's logs.
 
 ## Common workflows
 
@@ -376,7 +376,7 @@ func TestHandler(t *testing.T) {
 
 `sled_opportunity` is the one exception. A state solicitation's liveness is a stored `status` column Tango recomputes every fifteen minutes rather than deriving per request, so a deadline passing **is** a write and `alerts.sled_opportunity.match` can follow it. There is no `sled_forecast` query type — a forecast has no deadline, so nothing transitions — and SLED revisions and attachments are not separately alertable: subscribe to `sled_opportunity` and filter on `change_seen_after` or `revision_kind`.
 
-**`TestWebhookEndpoint` returns `result.Success: false`.** Tango reached your endpoint but got a non-2xx back. Inspect `*result.StatusCode` and `*result.ResponseBody` — your handler probably 500'd. Don't forget that `Middleware` returns 401 if the signature doesn't verify, which `TestWebhookEndpoint` will surface as `Success: false` with `StatusCode: 401`.
+**`TestWebhookEndpoint` returns `result.Success: false`.** Tango reached your endpoint but got a non-2xx back. Inspect `*result.StatusCode` and `*result.Message` — your handler probably 500'd. The API doesn't echo your endpoint's response body back, so check your own logs for it. Don't forget that `Middleware` returns 401 if the signature doesn't verify, which `TestWebhookEndpoint` will surface as `Success: false` with `StatusCode: 401`.
 
 **`GetWebhookSamplePayload` returns 401 / `*AuthError`.** The sample-payload endpoint requires authentication. Set `TANGO_API_KEY` or pass `tango.WithAPIKey(...)` to `NewClient`.
 

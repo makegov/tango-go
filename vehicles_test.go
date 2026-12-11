@@ -23,17 +23,17 @@ func TestListVehiclesFilterMapping(t *testing.T) {
 		{
 			name: "all string filters",
 			opts: &ListVehiclesOptions{
-				Joiner:                ".",
+				ListOptions:           ListOptions{Flat: true, Joiner: "."},
 				Search:                "oasis",
-				VehicleType:           "IDC",
-				TypeOfIDC:             "GWAC",
-				ContractType:          "FFP",
-				SetAside:              "8A",
+				VehicleType:           []string{"IDC"},
+				TypeOfIDC:             []string{"GWAC"},
+				ContractType:          []string{"FFP"},
+				SetAside:              []string{"8A"},
 				WhoCanUse:             "All",
 				NAICSCode:             "541512",
 				PSCCode:               "D302",
 				ProgramAcronym:        "OASIS",
-				Agency:                "9700",
+				Agency:                []string{"9700"},
 				OrganizationID:        "ORG001",
 				TotalObligatedMin:     "1000000",
 				TotalObligatedMax:     "999999999",
@@ -42,7 +42,7 @@ func TestListVehiclesFilterMapping(t *testing.T) {
 				AwardDateBefore:       "2024-12-31",
 				LastDateToOrderAfter:  "2024-01-01",
 				LastDateToOrderBefore: "2030-12-31",
-				Ordering:              "total_obligated",
+				Ordering:              []string{"total_obligated"},
 			},
 			wantQS: map[string]string{
 				"joiner":                    ".",
@@ -123,12 +123,14 @@ func TestGetVehicleBuildsPath(t *testing.T) {
 func TestGetVehicleWithOptions(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetVehicle(context.Background(), "uuid1", &GetEntityOptions{
-		Shape: "vehicles(minimal)", Flat: true,
+	_, _ = c.GetVehicle(context.Background(), "uuid1", &GetVehicleOptions{
+		GetEntityOptions: GetEntityOptions{Shape: "uuid,awardees(key,recipient(display_name))", Flat: true},
+		Search:           "booz",
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
-		"shape": "vehicles(minimal)",
-		"flat":  "true",
+		"shape":  "uuid,awardees(key,recipient(display_name))",
+		"flat":   "true",
+		"search": "booz",
 	}, nil)
 }
 

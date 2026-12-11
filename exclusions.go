@@ -17,21 +17,21 @@ type ListExclusionsOptions struct {
 	// Delisted filters on whether the exclusion has dropped out of the SAM catalog, which is distinct from reaching its termination date.
 	Delisted *bool
 
-	ClassificationType  string
-	ExclusionType       string
-	ExclusionProgram    string
-	ExcludingAgencyCode string
-	ExcludingAgencyName string
-	// Agency is the excluding agency as a Tango organization: a name, abbreviation, code or organization key (for example "EPA"). It matches the whole organization subtree, so a department includes its sub-agencies; join several with "|".
-	Agency string
+	ClassificationType  []string
+	ExclusionType       []string
+	ExclusionProgram    []string
+	ExcludingAgencyCode []string
+	ExcludingAgencyName []string
+	// Agency is the excluding agency as a Tango organization: a name, abbreviation, code or organization key (for example "EPA"). It matches the whole organization subtree, so a department includes its sub-agencies; several match any of them.
+	Agency []string
 
 	// UEI matches the exclusion's own UEI; most exclusions name individuals and carry none.
-	UEI      string
-	CageCode string
-	NPI      string
+	UEI      []string
+	CageCode []string
+	NPI      []string
 
 	// EntityUEI matches the linked Tango entity, set only when the exclusion's UEI matches a registered entity.
-	EntityUEI string
+	EntityUEI []string
 
 	// Date bounds (wire format: YYYY-MM-DD).
 	ActivateDateAfter     string
@@ -41,71 +41,67 @@ type ListExclusionsOptions struct {
 	UpdateDateAfter       string
 	UpdateDateBefore      string
 
-	Search string
+	Search []string
 
-	// Ordering is one of activate_date, create_date, modified, termination_date or update_date; prefix "-" for descending.
-	Ordering string
+	// Ordering lists sort fields, each one of activate_date, create_date, modified, termination_date or update_date; prefix "-" for descending.
+	Ordering []string
 
 	Extra map[string]any
 }
 
-func (o *ListExclusionsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListExclusionsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListExclusionsOptions{}
 	}
-	o.ListOptions.applyTo(q)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotNilBool(q, "active", o.Active)
 	setIfNotNilBool(q, "delisted", o.Delisted)
-	setIfNotEmpty(q, "classification_type", o.ClassificationType)
-	setIfNotEmpty(q, "exclusion_type", o.ExclusionType)
-	setIfNotEmpty(q, "exclusion_program", o.ExclusionProgram)
-	setIfNotEmpty(q, "excluding_agency_code", o.ExcludingAgencyCode)
-	setIfNotEmpty(q, "excluding_agency_name", o.ExcludingAgencyName)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "uei", o.UEI)
-	setIfNotEmpty(q, "cage_code", o.CageCode)
-	setIfNotEmpty(q, "npi", o.NPI)
-	setIfNotEmpty(q, "entity_uei", o.EntityUEI)
+	setPipe(q, "classification_type", o.ClassificationType)
+	setPipe(q, "exclusion_type", o.ExclusionType)
+	setPipe(q, "exclusion_program", o.ExclusionProgram)
+	setPipe(q, "excluding_agency_code", o.ExcludingAgencyCode)
+	setPipe(q, "excluding_agency_name", o.ExcludingAgencyName)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "uei", o.UEI)
+	setPipe(q, "cage_code", o.CageCode)
+	setPipe(q, "npi", o.NPI)
+	setPipe(q, "entity_uei", o.EntityUEI)
 	setIfNotEmpty(q, "activate_date_after", o.ActivateDateAfter)
 	setIfNotEmpty(q, "activate_date_before", o.ActivateDateBefore)
 	setIfNotEmpty(q, "termination_date_after", o.TerminationDateAfter)
 	setIfNotEmpty(q, "termination_date_before", o.TerminationDateBefore)
 	setIfNotEmpty(q, "update_date_after", o.UpdateDateAfter)
 	setIfNotEmpty(q, "update_date_before", o.UpdateDateBefore)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setPipe(q, "search", o.Search)
+	setComma(q, "ordering", o.Ordering)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListExclusions queries /api/exclusions/.
-func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/exclusions/", opts.toQuery())
+func (c *Client) ListExclusions(ctx context.Context, opts *ListExclusionsOptions) (*PaginatedResponse[ExclusionRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeExclusionsMinimal))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[ExclusionRecord](ctx, c, "/api/exclusions/", q, preset)
 }
 
 // IterateExclusions walks every exclusion matching opts.
-func (c *Client) IterateExclusions(ctx context.Context, opts *ListExclusionsOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListExclusionsOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListExclusions(ctx, &next)
-		},
-	}
+func (c *Client) IterateExclusions(ctx context.Context, opts *ListExclusionsOptions) *Iterator[ExclusionRecord] {
+	return iterate(ctx, opts, c.ListExclusions)
 }
 
 // GetExclusion fetches one exclusion by its exclusion key (/api/exclusions/{exclusion_key}/).
-func (c *Client) GetExclusion(ctx context.Context, exclusionKey string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetExclusion(ctx context.Context, exclusionKey string, opts *GetEntityOptions) (*ExclusionRecord, error) {
 	if exclusionKey == "" {
 		return nil, &ValidationError{&APIError{Message: "exclusion key is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts.toQuery())
+	return getShaped[*ExclusionRecord](ctx, c, "/api/exclusions/"+pathEscape(exclusionKey)+"/", opts, ShapeExclusionsMinimal)
 }

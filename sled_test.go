@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 )
 
 func boolPtr(b bool) *bool { return &b }
@@ -28,7 +29,7 @@ func TestListSledOpportunitiesFilterMapping(t *testing.T) {
 			// would make Active=false unreachable, since it is the complement of
 			// open rather than an independent value.
 			name:    "no liveness filter is sent when the caller requests none",
-			opts:    &ListSledOpportunitiesOptions{State: "TX"},
+			opts:    &ListSledOpportunitiesOptions{State: []string{"TX"}},
 			wantQS:  map[string]string{"state": "TX"},
 			notInQS: []string{"status", "active"},
 		},
@@ -46,27 +47,27 @@ func TestListSledOpportunitiesFilterMapping(t *testing.T) {
 			// status is Tango-derived liveness; the portal's frozen word is
 			// served but not filterable.
 			name:    "source_status is not a filter",
-			opts:    &ListSledOpportunitiesOptions{Status: "closed"},
+			opts:    &ListSledOpportunitiesOptions{Status: []string{"closed"}},
 			wantQS:  map[string]string{"status": "closed"},
 			notInQS: []string{"source_status"},
 		},
 		{
 			name: "all filters",
 			opts: &ListSledOpportunitiesOptions{
-				State:                  "TX|OK",
-				Jurisdiction:           "local|education",
-				Status:                 "open|unknown",
+				State:                  []string{"TX", "OK"},
+				Jurisdiction:           []string{"local", "education"},
+				Status:                 []string{"open", "unknown"},
 				Active:                 boolPtr(true),
-				Agency:                 "Texas Commission",
-				SolicitationNumber:     "RFP-2026-001",
-				SolicitationType:       "rfp",
+				Agency:                 []string{"Texas Commission"},
+				SolicitationNumber:     []string{"RFP-2026-001"},
+				SolicitationType:       []string{"rfp"},
 				HasDocuments:           boolPtr(true),
-				RevisionKind:           "deadline_change",
-				Naics:                  "541620",
-				Nigp:                   "962-47",
-				Unspsc:                 "77101500",
-				Category:               "Environmental Services",
-				CategoryCode:           "541620",
+				RevisionKind:           []string{"deadline_change"},
+				Naics:                  []string{"541620"},
+				Nigp:                   []string{"962-47"},
+				Unspsc:                 []string{"77101500"},
+				Category:               []string{"Environmental Services"},
+				CategoryCode:           []string{"541620"},
 				PostedAfter:            "2026-01-01",
 				PostedBefore:           "2026-12-31",
 				ResponseDeadlineAfter:  "2026-09-01",
@@ -76,11 +77,11 @@ func TestListSledOpportunitiesFilterMapping(t *testing.T) {
 				ChangeSeenAfter:        "2026-09-05",
 				ModifiedAfter:          "2026-09-01",
 				ModifiedBefore:         "2026-09-30",
-				Platform:               "custom",
-				NativeID:               "abc-123",
-				ExternalID:             "tx:custom:abc-123",
-				Search:                 "environmental mitigation",
-				Ordering:               "response_deadline",
+				Platform:               []string{"custom"},
+				NativeID:               []string{"abc-123"},
+				ExternalID:             []string{"tx:custom:abc-123"},
+				Search:                 []string{"environmental mitigation"},
+				Ordering:               []string{"response_deadline"},
 			},
 			wantQS: map[string]string{
 				"state":                    "TX|OK",
@@ -168,16 +169,21 @@ func TestListSledOpportunityRevisions(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListSledOpportunityRevisions(context.Background(), "abc", &ListSledOpportunityRevisionsOptions{
+		PageOptions:    PageOptions{Page: 2, Limit: 50},
 		Kind:           "deadline_change",
 		SourceDeclared: boolPtr(true),
 		ObservedAfter:  "2026-09-01",
+		ObservedBefore: "2026-10-01",
 	})
 	assertPathContains(t, capturedURL, "/api/sled/opportunities/abc/revisions/")
 	assertQueryContains(t, capturedURL, map[string]string{
+		"page":            "2",
+		"limit":           "50",
 		"kind":            "deadline_change",
 		"source_declared": "true",
 		"observed_after":  "2026-09-01",
-	}, nil)
+		"observed_before": "2026-10-01",
+	}, []string{"shape", "flat", "flat_lists", "cursor"})
 }
 
 // The revisions(*) expand excludes enrichment rows; this route is how a caller
@@ -200,20 +206,6 @@ func TestListSledOpportunityRevisionsRequiresID(t *testing.T) {
 	}
 }
 
-// `changes` needs a Small plan, so naming it in the suggested revision shape
-// would 403 a Free caller on a field they never asked to gate.
-func TestSledRevisionsShapeOmitsPlanGatedChanges(t *testing.T) {
-	fields := strings.Split(ShapeSledRevisionsMinimal, ",")
-	for _, f := range fields {
-		if f == "changes" {
-			t.Fatalf("ShapeSledRevisionsMinimal must not name the Small-gated `changes` leaf: %q", ShapeSledRevisionsMinimal)
-		}
-	}
-	if !strings.Contains(ShapeSledRevisionsMinimal, "changed_fields") {
-		t.Fatalf("ShapeSledRevisionsMinimal should carry `changed_fields`, which every plan can read: %q", ShapeSledRevisionsMinimal)
-	}
-}
-
 // The API resolves the document body only for a caller who names it, so a
 // suggested shape naming it would make every detail fetch pay for it.
 func TestSledShapesDoNotNameThePaidDocumentBody(t *testing.T) {
@@ -232,7 +224,7 @@ func TestGetSledCoverage(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		capturedURL = r.URL.RequestURI()
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"generated_at":"2026-09-10T14:00:00Z","totals":{"opportunities":3,"forecasts":1},"states":[{"state":"TX","total_count":3}]}`))
+		w.Write([]byte(`{"generated_at":"2026-09-10T14:00:00Z","totals":{"opportunities":3,"forecasts":1,"jurisdictions_covered":1,"by_status":{"open":2,"closed":1,"awarded":0,"cancelled":0,"unknown":0}},"states":[{"state":"TX","total_count":3,"by_status":{"open":2,"closed":1,"awarded":0,"cancelled":0,"unknown":0},"jurisdictions":["city","state"],"last_change_observed_at":"2026-09-09T22:10:00"}]}`))
 	})
 	got, err := c.GetSledCoverage(context.Background())
 	if err != nil {
@@ -240,12 +232,15 @@ func TestGetSledCoverage(t *testing.T) {
 	}
 	assertPathContains(t, capturedURL, "/api/sled/opportunities/coverage/")
 	assertQueryContains(t, capturedURL, nil, []string{"shape", "page", "limit"})
-	totals, ok := got["totals"].(map[string]any)
-	if !ok {
-		t.Fatalf("coverage payload has no totals object: %#v", got)
+	if got.Totals == nil || val(got.Totals.Opportunities) != 3 || val(got.Totals.JurisdictionsCovered) != 1 || got.Totals.ByStatus == nil || val(got.Totals.ByStatus.Open) != 2 || got.Totals.ByStatus.Awarded == nil || val(got.Totals.ByStatus.Unknown) != 0 || got.Totals.ByStatus.Extra != nil {
+		t.Fatalf("totals = %+v", got.Totals)
 	}
-	if totals["opportunities"] != float64(3) {
-		t.Errorf("totals.opportunities: want 3, got %#v", totals["opportunities"])
+	if len(got.States) != 1 {
+		t.Fatalf("states = %+v", got.States)
+	}
+	tx := got.States[0]
+	if val(tx.State) != "TX" || val(tx.TotalCount) != 3 || tx.ByStatus == nil || val(tx.ByStatus.Closed) != 1 || val(tx.ByStatus.Cancelled) != 0 || tx.ByStatus.Extra != nil || len(tx.Jurisdictions) != 2 || !val(tx.LastChangeObservedAt).Equal(time.Date(2026, 9, 9, 22, 10, 0, 0, time.UTC)) || tx.Extra != nil || got.Extra != nil {
+		t.Errorf("states[0] = %+v", tx)
 	}
 }
 
@@ -253,20 +248,20 @@ func TestListSledForecastsFilterMapping(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListSledForecasts(context.Background(), &ListSledForecastsOptions{
-		State:               "MD",
-		Agency:              "Department of Transportation",
-		ProcurementCategory: "Services",
-		ProcurementMethod:   "Competitive Sealed Proposals",
-		ContractNumber:      "K-2026-001",
-		IncumbentName:       "Acme",
+		State:               []string{"MD"},
+		Agency:              []string{"Department of Transportation"},
+		ProcurementCategory: []string{"Services"},
+		ProcurementMethod:   []string{"Competitive Sealed Proposals"},
+		ContractNumber:      []string{"K-2026-001"},
+		IncumbentName:       []string{"Acme"},
 		AdvertisementAfter:  "2026-10-01",
 		AdvertisementBefore: "2027-03-31",
 		FirstSeenAfter:      "2026-09-01",
 		FirstSeenBefore:     "2026-09-30",
 		ModifiedAfter:       "2026-09-01",
 		ModifiedBefore:      "2026-09-30",
-		Search:              "data center",
-		Ordering:            "estimated_advertisement_date",
+		Search:              []string{"data center"},
+		Ordering:            []string{"estimated_advertisement_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/sled/forecasts/")
 	assertQueryContains(t, capturedURL, map[string]string{

@@ -7,12 +7,6 @@ import (
 	"net/url"
 )
 
-// Record is the default result type for list endpoints. It mirrors the
-// permissive map[string]any shape used by the API — fields vary based on
-// the requested shape, so callers either work with the map directly or
-// json.Unmarshal it into their own struct.
-type Record = map[string]any
-
 // PaginatedResponse is the standard envelope for list endpoints.
 //
 // For keyset/cursor endpoints (e.g. /api/idvs/), the next cursor is
@@ -226,8 +220,8 @@ func extractCursor(raw string) string {
 type Iterator[T any] struct {
 	ctx     context.Context
 	fetch   func(ctx context.Context, page int, cursor string) (*PaginatedResponse[T], error)
-	page    int    // 0 means "haven't set"
-	cursor  string // empty means "haven't set"
+	page    int    // the page the next fetch asks for; 0 sends none
+	cursor  string // the cursor the next fetch asks for; "" sends none
 	buf     []T
 	idx     int
 	current T
@@ -327,6 +321,33 @@ func (it *Iterator[T]) Seq() iter.Seq2[T, error] {
 			var zero T
 			yield(zero, err)
 		}
+	}
+}
+
+// pager is an options struct the iterator starts where the caller asked and points at each next page.
+type pager[O any] interface {
+	*O
+	startPage() (page int, cursor string)
+	setPage(page int, cursor string)
+}
+
+// iterate builds an Iterator that re-runs list on a copy of opts, first at the caller's Page or Cursor, then at each page the previous response names.
+// The caller's filters, shape, and limit go with every fetch.
+func iterate[O any, P pager[O], T any](ctx context.Context, opts *O, list func(context.Context, *O) (*PaginatedResponse[T], error)) *Iterator[T] {
+	var base O
+	if opts != nil {
+		base = *opts
+	}
+	page, cursor := P(&base).startPage()
+	return &Iterator[T]{
+		ctx:    ctx,
+		page:   page,
+		cursor: cursor,
+		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[T], error) {
+			next := base
+			P(&next).setPage(page, cursor)
+			return list(ctx, &next)
+		},
 	}
 }
 

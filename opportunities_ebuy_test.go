@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"reflect"
+	"sort"
 	"testing"
+	"time"
 )
 
 const ebuyRowJSON = `{
@@ -35,7 +37,16 @@ func jsonListHandler(body string) http.HandlerFunc {
 
 func strPtr(s string) *string { return &s }
 
-func wantFullEbuyOpportunity() EbuyOpportunity {
+func timeAt(t *testing.T, s string) *time.Time {
+	t.Helper()
+	v, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return &v
+}
+
+func wantFullEbuyOpportunity(t *testing.T) EbuyOpportunity {
 	return EbuyOpportunity{
 		Domain:          "ebuy",
 		RequestID:       strPtr("RFQ1835158"),
@@ -49,8 +60,8 @@ func wantFullEbuyOpportunity() EbuyOpportunity {
 		BuyerName:       strPtr("Pat Buyer"),
 		BuyerDepartment: strPtr("General Services Administration"),
 		BuyerAgency:     strPtr("Federal Acquisition Service"),
-		PostedAt:        strPtr("2026-11-20T14:30:00Z"),
-		ClosesAt:        strPtr("2026-12-05T21:00:00Z"),
+		PostedAt:        timeAt(t, "2026-11-20T14:30:00Z"),
+		ClosesAt:        timeAt(t, "2026-12-05T21:00:00Z"),
 		Extra:           map[string]any{"new_field": "kept"},
 	}
 }
@@ -64,11 +75,11 @@ func TestListOpportunitiesEbuyPageDecodesEveryField(t *testing.T) {
 	if len(page.Results) != 1 {
 		t.Fatalf("want 1 row, got %d", len(page.Results))
 	}
-	got, ok := EbuyOpportunityFromRecord(page.Results[0])
+	got, ok := page.Results[0].AsEbuyOpportunity()
 	if !ok {
 		t.Fatal("an eBuy row should decode")
 	}
-	if want := wantFullEbuyOpportunity(); !reflect.DeepEqual(got, want) {
+	if want := wantFullEbuyOpportunity(t); !reflect.DeepEqual(got, want) {
 		t.Errorf("EbuyOpportunity:\n got %+v\nwant %+v", got, want)
 	}
 	if page.UpstreamWarnings != nil {
@@ -95,20 +106,20 @@ func TestListOpportunitiesCombinedPageKeepsSamRowsRawAndOrder(t *testing.T) {
 	}
 
 	notice := page.Results[0]
-	if notice["domain"] != "sam" || notice["notice_id"] != "n-1" || notice["title"] != "Radar sustainment" {
-		t.Errorf("SAM notice row: %v", notice)
+	if notice.Extra["domain"] != "sam" || notice.Extra["notice_id"] != "n-1" || val(notice.Title) != "Radar sustainment" {
+		t.Errorf("SAM notice row: %+v", notice)
 	}
-	if office, _ := notice["office"].(map[string]any); office["office_code"] != "W15P7T" {
-		t.Errorf("SAM notice row office: %v", notice["office"])
+	if notice.Office == nil || val(notice.Office.OfficeCode) != "W15P7T" {
+		t.Errorf("SAM notice row office: %+v", notice.Office)
 	}
-	if _, ok := EbuyOpportunityFromRecord(notice); ok {
+	if _, ok := notice.AsEbuyOpportunity(); ok {
 		t.Error("a SAM row is not an eBuy row")
 	}
-	if page.Results[1]["opportunity_id"] != "o-2" || page.Results[1]["sam_url"] != "https://sam.gov/opp/o-2/view" {
-		t.Errorf("SAM opportunity row: %v", page.Results[1])
+	if val(page.Results[1].OpportunityID) != "o-2" || val(page.Results[1].SAMURL) != "https://sam.gov/opp/o-2/view" {
+		t.Errorf("SAM opportunity row: %+v", page.Results[1])
 	}
 
-	ebuy, ok := EbuyOpportunityFromRecord(page.Results[2])
+	ebuy, ok := page.Results[2].AsEbuyOpportunity()
 	if !ok {
 		t.Fatal("the eBuy row should decode")
 	}
@@ -116,7 +127,7 @@ func TestListOpportunitiesCombinedPageKeepsSamRowsRawAndOrder(t *testing.T) {
 		Domain:    "ebuy",
 		RequestID: strPtr("RFQ1"),
 		Title:     strPtr("Laptops"),
-		PostedAt:  strPtr("2026-11-21T09:00:00Z"),
+		PostedAt:  timeAt(t, "2026-11-21T09:00:00Z"),
 	}
 	if !reflect.DeepEqual(ebuy, want) {
 		t.Errorf("EbuyOpportunity:\n got %+v\nwant %+v", ebuy, want)
@@ -138,29 +149,31 @@ func TestListOpportunitiesPlainPageIsUnchanged(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ListOpportunities: %v", err)
 	}
-	want := []Record{{"opportunity_id": "o-1", "title": "Radar sustainment"}}
-	if !reflect.DeepEqual(page.Results, want) {
-		t.Errorf("Results: got %v, want %v", page.Results, want)
+	if len(page.Results) != 1 || val(page.Results[0].OpportunityID) != "o-1" || val(page.Results[0].Title) != "Radar sustainment" || page.Results[0].Extra != nil {
+		t.Errorf("Results: got %+v", page.Results)
 	}
 	if page.Count != 42 || page.UpstreamWarnings != nil {
 		t.Errorf("Count=%d UpstreamWarnings=%v", page.Count, page.UpstreamWarnings)
 	}
-	if _, ok := EbuyOpportunityFromRecord(page.Results[0]); ok {
+	if _, ok := page.Results[0].AsEbuyOpportunity(); ok {
 		t.Error("a row with no domain key is not an eBuy row")
 	}
 }
 
-func TestEbuyOpportunityFromRecordRejectsNonEbuyRows(t *testing.T) {
-	cases := map[string]Record{
-		"nil record":     nil,
-		"no domain":      {"title": "x"},
-		"sam domain":     {"domain": "sam", "notice_id": "n-1"},
-		"null domain":    {"domain": nil, "request_id": "RFQ1"},
-		"numeric domain": {"domain": 7.0},
+func TestAsEbuyOpportunityRejectsNonEbuyRows(t *testing.T) {
+	cases := map[string]string{
+		"no domain":      `{"title":"x"}`,
+		"sam domain":     `{"domain":"sam","notice_id":"n-1"}`,
+		"null domain":    `{"domain":null,"request_id":"RFQ1"}`,
+		"numeric domain": `{"domain":7}`,
 	}
-	for name, r := range cases {
+	for name, body := range cases {
 		t.Run(name, func(t *testing.T) {
-			got, ok := EbuyOpportunityFromRecord(r)
+			var row OpportunityRecord
+			if err := json.Unmarshal([]byte(body), &row); err != nil {
+				t.Fatal(err)
+			}
+			got, ok := row.AsEbuyOpportunity()
 			if ok || !reflect.DeepEqual(got, EbuyOpportunity{}) {
 				t.Errorf("got (%+v, %v), want zero value and false", got, ok)
 			}
@@ -168,16 +181,37 @@ func TestEbuyOpportunityFromRecordRejectsNonEbuyRows(t *testing.T) {
 	}
 }
 
-func TestEbuyOpportunityFromRecordKeepsUnexpectedTypesInExtra(t *testing.T) {
-	got, ok := EbuyOpportunityFromRecord(Record{"domain": "ebuy", "request_id": 1835158.0, "title": "Laptops"})
+func TestAsEbuyOpportunityKeepsUnexpectedTypesInExtra(t *testing.T) {
+	var row OpportunityRecord
+	if err := json.Unmarshal([]byte(`{"domain":"ebuy","request_id":1835158,"title":"Laptops"}`), &row); err != nil {
+		t.Fatal(err)
+	}
+	got, ok := row.AsEbuyOpportunity()
 	if !ok {
 		t.Fatal("an eBuy row should decode")
 	}
-	if got.RequestID != nil || got.Title == nil || *got.Title != "Laptops" {
+	if got.RequestID != nil || val(got.Title) != "Laptops" {
 		t.Errorf("RequestID=%v Title=%v", got.RequestID, got.Title)
 	}
 	if !reflect.DeepEqual(got.Extra, map[string]any{"request_id": 1835158.0}) {
 		t.Errorf("Extra: %v", got.Extra)
+	}
+}
+
+func TestOpportunityRecordNamesOnlyTitleAndDescriptionOfAnEbuyRow(t *testing.T) {
+	ebuyKeys := shapedFields(reflect.TypeOf(EbuyOpportunity{}))
+	var shared []string
+	for key := range shapedFields(reflect.TypeOf(OpportunityRecord{})) {
+		if _, ok := ebuyKeys[key]; ok {
+			shared = append(shared, key)
+		}
+	}
+	sort.Strings(shared)
+	if !reflect.DeepEqual(shared, []string{"description", "title"}) {
+		t.Errorf("OpportunityRecord types the eBuy keys %v; AsEbuyOpportunity reads only title and description from typed fields", shared)
+	}
+	if len(ebuyKeys) < 14 {
+		t.Errorf("EbuyOpportunity names %d keys, want its 14", len(ebuyKeys))
 	}
 }
 
@@ -186,7 +220,7 @@ func TestEbuyOpportunityUnmarshalJSON(t *testing.T) {
 	if err := json.Unmarshal([]byte(ebuyRowJSON), &got); err != nil {
 		t.Fatalf("Unmarshal: %v", err)
 	}
-	if want := wantFullEbuyOpportunity(); !reflect.DeepEqual(got, want) {
+	if want := wantFullEbuyOpportunity(t); !reflect.DeepEqual(got, want) {
 		t.Errorf("EbuyOpportunity:\n got %+v\nwant %+v", got, want)
 	}
 	if err := json.Unmarshal([]byte(`["not","an","object"]`), &got); err == nil {
@@ -204,11 +238,24 @@ func TestIterateOpportunitiesYieldsEbuyRows(t *testing.T) {
 		if err != nil {
 			t.Fatalf("iterate: %v", err)
 		}
-		if opp, ok := EbuyOpportunityFromRecord(row); ok {
+		if opp, ok := row.AsEbuyOpportunity(); ok {
 			ebuy = append(ebuy, opp)
 		}
 	}
 	if len(ebuy) != 1 || ebuy[0].RequestID == nil || *ebuy[0].RequestID != "RFQ1835158" {
 		t.Errorf("eBuy rows: %+v", ebuy)
+	}
+}
+
+func TestEbuyOpportunityReadsANaiveDatetimeAsUTCAndKeepsAnUnreadableOneInExtra(t *testing.T) {
+	var o EbuyOpportunity
+	if err := json.Unmarshal([]byte(`{"domain":"ebuy","posted_at":"2026-11-20T14:30:00","closes_at":"next Friday"}`), &o); err != nil {
+		t.Fatal(err)
+	}
+	if o.PostedAt == nil || !o.PostedAt.Equal(time.Date(2026, 11, 20, 14, 30, 0, 0, time.UTC)) {
+		t.Errorf("PostedAt = %v", o.PostedAt)
+	}
+	if o.ClosesAt != nil || o.Extra["closes_at"] != "next Friday" {
+		t.Errorf("ClosesAt = %v, Extra = %v", o.ClosesAt, o.Extra)
 	}
 }

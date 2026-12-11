@@ -10,16 +10,16 @@ import (
 	"time"
 )
 
-func newTestClient(t *testing.T, h http.HandlerFunc) (*Client, *httptest.Server) {
+func newTestClient(t *testing.T, h http.HandlerFunc, opts ...Option) (*Client, *httptest.Server) {
 	t.Helper()
 	srv := httptest.NewServer(h)
 	t.Cleanup(srv.Close)
-	c := NewClient(
+	c := NewClient(append([]Option{
 		WithAPIKey("test-key"),
 		WithBaseURL(srv.URL),
 		WithRetries(0), // keep tests deterministic
-		WithTimeout(2*time.Second),
-	)
+		WithTimeout(2 * time.Second),
+	}, opts...)...)
 	return c, srv
 }
 
@@ -80,14 +80,14 @@ func TestListContractsAppliesFilters(t *testing.T) {
 
 	page, err := c.ListContracts(context.Background(), &ListContractsOptions{
 		ListOptions:    ListOptions{Limit: 5, Shape: ShapeContractsMinimal},
-		AwardingAgency: "9700",
+		AwardingAgency: []string{"9700"},
 		Sort:           "award_date",
 		Order:          "desc",
 	})
 	if err != nil {
 		t.Fatalf("unexpected: %v", err)
 	}
-	if len(page.Results) != 1 || page.Results[0]["piid"] != "X" {
+	if len(page.Results) != 1 || val(page.Results[0].PIID) != "X" {
 		t.Errorf("unexpected results: %#v", page.Results)
 	}
 }
@@ -111,7 +111,7 @@ func Test404IsNotFound(t *testing.T) {
 	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 	})
-	_, err := c.GetAgency(context.Background(), "1234")
+	_, err := c.GetAgency(context.Background(), "1234", nil)
 	var nf *NotFoundError
 	if !errors.As(err, &nf) {
 		t.Fatalf("expected *NotFoundError, got %T: %v", err, err)
@@ -164,7 +164,8 @@ func Test429LimitTypeFromDetail(t *testing.T) {
 		{"daily wait of one minute", "", `{"detail": "Rate limit exceeded for daily. Please try again in 1 minute.", "wait_in_seconds": 60}`, "daily"},
 		{"burst wait in seconds", "", `{"detail": "Rate limit exceeded for burst. Please try again in 45 seconds.", "wait_in_seconds": 45}`, "burst"},
 		{"burst wait of one minute", "", `{"detail": "Rate limit exceeded for burst. Please try again in 1 minute.", "wait_in_seconds": 60}`, "burst"},
-		{"premium per-scope budget", "", `{"detail": "Rate limit exceeded for premium_daily. Please try again in 5 hours, 2 minutes.", "wait_in_seconds": 18120}`, "daily"},
+		{"premium per-scope budget", "", `{"detail": "Rate limit exceeded for premium_daily. Please try again in 5 hours, 2 minutes.", "wait_in_seconds": 18120}`, "premium_daily"},
+		{"unknown rate name", "", `{"detail": "Rate limit exceeded for hourly. Please try again in 5 minutes."}`, ""},
 		{"unrecognised detail", "", `{"detail": "Too many requests.", "wait_in_seconds": null}`, ""},
 		{"no detail", "", `{"wait_in_seconds": 30}`, ""},
 		{"non-JSON body", "", `<html>429 Too Many Requests</html>`, ""},
@@ -220,7 +221,7 @@ func Test429IsRetried(t *testing.T) {
 	if calls != 2 {
 		t.Errorf("expected 2 calls (1 retry), got %d", calls)
 	}
-	if len(page.Results) != 1 || page.Results[0]["piid"] != "OK" {
+	if len(page.Results) != 1 || val(page.Results[0].PIID) != "OK" {
 		t.Errorf("unexpected results: %#v", page.Results)
 	}
 }
@@ -274,11 +275,11 @@ func TestIteratorWalksAllPages(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p2","results":[{"key":"a"},{"key":"b"}]}`))
 		case 2:
-			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p3","results":[{"k":"c"}]}`))
+			w.Write([]byte(`{"count":4,"next":"http://x/?cursor=p3","results":[{"key":"c"}]}`))
 		default:
-			w.Write([]byte(`{"count":4,"next":null,"results":[{"k":"d"}]}`))
+			w.Write([]byte(`{"count":4,"next":null,"results":[{"key":"d"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -287,7 +288,7 @@ func TestIteratorWalksAllPages(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, val(iter.Item().Key))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -304,7 +305,7 @@ func TestIteratorWalksAllPages(t *testing.T) {
 func TestIteratorSinglePageMultiItem(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"count":3,"next":null,"results":[{"k":"a"},{"k":"b"},{"k":"c"}]}`))
+		w.Write([]byte(`{"count":3,"next":null,"results":[{"key":"a"},{"key":"b"},{"key":"c"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 
@@ -312,7 +313,7 @@ func TestIteratorSinglePageMultiItem(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, val(iter.Item().Key))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -331,9 +332,9 @@ func TestIteratorMultiItemLastPage(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			w.Write([]byte(`{"count":5,"next":"http://x/?cursor=p2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":5,"next":"http://x/?cursor=p2","results":[{"key":"a"},{"key":"b"}]}`))
 		default:
-			w.Write([]byte(`{"count":5,"next":null,"results":[{"k":"c"},{"k":"d"},{"k":"e"}]}`))
+			w.Write([]byte(`{"count":5,"next":null,"results":[{"key":"c"},{"key":"d"},{"key":"e"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -342,7 +343,7 @@ func TestIteratorMultiItemLastPage(t *testing.T) {
 	iter := c.IterateContracts(context.Background(), nil)
 	var keys []string
 	for iter.Next() {
-		keys = append(keys, iter.Item()["k"].(string))
+		keys = append(keys, val(iter.Item().Key))
 	}
 	if err := iter.Err(); err != nil {
 		t.Fatalf("iterator error: %v", err)
@@ -359,9 +360,9 @@ func TestIteratorSeqRangeOverFunc(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch page {
 		case 1:
-			w.Write([]byte(`{"count":3,"next":"http://x/?cursor=p2","results":[{"k":"a"},{"k":"b"}]}`))
+			w.Write([]byte(`{"count":3,"next":"http://x/?cursor=p2","results":[{"key":"a"},{"key":"b"}]}`))
 		default:
-			w.Write([]byte(`{"count":3,"next":null,"results":[{"k":"c"}]}`))
+			w.Write([]byte(`{"count":3,"next":null,"results":[{"key":"c"}]}`))
 		}
 	}))
 	t.Cleanup(srv.Close)
@@ -372,7 +373,7 @@ func TestIteratorSeqRangeOverFunc(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Seq error: %v", err)
 		}
-		keys = append(keys, rec["k"].(string))
+		keys = append(keys, val(rec.Key))
 	}
 	if got := strings.Join(keys, ","); got != "a,b,c" {
 		t.Errorf("expected a,b,c; got %s", got)
@@ -384,7 +385,7 @@ func TestIteratorSeqEarlyBreakStopsFetching(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		calls++
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"count":99,"next":"http://x/?cursor=more","results":[{"k":"a"},{"k":"b"}]}`))
+		w.Write([]byte(`{"count":99,"next":"http://x/?cursor=more","results":[{"key":"a"},{"key":"b"}]}`))
 	}))
 	t.Cleanup(srv.Close)
 

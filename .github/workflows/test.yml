@@ -41,6 +41,13 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      # internal/gen/models derives types.json from the pinned observed-types.json and generates the typed models and their fixtures from it; a hand edit, a stale regeneration, or a type map that disagrees with the pinned file fails here.
+      - name: Generated models are current
+        run: |
+          go generate ./...
+          git add --intent-to-add .
+          git diff --exit-code
+
       - name: Test (race + coverage)
         run: go test -race -coverprofile=coverage.out ./...
 

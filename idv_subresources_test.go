@@ -26,14 +26,24 @@ func TestListIDVAwardsBuildsPath(t *testing.T) {
 func TestListIDVAwardsWithFilters(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListIDVAwards(context.Background(), "KEY1", &ListIDVsOptions{
-		AwardingAgency: "9700",
+	_, _ = c.ListIDVAwards(context.Background(), "KEY1", &ListContractsOptions{
+		AwardingAgency: []string{"9700"},
 		FiscalYear:     "2024",
+		AwardType:      "C",
+		ObligatedGte:   "1000",
+		ObligatedLte:   "5000",
+		PopEndDateGte:  "2025-01-01",
+		PopEndDateLte:  "2025-12-31",
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
-		"awarding_agency": "9700",
-		"fiscal_year":     "2024",
-	}, nil)
+		"awarding_agency":  "9700",
+		"fiscal_year":      "2024",
+		"award_type":       "C",
+		"obligated_gte":    "1000",
+		"obligated_lte":    "5000",
+		"pop_end_date_gte": "2025-01-01",
+		"pop_end_date_lte": "2025-12-31",
+	}, []string{"idv_type", "last_date_to_order_gte", "last_date_to_order_lte"})
 }
 
 func TestListIDVChildIDVsRequiresKey(t *testing.T) {
@@ -68,12 +78,10 @@ func TestListIDVTransactionsBuildsPath(t *testing.T) {
 	assertPathContains(t, capturedURL, "/api/idvs/IDV-TX-KEY/transactions/")
 }
 
-func TestListIDVTransactionsPagesByPageNotCursor(t *testing.T) {
+func TestListIDVTransactionsSendsOnlyPageAndLimit(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListIDVTransactions(context.Background(), "KEY1", &ListOptions{
-		Page: 3, Limit: 20, Cursor: "abc123",
-	})
+	_, _ = c.ListIDVTransactions(context.Background(), "KEY1", &PageOptions{Page: 3, Limit: 20})
 	u, err := url.Parse(capturedURL)
 	if err != nil {
 		t.Fatalf("parse %q: %v", capturedURL, err)
@@ -103,7 +111,7 @@ func TestListIDVLcatsWithOptions(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListIDVLcats(context.Background(), "KEY1", &EntityLcatsOptions{
-		Ordering: "-labor_category",
+		Ordering: []string{"-labor_category"},
 		Search:   "senior",
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -122,13 +130,13 @@ func TestListIDVSubresourcePathEscape(t *testing.T) {
 func TestIDVListsForwardCommercialItemAcquisitionProcedures(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	opts := &ListIDVsOptions{CommercialItemAcquisitionProcedures: "A|E"}
+	opts := &ListIDVsOptions{CommercialItemAcquisitionProcedures: []string{"A", "E"}}
 
 	_, _ = c.ListIDVs(context.Background(), opts)
 	assertPathContains(t, capturedURL, "/api/idvs/")
 	assertQueryContains(t, capturedURL, map[string]string{"commercial_item_acquisition_procedures": "A|E"}, nil)
 
-	_, _ = c.ListIDVAwards(context.Background(), "IDV-1", opts)
+	_, _ = c.ListIDVAwards(context.Background(), "IDV-1", &ListContractsOptions{CommercialItemAcquisitionProcedures: []string{"A", "E"}})
 	assertPathContains(t, capturedURL, "/api/idvs/IDV-1/awards/")
 	assertQueryContains(t, capturedURL, map[string]string{"commercial_item_acquisition_procedures": "A|E"}, nil)
 

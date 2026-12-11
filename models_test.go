@@ -2,29 +2,29 @@ package tango
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 )
 
 // TestAgencyRecordUnmarshalKnownFields verifies that known fields decode
 // into named struct fields.
 func TestAgencyRecordUnmarshalKnownFields(t *testing.T) {
-	raw := []byte(`{"agency_id":"A001","name":"Test Agency","abbreviation":"TA","code":"9700","department":{"name":"DoD"}}`)
+	raw := []byte(`{"name":"Test Agency","abbreviation":"TA","code":"9700","department":{"name":"DoD","code":97}}`)
 	var rec AgencyRecord
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
-	assertStrPtr(t, "agency_id", rec.AgencyID, "A001")
 	assertStrPtr(t, "name", rec.Name, "Test Agency")
 	assertStrPtr(t, "abbreviation", rec.Abbreviation, "TA")
 	assertStrPtr(t, "code", rec.Code, "9700")
-	if rec.Department["name"] != "DoD" {
-		t.Errorf("department name: want DoD, got %v", rec.Department["name"])
+	if rec.Department == nil || rec.Department.Name == nil || *rec.Department.Name != "DoD" || rec.Department.Code == nil || *rec.Department.Code != "97" {
+		t.Errorf("department: want DoD/97, got %+v", rec.Department)
 	}
 }
 
 // TestAgencyRecordUnmarshalExtra verifies that unknown fields land in Extra.
 func TestAgencyRecordUnmarshalExtra(t *testing.T) {
-	raw := []byte(`{"agency_id":"A001","name":"Test","unknown_future_field":"future_val","nested_new":{"a":1}}`)
+	raw := []byte(`{"code":"9700","name":"Test","unknown_future_field":"future_val","nested_new":{"a":1}}`)
 	var rec AgencyRecord
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
@@ -43,14 +43,14 @@ func TestAgencyRecordUnmarshalExtra(t *testing.T) {
 // TestAgencyRecordKnownFieldsNotInExtra verifies that known fields do NOT
 // appear in Extra.
 func TestAgencyRecordKnownFieldsNotInExtra(t *testing.T) {
-	raw := []byte(`{"agency_id":"A001","name":"Test"}`)
+	raw := []byte(`{"code":"9700","name":"Test"}`)
 	var rec AgencyRecord
 	if err := json.Unmarshal(raw, &rec); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}
 	if rec.Extra != nil {
 		for k := range rec.Extra {
-			if k == "agency_id" || k == "name" {
+			if k == "code" || k == "name" {
 				t.Errorf("known field %q should not appear in Extra", k)
 			}
 		}
@@ -209,5 +209,41 @@ func assertStrPtr(t *testing.T, field string, got *string, want string) {
 	}
 	if *got != want {
 		t.Errorf("field %q: want %q, got %q", field, want, *got)
+	}
+}
+
+func TestFixedSchemaModelsKeepExtraThroughMarshal(t *testing.T) {
+	cases := []struct {
+		name string
+		body string
+		into any
+	}{
+		{"APIKey", `{"name":"ci","key":"k_1a2b3c","created":"2025-03-14T15:04:05Z","is_active":true,"scopes":["read"]}`, &APIKey{}},
+		{"EbuyAccess", `{"enabled":false,"reason":"tier_required","contracts":[],"granted_at":null}`, &EbuyAccess{}},
+		{"EbuyOpportunity", `{"domain":"ebuy","request_id":"RFQ1835158","title":"Network refresh","posted_at":"2025-03-14T15:04:05Z","line_items":[{"sku":"A1"}]}`, &EbuyOpportunity{}},
+		{"WebhookEndpoint", `{"id":"8597845d-2a4c-5acd-99ff-1f5fe348501e","name":"alerts","callback_url":"https://example.com/hook","is_active":true,"created_at":"2025-03-14T15:04:05Z","delivery_mode":"batched"}`, &WebhookEndpoint{}},
+		{"WebhookEventType", `{"event_type":"alerts.contract.match","description":"A contract matched an alert.","schema_version":1,"category":"alerts"}`, &WebhookEventType{}},
+		{"WebhookEventTypesResponse", `{"event_types":[{"event_type":"alerts.contract.match","schema_version":1}],"count":1}`, &WebhookEventTypesResponse{}},
+		{"WebhookSampleDelivery", `{"timestamp":"2025-03-14T15:04:05Z","events":[{"event_type":"alerts.contract.match"}],"batch_id":"b1"}`, &WebhookSampleDelivery{}},
+		{"WebhookSamplePayloadResponse", `{"event_type":"alerts.contract.match","sample_delivery":{"timestamp":"2025-03-14T15:04:05Z","events":[]},"signature_header":"X-Tango-Signature","docs_url":"https://docs.makegov.com"}`, &WebhookSamplePayloadResponse{}},
+		{"WebhookTestDeliveryResult", `{"success":true,"status_code":200,"response_time_ms":87,"endpoint_url":"https://example.com/hook","test_payload":{"event_type":"test"},"attempt":1}`, &WebhookTestDeliveryResult{}},
+		{"WebhookAlert", `{"alert_id":"a1","name":"Navy awards","query_type":"contract","filters":{"awarding_agency":"Navy"},"frequency":"daily","match_count":3,"endpoint":"8597845d-2a4c-5acd-99ff-1f5fe348501e"}`, &WebhookAlert{}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := json.Unmarshal([]byte(tc.body), tc.into); err != nil {
+				t.Fatalf("decode: %v", err)
+			}
+			out, err := json.Marshal(tc.into)
+			if err != nil {
+				t.Fatalf("encode: %v", err)
+			}
+			var want, got map[string]any
+			_ = json.Unmarshal([]byte(tc.body), &want)
+			_ = json.Unmarshal(out, &got)
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("round trip\n got %s\nwant %s", out, tc.body)
+			}
+		})
 	}
 }

@@ -25,31 +25,31 @@ import (
 
 // ListEbuyRequestsOptions filters /api/ebuy/requests/.
 //
-// Every string filter except the date bounds accepts "|" for OR.
+// Every list filter except Ordering matches any of its values.
 type ListEbuyRequestsOptions struct {
 	ListOptions
 
 	// Search is full text over title, description, reference number, request id and attachment text; results rank by relevance unless Ordering is set.
-	Search string
+	Search []string
 
 	// RfqID is the exact eBuy request id (for example "RFQ1835158").
-	RfqID string
+	RfqID []string
 	// ReferenceNumber is the buyer's own solicitation number; matching ignores dashes.
-	ReferenceNumber string
+	ReferenceNumber []string
 
 	// RequestType is "RFQ", "RFP" or "RFI".
-	RequestType string
+	RequestType []string
 	// Status is "Open" or "Cancelled", frozen at the last-seen state (see the package notes above).
-	Status   string
-	Sin      string
-	Schedule string
+	Status   []string
+	Sin      []string
+	Schedule []string
 	// BuyerAgency matches the buying agency name exactly as fed.
-	BuyerAgency string
+	BuyerAgency []string
 	// Agency matches an agency by name, abbreviation or code, including its sub-agencies and offices.
-	Agency string
+	Agency []string
 
 	// ContractNumber narrows results to one of your own linked contracts; a contract you do not hold returns nothing rather than an error.
-	ContractNumber string
+	ContractNumber []string
 
 	// Date bounds, inclusive (wire format: YYYY-MM-DD).
 	IssueDateAfter  string
@@ -57,60 +57,56 @@ type ListEbuyRequestsOptions struct {
 	CloseDateAfter  string
 	CloseDateBefore string
 
-	// Ordering is one of issue_date, close_date, last_seen or modified; prefix "-" for descending. The API default is "-issue_date".
-	Ordering string
+	// Ordering lists sort fields, each one of issue_date, close_date, last_seen or modified; prefix "-" for descending. The API default is "-issue_date".
+	Ordering []string
 
 	Extra map[string]any
 }
 
-func (o *ListEbuyRequestsOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListEbuyRequestsOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListEbuyRequestsOptions{}
 	}
-	o.ListOptions.applyTo(q)
-	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "rfq_id", o.RfqID)
-	setIfNotEmpty(q, "reference_number", o.ReferenceNumber)
-	setIfNotEmpty(q, "request_type", o.RequestType)
-	setIfNotEmpty(q, "status", o.Status)
-	setIfNotEmpty(q, "sin", o.Sin)
-	setIfNotEmpty(q, "schedule", o.Schedule)
-	setIfNotEmpty(q, "buyer_agency", o.BuyerAgency)
-	setIfNotEmpty(q, "agency", o.Agency)
-	setIfNotEmpty(q, "contract_number", o.ContractNumber)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
+	setPipe(q, "search", o.Search)
+	setPipe(q, "rfq_id", o.RfqID)
+	setPipe(q, "reference_number", o.ReferenceNumber)
+	setPipe(q, "request_type", o.RequestType)
+	setPipe(q, "status", o.Status)
+	setPipe(q, "sin", o.Sin)
+	setPipe(q, "schedule", o.Schedule)
+	setPipe(q, "buyer_agency", o.BuyerAgency)
+	setPipe(q, "agency", o.Agency)
+	setPipe(q, "contract_number", o.ContractNumber)
 	setIfNotEmpty(q, "issue_date_after", o.IssueDateAfter)
 	setIfNotEmpty(q, "issue_date_before", o.IssueDateBefore)
 	setIfNotEmpty(q, "close_date_after", o.CloseDateAfter)
 	setIfNotEmpty(q, "close_date_before", o.CloseDateBefore)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setComma(q, "ordering", o.Ordering)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListEbuyRequests queries /api/ebuy/requests/.
 //
 // An empty page can mean either no matches or no linked contract; GetEbuyAccess distinguishes the two.
-func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) (*PaginatedResponse[Record], error) {
-	return listGeneric[Record](ctx, c, "/api/ebuy/requests/", opts.toQuery())
+func (c *Client) ListEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) (*PaginatedResponse[EbuyRequestRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeEbuyRequestsMinimal))
+	if err != nil {
+		return nil, err
+	}
+	return listGeneric[EbuyRequestRecord](ctx, c, "/api/ebuy/requests/", q, preset)
 }
 
 // IterateEbuyRequests walks every eBuy request matching opts.
-func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListEbuyRequestsOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListEbuyRequests(ctx, &next)
-		},
-	}
+func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequestsOptions) *Iterator[EbuyRequestRecord] {
+	return iterate(ctx, opts, c.ListEbuyRequests)
 }
 
 // GetEbuyRequest fetches one eBuy request by its request id (/api/ebuy/requests/{rfq_id}/).
@@ -123,11 +119,11 @@ func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequests
 //	opts := &GetEntityOptions{Shape: "rfq_id,attachments(doc_seq_num,doc_name,extracted_text)"}
 //
 // The extracted_text key is absent rather than null on an attachment with no text (a link, an empty scan, or a document not yet extracted), so test for the key instead of comparing against nil.
-func (c *Client) GetEbuyRequest(ctx context.Context, rfqID string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetEbuyRequest(ctx context.Context, rfqID string, opts *GetEntityOptions) (*EbuyRequestRecord, error) {
 	if rfqID == "" {
 		return nil, &ValidationError{&APIError{Message: "eBuy request id is required"}}
 	}
-	return getGeneric[Record](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts.toQuery())
+	return getShaped[*EbuyRequestRecord](ctx, c, "/api/ebuy/requests/"+pathEscape(rfqID)+"/", opts, ShapeEbuyRequestsComprehensive)
 }
 
 // EbuyLinkAttachmentError is returned by GetEbuyAttachmentURL when the attachment is an outbound link (is_link=true) rather than a stored document.
@@ -180,17 +176,17 @@ type EbuyAccess struct {
 	// Contracts are the caller's own linked contracts, sorted.
 	Contracts []string `json:"contracts"`
 
-	// Extra captures any forward-compatible fields the server adds. Not serialized on the way out.
+	// Extra captures any forward-compatible fields the server adds.
 	Extra map[string]any `json:"-"`
 }
 
-// UnmarshalJSON catches forward-compatible fields into Extra.
-func (a *EbuyAccess) UnmarshalJSON(data []byte) error {
-	type alias EbuyAccess
-	return unmarshalWithExtra(data, (*alias)(a))
-}
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (a *EbuyAccess) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, a) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (a EbuyAccess) MarshalJSON() ([]byte, error) { return marshalShaped(a) }
 
 // GetEbuyAccess reports whether the caller can read eBuy requests (/api/ebuy/access/).
 func (c *Client) GetEbuyAccess(ctx context.Context) (*EbuyAccess, error) {
-	return getGeneric[*EbuyAccess](ctx, c, "/api/ebuy/access/", nil)
+	return getGeneric[*EbuyAccess](ctx, c, "/api/ebuy/access/", nil, "")
 }

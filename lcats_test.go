@@ -56,7 +56,7 @@ func TestListLcatsForwardsFilters(t *testing.T) {
 	_, _ = c.ListLcats(context.Background(), &ListLcatsOptions{
 		UEI: "UEI123",
 		EntityLcatsOptions: EntityLcatsOptions{
-			Ordering: "labor_category",
+			Ordering: []string{"labor_category"},
 			Search:   "software engineer",
 		},
 	})

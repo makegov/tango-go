@@ -23,13 +23,13 @@ import (
 type ListItDashboardOptions struct {
 	ListOptions
 
-	Search           string
+	Search           []string
 	AgencyCode       string // accept string to allow numeric or text codes
-	AgencyName       string
+	AgencyName       []string
 	TypeOfInvestment string
 
-	// Agency is a Tango organization: a name, abbreviation, code or organization key (for example "DOT"). It matches the whole organization subtree, so a department includes its sub-agencies; join several with "|".
-	Agency string
+	// Agency is a Tango organization: a name, abbreviation, code or organization key (for example "DOT"). It matches the whole organization subtree, so a department includes its sub-agencies; several match any of them.
+	Agency []string
 
 	// Date / timestamp bounds (wire: ISO 8601).
 	UpdatedTimeAfter  string
@@ -48,69 +48,51 @@ type ListItDashboardOptions struct {
 	Extra map[string]any
 }
 
-func (o *ListItDashboardOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListItDashboardOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListItDashboardOptions{}
 	}
-	o.ListOptions.applyTo(q)
-	setIfNotEmpty(q, "search", o.Search)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
+	setPipe(q, "search", o.Search)
 	setIfNotEmpty(q, "previous_uii", o.PreviousUII)
 	setIfNotEmpty(q, "agency_code", o.AgencyCode)
-	setIfNotEmpty(q, "agency_name", o.AgencyName)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency_name", o.AgencyName)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "type_of_investment", o.TypeOfInvestment)
 	setIfNotEmpty(q, "updated_time_after", o.UpdatedTimeAfter)
 	setIfNotEmpty(q, "updated_time_before", o.UpdatedTimeBefore)
 	setIfNotEmpty(q, "cio_rating", o.CIORating)
 	setIfNotEmpty(q, "cio_rating_max", o.CIORatingMax)
 	setIfNotEmpty(q, "performance_risk", o.PerformanceRisk)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListItDashboard queries /api/itdashboard/ — federal IT investments.
-func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
+func (c *Client) ListItDashboard(ctx context.Context, opts *ListItDashboardOptions) (*PaginatedResponse[ItDashboardInvestmentRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeItdashboardInvestmentsMinimal))
+	if err != nil {
+		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/itdashboard/", q)
+	return listGeneric[ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/", q, preset)
 }
 
 // IterateItDashboard walks every IT Dashboard investment matching opts.
-func (c *Client) IterateItDashboard(ctx context.Context, opts *ListItDashboardOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListItDashboardOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListItDashboard(ctx, &next)
-		},
-	}
+func (c *Client) IterateItDashboard(ctx context.Context, opts *ListItDashboardOptions) *Iterator[ItDashboardInvestmentRecord] {
+	return iterate(ctx, opts, c.ListItDashboard)
 }
 
 // GetItDashboard fetches a single IT Dashboard investment by UII (Unique
 // Investment Identifier).
-func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetItDashboard(ctx context.Context, uii string, opts *GetEntityOptions) (*ItDashboardInvestmentRecord, error) {
 	if uii == "" {
 		return nil, &ValidationError{&APIError{Message: "IT Dashboard UII is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
-	}
-	return getGeneric[Record](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", q)
+	return getShaped[*ItDashboardInvestmentRecord](ctx, c, "/api/itdashboard/"+pathEscape(uii)+"/", opts, ShapeItdashboardInvestmentsComprehensive)
 }

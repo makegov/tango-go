@@ -25,12 +25,14 @@ func TestListVehicleAwardeesBuildsPath(t *testing.T) {
 func TestListVehicleAwardeesWithPagination(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	_, _ = c.ListVehicleAwardees(context.Background(), "uuid1", &ListOptions{
-		Limit: 25, Cursor: "cursor123",
+	_, _ = c.ListVehicleAwardees(context.Background(), "uuid1", &ListVehicleAwardeesOptions{
+		ListOptions: ListOptions{Limit: 25, Page: 2},
+		Search:      "booz",
 	})
 	assertQueryContains(t, capturedURL, map[string]string{
 		"limit":  "25",
-		"cursor": "cursor123",
+		"page":   "2",
+		"search": "booz",
 	}, nil)
 }
 

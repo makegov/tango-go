@@ -3,12 +3,13 @@ package tango
 import (
 	"context"
 	"errors"
+	"net/url"
 	"testing"
 )
 
 func TestGetNAICSMetricsRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetNAICSMetrics(context.Background(), "", 12, "month")
+	_, err := c.GetNAICSMetrics(context.Background(), "", 12, "month", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError for empty code, got %T: %v", err, err)
@@ -17,7 +18,7 @@ func TestGetNAICSMetricsRequiresCode(t *testing.T) {
 
 func TestGetNAICSMetricsRequiresPositiveMonths(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetNAICSMetrics(context.Background(), "541512", 0, "month")
+	_, err := c.GetNAICSMetrics(context.Background(), "541512", 0, "month", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError for months=0, got %T: %v", err, err)
@@ -26,7 +27,7 @@ func TestGetNAICSMetricsRequiresPositiveMonths(t *testing.T) {
 
 func TestGetNAICSMetricsRequiresPeriodGrouping(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetNAICSMetrics(context.Background(), "541512", 12, "")
+	_, err := c.GetNAICSMetrics(context.Background(), "541512", 12, "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError for empty periodGrouping, got %T: %v", err, err)
@@ -36,13 +37,13 @@ func TestGetNAICSMetricsRequiresPeriodGrouping(t *testing.T) {
 func TestGetNAICSMetricsBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetNAICSMetrics(context.Background(), "541512", 12, "month")
+	_, _ = c.GetNAICSMetrics(context.Background(), "541512", 12, "month", nil)
 	assertPathContains(t, capturedURL, "/api/naics/541512/metrics/12/month/")
 }
 
 func TestGetPSCMetricsRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetPSCMetrics(context.Background(), "", 6, "quarter")
+	_, err := c.GetPSCMetrics(context.Background(), "", 6, "quarter", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -51,7 +52,7 @@ func TestGetPSCMetricsRequiresCode(t *testing.T) {
 
 func TestGetPSCMetricsRequiresPositiveMonths(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetPSCMetrics(context.Background(), "D302", -1, "month")
+	_, err := c.GetPSCMetrics(context.Background(), "D302", -1, "month", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -61,13 +62,13 @@ func TestGetPSCMetricsRequiresPositiveMonths(t *testing.T) {
 func TestGetPSCMetricsBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetPSCMetrics(context.Background(), "D302", 24, "year")
+	_, _ = c.GetPSCMetrics(context.Background(), "D302", 24, "year", nil)
 	assertPathContains(t, capturedURL, "/api/psc/D302/metrics/24/year/")
 }
 
 func TestGetEntityMetricsRequiresUEI(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetEntityMetrics(context.Background(), "", 12, "month")
+	_, err := c.GetEntityMetrics(context.Background(), "", 12, "month", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -77,7 +78,7 @@ func TestGetEntityMetricsRequiresUEI(t *testing.T) {
 func TestGetEntityMetricsBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetEntityMetrics(context.Background(), "UEI12345", 6, "quarter")
+	_, _ = c.GetEntityMetrics(context.Background(), "UEI12345", 6, "quarter", nil)
 	assertPathContains(t, capturedURL, "/api/entities/UEI12345/metrics/6/quarter/")
 }
 
@@ -168,5 +169,37 @@ func TestListMetricsUnknownOwnerType(t *testing.T) {
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError for unknown OwnerType, got %T: %v", err, err)
+	}
+}
+
+func TestMetricsOptionsWireFormat(t *testing.T) {
+	ctx := context.Background()
+	opts := &MetricsOptions{FiscalYear: true, GroupBy: []string{"agency", "department"}, Rolling: true}
+	calls := map[string]func(c *Client){
+		"GetNAICSMetrics":  func(c *Client) { _, _ = c.GetNAICSMetrics(ctx, "541512", 12, "month", opts) },
+		"GetPSCMetrics":    func(c *Client) { _, _ = c.GetPSCMetrics(ctx, "D302", 12, "month", opts) },
+		"GetEntityMetrics": func(c *Client) { _, _ = c.GetEntityMetrics(ctx, "UEI1", 12, "month", opts) },
+		"ListMetrics": func(c *Client) {
+			_, _ = c.ListMetrics(ctx, ListMetricsOptions{OwnerType: MetricsOwnerPSC, OwnerID: "D302", Months: 12, PeriodGrouping: "month", MetricsOptions: *opts})
+		},
+	}
+	for name, call := range calls {
+		t.Run(name, func(t *testing.T) {
+			var q url.Values
+			c, _ := newTestClient(t, captureQuery(&q))
+			call(c)
+			if q.Get("fiscal_year") != "true" || q.Get("group_by") != "agency,department" || q.Get("rolling") != "true" {
+				t.Errorf("sent %q", q.Encode())
+			}
+		})
+	}
+}
+
+func TestMetricsNilOptionsSendNoQuery(t *testing.T) {
+	var captured string
+	c, _ := newTestClient(t, captureURLRecordHandler(&captured))
+	_, _ = c.GetNAICSMetrics(context.Background(), "541512", 12, "month", nil)
+	if captured != "/api/naics/541512/metrics/12/month/" {
+		t.Errorf("URL = %q, want no query", captured)
 	}
 }

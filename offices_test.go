@@ -16,14 +16,14 @@ func TestListOfficesFilterMapping(t *testing.T) {
 		{
 			name:    "nil opts",
 			opts:    nil,
-			wantQS:  map[string]string{},
-			notInQS: []string{"search", "limit"},
+			wantQS:  map[string]string{"limit": "25"},
+			notInQS: []string{"search", "shape"},
 		},
 		{
 			name: "search and pagination",
 			opts: &ListOfficesOptions{
 				ListOptions: ListOptions{Limit: 25},
-				Search:      "procurement",
+				Search:      []string{"procurement"},
 			},
 			wantQS: map[string]string{
 				"limit":  "25",
@@ -49,7 +49,7 @@ func TestListOfficesFilterMapping(t *testing.T) {
 
 func TestGetOfficeRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetOffice(context.Background(), "")
+	_, err := c.GetOffice(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -59,6 +59,6 @@ func TestGetOfficeRequiresCode(t *testing.T) {
 func TestGetOfficeBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetOffice(context.Background(), "FA8650")
+	_, _ = c.GetOffice(context.Background(), "FA8650", nil)
 	assertPathContains(t, capturedURL, "/api/offices/FA8650/")
 }

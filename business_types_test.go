@@ -33,7 +33,7 @@ func TestListBusinessTypesBuildsCorrectPath(t *testing.T) {
 
 func TestGetBusinessTypeRequiresCode(t *testing.T) {
 	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
-	_, err := c.GetBusinessType(context.Background(), "")
+	_, err := c.GetBusinessType(context.Background(), "", nil)
 	var ve *ValidationError
 	if !errors.As(err, &ve) {
 		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
@@ -43,6 +43,6 @@ func TestGetBusinessTypeRequiresCode(t *testing.T) {
 func TestGetBusinessTypeBuildsPath(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-	_, _ = c.GetBusinessType(context.Background(), "8A")
+	_, _ = c.GetBusinessType(context.Background(), "8A", nil)
 	assertPathContains(t, capturedURL, "/api/business_types/8A/")
 }

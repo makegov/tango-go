@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"testing"
 )
@@ -13,22 +14,22 @@ func TestListEbuyRequestsFilterMapping(t *testing.T) {
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, err := c.ListEbuyRequests(context.Background(), &ListEbuyRequestsOptions{
 		ListOptions:     ListOptions{Page: 2, Limit: 50, Shape: ShapeEbuyRequestsMinimal},
-		Search:          "cybersecurity",
-		RfqID:           "RFQ1835158",
-		ReferenceNumber: "W912DY-26-Q-0012",
-		RequestType:     "RFQ|RFI",
-		Status:          "Open",
-		Sin:             "54151S",
-		Schedule:        "MAS",
-		BuyerAgency:     "Department of the Army",
-		Agency:          "DOD",
-		ContractNumber:  "CONTRACT-1",
+		Search:          []string{"cybersecurity"},
+		RfqID:           []string{"RFQ1835158"},
+		ReferenceNumber: []string{"W912DY-26-Q-0012"},
+		RequestType:     []string{"RFQ", "RFI"},
+		Status:          []string{"Open"},
+		Sin:             []string{"54151S"},
+		Schedule:        []string{"MAS"},
+		BuyerAgency:     []string{"Department of the Army"},
+		Agency:          []string{"DOD"},
+		ContractNumber:  []string{"CONTRACT-1"},
 		IssueDateAfter:  "2026-01-01",
 		IssueDateBefore: "2026-01-31",
 		CloseDateAfter:  "2026-02-01",
 		CloseDateBefore: "2026-02-28",
-		Ordering:        "-close_date",
-		Extra:           map[string]any{"flat": true},
+		Ordering:        []string{"-close_date"},
+		Extra:           map[string]any{"flat": "true"},
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -57,14 +58,14 @@ func TestListEbuyRequestsFilterMapping(t *testing.T) {
 	}, nil)
 }
 
-func TestListEbuyRequestsNilOptionsSendsNoFilters(t *testing.T) {
-	var capturedURL string
-	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
+func TestListEbuyRequestsNilOptionsSendsOnlyDefaults(t *testing.T) {
+	var q url.Values
+	c, _ := newTestClient(t, captureQuery(&q))
 	if _, err := c.ListEbuyRequests(context.Background(), nil); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if strings.Contains(capturedURL, "?") {
-		t.Fatalf("expected no query string, got %q", capturedURL)
+	if len(q) != 2 || q.Get("limit") != "25" || q.Get("shape") != ShapeEbuyRequestsMinimal {
+		t.Fatalf("query = %q, want only limit=25 and the minimal shape", q.Encode())
 	}
 }
 
@@ -80,11 +81,11 @@ func TestIterateEbuyRequestsWalksPages(t *testing.T) {
 		_, _ = w.Write([]byte(`{"count":2,"next":"http://x/api/ebuy/requests/?page=2","results":[{"rfq_id":"RFQ1"}]}`))
 	})
 	var ids []string
-	for rec, err := range c.IterateEbuyRequests(context.Background(), &ListEbuyRequestsOptions{Status: "Open"}).Seq() {
+	for rec, err := range c.IterateEbuyRequests(context.Background(), &ListEbuyRequestsOptions{Status: []string{"Open"}}).Seq() {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		ids = append(ids, rec["rfq_id"].(string))
+		ids = append(ids, val(rec.RfqID))
 	}
 	if strings.Join(ids, ",") != "RFQ1,RFQ2" {
 		t.Fatalf("expected RFQ1,RFQ2, got %v (pages requested %v)", ids, pages)
@@ -104,7 +105,7 @@ func TestGetEbuyRequest(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if rec["id"] != "x" {
+	if rec.Extra["id"] != "x" {
 		t.Fatalf("unexpected record: %v", rec)
 	}
 	assertPathContains(t, capturedURL, "/api/ebuy/requests/RFQ1835158/")
@@ -127,15 +128,15 @@ func TestGetEbuyRequestNamedExtractedTextLeaf(t *testing.T) {
 	}
 	assertQueryContains(t, capturedURL, map[string]string{"shape": shape}, nil)
 
-	attachments, ok := rec["attachments"].([]any)
-	if !ok || len(attachments) != 2 {
-		t.Fatalf("expected two attachments, got %v", rec["attachments"])
+	attachments := rec.Attachments
+	if len(attachments) != 2 {
+		t.Fatalf("expected two attachments, got %v", attachments)
 	}
-	if got := attachments[0].(map[string]any)["extracted_text"]; got != "Statement of work" {
+	if got := val(attachments[0].ExtractedText); got != "Statement of work" {
 		t.Fatalf("expected the extracted text, got %v", got)
 	}
-	if _, present := attachments[1].(map[string]any)["extracted_text"]; present {
-		t.Fatalf("expected no extracted_text key on an attachment without text, got %v", attachments[1])
+	if attachments[1].ExtractedText != nil {
+		t.Fatalf("expected no extracted_text on an attachment without text, got %+v", attachments[1])
 	}
 }
 

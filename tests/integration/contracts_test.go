@@ -12,7 +12,7 @@ func TestLiveListContracts(t *testing.T) {
 	c := newLiveClient(t)
 	page, err := c.ListContracts(ctx(t), &tango.ListContractsOptions{
 		ListOptions:    tango.ListOptions{Limit: 3},
-		AwardingAgency: "9700",
+		AwardingAgency: []string{"9700"},
 	})
 	if err != nil {
 		t.Fatalf("ListContracts: %v", err)
@@ -29,7 +29,7 @@ func TestLiveIterateContractsCursorFlow(t *testing.T) {
 	c := newLiveClient(t)
 	it := c.IterateContracts(ctx(t), &tango.ListContractsOptions{
 		ListOptions:    tango.ListOptions{Limit: 2},
-		AwardingAgency: "9700",
+		AwardingAgency: []string{"9700"},
 	})
 
 	var count int

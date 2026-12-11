@@ -8,17 +8,26 @@ import (
 	"testing"
 )
 
-// twoPageHandler serves two one-row pages, recording every request URI so a test can check the iterator forwards filters to the second page.
-func twoPageHandler(seen *[]string) http.HandlerFunc {
+// twoPageHandler serves two one-row pages whose rows carry field as "row-1" and "row-2", recording every request URI so a test can check the iterator forwards filters to the second page.
+func twoPageHandler(seen *[]string, field string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		*seen = append(*seen, r.URL.RequestURI())
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Query().Get("page") == "2" {
-			fmt.Fprint(w, `{"count":2,"next":null,"results":[{"n":2}]}`)
+			fmt.Fprintf(w, `{"count":2,"next":null,"results":[{%q:"row-2"}]}`, field)
 			return
 		}
-		fmt.Fprintf(w, `{"count":2,"next":"http://%s%s?page=2","results":[{"n":1}]}`, r.Host, r.URL.Path)
+		fmt.Fprintf(w, `{"count":2,"next":"http://%s%s?page=2","results":[{%q:"row-1"}]}`, r.Host, r.URL.Path, field)
 	}
+}
+
+// drainField walks a typed iterator and collects one field of each row.
+func drainField[T any](it *Iterator[T], get func(T) *string) ([]string, error) {
+	var out []string
+	for it.Next() {
+		out = append(out, val(get(it.Item())))
+	}
+	return out, it.Err()
 }
 
 func TestListExclusionsFilterMapping(t *testing.T) {
@@ -28,24 +37,24 @@ func TestListExclusionsFilterMapping(t *testing.T) {
 		ListOptions:           ListOptions{Limit: 10},
 		Active:                boolPtr(false),
 		Delisted:              boolPtr(true),
-		ClassificationType:    "Firm",
-		ExclusionType:         "Ineligible (Proceedings Completed)",
-		ExclusionProgram:      "Reciprocal",
-		ExcludingAgencyCode:   "HHS",
-		ExcludingAgencyName:   "Department of Health and Human Services",
-		Agency:                "HHS|EPA",
-		UEI:                   "ABC123DEF456",
-		CageCode:              "1ABC2",
-		NPI:                   "1234567890",
-		EntityUEI:             "ZZZ999YYY888",
+		ClassificationType:    []string{"Firm"},
+		ExclusionType:         []string{"Ineligible (Proceedings Completed)"},
+		ExclusionProgram:      []string{"Reciprocal"},
+		ExcludingAgencyCode:   []string{"HHS"},
+		ExcludingAgencyName:   []string{"Department of Health and Human Services"},
+		Agency:                []string{"HHS", "EPA"},
+		UEI:                   []string{"ABC123DEF456"},
+		CageCode:              []string{"1ABC2"},
+		NPI:                   []string{"1234567890"},
+		EntityUEI:             []string{"ZZZ999YYY888"},
 		ActivateDateAfter:     "2024-01-01",
 		ActivateDateBefore:    "2024-12-31",
 		TerminationDateAfter:  "2025-01-01",
 		TerminationDateBefore: "2025-12-31",
 		UpdateDateAfter:       "2026-01-01",
 		UpdateDateBefore:      "2026-06-30",
-		Search:                "acme",
-		Ordering:              "-activate_date",
+		Search:                []string{"acme"},
+		Ordering:              []string{"-activate_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/exclusions/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -78,22 +87,22 @@ func TestListDibbsRfqsFilterMapping(t *testing.T) {
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListDibbsRfqs(context.Background(), &ListDibbsRfqsOptions{
 		Open:               boolPtr(false),
-		NSN:                "5305-01-123-4567|5305-01-765-4321",
-		PartNumber:         "MS24693",
-		FSC:                "5305|5306",
-		Solicitation:       "SPE1C126Q0337",
-		PurchaseRequest:    "7012345678",
-		SetAside:           "Y",
-		StatusCode:         "O",
-		Organization:       "100000000",
+		NSN:                []string{"5305-01-123-4567", "5305-01-765-4321"},
+		PartNumber:         []string{"MS24693"},
+		FSC:                []string{"5305", "5306"},
+		Solicitation:       []string{"SPE1C126Q0337"},
+		PurchaseRequest:    []string{"7012345678"},
+		SetAside:           []string{"Y"},
+		StatusCode:         []string{"O"},
+		Organization:       []string{"100000000"},
 		QuantityMin:        5,
 		QuantityMax:        500,
 		ReturnByDateAfter:  "2026-10-01",
 		ReturnByDateBefore: "2026-10-31",
 		IssueDateAfter:     "2026-09-01",
 		IssueDateBefore:    "2026-09-30",
-		Search:             "screw",
-		Ordering:           "return_by_date",
+		Search:             []string{"screw"},
+		Ordering:           []string{"return_by_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/dibbs/rfqs/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -122,18 +131,18 @@ func TestListDibbsRfpsFilterMapping(t *testing.T) {
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListDibbsRfps(context.Background(), &ListDibbsRfpsOptions{
 		Open:             boolPtr(true),
-		NSN:              "2530-01-111-2222",
-		PartNumber:       "A1",
-		FSC:              "2530",
-		Solicitation:     "SPE7M126R0001",
-		BuyerCode:        "PMCA",
-		Organization:     "100000000",
+		NSN:              []string{"2530-01-111-2222"},
+		PartNumber:       []string{"A1"},
+		FSC:              []string{"2530"},
+		Solicitation:     []string{"SPE7M126R0001"},
+		BuyerCode:        []string{"PMCA"},
+		Organization:     []string{"100000000"},
 		IssuedDateAfter:  "2026-08-01",
 		IssuedDateBefore: "2026-08-31",
 		ClosesDateAfter:  "2026-10-01",
 		ClosesDateBefore: "2026-11-01",
-		Search:           "brake",
-		Ordering:         "-closes_date",
+		Search:           []string{"brake"},
+		Ordering:         []string{"-closes_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/dibbs/rfps/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -157,24 +166,24 @@ func TestListDibbsAwardsFilterMapping(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListDibbsAwards(context.Background(), &ListDibbsAwardsOptions{
-		NSN:                   "5305-01-123-4567",
-		PartNumber:            "MS24693",
-		FSC:                   "5305",
-		Solicitation:          "SPE1C126Q0337",
-		AwardNumber:           "SPE1C126P1234",
-		DeliveryOrderNumber:   "0001",
-		PurchaseRequest:       "7012345678",
-		AwardeeCage:           "1ABC2",
-		Entity:                "ABC123DEF456",
-		Organization:          "100000000",
+		NSN:                   []string{"5305-01-123-4567"},
+		PartNumber:            []string{"MS24693"},
+		FSC:                   []string{"5305"},
+		Solicitation:          []string{"SPE1C126Q0337"},
+		AwardNumber:           []string{"SPE1C126P1234"},
+		DeliveryOrderNumber:   []string{"0001"},
+		PurchaseRequest:       []string{"7012345678"},
+		AwardeeCage:           []string{"1ABC2"},
+		Entity:                []string{"ABC123DEF456"},
+		Organization:          []string{"100000000"},
 		AwardDateAfter:        "2026-01-01",
 		AwardDateBefore:       "2026-06-30",
 		PostedDateAfter:       "2026-01-02",
 		PostedDateBefore:      "2026-07-01",
 		TotalContractPriceMin: "1000",
 		TotalContractPriceMax: "250000.50",
-		Search:                "screw",
-		Ordering:              "-award_date",
+		Search:                []string{"screw"},
+		Ordering:              []string{"-award_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/dibbs/awards/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -204,7 +213,7 @@ func TestListSbirTopicsFilterMapping(t *testing.T) {
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListSbirTopics(context.Background(), &ListSbirTopicsOptions{
 		Activity:           "open",
-		Agency:             "DOD",
+		Agency:             []string{"DOD"},
 		TopicNumber:        "A26-001",
 		SolicitationNumber: "DOD_SBIR_2026_P1_C1",
 		CycleName:          "DOD_SBIR_2026_P1_CBZ",
@@ -217,7 +226,7 @@ func TestListSbirTopicsFilterMapping(t *testing.T) {
 		ReleaseDateAfter:   "2026-08-01",
 		ReleaseDateBefore:  "2026-08-31",
 		Search:             "autonomy",
-		Ordering:           "close_date",
+		Ordering:           []string{"close_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/sbir/topics/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -255,7 +264,7 @@ func TestListSbirSolicitationsFilterMapping(t *testing.T) {
 		EndDateAfter:       "2026-03-01",
 		EndDateBefore:      "2026-03-31",
 		Search:             "quantum",
-		Ordering:           "-end_date",
+		Ordering:           []string{"-end_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/sbir/solicitations/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -306,14 +315,14 @@ func TestProcurementResourceGetters(t *testing.T) {
 	cases := []struct {
 		name string
 		path string
-		get  func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (Record, error)
+		get  func(c *Client, ctx context.Context, id string, opts *GetEntityOptions) (map[string]any, error)
 	}{
-		{"exclusion", "/api/exclusions/", (*Client).GetExclusion},
-		{"dibbs rfq", "/api/dibbs/rfqs/", (*Client).GetDibbsRfq},
-		{"dibbs rfp", "/api/dibbs/rfps/", (*Client).GetDibbsRfp},
-		{"dibbs award", "/api/dibbs/awards/", (*Client).GetDibbsAward},
-		{"sbir topic", "/api/sbir/topics/", (*Client).GetSbirTopic},
-		{"sbir solicitation", "/api/sbir/solicitations/", (*Client).GetSbirSolicitation},
+		{"exclusion", "/api/exclusions/", extraOf((*Client).GetExclusion)},
+		{"dibbs rfq", "/api/dibbs/rfqs/", extraOf((*Client).GetDibbsRfq)},
+		{"dibbs rfp", "/api/dibbs/rfps/", extraOf((*Client).GetDibbsRfp)},
+		{"dibbs award", "/api/dibbs/awards/", extraOf((*Client).GetDibbsAward)},
+		{"sbir topic", "/api/sbir/topics/", extraOf((*Client).GetSbirTopic)},
+		{"sbir solicitation", "/api/sbir/solicitations/", extraOf((*Client).GetSbirSolicitation)},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -339,40 +348,40 @@ func TestProcurementResourceGetters(t *testing.T) {
 }
 
 func TestProcurementResourceIteratorsWalkEveryPage(t *testing.T) {
-	cases := map[string]func(c *Client) *Iterator[Record]{
-		"exclusions": func(c *Client) *Iterator[Record] {
-			return c.IterateExclusions(context.Background(), &ListExclusionsOptions{Search: "keep"})
-		},
-		"dibbs rfqs": func(c *Client) *Iterator[Record] {
-			return c.IterateDibbsRfqs(context.Background(), &ListDibbsRfqsOptions{Search: "keep"})
-		},
-		"dibbs rfps": func(c *Client) *Iterator[Record] {
-			return c.IterateDibbsRfps(context.Background(), &ListDibbsRfpsOptions{Search: "keep"})
-		},
-		"dibbs awards": func(c *Client) *Iterator[Record] {
-			return c.IterateDibbsAwards(context.Background(), &ListDibbsAwardsOptions{Search: "keep"})
-		},
-		"sbir topics": func(c *Client) *Iterator[Record] {
-			return c.IterateSbirTopics(context.Background(), &ListSbirTopicsOptions{Search: "keep"})
-		},
-		"sbir solicitations": func(c *Client) *Iterator[Record] {
-			return c.IterateSbirSolicitations(context.Background(), &ListSbirSolicitationsOptions{Search: "keep"})
-		},
+	ctx := context.Background()
+	cases := map[string]struct {
+		field string
+		walk  func(c *Client) ([]string, error)
+	}{
+		"exclusions": {"exclusion_key", func(c *Client) ([]string, error) {
+			return drainField(c.IterateExclusions(ctx, &ListExclusionsOptions{Search: []string{"keep"}}), func(r ExclusionRecord) *string { return r.ExclusionKey })
+		}},
+		"dibbs rfqs": {"uuid", func(c *Client) ([]string, error) {
+			return drainField(c.IterateDibbsRfqs(ctx, &ListDibbsRfqsOptions{Search: []string{"keep"}}), func(r DibbsRfqRecord) *string { return r.UUID })
+		}},
+		"dibbs rfps": {"uuid", func(c *Client) ([]string, error) {
+			return drainField(c.IterateDibbsRfps(ctx, &ListDibbsRfpsOptions{Search: []string{"keep"}}), func(r DibbsRfpRecord) *string { return r.UUID })
+		}},
+		"dibbs awards": {"uuid", func(c *Client) ([]string, error) {
+			return drainField(c.IterateDibbsAwards(ctx, &ListDibbsAwardsOptions{Search: []string{"keep"}}), func(r DibbsAwardRecord) *string { return r.UUID })
+		}},
+		"sbir topics": {"topic_id", func(c *Client) ([]string, error) {
+			return drainField(c.IterateSbirTopics(ctx, &ListSbirTopicsOptions{Search: "keep"}), func(r SbirTopicRecord) *string { return r.TopicID })
+		}},
+		"sbir solicitations": {"solicitation_id", func(c *Client) ([]string, error) {
+			return drainField(c.IterateSbirSolicitations(ctx, &ListSbirSolicitationsOptions{Search: "keep"}), func(r SbirSolicitationRecord) *string { return r.SolicitationID })
+		}},
 	}
-	for name, start := range cases {
+	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
 			var seen []string
-			c, _ := newTestClient(t, twoPageHandler(&seen))
-			it := start(c)
-			var got []any
-			for it.Next() {
-				got = append(got, it.Item()["n"])
-			}
-			if err := it.Err(); err != nil {
+			c, _ := newTestClient(t, twoPageHandler(&seen, tc.field))
+			got, err := tc.walk(c)
+			if err != nil {
 				t.Fatalf("iterator error: %v", err)
 			}
-			if len(got) != 2 || got[0] != float64(1) || got[1] != float64(2) {
-				t.Fatalf("want rows 1 and 2, got %#v", got)
+			if len(got) != 2 || got[0] != "row-1" || got[1] != "row-2" {
+				t.Fatalf("want rows row-1 and row-2, got %#v", got)
 			}
 			if len(seen) != 2 {
 				t.Fatalf("want 2 requests, got %d: %v", len(seen), seen)
@@ -383,20 +392,34 @@ func TestProcurementResourceIteratorsWalkEveryPage(t *testing.T) {
 }
 
 func TestIterateProcurementResourcesNilOpts(t *testing.T) {
+	ctx := context.Background()
 	c, _ := newTestClient(t, emptyListHandler)
-	iters := []*Iterator[Record]{
-		c.IterateExclusions(context.Background(), nil),
-		c.IterateDibbsRfqs(context.Background(), nil),
-		c.IterateDibbsRfps(context.Background(), nil),
-		c.IterateDibbsAwards(context.Background(), nil),
-		c.IterateSbirTopics(context.Background(), nil),
-		c.IterateSbirSolicitations(context.Background(), nil),
+	drains := []func() ([]string, error){
+		func() ([]string, error) {
+			return drainField(c.IterateExclusions(ctx, nil), func(r ExclusionRecord) *string { return r.ExclusionKey })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateDibbsRfqs(ctx, nil), func(r DibbsRfqRecord) *string { return r.UUID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateDibbsRfps(ctx, nil), func(r DibbsRfpRecord) *string { return r.UUID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateDibbsAwards(ctx, nil), func(r DibbsAwardRecord) *string { return r.UUID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateSbirTopics(ctx, nil), func(r SbirTopicRecord) *string { return r.TopicID })
+		},
+		func() ([]string, error) {
+			return drainField(c.IterateSbirSolicitations(ctx, nil), func(r SbirSolicitationRecord) *string { return r.SolicitationID })
+		},
 	}
-	for i, it := range iters {
-		if it.Next() {
+	for i, drain := range drains {
+		got, err := drain()
+		if len(got) != 0 {
 			t.Errorf("iterator %d: empty list should yield nothing", i)
 		}
-		if err := it.Err(); err != nil {
+		if err != nil {
 			t.Errorf("iterator %d: unexpected error %v", i, err)
 		}
 	}

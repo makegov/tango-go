@@ -14,25 +14,25 @@ func TestListAwardAnnouncementsFilterMapping(t *testing.T) {
 		ListOptions:         ListOptions{Limit: 10, Shape: ShapeAwardAnnouncementsMinimal},
 		Search:              `"hypersonic"`,
 		Source:              AwardAnnouncementSourceOfficialRelease,
-		Agency:              "Navy|Army",
-		Component:           "NAVY|ARMY",
+		Agency:              []string{"Navy", "Army"},
+		Component:           []string{"NAVY", "ARMY"},
 		PublishedDateAfter:  "2026-09-01",
 		PublishedDateBefore: "2026-09-30",
 		AwardDateAfter:      "2026-08-01",
 		AwardDateBefore:     "2026-08-31",
 		AmountMin:           "100000000",
 		AmountMax:           "500000000.50",
-		PIID:                "N00019-25-C-0070|N0001925C0071",
+		PIID:                []string{"N00019-25-C-0070", "N0001925C0071"},
 		Awardee:             "lockheed",
 		UEI:                 "ABC123DEF456",
-		ActionType:          "new_award|modification",
-		AnnouncementType:    "contract",
+		ActionType:          []string{"new_award", "modification"},
+		AnnouncementType:    []string{"contract"},
 		Civilian:            boolPtr(false),
 		SmallBusiness:       boolPtr(false),
 		IsModification:      boolPtr(false),
 		IsMultipleAward:     boolPtr(false),
 		IncludeWithdrawn:    boolPtr(true),
-		Ordering:            "-amount",
+		Ordering:            []string{"-amount"},
 	})
 	assertPathContains(t, capturedURL, "/api/news/award_announcements/")
 	assertQueryContains(t, capturedURL, map[string]string{
@@ -66,7 +66,7 @@ func TestListAwardAnnouncementsOmitsUnsetFilters(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListAwardAnnouncements(context.Background(), nil)
-	assertQueryContains(t, capturedURL, nil, []string{"civilian", "small_business", "is_modification", "is_multiple_award", "include_withdrawn", "search", "source", "shape"})
+	assertQueryContains(t, capturedURL, map[string]string{"shape": ShapeAwardAnnouncementsMinimal, "limit": "25"}, []string{"civilian", "small_business", "is_modification", "is_multiple_award", "include_withdrawn", "search", "source"})
 }
 
 func TestListAwardAnnouncementsForwardsExtra(t *testing.T) {
@@ -83,7 +83,7 @@ func TestGetAwardAnnouncement(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetAwardAnnouncement: %v", err)
 	}
-	if rec["id"] != "x" {
+	if rec.Extra["id"] != "x" {
 		t.Errorf("unexpected record %v", rec)
 	}
 	assertPathContains(t, capturedURL, "/api/news/award_announcements/7d1e3a5c-2b4f-5a6e-8c0d-9f1b3d5e7a9c/")
@@ -97,8 +97,8 @@ func TestGetAwardAnnouncement(t *testing.T) {
 
 func TestIterateAwardAnnouncementsForwardsFilters(t *testing.T) {
 	var seen []string
-	c, _ := newTestClient(t, twoPageHandler(&seen))
-	it := c.IterateAwardAnnouncements(context.Background(), &ListAwardAnnouncementsOptions{Agency: "Navy"})
+	c, _ := newTestClient(t, twoPageHandler(&seen, "uuid"))
+	it := c.IterateAwardAnnouncements(context.Background(), &ListAwardAnnouncementsOptions{Agency: []string{"Navy"}})
 	n := 0
 	for it.Next() {
 		n++

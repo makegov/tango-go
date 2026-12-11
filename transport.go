@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
+	"math"
 	"net/http"
 	"net/url"
 	"sort"
@@ -78,31 +80,31 @@ func parseRateLimit(h http.Header) *RateLimitInfo {
 	}
 }
 
-// parseRetryAfter returns the Retry-After delay as a duration. Accepts
-// both delta-seconds and HTTP-date forms. Returns 0 on parse failure.
+// parseRetryAfter returns the Retry-After delay, from either delta-seconds or an HTTP date; 0 when the header is absent, unparseable, or in the past.
 func parseRetryAfter(h http.Header) time.Duration {
-	raw := h.Get(retryAfterHdr)
+	raw := strings.TrimSpace(h.Get(retryAfterHdr))
 	if raw == "" {
 		return 0
 	}
-	if n, err := strconv.Atoi(strings.TrimSpace(raw)); err == nil && n >= 0 {
-		d := time.Duration(n) * time.Second
-		if d > maxBackoff {
-			d = maxBackoff
-		}
-		return d
+	if n, err := strconv.Atoi(raw); err == nil && n >= 0 {
+		return time.Duration(n) * time.Second
 	}
 	if t, err := http.ParseTime(raw); err == nil {
-		d := time.Until(t)
-		if d < 0 {
-			return 0
+		if d := time.Until(t); d > 0 {
+			return d
 		}
-		if d > maxBackoff {
-			d = maxBackoff
-		}
-		return d
 	}
 	return 0
+}
+
+// rateLimitWait returns a 429's wait in whole seconds: the body's wait_in_seconds, else Retry-After, rounded up; 0 when neither says.
+func rateLimitWait(data any, h http.Header) int {
+	if obj, ok := data.(map[string]any); ok {
+		if n, ok := obj["wait_in_seconds"].(float64); ok && n >= 0 {
+			return int(math.Ceil(n))
+		}
+	}
+	return int(math.Ceil(parseRetryAfter(h).Seconds()))
 }
 
 // requestSpec is the input to (*Client).do.
@@ -112,57 +114,65 @@ type requestSpec struct {
 	query  url.Values
 	body   any
 
+	// preset is the route's default shape, sent as shape under DefaultShapeModeMinimal when query carries none; "" for a route without one.
+	preset string
+
 	// noRedirect stops the client at a 3xx and returns its Location header as the body instead of following it.
 	noRedirect bool
 	// respHeader, when set, receives the headers of the successful response, so a caller can read them without racing other requests on the shared client.
 	respHeader *http.Header
 }
 
-// do executes a single HTTP request with retries. The returned []byte is
-// the raw response body; callers decode it themselves so we don't need
-// generic type machinery in transport.
+// do executes one HTTP request, retrying a GET or HEAD whose failure IsRetryable, and returns the raw response body.
 func (c *Client) do(ctx context.Context, spec requestSpec) ([]byte, error) {
-	maxAttempts := c.cfg.retries + 1
-	var lastErr error
-
-	for attempt := 0; attempt < maxAttempts; attempt++ {
+	if c.cfg.err != nil {
+		return nil, c.cfg.err
+	}
+	spec.query = c.withPreset(spec.query, spec.preset)
+	maxAttempts := 1
+	if spec.method == http.MethodGet || spec.method == http.MethodHead {
+		maxAttempts += c.cfg.retries
+	}
+	for attempt := 0; ; attempt++ {
 		body, err := c.attempt(ctx, spec)
 		if err == nil {
 			return body, nil
 		}
-
-		lastErr = err
-		if !IsRetryable(err) {
+		if attempt+1 >= maxAttempts || !IsRetryable(err) {
 			return nil, err
 		}
-
-		// Pick wait time: Retry-After hint > exponential backoff.
-		var wait time.Duration
-		if rle, ok := err.(*RateLimitError); ok && rle.RetryAfter > 0 {
-			wait = time.Duration(rle.RetryAfter) * time.Second
-			if wait > maxBackoff {
-				wait = maxBackoff
-			}
-		} else {
-			exp := c.cfg.retryBackoff * (1 << attempt) // doubles each retry
-			if exp > maxBackoff {
-				exp = maxBackoff
-			}
-			wait = exp
-		}
-
-		if attempt+1 >= maxAttempts {
-			return nil, err
-		}
-
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-time.After(wait):
+		case <-time.After(c.retryWait(err, attempt)):
 		}
 	}
+}
 
-	return nil, lastErr
+// withPreset returns q with shape set to the route's preset when the client's DefaultShapeMode sends presets and q has no shape of its own.
+func (c *Client) withPreset(q url.Values, preset string) url.Values {
+	if preset == "" || c.cfg.defaultShapeMode == DefaultShapeModeAPIDefault || q.Has("shape") {
+		return q
+	}
+	out := maps.Clone(q)
+	if out == nil {
+		out = url.Values{}
+	}
+	out.Set("shape", preset)
+	return out
+}
+
+// retryWait picks the pause before the next attempt: the server's own wait when it sent one, else exponential backoff, never past maxBackoff.
+func (c *Client) retryWait(err error, attempt int) time.Duration {
+	var rle *RateLimitError
+	if errors.As(err, &rle) && rle.RetryAfter > 0 {
+		return min(time.Duration(rle.RetryAfter)*time.Second, maxBackoff)
+	}
+	var apiErr *APIError
+	if errors.As(err, &apiErr) && apiErr.retryAfter > 0 {
+		return min(apiErr.retryAfter, maxBackoff)
+	}
+	return min(c.cfg.retryBackoff*(1<<attempt), maxBackoff)
 }
 
 func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) {
@@ -215,19 +225,20 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 		// Timeout vs other transport failure.
 		if errors.Is(err, context.DeadlineExceeded) || errors.Is(reqCtx.Err(), context.DeadlineExceeded) {
 			return nil, &TimeoutError{&APIError{
-				Message: fmt.Sprintf("request timed out after %s", c.cfg.timeout),
+				Message:   fmt.Sprintf("request timed out after %s", c.cfg.timeout),
+				transport: true,
 			}}
 		}
 		if errors.Is(err, context.Canceled) {
 			return nil, ctx.Err()
 		}
-		return nil, &APIError{Message: "request failed", Cause: err}
+		return nil, &APIError{Message: "request failed", Cause: err, transport: true}
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	raw, readErr := io.ReadAll(resp.Body)
 	if readErr != nil {
-		return nil, &APIError{StatusCode: resp.StatusCode, Message: "read body", Cause: readErr}
+		return nil, &APIError{StatusCode: resp.StatusCode, Message: "read body", Cause: readErr, transport: true}
 	}
 
 	// Snapshot rate-limit / response headers for observability.
@@ -258,75 +269,101 @@ func (c *Client) attempt(ctx context.Context, spec requestSpec) ([]byte, error) 
 		_ = json.Unmarshal(raw, &decoded)
 	}
 
+	base := newResponseError(resp.StatusCode, decoded)
 	switch resp.StatusCode {
 	case 401:
-		return nil, &AuthError{&APIError{
-			StatusCode:   401,
-			Message:      "invalid API key or authentication required",
-			ResponseData: decoded,
-		}}
+		base.Message = "invalid API key or authentication required"
+		return nil, &AuthError{base}
 	case 404:
-		return nil, &NotFoundError{&APIError{
-			StatusCode:   404,
-			Message:      "resource not found",
-			ResponseData: decoded,
-		}}
+		base.Message = "resource not found"
+		return nil, &NotFoundError{base}
 	case 400:
-		return nil, &ValidationError{&APIError{
-			StatusCode:   400,
-			Message:      extractValidationMessage(decoded),
-			ResponseData: decoded,
-		}}
+		base.Message = extractValidationMessage(decoded)
+		return nil, &ValidationError{base}
 	case 429:
-		retryAfter := parseRetryAfter(resp.Header)
+		base.Message = "rate limit exceeded"
 		limitType := resp.Header.Get(rateLimitTypeHdr)
 		if limitType == "" {
 			limitType = limitTypeFromBody(decoded)
 		}
 		return nil, &RateLimitError{
-			APIError: &APIError{
-				StatusCode:   429,
-				Message:      "rate limit exceeded",
-				ResponseData: decoded,
-			},
-			RetryAfter: int(retryAfter.Seconds()),
+			APIError:   base,
+			RetryAfter: rateLimitWait(decoded, resp.Header),
 			LimitType:  limitType,
 		}
 	default:
-		msg := fmt.Sprintf("API request failed with status %d", resp.StatusCode)
+		base.Message = fmt.Sprintf("API request failed with status %d", resp.StatusCode)
 		if reason := errorReason(decoded); reason != "" {
-			msg += ": " + reason
+			base.Message += ": " + reason
 		}
-		return nil, &APIError{
-			StatusCode:   resp.StatusCode,
-			Message:      msg,
-			ResponseData: decoded,
+		if resp.StatusCode >= 500 {
+			base.retryAfter = parseRetryAfter(resp.Header)
 		}
+		return nil, base
+	}
+}
+
+// newResponseError builds the *APIError for a non-2xx response from its body's detail (else error), code, and issues.
+func newResponseError(status int, decoded any) *APIError {
+	e := &APIError{StatusCode: status, ResponseData: decoded, Issues: []Issue{}}
+	obj, ok := decoded.(map[string]any)
+	if !ok {
+		return e
+	}
+	e.Detail = bodyString(obj, "detail", "error")
+	e.Code = errorCode(obj["code"])
+	issues, _ := obj["issues"].([]any)
+	for _, raw := range issues {
+		if item, ok := raw.(map[string]any); ok {
+			e.Issues = append(e.Issues, issueFromMap(item))
+		}
+	}
+	return e
+}
+
+// bodyString returns the first of keys whose value in obj is a non-empty string, or "".
+func bodyString(obj map[string]any, keys ...string) string {
+	for _, key := range keys {
+		if s, ok := obj[key].(string); ok && s != "" {
+			return s
+		}
+	}
+	return ""
+}
+
+// errorCode reads a body's code, which most views send as a string and some as the integer HTTP status.
+func errorCode(v any) string {
+	switch c := v.(type) {
+	case string:
+		return c
+	case float64:
+		return strconv.FormatFloat(c, 'f', -1, 64)
+	}
+	return ""
+}
+
+func issueFromMap(m map[string]any) Issue {
+	str := func(k string) string {
+		s, _ := m[k].(string)
+		return s
+	}
+	return Issue{
+		Path:       str("path"),
+		Location:   str("location"),
+		Reason:     str("reason"),
+		Expected:   m["expected"],
+		Received:   m["received"],
+		Suggestion: str("suggestion"),
 	}
 }
 
 // errorReason returns the server's own explanation from an error body, e.g. why a 403 refused the request, or "" when it has none.
-// The API sends either {"detail": "..."} or a structured body such as a tier gate's {"error": "...", "code": "tier_required"}, sometimes nested under "detail".
 func errorReason(data any) string {
 	obj, ok := data.(map[string]any)
 	if !ok {
 		return ""
 	}
-	for _, body := range []any{obj, obj["detail"]} {
-		switch b := body.(type) {
-		case string:
-			if b != "" {
-				return b
-			}
-		case map[string]any:
-			for _, key := range []string{"error", "message", "detail"} {
-				if s, ok := b[key].(string); ok && s != "" {
-					return s
-				}
-			}
-		}
-	}
-	return ""
+	return bodyString(obj, "detail", "error", "message")
 }
 
 // buildURL resolves a path against baseURL and appends query params.

@@ -21,17 +21,18 @@ import (
 // ListWebhookEventTypes returns the set of event types the server can emit.
 // GET /api/webhooks/event-types/.
 func (c *Client) ListWebhookEventTypes(ctx context.Context) (*WebhookEventTypesResponse, error) {
-	return getGeneric[*WebhookEventTypesResponse](ctx, c, "/api/webhooks/event-types/", nil)
+	return getGeneric[*WebhookEventTypesResponse](ctx, c, "/api/webhooks/event-types/", nil, "")
 }
 
 // ListWebhookEndpoints returns the caller's configured webhook endpoints.
 // GET /api/webhooks/endpoints/.
-func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *ListOptions) (*PaginatedResponse[WebhookEndpoint], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q)
-	}
-	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", q)
+func (c *Client) ListWebhookEndpoints(ctx context.Context, opts *PageOptions) (*PaginatedResponse[WebhookEndpoint], error) {
+	return listGeneric[WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/", opts.query(defaultPageSize), "")
+}
+
+// IterateWebhookEndpoints walks every one of the caller's webhook endpoints.
+func (c *Client) IterateWebhookEndpoints(ctx context.Context, opts *PageOptions) *Iterator[WebhookEndpoint] {
+	return iterate(ctx, opts, c.ListWebhookEndpoints)
 }
 
 // GetWebhookEndpoint fetches a single endpoint by id.
@@ -40,7 +41,7 @@ func (c *Client) GetWebhookEndpoint(ctx context.Context, id string) (*WebhookEnd
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "GetWebhookEndpoint: id is required"}}
 	}
-	return getGeneric[*WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/"+pathEscape(id)+"/", nil)
+	return getGeneric[*WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/"+pathEscape(id)+"/", nil, "")
 }
 
 // CreateWebhookEndpoint creates a new webhook endpoint.
@@ -102,28 +103,44 @@ func (c *Client) GetWebhookSamplePayload(ctx context.Context, eventType string) 
 	if eventType != "" {
 		q.Set("event_type", eventType)
 	}
-	return getGeneric[*WebhookSamplePayloadResponse](ctx, c, "/api/webhooks/endpoints/sample-payload/", q)
+	return getGeneric[*WebhookSamplePayloadResponse](ctx, c, "/api/webhooks/endpoints/sample-payload/", q, "")
 }
 
 // ---------------------------------------------------------------------------
 // Webhook alerts (filter-subscription convenience API)
 // ---------------------------------------------------------------------------
 
+// ListWebhookAlertsOptions pages ListWebhookAlerts; the route takes no filters or shape.
+type ListWebhookAlertsOptions struct {
+	// Page is the 1-based page number.
+	Page int
+	// PageSize is sent as page_size, which this route reads instead of limit; the server caps it by plan, and 0 sends none.
+	PageSize int
+}
+
+func (o *ListWebhookAlertsOptions) setPage(page int, _ string) { o.Page = page }
+
+func (o *ListWebhookAlertsOptions) startPage() (int, string) { return o.Page, "" }
+
+func (o *ListWebhookAlertsOptions) toQuery() url.Values {
+	q := url.Values{}
+	if o == nil {
+		return q
+	}
+	setIfNonZeroInt(q, "page", o.Page)
+	setIfNonZeroInt(q, "page_size", o.PageSize)
+	return q
+}
+
 // ListWebhookAlerts returns the caller's filter-based subscriptions.
 // GET /api/webhooks/alerts/.
-//
-// This route sizes its pages with page_size rather than limit, so opts.Limit is sent as page_size.
-// The server caps the page size by plan.
-func (c *Client) ListWebhookAlerts(ctx context.Context, opts *ListOptions) (*PaginatedResponse[WebhookAlert], error) {
-	q := url.Values{}
-	if opts != nil {
-		opts.applyTo(q)
-		if limit := q.Get("limit"); limit != "" {
-			q.Del("limit")
-			q.Set("page_size", limit)
-		}
-	}
-	return listGeneric[WebhookAlert](ctx, c, "/api/webhooks/alerts/", q)
+func (c *Client) ListWebhookAlerts(ctx context.Context, opts *ListWebhookAlertsOptions) (*PaginatedResponse[WebhookAlert], error) {
+	return listGeneric[WebhookAlert](ctx, c, "/api/webhooks/alerts/", opts.toQuery(), "")
+}
+
+// IterateWebhookAlerts walks every one of the caller's alerts.
+func (c *Client) IterateWebhookAlerts(ctx context.Context, opts *ListWebhookAlertsOptions) *Iterator[WebhookAlert] {
+	return iterate(ctx, opts, c.ListWebhookAlerts)
 }
 
 // GetWebhookAlert fetches a single alert by id.
@@ -132,7 +149,7 @@ func (c *Client) GetWebhookAlert(ctx context.Context, id string) (*WebhookAlert,
 	if id == "" {
 		return nil, &ValidationError{&APIError{Message: "GetWebhookAlert: id is required"}}
 	}
-	return getGeneric[*WebhookAlert](ctx, c, "/api/webhooks/alerts/"+pathEscape(id)+"/", nil)
+	return getGeneric[*WebhookAlert](ctx, c, "/api/webhooks/alerts/"+pathEscape(id)+"/", nil, "")
 }
 
 // CreateWebhookAlert creates a filter-based subscription.

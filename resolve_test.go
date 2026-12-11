@@ -80,3 +80,18 @@ func TestValidateServerErrorPropagated(t *testing.T) {
 		t.Fatalf("expected *AuthError, got %T: %v", err, err)
 	}
 }
+
+func TestValidateDecodesPIIDErrorsAsStrings(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"result":"not_valid","type":"piid","value":"XYZ","errors":["PIID must be 13 to 17 characters","PIID must start with a 6-character DoDAAC"]}`))
+	})
+	result, err := c.Validate(context.Background(), ValidateInput{Type: ValidatePIID, Value: "XYZ"})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	want := []string{"PIID must be 13 to 17 characters", "PIID must start with a 6-character DoDAAC"}
+	if result.Result != "not_valid" || len(result.Errors) != 2 || result.Errors[0] != want[0] || result.Errors[1] != want[1] {
+		t.Errorf("got %+v, want result not_valid with errors %q", result, want)
+	}
+}

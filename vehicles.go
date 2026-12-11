@@ -9,17 +9,16 @@ import (
 type ListVehiclesOptions struct {
 	ListOptions
 
-	Joiner                string
 	Search                string
-	VehicleType           string
-	TypeOfIDC             string
-	ContractType          string
-	SetAside              string
+	VehicleType           []string
+	TypeOfIDC             []string
+	ContractType          []string
+	SetAside              []string
 	WhoCanUse             string
 	NAICSCode             string
 	PSCCode               string
 	ProgramAcronym        string
-	Agency                string
+	Agency                []string
 	OrganizationID        string
 	TotalObligatedMin     string
 	TotalObligatedMax     string
@@ -33,28 +32,30 @@ type ListVehiclesOptions struct {
 	LastDateToOrderAfter  string
 	LastDateToOrderBefore string
 	// Server enforces a strict ordering allowlist; other values 400.
-	Ordering string
+	Ordering []string
 
 	Extra map[string]any
 }
 
-func (o *ListVehiclesOptions) toQuery() url.Values {
-	q := url.Values{}
+func (o *ListVehiclesOptions) toQuery(r route) (url.Values, string, error) {
 	if o == nil {
-		return q
+		o = &ListVehiclesOptions{}
 	}
-	o.ListOptions.applyTo(q)
-	setIfNotEmpty(q, "joiner", o.Joiner)
+	q := url.Values{}
+	preset, err := o.ListOptions.applyTo(q, r)
+	if err != nil {
+		return nil, "", err
+	}
 	setIfNotEmpty(q, "search", o.Search)
-	setIfNotEmpty(q, "vehicle_type", o.VehicleType)
-	setIfNotEmpty(q, "type_of_idc", o.TypeOfIDC)
-	setIfNotEmpty(q, "contract_type", o.ContractType)
-	setIfNotEmpty(q, "set_aside", o.SetAside)
+	setPipe(q, "vehicle_type", o.VehicleType)
+	setPipe(q, "type_of_idc", o.TypeOfIDC)
+	setPipe(q, "contract_type", o.ContractType)
+	setPipe(q, "set_aside", o.SetAside)
 	setIfNotEmpty(q, "who_can_use", o.WhoCanUse)
 	setIfNotEmpty(q, "naics_code", o.NAICSCode)
 	setIfNotEmpty(q, "psc_code", o.PSCCode)
 	setIfNotEmpty(q, "program_acronym", o.ProgramAcronym)
-	setIfNotEmpty(q, "agency", o.Agency)
+	setPipe(q, "agency", o.Agency)
 	setIfNotEmpty(q, "organization_id", o.OrganizationID)
 	setIfNotEmpty(q, "total_obligated_min", o.TotalObligatedMin)
 	setIfNotEmpty(q, "total_obligated_max", o.TotalObligatedMax)
@@ -67,52 +68,55 @@ func (o *ListVehiclesOptions) toQuery() url.Values {
 	setIfNotEmpty(q, "award_date_before", o.AwardDateBefore)
 	setIfNotEmpty(q, "last_date_to_order_after", o.LastDateToOrderAfter)
 	setIfNotEmpty(q, "last_date_to_order_before", o.LastDateToOrderBefore)
-	setIfNotEmpty(q, "ordering", o.Ordering)
-	for k, v := range o.Extra {
-		q.Set(k, valueToString(v))
+	setComma(q, "ordering", o.Ordering)
+	if err := applyExtra(q, o.Extra); err != nil {
+		return nil, "", err
 	}
-	return q
+	return q, preset, nil
 }
 
 // ListVehicles queries /api/vehicles/.
-func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*PaginatedResponse[Record], error) {
-	q := url.Values{}
-	if opts != nil {
-		q = opts.toQuery()
+func (c *Client) ListVehicles(ctx context.Context, opts *ListVehiclesOptions) (*PaginatedResponse[VehicleRecord], error) {
+	q, preset, err := opts.toQuery(pageRoute(ShapeVehiclesMinimal))
+	if err != nil {
+		return nil, err
 	}
-	return listGeneric[Record](ctx, c, "/api/vehicles/", q)
+	return listGeneric[VehicleRecord](ctx, c, "/api/vehicles/", q, preset)
+}
+
+// GetVehicleOptions controls GetVehicle: the shaping fields plus Search.
+type GetVehicleOptions struct {
+	GetEntityOptions
+
+	// Search narrows an awardees(...) expand to IDVs whose identifiers, description, or awardee match; it needs Shape to name awardees(...).
+	Search string
+}
+
+func (o *GetVehicleOptions) toQuery(defaultShape string) (url.Values, string, error) {
+	if o == nil {
+		o = &GetVehicleOptions{}
+	}
+	q, preset, err := o.GetEntityOptions.toQuery(defaultShape)
+	if err != nil {
+		return nil, "", err
+	}
+	setIfNotEmpty(q, "search", o.Search)
+	return q, preset, nil
 }
 
 // GetVehicle fetches a single vehicle by UUID.
-func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetEntityOptions) (Record, error) {
+func (c *Client) GetVehicle(ctx context.Context, uuid string, opts *GetVehicleOptions) (*VehicleRecord, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "vehicle uuid is required"}}
 	}
-	q := url.Values{}
-	if opts != nil {
-		setIfNotEmpty(q, "shape", opts.Shape)
-		if opts.Flat {
-			q.Set("flat", "true")
-		}
-		if opts.FlatLists {
-			q.Set("flat_lists", "true")
-		}
+	q, preset, err := opts.toQuery(ShapeVehiclesComprehensive)
+	if err != nil {
+		return nil, err
 	}
-	return getGeneric[Record](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", q)
+	return getGeneric[*VehicleRecord](ctx, c, "/api/vehicles/"+pathEscape(uuid)+"/", q, preset)
 }
 
 // IterateVehicles walks every vehicle matching opts.
-func (c *Client) IterateVehicles(ctx context.Context, opts *ListVehiclesOptions) *Iterator[Record] {
-	if opts == nil {
-		opts = &ListVehiclesOptions{}
-	}
-	return &Iterator[Record]{
-		ctx: ctx,
-		fetch: func(ctx context.Context, page int, cursor string) (*PaginatedResponse[Record], error) {
-			next := *opts
-			next.Page = page
-			next.Cursor = cursor
-			return c.ListVehicles(ctx, &next)
-		},
-	}
+func (c *Client) IterateVehicles(ctx context.Context, opts *ListVehiclesOptions) *Iterator[VehicleRecord] {
+	return iterate(ctx, opts, c.ListVehicles)
 }

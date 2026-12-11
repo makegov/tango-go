@@ -32,10 +32,11 @@ client := tango.NewClient(
 | `WithAPIKey` | `WithAPIKey(key string) Option` | reads `TANGO_API_KEY` env | Tango API key. Sent as `X-API-KEY` header on every request. Empty strings are ignored. |
 | `WithBaseURL` | `WithBaseURL(url string) Option` | `https://tango.makegov.com` | API base URL. Override for staging/local. Trailing slash is normalized. |
 | `WithTimeout` | `WithTimeout(d time.Duration) Option` | `30 * time.Second` | Per-request timeout. Each attempt is wrapped with `context.WithTimeout`. `0` disables the deadline. |
-| `WithRetries` | `WithRetries(n int) Option` | `3` | Number of retry attempts on retryable failures. `0` disables retries (one attempt only). Negative values clamp to 0. |
+| `WithRetries` | `WithRetries(n int) Option` | `3` | Number of retry attempts for a `GET` that fails with a retryable error. `POST`, `PATCH`, and `DELETE` are never retried. `0` disables retries (one attempt only). Negative values clamp to 0. |
 | `WithRetryBackoff` | `WithRetryBackoff(d time.Duration) Option` | `250 * time.Millisecond` | Initial backoff between retries. Doubles each retry, capped at 10s. |
 | `WithHTTPClient` | `WithHTTPClient(hc *http.Client) Option` | `&http.Client{}` | Custom `*http.Client`. Useful for injecting custom transports (proxies, tracing, instrumentation). The client's `Timeout` field is **ignored** — timeouts are managed via context. |
 | `WithUserAgent` | `WithUserAgent(ua string) Option` | `tango-go/<version>` | Custom `User-Agent` header. |
+| `WithDefaultShapeMode` | `WithDefaultShapeMode(mode DefaultShapeMode) Option` | `DefaultShapeModeMinimal` | What a shaped call sends when its `Shape` is empty: the route's `Shape*` preset (`DefaultShapeModeMinimal`) or no shape, so the API applies its own default (`DefaultShapeModeAPIDefault`). A call's own `Shape` or `ServerDefaultShape` always wins. Any other value makes every request return `*ValidationError`. See [`SHAPES.md`](SHAPES.md#default-shapes). |
 
 ### Environment variables
 
@@ -55,21 +56,25 @@ Precedence: explicit option > env var > default. `WithAPIKey("")` is a no-op (do
 | Retries | `3` | `client.go` |
 | Retry backoff base | `250 * time.Millisecond` | `client.go` |
 | Max backoff cap | `10 * time.Second` | `transport.go` (`maxBackoff`) |
-| Retryable statuses | `5xx`, `408`, `429`, transport errors | `errors.go` (`IsRetryable`) |
+| Retried requests | `GET` and `HEAD` only | `transport.go` (`do`) |
+| Retryable failures | `5xx`, `408`, a `429` whose wait is 10 s or less, timeouts, transport errors after the request was sent | `errors.go` (`IsRetryable`) |
+| List page size | `25` when `Limit` is unset (`100` on transaction routes, `10` on assistance award listings, none on webhook alerts) | `internal.go` |
+| Shape | the route's `Shape*` preset when `Shape` is unset (`DefaultShapeModeMinimal`) | `client.go`, presets on each list and detail method |
 | User-Agent | `tango-go/<Version>` | `client.go` |
 
-These match the Node and Python SDKs exactly.
+These match the Node and Python SDKs.
 
 ## Retry semantics
 
-A request is retried when:
+Only `GET` (and `HEAD`) requests are retried. A `POST`, `PATCH`, or `DELETE` (creating or updating a webhook, `Resolve`, `Validate`) makes exactly one attempt, so a write never runs twice.
 
-- The HTTP status is `5xx` (any server error), `408` (Request Timeout), or `429` (Too Many Requests).
-- The request fails at the network layer (DNS failure, connection refused, EOF, transport error).
+A `GET` is retried when:
 
-Other `4xx` statuses (`400`, `401`, `403`, `404`, ...) are **not** retried — they surface as the appropriate typed error immediately.
+- The HTTP status is `5xx` (any server error) or `408` (Request Timeout).
+- The status is `429` (Too Many Requests) and the server's wait is 10 seconds or less. A longer wait, such as a daily-limit lockout, surfaces as `*RateLimitError` at once with the full wait in `RetryAfter`.
+- The request times out (`*TimeoutError`) or fails in transit after it was sent (connection refused, reset, EOF).
 
-`*TimeoutError` (the client-side timeout error) is itself retryable (its `StatusCode` is `0`, which `IsRetryable` treats as a transport-layer failure).
+Other `4xx` statuses (`400`, `401`, `403`, `404`, ...) are **not** retried — they surface as the appropriate typed error immediately. Neither is a failure raised before the request is sent (an unbuildable URL or body).
 
 ### Backoff math
 
@@ -79,11 +84,10 @@ Other `4xx` statuses (`400`, `401`, `403`, `404`, ...) are **not** retried — t
 - Wait before attempt 4: `retryBackoff * 4`.
 - Each wait is **capped at 10 seconds** (`maxBackoff` in `transport.go`).
 
-If the response includes a `Retry-After` header (typical on `429` and `503`), the client honors that value instead of computing its own backoff:
+When the server says how long to wait, the client honors that instead of computing its own backoff, still capped at 10 seconds:
 
-- Delta-seconds form (`Retry-After: 5`) → wait 5 seconds.
-- HTTP-date form (`Retry-After: Wed, 21 Oct 2026 07:28:00 GMT`) → wait until that time.
-- The honored wait is still capped at 10s.
+- On a `429`: the body's `wait_in_seconds`, else the `Retry-After` header.
+- On a `5xx`: the `Retry-After` header, in either delta-seconds (`Retry-After: 5`) or HTTP-date form (`Retry-After: Wed, 21 Oct 2026 07:28:00 GMT`).
 
 ### Disabling retries
 
@@ -112,9 +116,17 @@ All HTTP-layer failures surface as one of the typed errors in `errors.go`:
 
 ```go
 type APIError struct {
-    StatusCode   int    // HTTP status, or 0 for transport-level errors
-    Message      string // human-readable
-    ResponseData any    // decoded JSON body of the error response (when JSON)
+    StatusCode   int     // HTTP status, or 0 for transport-level errors
+    Message      string  // human-readable
+    ResponseData any     // decoded JSON body of the error response (when JSON)
+    Detail       string  // the body's detail, else its error
+    Code         string  // machine-readable code, e.g. "tier_required"; an integer code reads as "400"
+    Issues       []Issue // one per rejected shape path; empty when the body has none
+}
+
+type Issue struct {
+    Path, Location, Reason, Suggestion string // today's API fills Path and Reason only
+    Expected, Received                 any
 }
 
 type AuthError       struct { *APIError }  // 401
@@ -122,18 +134,30 @@ type NotFoundError   struct { *APIError }  // 404
 type ValidationError struct { *APIError }  // 400 (or client-side rejection)
 type RateLimitError  struct {              // 429
     *APIError
-    RetryAfter int    // seconds; 0 when Retry-After absent or unparseable
-    LimitType  string // "daily" or "burst": X-RateLimit-Type, else the 429 detail; "" when unknown
+    RetryAfter int    // seconds the server says to wait: wait_in_seconds, else Retry-After; never capped
+    LimitType  string // "daily", "burst", or "premium_daily": X-RateLimit-Type, else the 429 detail; "" when unknown
 }
 type TimeoutError    struct { *APIError }  // client-side timeout; StatusCode == 0
 ```
+
+`Detail`, `Code`, and `Issues` are read from every error response, whatever its status. What today's API sends:
+
+| Error | Status | Body | Reads as |
+| --- | --- | --- | --- |
+| Unknown query parameter | 400 | `{"error": "Unknown query parameter: 'awarding_agnecy'. Did you mean: 'awarding_agnecy' -> 'awarding_agency'?"}` | `Detail` holds the message and its did-you-mean; `Code` and `Issues` are empty |
+| Shape error | 400 | `{"error": "Invalid shape", "issues": [{"path": "recipient.uei_typo", "reason": "unknown_field"}], "available_fields": {...}}` | `Detail` is `Invalid shape`; each `Issues` entry has `Path` and `Reason` |
+| Tier gate | 403 | `{"error": "...", "code": "tier_required", "required_tier": "Small", "current_tier": "Free", ...}` | `Detail` and `Code` |
+| Rate limit | 429 | `{"detail": "Rate limit exceeded for daily. ...", "wait_in_seconds": 61080}` | `Detail`, plus `RetryAfter` and `LimitType` on `*RateLimitError` |
+| Not found | 404 | `{"error": "No result found matching your query for entity."}` | `Detail` |
+
+The fuller `Code` on every error and `Issues` with `Location`, `Expected`, `Received`, and `Suggestion` arrive with makegov/tango#4385. Until then, check `len(Issues)` before indexing it, and read the parameter a 400 names from `Detail`.
 
 Every typed child embeds `*APIError` and implements `Unwrap() error`, so `errors.As` traverses the chain cleanly:
 
 ```go
 import "errors"
 
-agency, err := client.GetAgency(ctx, "BOGUS")
+agency, err := client.GetAgency(ctx, "BOGUS", nil)
 if err != nil {
     var nf *tango.NotFoundError
     if errors.As(err, &nf) {
@@ -191,12 +215,12 @@ A handful of methods reject inputs locally before any network call. Examples:
 
 These also unwrap to `*APIError` (StatusCode `0`), so the same `errors.As` chain works.
 
-### Breaking change vs v0.1.0: `GetAgency` is typed
+### Breaking change: shaped results are typed models
 
-`GetAgency` now returns `*AgencyRecord` instead of `Record`. Callers that previously did `agency["name"]` should switch to the named fields:
+Every list, iterator, and get on a shaped resource returns its typed model instead of `Record`. Callers that previously did `agency["name"]` should switch to the named fields:
 
 ```go
-agency, err := client.GetAgency(ctx, "9700")
+agency, err := client.GetAgency(ctx, "9700", nil)
 if err != nil {
     var nf *tango.NotFoundError
     if errors.As(err, &nf) { /* ... */ }
@@ -207,12 +231,11 @@ if agency.Name != nil {
     fmt.Println(*agency.Name)
 }
 
-// Forward-compatible fields the server adds that aren't in the typed
-// surface yet are preserved on AgencyRecord.Extra.
+// Keys the model doesn't name, such as a field the server adds later, are preserved on AgencyRecord.Extra.
 if dept, ok := agency.Extra["new_field"]; ok { /* ... */ }
 ```
 
-Pointer fields (`*string`, `*int`, etc.) distinguish "server omitted the field" from "server set it to zero". See `models.go` for the pattern and [`API_REFERENCE.md`](API_REFERENCE.md) for the full list of typed-return methods.
+Pointer fields (`*string`, `*int`, etc.) distinguish "server omitted the field" from "server set it to zero". See `shaped_models.go` for the decoding pattern and [`API_REFERENCE.md`](API_REFERENCE.md) for each method's model.
 
 ## Rate-limit observability
 
@@ -265,19 +288,21 @@ client := tango.NewClient(
 
 ## Iterator surface
 
-Every `List*` method that paginates has a sibling `Iterate*` method that returns `*tango.Iterator[Record]`. The iterator walks every page automatically — it auto-detects whether the endpoint uses `?page=` or `?cursor=` pagination from the server's `next` URL.
+Every `List*` method that paginates has a sibling `Iterate*` method that returns `*tango.Iterator[T]` over the same model the list returns. The iterator walks every page automatically, starting at the `Page` or `Cursor` you set (so it can resume where an earlier walk stopped) and then following the server's `next` URL by `?page=` or `?cursor=`.
 
 ### Classic loop (works on any Go 1.22+)
 
 ```go
 it := client.IterateContracts(ctx, &tango.ListContractsOptions{
-    AwardingAgency: "9700",
+    AwardingAgency: []string{"9700"},
     FiscalYear:     "2025",
 })
 
 for it.Next() {
     c := it.Item()
-    fmt.Println(c["piid"], c["total_contract_value"])
+    if c.PIID != nil {
+        fmt.Println(*c.PIID)
+    }
 }
 if err := it.Err(); err != nil {
     log.Fatal(err)
@@ -293,7 +318,9 @@ for c, err := range client.IterateContracts(ctx, opts).Seq() {
     if err != nil {
         return err
     }
-    fmt.Println(c["piid"])
+    if c.PIID != nil {
+        fmt.Println(*c.PIID)
+    }
 }
 ```
 

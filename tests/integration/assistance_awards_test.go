@@ -11,10 +11,10 @@ import (
 
 type assistanceGroup struct {
 	name         string
-	list         func(context.Context, *tango.ListAssistanceAwardsOptions) (*tango.PaginatedResponse[tango.Record], error)
+	list         func(context.Context, *tango.ListAssistanceAwardsOptions) (*tango.PaginatedResponse[tango.AssistanceAwardRecord], error)
 	get          func(context.Context, string, *tango.GetEntityOptions) (*tango.AssistanceAwardRecord, error)
-	transactions func(context.Context, string, *tango.AssistanceSubresourceOptions) (*tango.PaginatedResponse[tango.AssistanceTransaction], error)
-	listings     func(context.Context, string, *tango.AssistanceSubresourceOptions) (*tango.PaginatedResponse[tango.AssistanceAwardListing], error)
+	transactions func(context.Context, string, *tango.PageOptions) (*tango.PaginatedResponse[tango.AssistanceTransaction], error)
+	listings     func(context.Context, string, *tango.PageOptions) (*tango.PaginatedResponse[tango.AssistanceAwardListing], error)
 }
 
 func assistanceGroups(c *tango.Client) []assistanceGroup {
@@ -32,7 +32,7 @@ func TestLiveAssistanceAwards(t *testing.T) {
 		t.Run(g.name, func(t *testing.T) {
 			page, err := g.list(ctx(t), &tango.ListAssistanceAwardsOptions{
 				ListOptions: tango.ListOptions{Limit: 1},
-				RecordType:  "2",
+				RecordType:  []string{"2"},
 			})
 			if err != nil {
 				t.Fatalf("list: %v", err)
@@ -40,7 +40,10 @@ func TestLiveAssistanceAwards(t *testing.T) {
 			if len(page.Results) == 0 {
 				t.Fatal("expected at least one non-aggregate award")
 			}
-			key, _ := page.Results[0]["key"].(string)
+			key := ""
+			if page.Results[0].Key != nil {
+				key = *page.Results[0].Key
+			}
 
 			award, err := g.get(ctx(t), key, nil)
 			if err != nil {
@@ -56,7 +59,7 @@ func TestLiveAssistanceAwards(t *testing.T) {
 				t.Errorf("get %s: default shape fields missing from the struct: %v", key, award.Extra)
 			}
 
-			txs, err := g.transactions(ctx(t), key, &tango.AssistanceSubresourceOptions{Limit: 5})
+			txs, err := g.transactions(ctx(t), key, &tango.PageOptions{Limit: 5})
 			if err != nil {
 				t.Fatalf("transactions %s: %v", key, err)
 			}
@@ -79,7 +82,7 @@ func TestLiveIterateAssistanceGrantsCursorFlow(t *testing.T) {
 	c := newLiveClient(t)
 	it := c.IterateAssistanceGrants(ctx(t), &tango.ListAssistanceAwardsOptions{
 		ListOptions: tango.ListOptions{Limit: 2},
-		CFDANumber:  "93.778",
+		CFDANumber:  []string{"93.778"},
 	})
 	var count int
 	for it.Next() {

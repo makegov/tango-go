@@ -1,6 +1,7 @@
 package tango
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 )
@@ -16,6 +17,11 @@ type clientConfig struct {
 	retryBackoff time.Duration
 	httpClient   *http.Client
 	userAgent    string
+
+	defaultShapeMode DefaultShapeMode
+
+	// err is the first invalid option, which every request returns instead of running.
+	err error
 }
 
 // WithAPIKey sets the Tango API key. When omitted, the client reads the
@@ -45,9 +51,8 @@ func WithTimeout(d time.Duration) Option {
 	return func(c *clientConfig) { c.timeout = d }
 }
 
-// WithRetries sets the number of retry attempts on retryable failures
-// (5xx, 408, 429, transport errors). The initial attempt is not counted
-// as a retry, so the total attempt count is retries + 1. Defaults to 3.
+// WithRetries sets how many times a GET is retried after a retryable failure (see IsRetryable); POST, PATCH, and DELETE never are.
+// A GET makes at most retries + 1 attempts. Defaults to 3.
 func WithRetries(n int) Option {
 	return func(c *clientConfig) {
 		if n < 0 {
@@ -57,9 +62,8 @@ func WithRetries(n int) Option {
 	}
 }
 
-// WithRetryBackoff sets the initial backoff for retries. The actual wait
-// doubles each retry, capped at 10s. The server's Retry-After header
-// (when present on 429/503) overrides this. Defaults to 250ms.
+// WithRetryBackoff sets the initial backoff for retries. The actual wait doubles each retry, capped at 10s.
+// The server's own wait on a 429 (wait_in_seconds or Retry-After) or a 5xx's Retry-After overrides this, also capped at 10s. Defaults to 250ms.
 func WithRetryBackoff(d time.Duration) Option {
 	return func(c *clientConfig) {
 		if d < 0 {
@@ -86,6 +90,23 @@ func WithUserAgent(ua string) Option {
 	return func(c *clientConfig) {
 		if ua != "" {
 			c.userAgent = ua
+		}
+	}
+}
+
+// WithDefaultShapeMode sets what a shaped list, get, or iterator sends when the caller leaves Shape empty.
+// DefaultShapeModeMinimal, the default, sends the route's Shape* preset; DefaultShapeModeAPIDefault sends no shape, so the API applies its own default.
+// A call's own Shape or ServerDefaultShape always wins over the mode.
+// Any other value makes every request the client sends return *ValidationError.
+func WithDefaultShapeMode(mode DefaultShapeMode) Option {
+	return func(c *clientConfig) {
+		switch mode {
+		case DefaultShapeModeMinimal, DefaultShapeModeAPIDefault:
+			c.defaultShapeMode = mode
+		default:
+			if c.err == nil {
+				c.err = &ValidationError{&APIError{Message: fmt.Sprintf("WithDefaultShapeMode: unknown mode %q; use DefaultShapeModeMinimal or DefaultShapeModeAPIDefault", mode)}}
+			}
 		}
 	}
 }

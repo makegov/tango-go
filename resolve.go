@@ -83,12 +83,12 @@ type ValidateInput struct {
 
 // ValidateResult is the response from /api/validate/.
 type ValidateResult struct {
-	// Result is "valid", "invalid", or "low_confidence".
+	// Result is "valid", "not_valid", or "low_confidence" (plausible but matching no named pattern; solicitations only).
 	Result string `json:"result"`
 	Type   string `json:"type,omitempty"`
 	Value  string `json:"value,omitempty"`
-	// Errors carries structured failures when Result is non-valid.
-	Errors []map[string]any `json:"errors,omitempty"`
+	// Errors lists why a PIID failed validation, one message per problem; other types never send it.
+	Errors []string `json:"errors,omitempty"`
 }
 
 // Validate POSTs to /api/validate/ to check whether an identifier is
