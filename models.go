@@ -36,13 +36,16 @@ type WebhookEndpoint struct {
 	ID          *string `json:"id,omitempty"`
 	Name        *string `json:"name,omitempty"`
 	CallbackURL *string `json:"callback_url,omitempty"`
-	Secret      *string `json:"secret,omitempty"`
-	IsActive    *bool   `json:"is_active,omitempty"`
+	// Secret is the signing secret, returned only by CreateWebhookEndpoint and RotateWebhookEndpointSecret; it is nil on every other read.
+	Secret   *string `json:"secret,omitempty"`
+	IsActive *bool   `json:"is_active,omitempty"`
 	// DisabledReason says why the endpoint stopped receiving deliveries: "admin_disabled", "auto_sustained_failures", or "maintenance_freeze"; nil while it is enabled. DisabledAt is when that happened.
 	DisabledReason *string    `json:"disabled_reason,omitempty"`
 	DisabledAt     *time.Time `json:"disabled_at,omitempty"`
-	CreatedAt      *time.Time `json:"created_at,omitempty"`
-	UpdatedAt      *time.Time `json:"updated_at,omitempty"`
+	// PreviousSecretExpiresAt is when the secret a rotation replaced stops signing deliveries; nil when no previous secret is still signing.
+	PreviousSecretExpiresAt *time.Time `json:"previous_secret_expires_at,omitempty"`
+	CreatedAt               *time.Time `json:"created_at,omitempty"`
+	UpdatedAt               *time.Time `json:"updated_at,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -63,6 +66,12 @@ type WebhookEndpointCreateInput struct {
 	Name        string `json:"name"`
 	CallbackURL string `json:"callback_url"`
 	IsActive    *bool  `json:"is_active,omitempty"`
+}
+
+// WebhookEndpointRotateSecretInput is the body for RotateWebhookEndpointSecret.
+type WebhookEndpointRotateSecretInput struct {
+	// OverlapHours is how long the old secret keeps signing, 0 to 168; nil uses the server's 24, and 0 retires it at once.
+	OverlapHours *int `json:"overlap_hours,omitempty"`
 }
 
 // WebhookEndpointUpdateInput is the patch body for UpdateWebhookEndpoint. All
@@ -132,7 +141,9 @@ type WebhookSamplePayloadResponse struct {
 	EventType       *string                `json:"event_type,omitempty"`
 	SampleDelivery  *WebhookSampleDelivery `json:"sample_delivery,omitempty"`
 	SignatureHeader *string                `json:"signature_header,omitempty"`
-	Note            *string                `json:"note,omitempty"`
+	// LegacySignatureHeader describes the deprecated X-Tango-Signature header; SignatureHeader describes X-Tango-Webhook-Signature.
+	LegacySignatureHeader *string `json:"legacy_signature_header,omitempty"`
+	Note                  *string `json:"note,omitempty"`
 
 	// All-types variant fields:
 	Samples map[string]struct {

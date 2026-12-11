@@ -16,7 +16,7 @@ This Go SDK ships the full transport, error model, retry/rate-limit handling and
 - **Typed errors** — `*AuthError`, `*NotFoundError`, `*ValidationError`, `*RateLimitError`, `*TimeoutError`, `*APIError`, all composable via `errors.As` / `errors.Is`.
 - **Smart retries** — `GET` requests back off and retry on 5xx, 408, short 429 waits, timeouts, and transport errors, honoring the server's own wait; writes are never retried.
 - **Generic pagination** — `PaginatedResponse[T]` envelope + an `Iterator[T]` beside every paged list that walks every page for you.
-- **Webhook signing** — drop-in HMAC-SHA256 verification, `http.Handler` middleware included.
+- **Webhook signing** — drop-in verification of Tango's timestamped HMAC-SHA256 signature, `http.Handler` middleware included.
 - **Standard-library only** — no transitive dependencies.
 
 ## Installation
@@ -198,7 +198,7 @@ import "github.com/makegov/tango-go/webhooks"
 
 http.Handle("/tango-webhook", webhooks.Middleware(os.Getenv("WEBHOOK_SECRET"),
     http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        // signature already verified; r.Body is reset and ready to read
+        // X-Tango-Webhook-Signature verified; r.Body is reset and ready to read
         var delivery map[string]any
         json.NewDecoder(r.Body).Decode(&delivery)
         // process delivery...
@@ -210,8 +210,10 @@ http.Handle("/tango-webhook", webhooks.Middleware(os.Getenv("WEBHOOK_SECRET"),
 For lower-level use:
 
 ```go
-ok := webhooks.Verify(rawBody, r.Header.Get(webhooks.SignatureHeader), secret)
+err := webhooks.VerifyTimestamped(rawBody, r.Header.Get(webhooks.TimestampedSignatureHeader), secret)
 ```
+
+Verification rejects a delivery whose timestamp is more than 300 seconds from now (`webhooks.WithTolerance` changes that) and accepts the old secret during a rotation through `webhooks.WithAdditionalSecrets`. The deprecated body-only `X-Tango-Signature` header is checked only with `webhooks.WithLegacyFallback()`; see [`docs/WEBHOOKS.md`](docs/WEBHOOKS.md#migrating-from-x-tango-signature).
 
 ## Error Handling
 
@@ -276,9 +278,9 @@ Every list, iterator, and get on a shaped resource returns a typed model (`Contr
 | GSA eBuy requests *(Pro+, scoped to your linked contracts)* | `ListEbuyRequests` | `GetEbuyRequest` | `IterateEbuyRequests` |
 | IT Dashboard | `ListItDashboard` | `GetItDashboard` | `IterateItDashboard` |
 | NAICS / PSC | `ListNAICS` / `ListPSC` | `GetNAICS` / `GetPSC` | — |
-| Webhooks (CRUD) | `ListWebhookEndpoints` / `ListWebhookAlerts` | `Get…` / `Create…` / `Update…` / `Delete…` | — |
+| Webhooks (CRUD) | `ListWebhookEndpoints` / `ListWebhookAlerts` | `Get…` / `Create…` / `Update…` / `Delete…`, `RotateWebhookEndpointSecret` | — |
 
-Sub-resources and lookups are also covered: `ListEntityContracts` / `IDVs` / `OTAs` / `OTIDVs` / `Subawards` / `Lcats`, `GetEntityBudgetFlows`, `ListContractSubawards` / `Transactions`, `ListAssistance{Grant,Loan,DirectPayment,Other}Transactions` / `Listings`, `GetBudgetAccountQuarters` / `Recipients`, `GetSubaward`, `ListSledOpportunityRevisions`, `GetSledCoverage`, `GetEbuyAttachmentURL`, `GetEbuyAccess`, `ListIDVAwards` / `ChildIDVs` / `Transactions` / `Lcats`, `ListAgencyAwardingContracts` / `FundingContracts`, `ListVehicleAwardees` / `Orders`, `ListOTIDVAwards`, `ListGsaElibraryContracts`, `ListBusinessTypes`, `ListOffices`, `ListDepartments` *(deprecated)*, `ListMasSins`, `ListAssistanceListings`, `ListLcats`, plus all three metrics getters (`GetNAICSMetrics` / `GetPSCMetrics` / `GetEntityMetrics`) and the dispatcher `ListMetrics`. Meta: `Resolve`, `Validate`, `GetVersion`, `ListAPIKeys`. Webhook signing: `webhooks.Generate` / `Verify` / `Parse` / `VerifyRequest` / `Middleware`.
+Sub-resources and lookups are also covered: `ListEntityContracts` / `IDVs` / `OTAs` / `OTIDVs` / `Subawards` / `Lcats`, `GetEntityBudgetFlows`, `ListContractSubawards` / `Transactions`, `ListAssistance{Grant,Loan,DirectPayment,Other}Transactions` / `Listings`, `GetBudgetAccountQuarters` / `Recipients`, `GetSubaward`, `ListSledOpportunityRevisions`, `GetSledCoverage`, `GetEbuyAttachmentURL`, `GetEbuyAccess`, `ListIDVAwards` / `ChildIDVs` / `Transactions` / `Lcats`, `ListAgencyAwardingContracts` / `FundingContracts`, `ListVehicleAwardees` / `Orders`, `ListOTIDVAwards`, `ListGsaElibraryContracts`, `ListBusinessTypes`, `ListOffices`, `ListDepartments` *(deprecated)*, `ListMasSins`, `ListAssistanceListings`, `ListLcats`, plus all three metrics getters (`GetNAICSMetrics` / `GetPSCMetrics` / `GetEntityMetrics`) and the dispatcher `ListMetrics`. Meta: `Resolve`, `Validate`, `GetVersion`, `ListAPIKeys`. Webhook signing: `webhooks.VerifyTimestamped` / `VerifyRequest` / `Middleware` / `GenerateTimestamped` / `ParseTimestamped`, plus the deprecated `Generate` / `Verify` / `Parse` for the legacy header.
 
 See [`docs/API_REFERENCE.md`](docs/API_REFERENCE.md) for full signatures, filter fields, and quirks per method.
 

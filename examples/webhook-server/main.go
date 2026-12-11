@@ -3,7 +3,9 @@
 //
 // Run with:
 //
-//	TANGO_WEBHOOK_SECRET=whsec_… go run ./examples/webhook-server
+//	TANGO_WEBHOOK_SECRET=… go run ./examples/webhook-server
+//
+// Set TANGO_WEBHOOK_PREVIOUS_SECRET too while a rotated-out secret is still signing.
 package main
 
 import (
@@ -21,6 +23,10 @@ func main() {
 	if secret == "" {
 		log.Fatal("set TANGO_WEBHOOK_SECRET to run this example")
 	}
+	var opts []webhooks.VerifyOption
+	if previous := os.Getenv("TANGO_WEBHOOK_PREVIOUS_SECRET"); previous != "" {
+		opts = append(opts, webhooks.WithAdditionalSecrets(previous))
+	}
 
 	mux := http.NewServeMux()
 	mux.Handle("/tango-webhook", webhooks.Middleware(secret,
@@ -33,6 +39,7 @@ func main() {
 			fmt.Printf("event=%v id=%v\n", delivery["event_type"], delivery["id"])
 			w.WriteHeader(http.StatusNoContent)
 		}),
+		opts...,
 	))
 
 	addr := ":8080"

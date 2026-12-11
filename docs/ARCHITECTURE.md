@@ -152,13 +152,13 @@ The iterator auto-detects whether the server uses `?page=` or `?cursor=` based o
 
 `webhooks/` is independently importable. It exposes:
 
-- `Generate(body, secret) string` — produce a wire-format `sha256=<hex>` signature.
-- `Verify(body, header, secret) bool` — constant-time check; never panics.
-- `Parse(header) (ParsedSignature, bool)` — decompose a header for debugging.
-- `VerifyRequest(r, secret) ([]byte, error)` — read + verify an `*http.Request`, with body reset so downstream handlers can re-read.
-- `Middleware(secret, next) http.Handler` — `http.Handler` wrapper that rejects unsigned requests with 401.
+- `VerifyTimestamped(body, header, secret, ...VerifyOption) error` — check an `X-Tango-Webhook-Signature` value: constant-time, any `v1` matching, a 300-second timestamp tolerance by default.
+- `VerifyRequest(r, secret, ...VerifyOption) ([]byte, error)` — read + verify an `*http.Request`, with body reset so downstream handlers can re-read.
+- `Middleware(secret, next, ...VerifyOption) http.Handler` — `http.Handler` wrapper that rejects unsigned requests with 401.
+- `GenerateTimestamped(body, at, secrets...) string` and `ParseTimestamped(header)` — build a header for tests, decompose one for debugging.
+- `Generate`, `Verify`, and `Parse` — the deprecated body-only `X-Tango-Signature` header.
 
-CRUD operations against the webhook _resource_ (create/list/update/delete endpoints + alerts on the server) are in the root package via `*Client.{List,Get,Create,Update,Delete}Webhook{Endpoint,Alert}` — separate concern, separate dependency footprint.
+CRUD operations against the webhook _resource_ (create/list/update/delete endpoints + alerts on the server) are in the root package via `*Client.{List,Get,Create,Update,Delete}Webhook{Endpoint,Alert}` and `RotateWebhookEndpointSecret` — separate concern, separate dependency footprint.
 
 ## Request lifecycle
 
