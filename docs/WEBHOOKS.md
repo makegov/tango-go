@@ -9,7 +9,7 @@ The SDK has two distinct surfaces for webhooks:
 | Sign / verify / receive deliveries | `github.com/makegov/tango-go/webhooks` | stdlib only |
 | Create / list / update / delete endpoints + alerts (CRUD over the API) | `github.com/makegov/tango-go` (`*Client` methods) | full API client |
 
-A webhook receiver that only needs to verify deliveries can import `webhooks/` alone — it doesn't pull the HTTP client, the retry loop, or any resource methods. The two surfaces are wire-compatible: signatures produced by `webhooks.Generate` verify correctly against Tango deliveries and vice versa.
+A webhook receiver that only needs to verify deliveries can import `webhooks/` alone — it doesn't pull the HTTP client, the retry loop, or any resource methods.
 
 For the API-level contract (signing scheme, event taxonomy, retry behavior), see the [Tango Webhooks Partner Guide](https://docs.makegov.com/webhooks-user-guide/).
 
@@ -25,9 +25,9 @@ Tango webhooks have three pieces of state:
 
 A typical setup:
 
-1. **Create an endpoint** with the public URL of your handler. The API returns a `secret` on creation — save it; it's used to sign every delivery.
+1. **Create an endpoint** with the public URL of your handler. The API returns a `secret` on creation and on rotation only — save it; it's used to sign every delivery.
 2. **Create one or more alerts** describing the records your handler cares about (e.g. new IT-services contracts).
-3. **Tango POSTs to your endpoint** when matching records appear. The body is JSON; the header `X-Tango-Signature: sha256=<hex>` is the HMAC-SHA256 of the raw body bytes keyed by your endpoint's secret.
+3. **Tango POSTs to your endpoint** when matching records appear. The body is JSON; the header `X-Tango-Webhook-Signature: t=<unix seconds>,v1=<hex>` carries the HMAC-SHA256 of `"<t>." + raw body` keyed by your endpoint's secret.
 4. **Your handler verifies the signature**, parses the body, and acts on it.
 
 ## Receiving deliveries
@@ -42,14 +42,20 @@ Surface:
 
 | Symbol | Purpose |
 | ------ | ------- |
-| `SignatureHeader` (const) | `"X-Tango-Signature"` |
-| `SignaturePrefix` (const) | `"sha256="` |
-| `Generate(body []byte, secret string) string` | Produce a wire-format `sha256=<hex>` signature for tests. |
-| `Verify(body []byte, header, secret string) bool` | Constant-time check; never panics. |
-| `Parse(header string) (ParsedSignature, bool)` | Decompose a header value for debugging. |
-| `VerifyRequest(r *http.Request, secret string) ([]byte, error)` | Read + verify; resets `r.Body` so handlers can re-read. |
-| `Middleware(secret string, next http.Handler) http.Handler` | Drop-in `http.Handler` wrapper. |
-| `ErrInvalidSignature` | Returned by `VerifyRequest` on failure. |
+| `TimestampedSignatureHeader` (const) | `"X-Tango-Webhook-Signature"`, the header to verify. |
+| `LegacySignatureHeader` (const) | `"X-Tango-Signature"`, deprecated. |
+| `DefaultTolerance` (const) | 300 seconds. |
+| `VerifyTimestamped(body []byte, header, secret string, opts ...VerifyOption) error` | Check an `X-Tango-Webhook-Signature` value. |
+| `VerifyRequest(r *http.Request, secret string, opts ...VerifyOption) ([]byte, error)` | Read + verify; resets `r.Body` so handlers can re-read. |
+| `Middleware(secret string, next http.Handler, opts ...VerifyOption) http.Handler` | Drop-in `http.Handler` wrapper. |
+| `WithTolerance(d)`, `WithClock(now)`, `WithAdditionalSecrets(secrets...)`, `WithLegacyFallback()` | Options for the three verifiers above. |
+| `GenerateTimestamped(body []byte, at time.Time, secrets ...string) string` | Build a header value for tests, one `v1` per secret. |
+| `ParseTimestamped(header string) (TimestampedSignature, error)` | Decompose a header value for debugging. |
+| `TimestampedDigest(body []byte, secret string, timestamp int64) string` | One `v1` value. |
+| `ErrInvalidSignature` | What every verification failure matches under `errors.Is`. |
+| `ErrMissingSignature`, `ErrMalformedSignature`, `ErrTimestampOutOfTolerance`, `ErrNoMatchingSignature` | The specific failure. |
+| `ErrInvalidTolerance` | A zero or negative `WithTolerance`; `Middleware` panics on it at construction. |
+| `Generate`, `Verify`, `Parse`, `SignatureHeader`, `SignaturePrefix` | Deprecated: the body-only `X-Tango-Signature` header. |
 
 ### Drop-in middleware
 
@@ -71,7 +77,7 @@ func main() {
     secret := os.Getenv("TANGO_WEBHOOK_SECRET")
 
     handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        // signature already verified; r.Body has been reset and is readable
+        // X-Tango-Webhook-Signature verified; r.Body has been reset and is readable
         var delivery map[string]any
         if err := json.NewDecoder(r.Body).Decode(&delivery); err != nil {
             http.Error(w, "bad json", http.StatusBadRequest)
@@ -87,7 +93,14 @@ func main() {
 }
 ```
 
-`Middleware` reads the request body, verifies the signature, and either returns `401 Unauthorized` immediately or passes through to `next` with the body re-set so the handler can read it.
+`Middleware` reads the request body, verifies the signature, and either returns `401 Unauthorized` immediately or passes through to `next` with the body re-set so the handler can read it. It takes the same options as `VerifyRequest`:
+
+```go
+webhooks.Middleware(secret, handler,
+    webhooks.WithTolerance(2*time.Minute),     // default 300 seconds
+    webhooks.WithAdditionalSecrets(oldSecret), // during a rotation
+)
+```
 
 ### Verifying manually
 
@@ -97,7 +110,7 @@ For frameworks where the middleware pattern doesn't fit (gorilla, chi, fiber, cu
 func handler(w http.ResponseWriter, r *http.Request) {
     body, err := webhooks.VerifyRequest(r, secret)
     if err != nil {
-        // err is webhooks.ErrInvalidSignature on a bad / missing signature
+        // errors.Is(err, webhooks.ErrInvalidSignature) on any signature failure
         http.Error(w, "invalid signature", http.StatusUnauthorized)
         return
     }
@@ -112,36 +125,74 @@ func handler(w http.ResponseWriter, r *http.Request) {
 Or, when you already have the raw body bytes from somewhere else:
 
 ```go
-ok := webhooks.Verify(rawBody, r.Header.Get(webhooks.SignatureHeader), secret)
-if !ok {
+err := webhooks.VerifyTimestamped(rawBody, r.Header.Get(webhooks.TimestampedSignatureHeader), secret)
+if err != nil {
     http.Error(w, "invalid signature", http.StatusUnauthorized)
     return
 }
 ```
 
+Every failure matches `webhooks.ErrInvalidSignature` under `errors.Is`, and names its cause: `ErrMissingSignature`, `ErrMalformedSignature`, `ErrTimestampOutOfTolerance`, or `ErrNoMatchingSignature`.
+
 ### Signature format
 
 ```text
-X-Tango-Signature: sha256=<lowercase hex HMAC-SHA256 of raw body>
+X-Tango-Webhook-Signature: t=<unix seconds>,v1=<hex>[,v1=<hex>]
 ```
 
-- HMAC-SHA256 keyed by the endpoint's secret.
-- Computed over the **raw request body bytes** — re-serializing a parsed JSON document will produce a different signature because of whitespace, key ordering, and float formatting differences.
-- Comparison is constant-time (`crypto/hmac.Equal`) — `Verify` never short-circuits on a per-byte mismatch.
-- `Parse` accepts both the canonical `sha256=<hex>` form and a bare hex string (legacy compatibility, mirroring Node and Python).
+- Each `v1` is the lowercase hex HMAC-SHA256 of `"<t>."` followed by the **raw request body bytes**, keyed by the endpoint's secret string (UTF-8, not hex-decoded). Re-serializing a parsed JSON document produces a different signature because of whitespace, key ordering, and float formatting differences.
+- `t` is when Tango built the request; a retry is re-signed with a fresh `t`. A `t` more than the tolerance (300 seconds by default) from your clock, in either direction, is rejected, so a captured delivery can't be replayed later.
+- During a secret rotation the header carries one `v1` per active secret, the new one first. Verification succeeds when any `v1` matches any secret you configured.
+- Elements are parsed by key, not position, and keys other than `t` and `v1` are ignored, so a future `v2` won't break your receiver.
+- Comparison is constant-time (`crypto/hmac.Equal`).
+
+### Rotating a secret
+
+`RotateWebhookEndpointSecret` issues a new secret and keeps the old one signing alongside it for `OverlapHours` (default 24, at most 168):
+
+```go
+overlap := 24
+ep, err := client.RotateWebhookEndpointSecret(ctx, endpointID, tango.WebhookEndpointRotateSecretInput{OverlapHours: &overlap})
+if err != nil {
+    return err
+}
+newSecret := *ep.Secret              // returned only here and on create
+fmt.Println(ep.PreviousSecretExpiresAt) // when the old secret stops signing
+```
+
+Deploy the new secret to your receiver before `PreviousSecretExpiresAt`. A receiver that holds both secrets for a while verifies either one:
+
+```go
+webhooks.Middleware(newSecret, handler, webhooks.WithAdditionalSecrets(oldSecret))
+```
+
+`OverlapHours: &zero` (a pointer to `0`) retires the old secret at once, which drops any delivery signed with it.
+
+### Migrating from `X-Tango-Signature`
+
+Tango still sends the body-only `X-Tango-Signature: sha256=<hex>` header beside `X-Tango-Webhook-Signature`, but it is deprecated: it carries no timestamp, so a captured delivery verifies forever, and it is always signed with the current secret only, so it gets no rotation overlap.
+
+`VerifyRequest` and `Middleware` verify `X-Tango-Webhook-Signature` and ignore the legacy header. To migrate:
+
+1. Upgrade the SDK; existing `VerifyRequest` and `Middleware` calls now check the timestamped header with no code change.
+2. If your code calls `webhooks.Verify` with `webhooks.SignatureHeader`, switch to `webhooks.VerifyTimestamped` with `webhooks.TimestampedSignatureHeader`.
+3. If your code compares an error with `== webhooks.ErrInvalidSignature`, use `errors.Is(err, webhooks.ErrInvalidSignature)`.
+4. Make sure your receiver's clock is NTP-synced; a clock more than the tolerance off rejects every delivery.
+
+`webhooks.WithLegacyFallback()` makes `VerifyRequest` and `Middleware` verify `X-Tango-Signature` when the timestamped header is absent. Use it only while a receiver may see deliveries without the timestamped header; it reopens the replay window, so remove it once every delivery carries `X-Tango-Webhook-Signature`.
 
 ### Generating signatures for tests
 
-`webhooks.Generate` is useful for unit-testing your handler without a live Tango account:
+`webhooks.GenerateTimestamped` is useful for unit-testing your handler without a live Tango account:
 
 ```go
 func TestHandler(t *testing.T) {
     body := []byte(`{"event_type":"alerts.contract.match","matches":{}}`)
-    sig := webhooks.Generate(body, "test_secret")
-    // sig = "sha256=<hex>"
+    sig := webhooks.GenerateTimestamped(body, time.Now(), "test_secret")
+    // sig = "t=<unix seconds>,v1=<hex>"
 
     req := httptest.NewRequest("POST", "/tango-webhook", bytes.NewReader(body))
-    req.Header.Set(webhooks.SignatureHeader, sig)
+    req.Header.Set(webhooks.TimestampedSignatureHeader, sig)
 
     rec := httptest.NewRecorder()
     handler(rec, req)
@@ -173,6 +224,7 @@ An endpoint is the URL Tango POSTs to, paired with a signing secret.
 | `CreateWebhookEndpoint(ctx, WebhookEndpointCreateInput)` | `POST /api/webhooks/endpoints/` | `Name` + `CallbackURL` required client-side. |
 | `UpdateWebhookEndpoint(ctx, id, WebhookEndpointUpdateInput)` | `PATCH /api/webhooks/endpoints/{id}/` | Pointer fields — nil means "don't change". |
 | `DeleteWebhookEndpoint(ctx, id)` | `DELETE /api/webhooks/endpoints/{id}/` | |
+| `RotateWebhookEndpointSecret(ctx, id, WebhookEndpointRotateSecretInput)` | `POST /api/webhooks/endpoints/{id}/rotate-secret/` | Returns the endpoint with the new `Secret`; see [Rotating a secret](#rotating-a-secret). |
 | `TestWebhookEndpoint(ctx, endpointID)` | `POST /api/webhooks/endpoints/test-delivery/` | Forces a test delivery; returns the result. |
 
 ```go
@@ -185,7 +237,7 @@ created, err := client.CreateWebhookEndpoint(ctx, tango.WebhookEndpointCreateInp
 if err != nil {
     return err
 }
-secret := *created.Secret  // pointer field — present on create
+secret := *created.Secret  // set on create and rotate only; nil on list, get, and update
 fmt.Println("secret:", secret)
 
 // List
@@ -204,7 +256,7 @@ _, _ = client.UpdateWebhookEndpoint(ctx, *created.ID, tango.WebhookEndpointUpdat
 _ = client.DeleteWebhookEndpoint(ctx, *created.ID)
 ```
 
-`WebhookEndpoint` fields are all pointers (`*string`, `*bool`, and `*time.Time` for `CreatedAt`, `UpdatedAt`, and `DisabledAt`) so the zero value distinguishes "absent" from "explicit empty". `DisabledReason` says why an endpoint stopped receiving deliveries (`admin_disabled`, `auto_sustained_failures`, or `maintenance_freeze`). Forward-compatible fields the server adds end up in `WebhookEndpoint.Extra` (a `map[string]any`).
+`WebhookEndpoint` fields are all pointers (`*string`, `*bool`, and `*time.Time` for `CreatedAt`, `UpdatedAt`, `DisabledAt`, and `PreviousSecretExpiresAt`) so the zero value distinguishes "absent" from "explicit empty". `Secret` is nil except on the endpoint `CreateWebhookEndpoint` and `RotateWebhookEndpointSecret` return, so store it then. `PreviousSecretExpiresAt` is when a rotated-out secret stops signing. Create and rotate return `*tango.APIError` with status 503 and code `signing_secret_unavailable` when the server can't store a secret. `DisabledReason` says why an endpoint stopped receiving deliveries (`admin_disabled`, `auto_sustained_failures`, or `maintenance_freeze`). Forward-compatible fields the server adds end up in `WebhookEndpoint.Extra` (a `map[string]any`).
 
 ### Alerts
 
@@ -244,7 +296,8 @@ for _, et := range info.EventTypes {
 // What does a payload look like?
 sample, _ := client.GetWebhookSamplePayload(ctx, "alerts.contract.match")
 fmt.Println(*sample.EventType)
-fmt.Println(*sample.SignatureHeader)  // example X-Tango-Signature
+fmt.Println(*sample.SignatureHeader)        // example X-Tango-Webhook-Signature
+fmt.Println(*sample.LegacySignatureHeader)  // example X-Tango-Signature (deprecated)
 fmt.Println(sample.SampleDelivery.Events)
 
 // Get every event type's sample at once
@@ -320,12 +373,12 @@ fmt.Println("test delivery:", *result.Success)
 ```go
 // The pattern is the same in net/http, gorilla, chi, fiber, etc.:
 //   1. Get the raw body BEFORE any JSON parsing middleware
-//   2. Get the X-Tango-Signature header
-//   3. Call webhooks.Verify(rawBody, header, secret)
+//   2. Get the X-Tango-Webhook-Signature header
+//   3. Call webhooks.VerifyTimestamped(rawBody, header, secret)
 
 func handleTangoWebhook(rawBody []byte, signatureHeader string) (map[string]any, error) {
-    if !webhooks.Verify(rawBody, signatureHeader, secret) {
-        return nil, webhooks.ErrInvalidSignature
+    if err := webhooks.VerifyTimestamped(rawBody, signatureHeader, secret); err != nil {
+        return nil, err
     }
     var delivery map[string]any
     if err := json.Unmarshal(rawBody, &delivery); err != nil {
@@ -342,16 +395,17 @@ import (
     "bytes"
     "net/http/httptest"
     "testing"
+    "time"
 
     "github.com/makegov/tango-go/webhooks"
 )
 
 func TestHandler(t *testing.T) {
     body := []byte(`{"event_type":"alerts.contract.match","matches":{}}`)
-    sig := webhooks.Generate(body, "test_secret")
+    sig := webhooks.GenerateTimestamped(body, time.Now(), "test_secret")
 
     req := httptest.NewRequest("POST", "/tango-webhook", bytes.NewReader(body))
-    req.Header.Set(webhooks.SignatureHeader, sig)
+    req.Header.Set(webhooks.TimestampedSignatureHeader, sig)
     rec := httptest.NewRecorder()
 
     myHandler.ServeHTTP(rec, req)
@@ -364,9 +418,11 @@ func TestHandler(t *testing.T) {
 
 ## Troubleshooting
 
-**`Verify` always returns `false`.** Verify on raw bytes, not on a re-serialized parsed body. Most frameworks expose the raw body separately from a parsed JSON shortcut — use the raw one. Also confirm you're passing the right secret (the one returned by `CreateWebhookEndpoint`, not your API key).
+**`ErrNoMatchingSignature`.** Verify on raw bytes, not on a re-serialized parsed body. Most frameworks expose the raw body separately from a parsed JSON shortcut — use the raw one. Also confirm you're passing the right secret (the one returned by `CreateWebhookEndpoint` or `RotateWebhookEndpointSecret`, not your API key), and that some other middleware hasn't already read `r.Body`.
 
-**`VerifyRequest` returns `ErrInvalidSignature`.** Two likely causes: (1) the body has already been read by some other middleware and `r.Body` is empty by the time you reach the verify call, or (2) the signature header is missing. Try logging `r.Header.Get(webhooks.SignatureHeader)` and `len(rawBody)` to confirm.
+**`ErrTimestampOutOfTolerance`.** The receiver's clock is more than the tolerance (300 seconds by default) from Tango's. Sync it with NTP; widen `WithTolerance` only if you can't.
+
+**`ErrMissingSignature` from `VerifyRequest`.** The request has no `X-Tango-Webhook-Signature`. Log `r.Header.Get(webhooks.TimestampedSignatureHeader)` to confirm; a proxy that forwards only some headers is the usual cause.
 
 **`CreateWebhookEndpoint` returns 400 / `*ValidationError`.** Endpoint names are unique per user — if you've already created one with that `Name`, pick a different name or call `ListWebhookEndpoints` to find the existing one and reuse its ID.
 

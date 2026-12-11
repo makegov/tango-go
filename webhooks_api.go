@@ -6,8 +6,7 @@ package tango
 // exposes methods on *Client for managing the webhook resource itself. The
 // `github.com/makegov/tango-go/webhooks` subpackage handles signing and
 // verification — distinct concern, distinct dependency footprint (a receiver
-// shouldn't pull the API client). The two are wire-compatible: signatures
-// produced by Generate verify here, and vice versa.
+// shouldn't pull the API client).
 
 import (
 	"context"
@@ -78,6 +77,17 @@ func (c *Client) DeleteWebhookEndpoint(ctx context.Context, id string) error {
 		return &ValidationError{&APIError{Message: "DeleteWebhookEndpoint: id is required"}}
 	}
 	return c.deleteEndpoint(ctx, "/api/webhooks/endpoints/"+pathEscape(id)+"/")
+}
+
+// RotateWebhookEndpointSecret issues a new signing secret and returns the endpoint with it in Secret, the only read besides create that has one.
+// The old secret keeps signing alongside the new one for input.OverlapHours, so a receiver can deploy the new secret without dropping deliveries.
+// The SDK never retries this POST, since a second rotation would retire the secret the first one kept signing.
+// POST /api/webhooks/endpoints/{id}/rotate-secret/.
+func (c *Client) RotateWebhookEndpointSecret(ctx context.Context, id string, input WebhookEndpointRotateSecretInput) (*WebhookEndpoint, error) {
+	if id == "" {
+		return nil, &ValidationError{&APIError{Message: "RotateWebhookEndpointSecret: id is required"}}
+	}
+	return postGeneric[*WebhookEndpoint](ctx, c, "/api/webhooks/endpoints/"+pathEscape(id)+"/rotate-secret/", input)
 }
 
 // TestWebhookEndpoint triggers a test delivery for a specific endpoint.

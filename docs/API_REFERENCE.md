@@ -1199,10 +1199,13 @@ See [`WEBHOOKS.md`](WEBHOOKS.md) for the full guide. Quick reference:
 | `CreateWebhookEndpoint(ctx, WebhookEndpointCreateInput)` → `*WebhookEndpoint` | `POST /api/webhooks/endpoints/` |
 | `UpdateWebhookEndpoint(ctx, id, WebhookEndpointUpdateInput)` → `*WebhookEndpoint` | `PATCH /api/webhooks/endpoints/{id}/` |
 | `DeleteWebhookEndpoint(ctx, id) error` | `DELETE /api/webhooks/endpoints/{id}/` |
+| `RotateWebhookEndpointSecret(ctx, id, WebhookEndpointRotateSecretInput)` → `*WebhookEndpoint` | `POST /api/webhooks/endpoints/{id}/rotate-secret/` |
 | `TestWebhookEndpoint(ctx, endpointID)` → `*WebhookTestDeliveryResult` | `POST /api/webhooks/endpoints/test-delivery/` |
 | `GetWebhookSamplePayload(ctx, eventType)` → `*WebhookSamplePayloadResponse` | `GET /api/webhooks/endpoints/sample-payload/?event_type={eventType}` |
 
 `CreateWebhookEndpoint` validates `Name` + `CallbackURL` client-side (both required; `Name` is unique per user server-side).
+
+`WebhookEndpoint.Secret` is set only on the endpoint `CreateWebhookEndpoint` and `RotateWebhookEndpointSecret` return; list, get, and update leave it nil. `PreviousSecretExpiresAt` is when a rotated-out secret stops signing. `RotateWebhookEndpointSecret` takes `OverlapHours` (0–168, server default 24; `0` retires the old secret at once). Both create and rotate return `*APIError` with status 503 and code `signing_secret_unavailable` when the server can't store a secret.
 
 ### Alerts
 

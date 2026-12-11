@@ -538,3 +538,89 @@ func TestWebhookTimestampsDecodeAsTimes(t *testing.T) {
 		t.Errorf("delivery = %+v", delivery)
 	}
 }
+
+func TestRotateWebhookEndpointSecretRequiresID(t *testing.T) {
+	c := NewClient(WithAPIKey("k"), WithBaseURL("http://localhost:0"), WithRetries(0))
+	_, err := c.RotateWebhookEndpointSecret(context.Background(), "", WebhookEndpointRotateSecretInput{})
+	if !isValidationError(err) {
+		t.Fatalf("expected *ValidationError, got %T: %v", err, err)
+	}
+}
+
+func TestRotateWebhookEndpointSecretSendsOverlap(t *testing.T) {
+	zero := 0
+	cases := []struct {
+		name  string
+		input WebhookEndpointRotateSecretInput
+		want  string
+	}{
+		{"server default", WebhookEndpointRotateSecretInput{}, `{}`},
+		{"retire at once", WebhookEndpointRotateSecretInput{OverlapHours: &zero}, `{"overlap_hours":0}`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var method, uri, body string
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				raw, _ := io.ReadAll(r.Body)
+				method, uri, body = r.Method, r.URL.RequestURI(), string(raw)
+				w.Header().Set("Content-Type", "application/json")
+				w.Write([]byte(`{"id":"ep/1"}`))
+			})
+			if _, err := c.RotateWebhookEndpointSecret(context.Background(), "ep/1", tc.input); err != nil {
+				t.Fatalf("unexpected: %v", err)
+			}
+			if method != http.MethodPost || uri != "/api/webhooks/endpoints/ep%2F1/rotate-secret/" || body != tc.want {
+				t.Errorf("sent %s %s %s, want POST .../ep%%2F1/rotate-secret/ %s", method, uri, body, tc.want)
+			}
+		})
+	}
+}
+
+func TestRotateWebhookEndpointSecretDecodesNewSecret(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Write([]byte(`{"id":"ep-1","secret":"` + strings.Repeat("ab", 32) + `","previous_secret_expires_at":"2026-12-12T10:00:00Z"}`))
+	})
+	ep, err := c.RotateWebhookEndpointSecret(context.Background(), "ep-1", WebhookEndpointRotateSecretInput{})
+	if err != nil {
+		t.Fatalf("unexpected: %v", err)
+	}
+	if val(ep.Secret) != strings.Repeat("ab", 32) || ep.PreviousSecretExpiresAt == nil || !ep.PreviousSecretExpiresAt.Equal(time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)) || ep.Extra != nil {
+		t.Errorf("endpoint = %+v", ep)
+	}
+}
+
+func TestRotateWebhookEndpointSecretSurfacesSigningSecretUnavailable(t *testing.T) {
+	calls := 0
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		calls++
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		w.Write([]byte(`{"detail":"Webhook signing secret encryption is not configured on this server.","code":"signing_secret_unavailable"}`))
+	})
+	_, err := c.RotateWebhookEndpointSecret(context.Background(), "ep-1", WebhookEndpointRotateSecretInput{})
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusServiceUnavailable || calls != 1 {
+		t.Errorf("err = %v (%T), calls = %d", err, err, calls)
+	}
+}
+
+func TestWebhookEndpointReadCarriesNoSecret(t *testing.T) {
+	var ep WebhookEndpoint
+	if err := json.Unmarshal([]byte(`{"id":"ep-1","previous_secret_expires_at":null}`), &ep); err != nil {
+		t.Fatal(err)
+	}
+	if ep.Secret != nil || ep.PreviousSecretExpiresAt != nil || ep.Extra != nil {
+		t.Errorf("endpoint = %+v", ep)
+	}
+}
+
+func TestWebhookSamplePayloadDecodesBothSignatureHeaders(t *testing.T) {
+	var resp WebhookSamplePayloadResponse
+	if err := json.Unmarshal([]byte(`{"signature_header":"X-Tango-Webhook-Signature: t=<unix_seconds>,v1=<hmac_sha256_hex>","legacy_signature_header":"X-Tango-Signature: sha256=<hmac_sha256_hex>","note":"n"}`), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(val(resp.SignatureHeader), "X-Tango-Webhook-Signature") || !strings.HasPrefix(val(resp.LegacySignatureHeader), "X-Tango-Signature") || resp.Extra != nil {
+		t.Errorf("response = %+v", resp)
+	}
+}
