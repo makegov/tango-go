@@ -26,6 +26,7 @@ type signatureError struct{ msg string }
 
 func (e *signatureError) Error() string { return e.msg }
 
+// Is makes every specific failure match ErrInvalidSignature under errors.Is.
 func (e *signatureError) Is(target error) bool { return target == ErrInvalidSignature }
 
 // Each of these fails verification and matches ErrInvalidSignature under errors.Is.
