@@ -78,9 +78,10 @@ jobs:
         run: go run ./internal/cmd/release bump "$VERSION"
 
       # A module version is immutable once the proxy has fetched it, so the release commit is tested before its tag exists.
+      # TestRepoVersionSourcesAgree is skipped here only: it needs the new version's CHANGELOG section, which release-cut writes in the next step.
       - name: Test the release commit
         if: steps.plan.outputs.release == 'true'
-        run: go test ./...
+        run: go test ./... -skip '^TestRepoVersionSourcesAgree$'
 
       - name: Commit, tag, and release
         uses: makegov/actions/release-cut@v1
