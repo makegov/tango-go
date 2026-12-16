@@ -18,7 +18,7 @@ import (
 	"testing"
 	"time"
 
-	tango "github.com/makegov/tango-go"
+	tango "github.com/makegov/tango-go/v3"
 )
 
 // newLiveClient returns a Client configured for the live API. It calls

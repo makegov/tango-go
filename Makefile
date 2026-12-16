@@ -1,4 +1,4 @@
-# Makefile for github.com/makegov/tango-go
+# Makefile for github.com/makegov/tango-go/v3
 #
 # Common dev targets. Mirrors the script ergonomics of tango-node's
 # package.json and tango-python's pyproject.toml.

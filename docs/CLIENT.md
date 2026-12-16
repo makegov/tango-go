@@ -9,7 +9,7 @@ For per-method signatures, see [`API_REFERENCE.md`](API_REFERENCE.md). For webho
 ```go
 import (
     "context"
-    "github.com/makegov/tango-go"
+    "github.com/makegov/tango-go/v3"
 )
 
 client := tango.NewClient(
@@ -268,7 +268,7 @@ Inject a custom `*http.Client` via `WithHTTPClient`. Common reasons: proxying, t
 ```go
 import (
     "net/http"
-    "github.com/makegov/tango-go"
+    "github.com/makegov/tango-go/v3"
 )
 
 tr := &http.Transport{

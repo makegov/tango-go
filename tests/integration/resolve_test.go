@@ -5,7 +5,7 @@ package integration
 import (
 	"testing"
 
-	tango "github.com/makegov/tango-go"
+	tango "github.com/makegov/tango-go/v3"
 )
 
 func TestLiveResolveOrganization(t *testing.T) {

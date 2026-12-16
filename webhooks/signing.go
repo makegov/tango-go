@@ -1,12 +1,8 @@
-// Package webhooks provides HMAC-SHA256 signing and verification for
-// Tango webhook deliveries.
+// Package webhooks verifies the signatures Tango puts on webhook deliveries.
 //
-// Tango signs each delivery with:
-//
-//	X-Tango-Signature: sha256=<lowercase hex HMAC-SHA256 of raw body>
-//
-// Verify against the **raw request body** — re-serializing parsed JSON
-// will produce a different signature.
+// Tango signs each delivery with X-Tango-Webhook-Signature, "t=<unix>,v1=<hex>[,v1=<hex>]", each v1 the HMAC-SHA256 of "<t>." + raw body.
+// VerifyTimestamped, VerifyRequest, and Middleware check it; the deprecated body-only X-Tango-Signature is still sent and verified by Verify.
+// Always verify the raw request body: re-serializing parsed JSON produces a different signature.
 package webhooks
 
 import (
@@ -17,22 +13,25 @@ import (
 )
 
 const (
-	// SignatureHeader is the HTTP header name Tango uses to sign deliveries.
-	SignatureHeader = "X-Tango-Signature"
+	// SignatureHeader names the legacy X-Tango-Signature header.
+	//
+	// Deprecated: verify TimestampedSignatureHeader; LegacySignatureHeader names this header.
+	SignatureHeader = LegacySignatureHeader
 
-	// SignaturePrefix is the algorithm prefix on the header value.
+	// SignaturePrefix is the algorithm prefix on the legacy header value.
 	SignaturePrefix = "sha256="
 )
 
-// Generate returns the wire-form signature for body+secret.
-// Example return: "sha256=4f3c1a…".
+// Generate returns the legacy X-Tango-Signature value for body+secret, such as "sha256=4f3c1a…".
+//
+// Deprecated: use GenerateTimestamped.
 func Generate(body []byte, secret string) string {
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write(body)
 	return SignaturePrefix + hex.EncodeToString(mac.Sum(nil))
 }
 
-// ParsedSignature is the decomposed form of an X-Tango-Signature header.
+// ParsedSignature is the decomposed form of a legacy X-Tango-Signature header.
 type ParsedSignature struct {
 	Algorithm string // always "sha256" today
 	Signature string // lowercase hex digest
@@ -42,6 +41,8 @@ type ParsedSignature struct {
 // canonical "sha256=<hex>" form and a bare hex string (legacy), in which
 // case Algorithm defaults to "sha256". Returns false for empty,
 // malformed, or non-hex inputs.
+//
+// Deprecated: use ParseTimestamped.
 func Parse(header string) (ParsedSignature, bool) {
 	stripped := strings.TrimSpace(header)
 	if stripped == "" {
@@ -66,9 +67,12 @@ func Parse(header string) (ParsedSignature, bool) {
 	return ParsedSignature{Algorithm: alg, Signature: strings.ToLower(sig)}, true
 }
 
-// Verify reports whether header is a valid Tango signature for body+secret.
+// Verify reports whether header is a valid legacy X-Tango-Signature for body+secret.
 // Returns false for absent, malformed, or mismatched headers — never panics.
 // Comparison is constant-time via crypto/hmac.Equal.
+// The legacy header has no timestamp, so a captured delivery verifies forever, and Tango signs it with the current secret only, even during a rotation.
+//
+// Deprecated: use VerifyTimestamped.
 func Verify(body []byte, header, secret string) bool {
 	parsed, ok := Parse(header)
 	if !ok {
