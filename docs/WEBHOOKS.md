@@ -257,7 +257,7 @@ _, _ = client.UpdateWebhookEndpoint(ctx, *created.ID, tango.WebhookEndpointUpdat
 _ = client.DeleteWebhookEndpoint(ctx, *created.ID)
 ```
 
-`WebhookEndpoint` fields are all pointers (`*string`, `*bool`, and `*time.Time` for `CreatedAt`, `UpdatedAt`, `DisabledAt`, and `PreviousSecretExpiresAt`) so the zero value distinguishes "absent" from "explicit empty". `Secret` is nil except on the endpoint `CreateWebhookEndpoint` and `RotateWebhookEndpointSecret` return, so store it then. `PreviousSecretExpiresAt` is when a rotated-out secret stops signing. Create and rotate return `*tango.APIError` with status 503 and code `signing_secret_unavailable` when the server can't store a secret. `DisabledReason` says why an endpoint stopped receiving deliveries (`admin_disabled`, `auto_sustained_failures`, or `maintenance_freeze`). Forward-compatible fields the server adds end up in `WebhookEndpoint.Extra` (a `map[string]any`).
+`WebhookEndpoint` fields are all pointers (`*string`, `*bool`, and `*time.Time` for `CreatedAt`, `UpdatedAt`, `DisabledAt`, and `PreviousSecretExpiresAt`) so the zero value distinguishes "absent" from "explicit empty". `Secret` is nil except on the endpoint `CreateWebhookEndpoint` and `RotateWebhookEndpointSecret` return, so store it then. `PreviousSecretExpiresAt` is when a rotated-out secret stops signing. Create and rotate return `*tango.APIError` with status 503 and code `signing_secret_unavailable` when the server can't store a secret. `DisabledReason` says why an endpoint stopped receiving deliveries (`admin_disabled`, `auto_sustained_failures`, `maintenance_freeze`, or `oauth_access_revoked`). Forward-compatible fields the server adds end up in `WebhookEndpoint.Extra` (a `map[string]any`).
 
 ### Alerts
 

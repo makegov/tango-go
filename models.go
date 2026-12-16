@@ -39,7 +39,7 @@ type WebhookEndpoint struct {
 	// Secret is the signing secret, returned only by CreateWebhookEndpoint and RotateWebhookEndpointSecret; it is nil on every other read.
 	Secret   *string `json:"secret,omitempty"`
 	IsActive *bool   `json:"is_active,omitempty"`
-	// DisabledReason says why the endpoint stopped receiving deliveries: "admin_disabled", "auto_sustained_failures", or "maintenance_freeze"; nil while it is enabled. DisabledAt is when that happened.
+	// DisabledReason says why the endpoint stopped receiving deliveries: "admin_disabled", "auto_sustained_failures", "maintenance_freeze", or "oauth_access_revoked"; nil while it is enabled. DisabledAt is when that happened.
 	DisabledReason *string    `json:"disabled_reason,omitempty"`
 	DisabledAt     *time.Time `json:"disabled_at,omitempty"`
 	// PreviousSecretExpiresAt is when the secret a rotation replaced stops signing deliveries; nil when no previous secret is still signing.
