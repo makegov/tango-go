@@ -171,7 +171,7 @@ webhooks.Middleware(newSecret, handler, webhooks.WithAdditionalSecrets(oldSecret
 
 ### Migrating from `X-Tango-Signature`
 
-Tango still sends the body-only `X-Tango-Signature: sha256=<hex>` header beside `X-Tango-Webhook-Signature`, but it is deprecated: it carries no timestamp, so a captured delivery verifies forever, and it is always signed with the current secret only, so it gets no rotation overlap.
+Tango still sends the body-only `X-Tango-Signature: sha256=<hex>` header beside `X-Tango-Webhook-Signature`, but it is deprecated: it carries no timestamp, so a captured delivery verifies forever, and it is always signed with the current secret only, so it gets no rotation overlap. Tango stops sending the header in API v6.1.0 (January 2027).
 
 `VerifyRequest` and `Middleware` verify `X-Tango-Webhook-Signature` and ignore the legacy header. To migrate:
 

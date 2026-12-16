@@ -1,6 +1,6 @@
 ### Breaking
 
-- **`webhooks.VerifyRequest` and `webhooks.Middleware` verify the timestamped `X-Tango-Webhook-Signature`** (Tango API 5.21.0), rejecting a `t` more than 300 seconds off, and check the deprecated `X-Tango-Signature` only with `webhooks.WithLegacyFallback()`. Existing calls compile unchanged (see `docs/WEBHOOKS.md#migrating-from-x-tango-signature`).
+- **`webhooks.VerifyRequest` and `webhooks.Middleware` verify the timestamped `X-Tango-Webhook-Signature`** (Tango API 5.22.0), rejecting a `t` more than 300 seconds off, and check the deprecated `X-Tango-Signature` only with `webhooks.WithLegacyFallback()`. Existing calls compile unchanged (see `docs/WEBHOOKS.md#migrating-from-x-tango-signature`).
 - **Verification failures are specific errors:** `ErrMissingSignature`, `ErrMalformedSignature`, `ErrTimestampOutOfTolerance`, and `ErrNoMatchingSignature`, each matching `ErrInvalidSignature` under `errors.Is`; a caller comparing with `== webhooks.ErrInvalidSignature` must switch to `errors.Is`.
 
 ### Added
@@ -12,8 +12,8 @@
 
 ### Changed
 
-- **`WebhookEndpoint.Secret` is nil on list, get, and update**: Tango API 5.21.0 returns the secret only from create and rotate.
+- **`WebhookEndpoint.Secret` is nil on list, get, and update**: Tango API 5.22.0 returns the secret only from create and rotate.
 
 ### Deprecated
 
-- **`webhooks.Generate`, `Verify`, `Parse`, and `SignatureHeader`**, which cover the body-only `X-Tango-Signature` header: it carries no timestamp, so a captured delivery verifies forever, and it is signed with the current secret only during a rotation.
+- **`webhooks.Generate`, `Verify`, `Parse`, and `SignatureHeader`**, which cover the body-only `X-Tango-Signature` header: it carries no timestamp, so a captured delivery verifies forever, and it is signed with the current secret only during a rotation. Tango stops sending the header in API v6.1.0 (January 2027).
