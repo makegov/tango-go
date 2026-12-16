@@ -15,7 +15,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/makegov/tango-go/webhooks"
+	"github.com/makegov/tango-go/v3/webhooks"
 )
 
 func main() {

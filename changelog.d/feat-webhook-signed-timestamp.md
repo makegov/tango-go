@@ -1,5 +1,6 @@
 ### Breaking
 
+- **The module path is now `github.com/makegov/tango-go/v3`**, as Go requires of a v2+ module; versions 1.x and 2.x were skipped to align the Go, Node, and Python SDKs at 3.0.0. Importers change `github.com/makegov/tango-go` (and `github.com/makegov/tango-go/webhooks`) to `github.com/makegov/tango-go/v3` (and `.../v3/webhooks`), then run `go get github.com/makegov/tango-go/v3`.
 - **`webhooks.VerifyRequest` and `webhooks.Middleware` verify the timestamped `X-Tango-Webhook-Signature`** (Tango API 5.22.0), rejecting a `t` more than 300 seconds off, and check the deprecated `X-Tango-Signature` only with `webhooks.WithLegacyFallback()`. Existing calls compile unchanged (see `docs/WEBHOOKS.md#migrating-from-x-tango-signature`).
 - **Verification failures are specific errors:** `ErrMissingSignature`, `ErrMalformedSignature`, `ErrTimestampOutOfTolerance`, and `ErrNoMatchingSignature`, each matching `ErrInvalidSignature` under `errors.Is`; a caller comparing with `== webhooks.ErrInvalidSignature` must switch to `errors.Is`.
 

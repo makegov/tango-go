@@ -1,10 +1,10 @@
 # Tango Go SDK
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/makegov/tango-go.svg)](https://pkg.go.dev/github.com/makegov/tango-go)
-[![Go Version](https://img.shields.io/github/go-mod/go-version/makegov/tango-go.svg)](https://pkg.go.dev/github.com/makegov/tango-go)
+[![Go Reference](https://pkg.go.dev/badge/github.com/makegov/tango-go/v3.svg)](https://pkg.go.dev/github.com/makegov/tango-go/v3)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/makegov/tango-go.svg)](https://pkg.go.dev/github.com/makegov/tango-go/v3)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **In development — v0.5.0.** Pre-1.0. The public API may shift before v1.0.0. Pin to a specific tag if you depend on this in production.
+> **In development — v2.0.0.** Pin to a specific tag if you depend on this in production.
 
 Official Go SDK for the [Tango API](https://tango.makegov.com) — federal contracts, IDVs, entities, opportunities, grants, vehicles, and more, with dynamic response shaping so you fetch only the fields you need.
 
@@ -22,7 +22,7 @@ This Go SDK ships the full transport, error model, retry/rate-limit handling and
 ## Installation
 
 ```bash
-go get github.com/makegov/tango-go
+go get github.com/makegov/tango-go/v3
 ```
 
 Requires Go 1.23 or later (for `Iterator[T].Seq()`'s `iter.Seq2`).
@@ -32,7 +32,7 @@ Requires Go 1.23 or later (for `Iterator[T].Seq()`'s `iter.Seq2`).
 ### Initialize the client
 
 ```go
-import "github.com/makegov/tango-go"
+import "github.com/makegov/tango-go/v3"
 
 client := tango.NewClient(
     tango.WithAPIKey("your-api-key"),
@@ -194,7 +194,7 @@ The client retries a `GET` that hits a 429 when the server's wait is 10 seconds 
 ### Webhook verification
 
 ```go
-import "github.com/makegov/tango-go/webhooks"
+import "github.com/makegov/tango-go/v3/webhooks"
 
 http.Handle("/tango-webhook", webhooks.Middleware(os.Getenv("WEBHOOK_SECRET"),
     http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -338,7 +338,7 @@ In-repo guides under [`docs/`](docs/):
 
 External:
 
-- SDK reference: <https://pkg.go.dev/github.com/makegov/tango-go>
+- SDK reference: <https://pkg.go.dev/github.com/makegov/tango-go/v3>
 - API reference: <https://docs.makegov.com>
 - Sibling SDKs: [`@makegov/tango-node`](https://github.com/makegov/tango-node) · [`tango-python`](https://github.com/makegov/tango-python)
 

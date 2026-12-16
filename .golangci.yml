@@ -1,4 +1,4 @@
-# golangci-lint configuration for github.com/makegov/tango-go.
+# golangci-lint configuration for github.com/makegov/tango-go/v3.
 #
 # Conservative defaults: enable the high-signal linters, disable the ones
 # that fight a library with intentional package-level shape constants and

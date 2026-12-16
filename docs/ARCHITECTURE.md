@@ -1,11 +1,11 @@
 # Architecture
 
-A walk-through of how `github.com/makegov/tango-go` is laid out, why it is shaped the way it is, and what happens when you call a method on `*Client`. Read this first if you want to extend the SDK; the other docs are reference material.
+A walk-through of how `github.com/makegov/tango-go/v3` is laid out, why it is shaped the way it is, and what happens when you call a method on `*Client`. Read this first if you want to extend the SDK; the other docs are reference material.
 
 ## Package layout
 
 ```text
-github.com/makegov/tango-go            (package tango)
+github.com/makegov/tango-go/v3         (package tango)
 ├── client.go              # Client struct + NewClient + observability accessors
 ├── options.go             # Functional options (With*)
 ├── transport.go           # HTTP, auth, retries, rate-limit parsing

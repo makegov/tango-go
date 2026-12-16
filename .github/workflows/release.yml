@@ -60,5 +60,5 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           # Fetching the tag's .info through the module proxy is what makes pkg.go.dev index a new version.
-          curl -fsSL "https://proxy.golang.org/github.com/makegov/tango-go/@v/${TAG}.info" \
+          curl -fsSL "https://proxy.golang.org/github.com/makegov/tango-go/v3/@v/${TAG}.info" \
             || echo "proxy.golang.org refresh failed (non-fatal); pkg.go.dev will catch up eventually"

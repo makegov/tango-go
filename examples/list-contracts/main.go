@@ -12,7 +12,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/makegov/tango-go"
+	"github.com/makegov/tango-go/v3"
 )
 
 func main() {

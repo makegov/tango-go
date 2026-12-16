@@ -5,7 +5,7 @@ Method-by-method reference for every public function and method on `*tango.Clien
 All methods take `context.Context` first. Options structs are always passed by pointer; `nil` is valid and means "use SDK / server defaults". Every method on a shaped resource returns that resource's typed model: lists return `*PaginatedResponse[<Resource>Record]`, iterators `*Iterator[<Resource>Record]`, and gets `*<Resource>Record`. Every model field is a pointer, slice, or map that stays nil when the shape leaves it out, nested expands are their own typed structs, and `Extra map[string]any` keeps every key the struct doesn't name (the dotted keys of a `Flat` response, a field the API adds later, or a value that fits none of its field's forms). The endpoints that return no shaped resource return typed structs as well: transactions, metrics, version, SLED coverage and revisions, budget quarters and recipients, and entity budget flows.
 
 ```go
-import "github.com/makegov/tango-go"
+import "github.com/makegov/tango-go/v3"
 
 client := tango.NewClient(tango.WithAPIKey(os.Getenv("TANGO_API_KEY")))
 ```

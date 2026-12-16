@@ -4,7 +4,7 @@ package tango
 //
 // Note the package layering: this file lives in the root `tango` package and
 // exposes methods on *Client for managing the webhook resource itself. The
-// `github.com/makegov/tango-go/webhooks` subpackage handles signing and
+// `github.com/makegov/tango-go/v3/webhooks` subpackage handles signing and
 // verification — distinct concern, distinct dependency footprint (a receiver
 // shouldn't pull the API client).
 

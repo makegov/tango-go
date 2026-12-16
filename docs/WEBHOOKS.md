@@ -1,13 +1,13 @@
 # Webhooks
 
-This guide covers everything `github.com/makegov/tango-go` provides for **building, testing, and operating webhook integrations against the Tango API**: signing, signature verification, the `http.Handler` middleware, and the client-side CRUD methods for managing endpoints and alerts.
+This guide covers everything `github.com/makegov/tango-go/v3` provides for **building, testing, and operating webhook integrations against the Tango API**: signing, signature verification, the `http.Handler` middleware, and the client-side CRUD methods for managing endpoints and alerts.
 
 The SDK has two distinct surfaces for webhooks:
 
 | Concern | Where | Imports |
 | ------- | ----- | ------- |
-| Sign / verify / receive deliveries | `github.com/makegov/tango-go/webhooks` | stdlib only |
-| Create / list / update / delete endpoints + alerts (CRUD over the API) | `github.com/makegov/tango-go` (`*Client` methods) | full API client |
+| Sign / verify / receive deliveries | `github.com/makegov/tango-go/v3/webhooks` | stdlib only |
+| Create / list / update / delete endpoints + alerts (CRUD over the API) | `github.com/makegov/tango-go/v3` (`*Client` methods) | full API client |
 
 A webhook receiver that only needs to verify deliveries can import `webhooks/` alone — it doesn't pull the HTTP client, the retry loop, or any resource methods.
 
@@ -35,7 +35,7 @@ A typical setup:
 ### The `webhooks` subpackage
 
 ```go
-import "github.com/makegov/tango-go/webhooks"
+import "github.com/makegov/tango-go/v3/webhooks"
 ```
 
 Surface:
@@ -70,7 +70,7 @@ import (
     "net/http"
     "os"
 
-    "github.com/makegov/tango-go/webhooks"
+    "github.com/makegov/tango-go/v3/webhooks"
 )
 
 func main() {
@@ -209,7 +209,7 @@ func TestHandler(t *testing.T) {
 All CRUD methods are on `*tango.Client`. They require **Large / Enterprise** tier access on the Tango side.
 
 ```go
-import "github.com/makegov/tango-go"
+import "github.com/makegov/tango-go/v3"
 
 client := tango.NewClient(tango.WithAPIKey(os.Getenv("TANGO_API_KEY")))
 ```
@@ -398,7 +398,7 @@ import (
     "testing"
     "time"
 
-    "github.com/makegov/tango-go/webhooks"
+    "github.com/makegov/tango-go/v3/webhooks"
 )
 
 func TestHandler(t *testing.T) {

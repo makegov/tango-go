@@ -6,7 +6,7 @@ import (
 	"context"
 	"testing"
 
-	tango "github.com/makegov/tango-go"
+	tango "github.com/makegov/tango-go/v3"
 )
 
 type assistanceGroup struct {
