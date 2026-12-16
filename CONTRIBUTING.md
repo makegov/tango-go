@@ -87,9 +87,9 @@ A PR releases when it merges with a version label:
 
 | Label | Release |
 | --- | --- |
-| `version:patch` | `0.4.0` → `0.4.1`: fixes and changes that leave the API as it is. |
-| `version:minor` | `0.4.0` → `0.5.0`: new API. Before 1.0, a breaking change takes `version:minor` too. |
-| `version:major` | `0.4.0` → `1.0.0`, and after 1.0, a breaking change. |
+| `version:patch` | `3.0.0` → `3.0.1`: fixes and changes that leave the API as it is. |
+| `version:minor` | `3.0.0` → `3.1.0`: new API, nothing broken. |
+| `version:major` | `3.0.0` → `4.0.0`: a breaking change, which also moves the module path to the next `/vN`. |
 | `skip version` | Leaves the PR out of the next release. |
 
 On every merge to `main`, `.github/workflows/version.yml` folds the changelog fragments. If any PR merged since the last `v*` tag carries a version label, it takes the highest one, bumps `Version` in `version.go` and the README banner with `internal/cmd/release`, and runs the tests. It then moves `## [Unreleased]` under `## [X.Y.Z] - YYYY-MM-DD`, commits, tags `vX.Y.Z`, and publishes the GitHub Release with that section as its notes. Last, it starts `.github/workflows/release.yml`, which asks `proxy.golang.org` for the tag so pkg.go.dev indexes it. An unlabeled merge only folds. The shared steps come from [makegov/actions](https://github.com/makegov/actions).
