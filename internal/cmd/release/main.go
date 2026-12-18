@@ -30,7 +30,7 @@ type versionSource struct {
 // versionSources lists every file that states the version. Each must match exactly once, so a reworded line fails the release instead of going stale.
 var versionSources = []versionSource{
 	{path: "version.go", pattern: regexp.MustCompile(`(?m)^const Version = "(\d+\.\d+\.\d+)"$`)},
-	{path: "README.md", pattern: regexp.MustCompile(`In development — v(\d+\.\d+\.\d+)\.`)},
+	{path: "README.md", pattern: regexp.MustCompile(`Current version — v(\d+\.\d+\.\d+)\.`)},
 }
 
 const changelogPath = "CHANGELOG.md"

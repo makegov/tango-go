@@ -16,7 +16,7 @@ const Version = "0.4.0"
 
 const fixtureReadme = `# Tango Go SDK
 
-> **In development — v0.4.0.** Pre-1.0.
+> **Current version — v0.4.0.** Semantic versioning.
 `
 
 const fixtureChangelog = `# Changelog
