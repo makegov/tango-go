@@ -103,7 +103,7 @@ gh workflow run version.yml -f version_type=patch  # force a patch release
 
 - A release with an empty `## [Unreleased]` fails rather than publishing empty notes: add a fragment, or label the PR `skip version`.
 - If `release.yml` fails after the tag exists, re-run it with `gh workflow run release.yml --ref vX.Y.Z`. A hand-pushed `vX.Y.Z` tag runs it too and gets its GitHub Release there, provided `CHANGELOG.md` at that tag has a `## [X.Y.Z]` section.
-- The README's `In development — vX.Y.Z.` banner is a version source. Rewording it means changing `internal/cmd/release` too, and that package's tests fail until both agree.
+- The README's `Current version — vX.Y.Z.` banner is a version source. Rewording it means changing `internal/cmd/release` too, and that package's tests fail until both agree.
 
 ## Reporting issues
 
