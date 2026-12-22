@@ -19,7 +19,7 @@ type observedTypes struct {
 	Resources map[string]map[string]observedPath `json:"resources"`
 }
 
-// deriver builds types.json: each field's type comes from the JSON types prod sent for it (observed-types.json), read through the concept rules in config.go, and from tango's model field (unobserved.json) where prod never sent a value.
+// deriver builds types.json: each field's type comes from the JSON types prod sent for it (observed-types.json), read through the concept rules in config.go, and from the API's model field type (unobserved.json) where prod never sent a value.
 type deriver struct {
 	con      contract
 	obs      observedTypes
@@ -292,7 +292,7 @@ func (d *deriver) flag(key, cpath string) ([2]string, bool) {
 	return [2]string{}, false
 }
 
-// leaf types one field: from what prod sent when it sent a value, else from tango's model field.
+// leaf types one field: from what prod sent when it sent a value, else from the API's model field type.
 func (d *deriver) leaf(key, cpath, opath, name string) string {
 	at := d.look(key, opath)
 	if flag, ok := d.flag(key, cpath); ok {
@@ -379,7 +379,7 @@ func (d *deriver) concept(key, cpath, name, t string) string {
 	return base
 }
 
-// djangoTypes maps a tango model field class to its JSON type; the class names in unobserved.json that aren't model fields name what a serializer or shaping builder writes.
+// djangoTypes maps an API model field class to its JSON type; the class names in unobserved.json that aren't model fields name what a serializer or shaping builder writes.
 var djangoTypes = map[string]string{
 	"CharField": "string", "SingleByteCharField": "string", "TextField": "string", "URLField": "string", "UUIDField": "string", "EmailField": "string", "SlugField": "string",
 	"IntegerField": "int", "SmallIntegerField": "int", "BigIntegerField": "int", "PositiveIntegerField": "int", "PositiveSmallIntegerField": "int",
@@ -403,13 +403,12 @@ func (d *deriver) fromModel(key, cpath string) string {
 		}
 	}
 	if !found {
-		d.errs = append(d.errs, fmt.Sprintf("%s:%s: prod never sent a value here; add tango's model field to unobserved.json", key, cpath))
+		d.errs = append(d.errs, fmt.Sprintf("%s:%s: prod never sent a value here; add the API's model field type to unobserved.json", key, cpath))
 		return "string"
 	}
-	class, source, _ := strings.Cut(entry, " ")
-	t, ok := djangoTypes[class]
-	if !ok || source == "" {
-		d.errs = append(d.errs, fmt.Sprintf("%s:%s: unobserved.json entry %q needs a known class and its tango source", key, cpath, entry))
+	t, ok := djangoTypes[entry]
+	if !ok {
+		d.errs = append(d.errs, fmt.Sprintf("%s:%s: unobserved.json entry %q is not a known class", key, cpath, entry))
 		return "string"
 	}
 	return t

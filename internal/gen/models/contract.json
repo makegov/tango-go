@@ -2,7 +2,7 @@
  "meta": {
   "api_version": "5.20.3",
   "schema_version": 2,
-  "source": "makegov/tango contracts/filter_shape_contract.json at commit 7549d9efc"
+  "source": "Tango API filter and shape contract at API source commit 7549d9efc"
  },
  "resources": {
   "agencies": {
