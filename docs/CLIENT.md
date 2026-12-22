@@ -150,7 +150,7 @@ type TimeoutError    struct { *APIError }  // client-side timeout; StatusCode ==
 | Rate limit | 429 | `{"detail": "Rate limit exceeded for daily. ...", "wait_in_seconds": 61080}` | `Detail`, plus `RetryAfter` and `LimitType` on `*RateLimitError` |
 | Not found | 404 | `{"error": "No result found matching your query for entity."}` | `Detail` |
 
-The fuller `Code` on every error and `Issues` with `Location`, `Expected`, `Received`, and `Suggestion` arrive with makegov/tango#4385. Until then, check `len(Issues)` before indexing it, and read the parameter a 400 names from `Detail`.
+A future API release sends the fuller `Code` on every error and `Issues` with `Location`, `Expected`, `Received`, and `Suggestion`. Until then, check `len(Issues)` before indexing it, and read the parameter a 400 names from `Detail`.
 
 Every typed child embeds `*APIError` and implements `Unwrap() error`, so `errors.As` traverses the chain cleanly:
 
