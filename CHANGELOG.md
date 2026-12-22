@@ -11,6 +11,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - **The README banner reads `Current version — vX.Y.Z.`** instead of `In development`, now that the module follows semantic versioning at v3; the release tool reads the new wording.
 
+### Internal / Infra
+
+- **The model generator's `unobserved.json` entries are just each field's class or JSON type**, and the generator no longer expects anything after it. `contract.json` and `or-filters.json` record the API commit they came from. Regeneration changes no model.
+
 ## [3.0.0] - 2026-12-16
 
 ### Added
