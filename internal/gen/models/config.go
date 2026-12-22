@@ -316,8 +316,13 @@ func payloadSiblings(key, cpath string) [][2]string {
 
 // typeNotes adds a sentence to a nested type's doc comment.
 var typeNotes = map[string]string{
-	"AwardTransaction": "A shape naming transactions without parentheses, on an award or inside an IDV's awards, returns each stored transaction whole and fills every field; the expand and the transaction routes fill only ActionType, Description, ModificationNumber, Obligated, and TransactionDate.",
-	"ProtestDocket":    "DecisionText needs an Enterprise plan, like the case's; below that plan the key is absent rather than null.",
+	"AwardTransaction":           "A shape naming transactions without parentheses, on an award or inside an IDV's awards, returns each stored transaction whole and fills every field; the expand and the transaction routes fill only ActionType, Description, ModificationNumber, Obligated, and TransactionDate.",
+	"ProtestDocket":              "DecisionText needs an Enterprise plan, like the case's; below that plan the key is absent rather than null.",
+	"DibbsRfqDetails":            "What the RFQ's solicitation document says about the line; nil until the document is parsed. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.",
+	"DibbsRfqApprovedSource":     "One approved source the solicitation document names for the part; the list is empty until the document is parsed. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.",
+	"DibbsRfqReferenceDrawing":   "One drawing the solicitation document cites; the list is empty until the document is parsed. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.",
+	"DibbsRfqProcurementHistory": "One prior award of the RFQ's NSN, newest first. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.",
+	"DibbsRfqText":               "The RFQ's solicitation PDF text; nil until it is extracted. ExtractedText comes only from GetDibbsRfq: ListDibbsRfqs returns 400 for `text(extracted_text)`, and `text(*)` there fills every field but ExtractedText. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.",
 }
 
 // alsoReturnedBy names the client methods that return a nested type as their own rows, for its doc comment.
