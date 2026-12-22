@@ -241,7 +241,7 @@ if errors.As(err, &apiErr) {
 }
 ```
 
-`Detail` is the body's `detail`, else its `error`, which is what most of today's 4xx bodies send (an unknown query parameter's did-you-mean included). Today's API sends `Code` on a few errors such as a tier gate, and `Issues` only on a shape error, as `Path` and `Reason`; the full `Code` and `Issues` arrive with makegov/tango#4385. See [`docs/CLIENT.md`](docs/CLIENT.md#error-model).
+`Detail` is the body's `detail`, else its `error`, which is what most of today's 4xx bodies send (an unknown query parameter's did-you-mean included). Today's API sends `Code` on a few errors such as a tier gate, and `Issues` only on a shape error, as `Path` and `Reason`; a future API release sends the full `Code` and `Issues`. See [`docs/CLIENT.md`](docs/CLIENT.md#error-model).
 
 `tango.IsRetryable(err)` reports whether the SDK considers `err` retryable (it already retries internally — this helper is for callers building their own retry policies).
 

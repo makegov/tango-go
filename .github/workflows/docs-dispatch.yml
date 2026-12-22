@@ -1,6 +1,6 @@
 name: Docs dispatch
 
-# On a push to main that changes docs/, README.md, or CHANGELOG.md, tells makegov/docs to rebuild the site.
+# On a push to main that changes docs/, README.md, or CHANGELOG.md, tells the docs site to rebuild.
 #
 # tango-go is a `coloc-source` repo: its docs/ folder is the authoritative source for the Go SDK pages on docs.makegov.com.
 #
@@ -72,7 +72,7 @@ jobs:
           ROLE_ARN: ${{ secrets.SDK_DOCS_DISPATCH_ROLE_ARN }}
         run: |
           if [ -z "$ROLE_ARN" ]; then
-            echo "::notice::SDK_DOCS_DISPATCH_ROLE_ARN is not set, so makegov/docs was not told to rebuild."
+            echo "::notice::SDK_DOCS_DISPATCH_ROLE_ARN is not set, so the docs site was not told to rebuild."
             echo "configured=false" >> "$GITHUB_OUTPUT"
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
@@ -85,7 +85,7 @@ jobs:
           role-to-assume: ${{ secrets.SDK_DOCS_DISPATCH_ROLE_ARN }}
           aws-region: us-east-1
 
-      - name: Dispatch to docs composer (makegov/docs)
+      - name: Dispatch to the docs composer
         if: steps.role.outputs.configured == 'true'
         env:
           SOURCE_REPO: ${{ github.repository }}

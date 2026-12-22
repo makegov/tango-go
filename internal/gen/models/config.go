@@ -270,7 +270,7 @@ var payloads = []struct {
 	leafKeys []string
 }{
 	// An award's transactions expand and the contract and IDV transaction routes all serialize the award's stored transactions; the expand sends action_type as its bare code, the routes as {code, description}.
-	// The bare transactions leaf sends each stored transaction whole: tango-etl's TRANSACTION_DATA_FIELDS (jobs/awards/lakehouse/rollup_awards.py), the five the expand names and these.
+	// The bare transactions leaf sends each stored transaction whole: the five fields the expand names and these.
 	{[][2]string{{"contracts", "transactions"}, {"idvs", "transactions"}, {"otas", "transactions"}, {"otidvs", "transactions"}}, []string{"contracts_transactions", "idvs_transactions"}, []string{
 		"transaction_number", "last_modified_date", "created_by", "created_date", "last_modified_by", "current_completion_date", "ultimate_completion_date",
 		"last_date_to_order", "base_and_all_options_value", "base_and_exercised_options_value", "total_estimated_order_value", "non_governmental_dollars",
@@ -382,7 +382,7 @@ var flagFields = map[[2]string]bool{
 var choiceCodeRecords = []string{"contracts", "idvs", "otas", "otidvs", "vehicles", "vehicle_awardees"}
 
 // bareLeaf names the field a bare leaf's string decodes into, for an expand whose leaf, named without parentheses, returns a string instead of the object.
-// An expand prod sent both ways decodes the bare string into code without being listed here; the entries are the expands whose leaf sends the label, and the ones tango's shaping lists as both a leaf and an expand that no recorded response sent bare.
+// An expand prod sent both ways decodes the bare string into code without being listed here; the entries are the expands whose leaf sends the label, and the ones the API's shaping lists as both a leaf and an expand that no recorded response sent bare.
 var bareLeaf = map[[2]string]string{
 	{"opportunities", "set_aside"}:           "description",
 	{"notices", "set_aside"}:                 "description",
