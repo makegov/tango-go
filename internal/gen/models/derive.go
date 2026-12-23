@@ -19,7 +19,7 @@ type observedTypes struct {
 	Resources map[string]map[string]observedPath `json:"resources"`
 }
 
-// deriver builds types.json: each field's type comes from the JSON types prod sent for it (observed-types.json), read through the concept rules in config.go, and from the API's model field type (unobserved.json) where prod never sent a value.
+// deriver builds types.json: each field's type comes from the response type the contract publishes for it, and where the contract says unknown or nothing, from the JSON types prod sent for it (observed-types.json), read through the concept rules in config.go, and from the API's model field type (unobserved.json) where prod never sent a value.
 type deriver struct {
 	con      contract
 	obs      observedTypes
@@ -237,7 +237,7 @@ func (d *deriver) build(key string, s *shape, cpath, opath string) *node {
 		case s.Expands[f] != nil:
 			n.Fields[f] = "same"
 		default:
-			n.Fields[f] = d.leaf(key, cpath+f, opath+f, f)
+			n.Fields[f] = d.typedLeaf(key, cpath+f, opath+f, f, s.FieldTypes[f])
 		}
 	}
 	for _, e := range sortedKeys(s.Expands) {
@@ -250,6 +250,15 @@ func (d *deriver) expand(key string, s *shape, cpath, opath string) *node {
 	at := d.look(key, opath)
 	var kind string
 	switch {
+	case s.Many != nil:
+		d.markFallback(key, cpath)
+		kind = "object"
+		if *s.Many {
+			kind = "list"
+		}
+		if len(at.types) > 0 && at.types["array"] != *s.Many {
+			d.errs = append(d.errs, fmt.Sprintf("%s:%s: the contract's many is %t, but prod sent %v", key, cpath, *s.Many, sortedKeys(at.types)))
+		}
 	case at.types["array"]:
 		kind = "list"
 	case at.types["object"]:
@@ -290,6 +299,83 @@ func (d *deriver) flag(key, cpath string) ([2]string, bool) {
 		}
 	}
 	return [2]string{}, false
+}
+
+// contractScalars maps the contract's scalar response types to the type map's; a uuid and a time of day have no Go type of their own and stay strings, and a decimal is an amount the API sends as a decimal string.
+var contractScalars = map[string]string{
+	"string": "string", "uuid": "string", "time": "string", "integer": "int", "number": "float", "decimal": "float", "boolean": "bool", "date": "date", "datetime": "datetime",
+}
+
+// contractItems maps an array's item type to the type map's list types; a list of dates stays a []string, as the derivation types one.
+var contractItems = map[string]string{
+	"string": "[]string", "uuid": "[]string", "time": "[]string", "date": "[]string", "datetime": "[]string", "integer": "[]int", "number": "[]float", "decimal": "[]float", "object": "[]map",
+}
+
+// typedLeaf types one field from the response type the contract publishes for it, and from the derivation when the contract says unknown or nothing.
+// A flagFields entry still wins, and the concept rules still apply, so a code stays a string whatever the contract calls it.
+// A type coarser than the type map's takes the derivation's finer one when the two agree: a string every sampled value of which was a date or datetime, an object prod sent as {code, description}, an array or json value whose items prod sent.
+// A contract type that contradicts the JSON prod sent, a scalar where prod sent an object or a list or the reverse, fails the run rather than typing a field its values can't decode into.
+func (d *deriver) typedLeaf(key, cpath, opath, name string, ft fieldType) string {
+	if _, flagged := d.flag(key, cpath); flagged || ft.Type == "" || ft.Type == "unknown" {
+		return d.leaf(key, cpath, opath, name)
+	}
+	d.markFallback(key, cpath)
+	sent := d.look(key, opath).types
+	derived, ok := d.tryLeaf(key, cpath, opath, name)
+	contradicts := func(fits bool) {
+		if len(sent) > 0 && !fits {
+			d.errs = append(d.errs, fmt.Sprintf("%s:%s: the contract types it %s, but prod sent %v", key, cpath, ft.Type, sortedKeys(sent)))
+		}
+	}
+	if t, isScalar := contractScalars[ft.Type]; isScalar {
+		contradicts(!sent["object"] && !sent["array"])
+		if t == "string" && ok && (derived == "date" || derived == "datetime") {
+			return derived
+		}
+		return d.concept(key, cpath, name, t)
+	}
+	switch ft.Type {
+	case "object":
+		contradicts(sent["object"] || derived == "map" || derived == "codedesc")
+		if ok && (derived == "map" || derived == "codedesc") {
+			return derived
+		}
+		return "map"
+	case "array":
+		contradicts(sent["array"] || strings.HasPrefix(derived, "[]"))
+		if t, known := contractItems[ft.Items]; known {
+			return d.concept(key, cpath, name, t)
+		}
+		if ok && strings.HasPrefix(derived, "[]") {
+			return derived
+		}
+		return "[]any"
+	case "json":
+		if ok {
+			return derived
+		}
+		return "any"
+	}
+	d.errs = append(d.errs, fmt.Sprintf("%s:%s: the contract types it %q, which no rule maps", key, cpath, ft.Type))
+	return d.leaf(key, cpath, opath, name)
+}
+
+// tryLeaf returns the derivation's type for a field, and false, recording nothing, when the derivation can't type it.
+func (d *deriver) tryLeaf(key, cpath, opath, name string) (string, bool) {
+	before := len(d.errs)
+	t := d.leaf(key, cpath, opath, name)
+	ok := len(d.errs) == before
+	d.errs = d.errs[:before]
+	return t, ok
+}
+
+// markFallback counts a field's unobserved.json entry as read when the contract types the field, so the entry can stay as the fallback for a contract that doesn't.
+func (d *deriver) markFallback(key, cpath string) {
+	for _, at := range payloadSiblings(key, cpath) {
+		if _, ok := d.fallback[at[0]][at[1]]; ok {
+			d.used[at] = true
+		}
+	}
 }
 
 // leaf types one field: from what prod sent when it sent a value, else from the API's model field type.
@@ -419,7 +505,7 @@ func (d *deriver) buildSynthetic(key, base string, s *shape, routeOnly []string)
 	n := &node{Fields: map[string]string{}, Expands: map[string]*node{}}
 	for _, f := range append(slices.Clone(s.Fields), routeOnly...) {
 		if !slices.Contains(d.con.Resources[base].Fields, f) && s.Expands[f] == nil {
-			n.Fields[f] = d.leaf(key, f, f, f)
+			n.Fields[f] = d.typedLeaf(key, f, f, f, s.FieldTypes[f])
 		}
 	}
 	for _, e := range sortedKeys(s.Expands) {

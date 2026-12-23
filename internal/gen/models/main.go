@@ -27,9 +27,18 @@ type node struct {
 }
 
 // shape is one object in the contract's shape tree.
+// FieldTypes and Many are the response types the contract publishes; a contract from before it published them has neither, and the derivation types everything.
 type shape struct {
-	Fields  []string          `json:"fields"`
-	Expands map[string]*shape `json:"expands"`
+	Fields     []string             `json:"fields"`
+	Expands    map[string]*shape    `json:"expands"`
+	FieldTypes map[string]fieldType `json:"field_types"`
+	Many       *bool                `json:"many"`
+}
+
+// fieldType is the response type the contract publishes for one field: Type, and for an array, the type of its Items.
+type fieldType struct {
+	Type  string `json:"type"`
+	Items string `json:"items"`
 }
 
 type contract struct {

@@ -1,0 +1,133 @@
+{
+ "meta": {
+  "schema_version": 2,
+  "source": "excerpts of a Tango API filter and shape contract that publishes response field types"
+ },
+ "resources": {
+  "assistance/grants": {
+   "expands": {
+    "listings": {
+     "expands": {},
+     "field_types": {
+      "first_action_date": {
+       "type": "unknown"
+      },
+      "is_primary": {
+       "type": "unknown"
+      }
+     },
+     "fields": [
+      "first_action_date",
+      "is_primary"
+     ],
+     "many": true,
+     "nullable": false
+    }
+   },
+   "fields": []
+  },
+  "contracts": {
+   "expands": {
+    "competition": {
+     "expands": {},
+     "field_types": {
+      "solicitation_procedures": {
+       "nullable": true,
+       "type": "string"
+      }
+     },
+     "fields": [
+      "solicitation_procedures"
+     ],
+     "many": false,
+     "nullable": false
+    }
+   },
+   "fields": []
+  },
+  "dibbs/rfqs": {
+   "expands": {
+    "approved_sources": {
+     "expands": {},
+     "field_types": {
+      "cage_code": {
+       "nullable": false,
+       "type": "string"
+      },
+      "company_name": {
+       "nullable": true,
+       "type": "string"
+      },
+      "part_number": {
+       "nullable": false,
+       "type": "string"
+      }
+     },
+     "fields": [
+      "cage_code",
+      "company_name",
+      "part_number"
+     ],
+     "many": true
+    }
+   },
+   "fields": []
+  },
+  "ebuy/requests": {
+   "expands": {},
+   "field_types": {
+    "contains_cui": {
+     "type": "boolean"
+    }
+   },
+   "fields": [
+    "contains_cui"
+   ]
+  },
+  "entities": {
+   "expands": {},
+   "field_types": {
+    "entity_start_date": {
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "fields": [
+    "entity_start_date"
+   ]
+  },
+  "grants": {
+   "expands": {
+    "cfda_numbers": {
+     "expands": {},
+     "field_types": {
+      "number": {
+       "type": "unknown"
+      },
+      "title": {
+       "type": "unknown"
+      }
+     },
+     "fields": [
+      "number",
+      "title"
+     ],
+     "many": null
+    }
+   },
+   "fields": []
+  },
+  "organizations": {
+   "expands": {},
+   "field_types": {
+    "l1_fh_key": {
+     "nullable": true,
+     "type": "integer"
+    }
+   },
+   "fields": [
+    "l1_fh_key"
+   ]
+  }
+ }
+}
