@@ -1048,7 +1048,11 @@ CIO ratings: `1` = High Risk, `2` = Moderately High, `3` = Medium, `4` = Moderat
 
 ### `ListGsaElibraryContracts(ctx, *ListGsaElibraryContractsOptions) (*PaginatedResponse[GsaElibraryContractRecord], error)`
 
-`GET /api/gsa_elibrary_contracts/`. Filters: `Schedule`, `ContractNumber`, `Key`, `PIID`, `UEI`, `SIN`, `Search`, `Ordering`.
+`GET /api/gsa_elibrary_contracts/`. Filters: `Active *bool`, `Delisted *bool`, `Schedule`, `ContractNumber`, `Key`, `PIID`, `UEI`, `SIN`, `Search`, `Ordering`.
+
+> **The list returns only active contracts by default** (Tango API 5.27.0+). A contract is active when GSA still lists it on eLibrary and its current option period ends today or later. Setting `Active` or `Delisted` replaces that default: `Active` set to false returns the inactive ones, and `Delisted` set to true the ones GSA no longer lists. `GetGsaElibraryContract` returns a contract whatever its status, and the `gsa_elibrary` expand on IDVs and vehicle awardees is not filtered.
+
+Each record carries `Active`, `Listed`, `DelistedOn` (when GSA stopped listing it, or nil), and `CurrentOptionPeriodEndDate`. The same four fields appear on the `gsa_elibrary` expand.
 
 ### `IterateGsaElibraryContracts(ctx, *ListGsaElibraryContractsOptions) *Iterator[GsaElibraryContractRecord]`
 

@@ -1724,10 +1724,14 @@
  },
  "gsa_elibrary_contracts": {
   "fields": {
+   "active": "bool",
    "contract_number": "string",
    "cooperative_purchasing": "bool",
+   "current_option_period_end_date": "date",
+   "delisted_on": "date",
    "disaster_recovery_purchasing": "bool",
    "file_urls": "[]string",
+   "listed": "bool",
    "schedule": "string",
    "sins": "[]string",
    "uei": "string",
@@ -1860,12 +1864,16 @@
    "gsa_elibrary": {
     "kind": "object",
     "fields": {
+     "active": "bool",
      "contract_number": "string",
      "cooperative_purchasing": "bool",
+     "current_option_period_end_date": "date",
+     "delisted_on": "date",
      "disaster_recovery_purchasing": "bool",
      "external_id": "string",
      "extracted_text": "string",
      "file_urls": "[]string",
+     "listed": "bool",
      "schedule": "string",
      "sins": "[]string",
      "source_data": "map",

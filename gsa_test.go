@@ -17,11 +17,13 @@ func TestListGsaElibraryContractsFilterMapping(t *testing.T) {
 			name:    "nil opts",
 			opts:    nil,
 			wantQS:  map[string]string{},
-			notInQS: []string{"schedule", "piid", "search"},
+			notInQS: []string{"schedule", "piid", "search", "active", "delisted"},
 		},
 		{
 			name: "all filters",
 			opts: &ListGsaElibraryContractsOptions{
+				Active:         boolPtr(true),
+				Delisted:       boolPtr(false),
 				Schedule:       "MAS",
 				ContractNumber: "47QSMA22D0014",
 				Key:            "key-abc",
@@ -32,6 +34,8 @@ func TestListGsaElibraryContractsFilterMapping(t *testing.T) {
 				Ordering:       []string{"contract_number"},
 			},
 			wantQS: map[string]string{
+				"active":          "true",
+				"delisted":        "false",
 				"schedule":        "MAS",
 				"contract_number": "47QSMA22D0014",
 				"key":             "key-abc",
@@ -43,9 +47,21 @@ func TestListGsaElibraryContractsFilterMapping(t *testing.T) {
 			},
 		},
 		{
+			name:    "active false is sent",
+			opts:    &ListGsaElibraryContractsOptions{Active: boolPtr(false)},
+			wantQS:  map[string]string{"active": "false"},
+			notInQS: []string{"delisted"},
+		},
+		{
+			name:    "delisted true is sent",
+			opts:    &ListGsaElibraryContractsOptions{Delisted: boolPtr(true)},
+			wantQS:  map[string]string{"delisted": "true"},
+			notInQS: []string{"active"},
+		},
+		{
 			name:    "zero values omitted",
 			opts:    &ListGsaElibraryContractsOptions{},
-			notInQS: []string{"schedule", "piid", "search"},
+			notInQS: []string{"schedule", "piid", "search", "active", "delisted"},
 		},
 		{
 			name:   "extra map",
