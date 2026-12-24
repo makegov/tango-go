@@ -188,6 +188,19 @@ func TestEbuyDefaultShapesNameTheCUIFields(t *testing.T) {
 	}
 }
 
+func TestItDashboardDefaultShapesRequestOrganization(t *testing.T) {
+	for name, shape := range map[string]string{"list": ShapeItdashboardInvestmentsMinimal, "detail": ShapeItdashboardInvestmentsComprehensive} {
+		org, ok := parseShape(t, shape)["organization"]
+		if !ok {
+			t.Errorf("%s shape omits organization", name)
+			continue
+		}
+		if _, all := org["*"]; !all || len(org) != 1 {
+			t.Errorf("%s shape requests organization(%v), want organization(*)", name, org)
+		}
+	}
+}
+
 func TestPageOnlyListsSendTheirDefaultLimit(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {

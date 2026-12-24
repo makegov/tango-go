@@ -195,12 +195,12 @@ const (
 
 	// ShapeItdashboardInvestmentsMinimal — default for ListItDashboard; equal to the API's default list shape.
 	ShapeItdashboardInvestmentsMinimal = "uii,agency_name,bureau_name,investment_title," +
-		"type_of_investment,part_of_it_portfolio,updated_time,url"
+		"type_of_investment,part_of_it_portfolio,updated_time,url,organization(*)"
 
 	// ShapeItdashboardInvestmentsComprehensive — default for GetItDashboard; equal to the API's default detail shape.
 	ShapeItdashboardInvestmentsComprehensive = "uii,agency_code,agency_name,bureau_code,bureau_name," +
 		"investment_title,type_of_investment,part_of_it_portfolio," +
-		"updated_time,url"
+		"updated_time,url,organization(*)"
 
 	// ShapeSledOpportunitiesMinimal — default for ListSledOpportunities.
 	// It leaves out description, which is detail-only on the API because its longest values run past 120,000 characters.

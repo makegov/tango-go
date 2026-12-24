@@ -8,6 +8,7 @@
 ### Changed
 
 - **The eBuy default shapes request `contains_cui`, and `GetEbuyRequest`'s also requests each attachment's `cui_status` and `cui_marking`**, so a call with no shape fills the new CUI fields; the list preset again matches the API's own default shape.
+- **The IT Dashboard default shapes request `organization(*)`**, so `ItDashboardInvestmentRecord.Organization` is filled on a call with no shape; both presets now match the API's own default list and detail shapes.
 
 ### Internal / Infra
 
