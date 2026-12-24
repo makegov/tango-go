@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -50,13 +51,52 @@ func derive(t *testing.T, con contract, key string) (typed, untyped *node, errs 
 	return typed, untyped, errs
 }
 
-func TestTypedLeafContractTypeWinsOverObservation(t *testing.T) {
-	typed, untyped, errs := derive(t, typedContract(t), "organizations")
-	if len(errs) > 0 {
-		t.Fatal(errs)
+func TestTypedLeafContractScalarOutsideProdFamilyFails(t *testing.T) {
+	_, _, errs := derive(t, typedContract(t), "organizations")
+	want := "organizations:l1_fh_key: the contract types it integer, but prod sent [string]"
+	if !slices.Contains(errs, want) {
+		t.Fatalf("errs %v lack %q", errs, want)
 	}
-	if typed.Fields["l1_fh_key"] != "int" || untyped.Fields["l1_fh_key"] != "string" {
-		t.Fatalf("l1_fh_key typed %q, untyped %q", typed.Fields["l1_fh_key"], untyped.Fields["l1_fh_key"])
+}
+
+func TestTypedLeafContractScalarKeepsConventions(t *testing.T) {
+	for _, tc := range []struct{ key, field, want string }{
+		{"departments", "code", "string"},
+		{"notices", "award_amount", "float"},
+		{"notices", "naics_code", "string"},
+	} {
+		typed, _, errs := derive(t, typedContract(t), tc.key)
+		if len(errs) > 0 {
+			t.Fatal(errs)
+		}
+		if got := typed.Fields[tc.field]; got != tc.want {
+			t.Errorf("%s:%s is %q, want %q", tc.key, tc.field, got, tc.want)
+		}
+	}
+}
+
+func TestFitsSent(t *testing.T) {
+	for _, tc := range []struct {
+		chosen, derived string
+		derivedOK       bool
+		sent            []string
+		want            bool
+	}{
+		{"string", "string", true, []string{"integer"}, true},
+		{"string", "int", true, []string{"integer"}, false},
+		{"float", "int", true, []string{"integer"}, true},
+		{"int", "float", true, []string{"integer", "number"}, false},
+		{"date", "string", true, []string{"string"}, true},
+		{"date", "string", true, []string{"string", "integer"}, false},
+		{"float", "", false, []string{"number"}, true},
+	} {
+		sent := map[string]bool{}
+		for _, s := range tc.sent {
+			sent[s] = true
+		}
+		if got := fitsSent(tc.chosen, tc.derived, tc.derivedOK, sent); got != tc.want {
+			t.Errorf("fitsSent(%q, %q, %t, %v) = %t", tc.chosen, tc.derived, tc.derivedOK, tc.sent, got)
+		}
 	}
 }
 

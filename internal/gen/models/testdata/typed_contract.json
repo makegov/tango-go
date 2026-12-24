@@ -45,6 +45,18 @@
    },
    "fields": []
   },
+  "departments": {
+   "expands": {},
+   "field_types": {
+    "code": {
+     "nullable": false,
+     "type": "string"
+    }
+   },
+   "fields": [
+    "code"
+   ]
+  },
   "dibbs/rfqs": {
    "expands": {
     "approved_sources": {
@@ -116,6 +128,23 @@
     }
    },
    "fields": []
+  },
+  "notices": {
+   "expands": {},
+   "field_types": {
+    "award_amount": {
+     "nullable": true,
+     "type": "number"
+    },
+    "naics_code": {
+     "nullable": true,
+     "type": "integer"
+    }
+   },
+   "fields": [
+    "award_amount",
+    "naics_code"
+   ]
   },
   "organizations": {
    "expands": {},
