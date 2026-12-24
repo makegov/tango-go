@@ -13,6 +13,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Internal / Infra
 
+- **The model generator reads the response types the API contract now publishes**, falling back to observed responses and `unobserved.json` where a type is `unknown` or absent; regenerating against the pinned contract changes no model. `docs/ARCHITECTURE.md` maps each contract type to Go.
 - **The model generator's `unobserved.json` entries are just each field's class or JSON type**, and the generator no longer expects anything after it. `contract.json` and `or-filters.json` record the API commit they came from. Regeneration changes no model.
 
 ## [3.0.0] - 2026-12-16
