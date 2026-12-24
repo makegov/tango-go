@@ -5,6 +5,10 @@
 - **`ApprovedSources`, `Details`, `ProcurementHistory`, `ReferenceDrawings`, and `Text` on `DibbsRfqRecord`**, with their models `DibbsRfqApprovedSource`, `DibbsRfqDetails`, `DibbsRfqProcurementHistory`, `DibbsRfqReferenceDrawing`, and `DibbsRfqText`; a single-object expand (`details`, `text`) is a pointer and a list expand a slice.
 - **`Name` and `ProgramAcronym` on `ContractVehicle`**, the `vehicle` expand of a contract.
 
+### Changed
+
+- **The eBuy default shapes request `contains_cui`, and `GetEbuyRequest`'s also requests each attachment's `cui_status` and `cui_marking`**, so a call with no shape fills the new CUI fields; the list preset again matches the API's own default shape.
+
 ### Internal / Infra
 
 - **The model generator's pinned contract is the Tango API 5.29.0 filter/shape contract**, which publishes response types. Every field already typed keeps its Go type; four fields prod has not sent a value for yet take their `unobserved.json` type.

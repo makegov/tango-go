@@ -112,7 +112,7 @@ func (c *Client) IterateEbuyRequests(ctx context.Context, opts *ListEbuyRequests
 // GetEbuyRequest fetches one eBuy request by its request id (/api/ebuy/requests/{rfq_id}/).
 //
 // A request outside your scope returns *NotFoundError, the same as an id that does not exist.
-// The default shape carries every field plus organization(*) and attachments(*).
+// The default shape carries every request field, organization(*), and the attachment fields attachments(*) returns, the CUI screening fields included.
 //
 // Neither the default shape nor attachments(*) carries a document's text; name the attachments(extracted_text) leaf to read it (Tango API 5.9.1 and later):
 //
