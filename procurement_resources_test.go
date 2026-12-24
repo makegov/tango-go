@@ -155,8 +155,12 @@ func TestGetDibbsRfqDecodesParsedDocumentExpands(t *testing.T) {
 		t.Errorf("shape sent = %q, want %q", gotShape, shape)
 	}
 	d := rfq.Details
+	var pkg map[string]any
+	if d != nil {
+		pkg, _ = d.Packaging.(map[string]any)
+	}
 	if d == nil || val(d.CLIN) != "0001" || val(d.FOB) != "D" || val(d.QUP) != "1" || val(d.DPASRating) != "DO-A1" || d.DeliveryDays == nil || *d.DeliveryDays != 120 ||
-		len(d.ClauseCodes) != 2 || d.HasDrawings == nil || !*d.HasDrawings || d.Packaging["PKG"] != "QUP-001" || len(d.Extra) != 0 {
+		len(d.ClauseCodes) != 2 || d.HasDrawings == nil || !*d.HasDrawings || pkg["PKG"] != "QUP-001" || len(d.Extra) != 0 {
 		t.Errorf("details = %+v", d)
 	}
 	if len(rfq.ApprovedSources) != 1 || val(rfq.ApprovedSources[0].CAGECode) != "1ABC5" || val(rfq.ApprovedSources[0].CompanyName) != "ACME FASTENERS" {
