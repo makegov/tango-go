@@ -277,7 +277,7 @@ type EbuyRequestRecord struct {
 	CancelDate      *time.Time              `json:"cancel_date,omitempty"`
 	CloseDate       *time.Time              `json:"close_date,omitempty"`
 	CommercialType  *string                 `json:"commercial_type,omitempty"`
-	ContainsCui     *bool                   `json:"contains_cui,omitempty"`
+	ContainsCUI     *bool                   `json:"contains_cui,omitempty"`
 	ContractType    *string                 `json:"contract_type,omitempty"`
 	Description     *string                 `json:"description,omitempty"`
 	DetailFetched   *bool                   `json:"detail_fetched,omitempty"`
@@ -516,19 +516,19 @@ type DibbsRfqDetails struct {
 	BuyerName            *string  `json:"buyer_name,omitempty"`
 	BuyerPhone           *string  `json:"buyer_phone,omitempty"`
 	ClauseCodes          []string `json:"clause_codes,omitempty"`
-	Clin                 *string  `json:"clin,omitempty"`
+	CLIN                 *string  `json:"clin,omitempty"`
 	DeliveryDays         *int     `json:"delivery_days,omitempty"`
-	DpasRating           *string  `json:"dpas_rating,omitempty"`
+	DPASRating           *string  `json:"dpas_rating,omitempty"`
 	Excerpt              *string  `json:"excerpt,omitempty"`
 	FirstArticleRequired *bool    `json:"first_article_required,omitempty"`
-	Fob                  *string  `json:"fob,omitempty"`
+	FOB                  *string  `json:"fob,omitempty"`
 	FormType             *string  `json:"form_type,omitempty"`
 	HasDrawings          *bool    `json:"has_drawings,omitempty"`
 	InspectionPoint      *string  `json:"inspection_point,omitempty"`
 	PackCode             *string  `json:"pack_code,omitempty"`
 	Packaging            any      `json:"packaging,omitempty"`
 	PackagingStandard    *string  `json:"packaging_standard,omitempty"`
-	Qup                  *string  `json:"qup,omitempty"`
+	QUP                  *string  `json:"qup,omitempty"`
 	SpecialMarkingCode   *string  `json:"special_marking_code,omitempty"`
 
 	Extra map[string]any `json:"-"`
@@ -610,8 +610,8 @@ func (e EbuyRequestAmendment) MarshalJSON() ([]byte, error) { return marshalShap
 
 // EbuyRequestAttachment is the `attachments` expand of EbuyRequestRecord.
 type EbuyRequestAttachment struct {
-	CuiMarking     *string    `json:"cui_marking,omitempty"`
-	CuiStatus      *string    `json:"cui_status,omitempty"`
+	CUIMarking     *string    `json:"cui_marking,omitempty"`
+	CUIStatus      *string    `json:"cui_status,omitempty"`
 	DocName        *string    `json:"doc_name,omitempty"`
 	DocPath        *string    `json:"doc_path,omitempty"`
 	DocSeqNum      *int       `json:"doc_seq_num,omitempty"`
