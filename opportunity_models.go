@@ -494,6 +494,7 @@ func (c *Contact) UnmarshalJSON(data []byte) error { return unmarshalShaped(data
 func (c Contact) MarshalJSON() ([]byte, error) { return marshalShaped(c) }
 
 // DibbsRfqApprovedSource is the `approved_sources` expand of DibbsRfqRecord.
+// One approved source the solicitation document names for the part; the list is empty until the document is parsed. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.
 type DibbsRfqApprovedSource struct {
 	CAGECode    *string `json:"cage_code,omitempty"`
 	CompanyName *string `json:"company_name,omitempty"`
@@ -509,6 +510,7 @@ func (d *DibbsRfqApprovedSource) UnmarshalJSON(data []byte) error { return unmar
 func (d DibbsRfqApprovedSource) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
 
 // DibbsRfqDetails is the `details` expand of DibbsRfqRecord.
+// What the RFQ's solicitation document says about the line; nil until the document is parsed. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.
 type DibbsRfqDetails struct {
 	AcceptancePoint      *string  `json:"acceptance_point,omitempty"`
 	BuyerCode            *string  `json:"buyer_code,omitempty"`
@@ -541,6 +543,7 @@ func (d *DibbsRfqDetails) UnmarshalJSON(data []byte) error { return unmarshalSha
 func (d DibbsRfqDetails) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
 
 // DibbsRfqProcurementHistory is the `procurement_history` expand of DibbsRfqRecord.
+// One prior award of the RFQ's NSN, newest first. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.
 type DibbsRfqProcurementHistory struct {
 	AwardDate      *Date    `json:"award_date,omitempty"`
 	CAGECode       *string  `json:"cage_code,omitempty"`
@@ -561,6 +564,7 @@ func (d *DibbsRfqProcurementHistory) UnmarshalJSON(data []byte) error {
 func (d DibbsRfqProcurementHistory) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
 
 // DibbsRfqReferenceDrawing is the `reference_drawings` expand of DibbsRfqRecord.
+// One drawing the solicitation document cites; the list is empty until the document is parsed. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.
 type DibbsRfqReferenceDrawing struct {
 	CAGECode      *string `json:"cage_code,omitempty"`
 	DrawingKind   *string `json:"drawing_kind,omitempty"`
@@ -576,6 +580,7 @@ func (d *DibbsRfqReferenceDrawing) UnmarshalJSON(data []byte) error { return unm
 func (d DibbsRfqReferenceDrawing) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
 
 // DibbsRfqText is the `text` expand of DibbsRfqRecord.
+// The RFQ's solicitation PDF text; nil until it is extracted. ExtractedText comes only from GetDibbsRfq: ListDibbsRfqs returns 400 for `text(extracted_text)`, and `text(*)` there fills every field but ExtractedText. Needs a Small plan or above; below it the API leaves the expand out and names it in `meta.upgrade_hints.fields`.
 type DibbsRfqText struct {
 	CharCount        *int       `json:"char_count,omitempty"`
 	ExtractedAt      *time.Time `json:"extracted_at,omitempty"`
