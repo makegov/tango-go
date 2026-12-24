@@ -191,7 +191,7 @@ const (
 	ShapeSubgrantsMinimal = "award_key,prime_recipient(uei,display_name),subgrant_recipient(uei,display_name)"
 
 	// ShapeGsaElibraryContractsMinimal — default for ListGsaElibraryContracts and GetGsaElibraryContract.
-	ShapeGsaElibraryContractsMinimal = "uuid,contract_number,schedule,recipient(display_name,uei),idv(key,award_date)"
+	ShapeGsaElibraryContractsMinimal = "uuid,contract_number,schedule,active,listed,delisted_on,current_option_period_end_date,recipient(display_name,uei),idv(key,award_date)"
 
 	// ShapeItdashboardInvestmentsMinimal — default for ListItDashboard; equal to the API's default list shape.
 	ShapeItdashboardInvestmentsMinimal = "uii,agency_name,bureau_name,investment_title," +

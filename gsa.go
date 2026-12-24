@@ -8,8 +8,18 @@ import (
 // ListGsaElibraryContractsOptions filters /api/gsa_elibrary_contracts/.
 // Mirrors the Node `ListGsaElibraryContractsOptions` interface and the
 // Python `list_gsa_elibrary_contracts` kwargs.
+//
+// The API lists only active contracts unless Active or Delisted is set; either one replaces that default.
 type ListGsaElibraryContractsOptions struct {
 	ListOptions
+
+	// Active filters on whether the contract is in force: GSA still lists it and its current option period ends today or later.
+	// It is derived at query time, so an option period running out changes it without any write.
+	// A pointer so that false is a real filter value rather than an absent one.
+	Active *bool
+
+	// Delisted filters on whether GSA has stopped listing the contract on eLibrary.
+	Delisted *bool
 
 	Schedule       string
 	ContractNumber string
@@ -32,6 +42,8 @@ func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, string, 
 	if err != nil {
 		return nil, "", err
 	}
+	setIfNotNilBool(q, "active", o.Active)
+	setIfNotNilBool(q, "delisted", o.Delisted)
 	setIfNotEmpty(q, "schedule", o.Schedule)
 	setIfNotEmpty(q, "contract_number", o.ContractNumber)
 	setIfNotEmpty(q, "key", o.Key)
@@ -48,6 +60,8 @@ func (o *ListGsaElibraryContractsOptions) toQuery(r route) (url.Values, string, 
 
 // ListGsaElibraryContracts queries /api/gsa_elibrary_contracts/ — GSA
 // eLibrary contract listings.
+//
+// Only active contracts come back unless opts sets Active or Delisted.
 func (c *Client) ListGsaElibraryContracts(ctx context.Context, opts *ListGsaElibraryContractsOptions) (*PaginatedResponse[GsaElibraryContractRecord], error) {
 	q, preset, err := opts.toQuery(pageRoute(ShapeGsaElibraryContractsMinimal))
 	if err != nil {
@@ -63,6 +77,8 @@ func (c *Client) IterateGsaElibraryContracts(ctx context.Context, opts *ListGsaE
 }
 
 // GetGsaElibraryContract fetches a single GSA eLibrary contract by UUID.
+//
+// It returns the contract whatever its active or listed status.
 //
 // Note: this is a Python-only method (the Node SDK has no equivalent
 // single-record getter). Included here for parity with tango-python.

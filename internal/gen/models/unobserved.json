@@ -152,11 +152,21 @@
   "attachments.type": "CharField",
   "attachments.url": "URLField"
  },
+ "gsa_elibrary_contracts": {
+  "active": "BooleanField",
+  "current_option_period_end_date": "DateField",
+  "delisted_on": "DateField",
+  "listed": "BooleanField"
+ },
  "idvs": {
   "dod_transaction_number": "SmallIntegerField",
   "epa_designated_product": "SingleByteCharField",
   "evaluated_preference": "TextField",
+  "gsa_elibrary.active": "BooleanField",
+  "gsa_elibrary.current_option_period_end_date": "DateField",
+  "gsa_elibrary.delisted_on": "DateField",
   "gsa_elibrary.extracted_text": "TextField",
+  "gsa_elibrary.listed": "BooleanField",
   "gsa_elibrary.source_data": "JSONField",
   "obligations_by_fiscal_year": "list",
   "obligations_by_fiscal_year.fiscal_year": "SmallIntegerField",

@@ -461,11 +461,15 @@ func (s SubgrantRecord) MarshalJSON() ([]byte, error) { return marshalShaped(s) 
 // GsaElibraryContractRecord is one GSA eLibrary contract, as ListGsaElibraryContracts and GetGsaElibraryContract return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type GsaElibraryContractRecord struct {
+	Active                     *bool                   `json:"active,omitempty"`
 	ContractNumber             *string                 `json:"contract_number,omitempty"`
 	CooperativePurchasing      *bool                   `json:"cooperative_purchasing,omitempty"`
+	CurrentOptionPeriodEndDate *Date                   `json:"current_option_period_end_date,omitempty"`
+	DelistedOn                 *Date                   `json:"delisted_on,omitempty"`
 	DisasterRecoveryPurchasing *bool                   `json:"disaster_recovery_purchasing,omitempty"`
 	FileURLs                   []string                `json:"file_urls,omitempty"`
 	IDV                        *GsaElibraryContractIDV `json:"idv,omitempty"`
+	Listed                     *bool                   `json:"listed,omitempty"`
 	Recipient                  *RecipientRef           `json:"recipient,omitempty"`
 	Schedule                   *string                 `json:"schedule,omitempty"`
 	SINs                       []string                `json:"sins,omitempty"`
@@ -716,12 +720,16 @@ func (g GsaElibraryContractIDV) MarshalJSON() ([]byte, error) { return marshalSh
 
 // IDVGsaElibrary is the `gsa_elibrary` expand of IDVRecord and VehicleAwardeeRecord.
 type IDVGsaElibrary struct {
+	Active                     *bool          `json:"active,omitempty"`
 	ContractNumber             *string        `json:"contract_number,omitempty"`
 	CooperativePurchasing      *bool          `json:"cooperative_purchasing,omitempty"`
+	CurrentOptionPeriodEndDate *Date          `json:"current_option_period_end_date,omitempty"`
+	DelistedOn                 *Date          `json:"delisted_on,omitempty"`
 	DisasterRecoveryPurchasing *bool          `json:"disaster_recovery_purchasing,omitempty"`
 	ExternalID                 *string        `json:"external_id,omitempty"`
 	ExtractedText              *string        `json:"extracted_text,omitempty"`
 	FileURLs                   []string       `json:"file_urls,omitempty"`
+	Listed                     *bool          `json:"listed,omitempty"`
 	Schedule                   *string        `json:"schedule,omitempty"`
 	SINs                       []string       `json:"sins,omitempty"`
 	SourceData                 map[string]any `json:"source_data,omitempty"`

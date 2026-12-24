@@ -124,7 +124,7 @@ All the constants live in `shapes.go`. They mirror the `ShapeConfig.*` enums in 
 | `ShapeVehicleAwardeesMinimal` | `ListVehicleAwardees` | uuid, key, piid, award_date, order_count, obligations, recipient (name+UEI) |
 | `ShapeVehicleOrdersMinimal` | `ListVehicleOrders` | key, piid, award_date, obligated, value, description, recipient (name+UEI) |
 | `ShapeOrganizationsMinimal` | `ListOrganizations`, `GetOrganization` | key, fh_key, name, level, type, short_name |
-| `ShapeGsaElibraryContractsMinimal` | `ListGsaElibraryContracts`, `GetGsaElibraryContract` | uuid, contract_number, schedule, recipient, idv |
+| `ShapeGsaElibraryContractsMinimal` | `ListGsaElibraryContracts`, `GetGsaElibraryContract` | uuid, contract_number, schedule, active, listed, delisted_on, current_option_period_end_date, recipient, idv |
 | `ShapeItdashboardInvestmentsMinimal` / `Comprehensive` | `ListItDashboard` / `GetItDashboard` | the detail adds agency_code + bureau_code |
 
 The literal field selectors are in `shapes.go` if you want to copy-modify one — that's a fine pattern for building a custom shape that starts from a preset.
