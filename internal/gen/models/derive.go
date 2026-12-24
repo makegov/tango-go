@@ -314,7 +314,7 @@ var contractItems = map[string]string{
 // typedLeaf types one field from the response type the contract publishes for it, and from the derivation when the contract says unknown or nothing.
 // A flagFields entry still wins, and the concept rules still apply, so a code stays a string whatever the contract calls it.
 // A type coarser than the type map's takes the derivation's finer one when the two agree: a string every sampled value of which was a date or datetime, an object prod sent as {code, description}, an array or json value whose items prod sent.
-// A contract type that contradicts the JSON prod sent fails the run rather than typing a field its values can't decode into, or retyping a field the SDK already publishes: a scalar whose final type is outside the family of what prod sent, or a scalar where prod sent an object or a list or the reverse.
+// A contract type that contradicts the JSON prod sent fails the run rather than typing a field its values can't decode into, or retyping a field the SDK already publishes: a scalar or an array's items whose final type is outside the family of what prod sent, or a scalar where prod sent an object or a list or the reverse.
 func (d *deriver) typedLeaf(key, cpath, opath, name string, ft fieldType) string {
 	if _, flagged := d.flag(key, cpath); flagged || ft.Type == "" || ft.Type == "unknown" {
 		return d.leaf(key, cpath, opath, name)
@@ -345,7 +345,13 @@ func (d *deriver) typedLeaf(key, cpath, opath, name string, ft fieldType) string
 	case "array":
 		contradicts(sent["array"] || strings.HasPrefix(derived, "[]"))
 		if t, known := contractItems[ft.Items]; known {
-			return d.concept(key, cpath, name, t)
+			t = d.concept(key, cpath, name, t)
+			items := d.look(key, opath+"[]").types
+			derivedItem, itemOK := strings.CutPrefix(derived, "[]")
+			if len(items) > 0 && !fitsSent(strings.TrimPrefix(t, "[]"), derivedItem, ok && itemOK, items) {
+				d.errs = append(d.errs, fmt.Sprintf("%s:%s: the contract types its items %s, but prod sent items %v", key, cpath, ft.Items, sortedKeys(items)))
+			}
+			return t
 		}
 		if ok && strings.HasPrefix(derived, "[]") {
 			return derived
@@ -363,10 +369,10 @@ func (d *deriver) typedLeaf(key, cpath, opath, name string, ft fieldType) string
 
 // sentFamilies lists the JSON types each type map scalar holds without a convention.
 var sentFamilies = map[string][]string{
-	"string": {"string"}, "date": {"string"}, "datetime": {"string"}, "int": {"integer"}, "float": {"integer", "number"}, "bool": {"boolean"},
+	"string": {"string"}, "date": {"string"}, "datetime": {"string"}, "int": {"integer"}, "float": {"integer", "number"}, "bool": {"boolean"}, "map": {"object"},
 }
 
-// fitsSent reports whether chosen, a field's final type, holds every JSON type prod sent there.
+// fitsSent reports whether chosen, a field's or an array item's final type, holds every JSON type prod sent there.
 // The derivation's own type stands for the conventions (a code as a string, an amount as a float, a count as an integer): chosen fits when it matches the derivation, or when it is a float the derivation typed an integer.
 // A date or datetime the derivation typed a string fits only strings, since a Date can't hold the numbers a mixed string field also carries.
 func fitsSent(chosen, derived string, derivedOK bool, sent map[string]bool) bool {

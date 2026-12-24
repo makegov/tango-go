@@ -102,10 +102,29 @@
     "entity_start_date": {
      "nullable": true,
      "type": "string"
+    },
+    "naics_small_codes": {
+     "items": "integer",
+     "nullable": false,
+     "type": "array"
     }
    },
    "fields": [
-    "entity_start_date"
+    "entity_start_date",
+    "naics_small_codes"
+   ]
+  },
+  "federal_register": {
+   "expands": {},
+   "field_types": {
+    "topics": {
+     "items": "integer",
+     "nullable": false,
+     "type": "array"
+    }
+   },
+   "fields": [
+    "topics"
    ]
   },
   "grants": {

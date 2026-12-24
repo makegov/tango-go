@@ -75,6 +75,24 @@ func TestTypedLeafContractScalarKeepsConventions(t *testing.T) {
 	}
 }
 
+func TestTypedLeafContractItemsOutsideProdFamilyFail(t *testing.T) {
+	_, _, errs := derive(t, typedContract(t), "federal_register")
+	want := "federal_register:topics: the contract types its items integer, but prod sent items [string]"
+	if !slices.Contains(errs, want) {
+		t.Fatalf("errs %v lack %q", errs, want)
+	}
+}
+
+func TestTypedLeafContractItemsKeepCodesAsStrings(t *testing.T) {
+	typed, _, errs := derive(t, typedContract(t), "entities")
+	if len(errs) > 0 {
+		t.Fatal(errs)
+	}
+	if typed.Fields["naics_small_codes"] != "[]string" {
+		t.Fatalf("naics_small_codes is %q", typed.Fields["naics_small_codes"])
+	}
+}
+
 func TestFitsSent(t *testing.T) {
 	for _, tc := range []struct {
 		chosen, derived string
@@ -88,6 +106,7 @@ func TestFitsSent(t *testing.T) {
 		{"int", "float", true, []string{"integer", "number"}, false},
 		{"date", "string", true, []string{"string"}, true},
 		{"date", "string", true, []string{"string", "integer"}, false},
+		{"map", "any", false, []string{"object", "array"}, false},
 		{"float", "", false, []string{"number"}, true},
 	} {
 		sent := map[string]bool{}
