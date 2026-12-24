@@ -31,6 +31,13 @@ type ListDibbsRfqsOptions struct {
 	// Organization matches the resolved organization's federal hierarchy key.
 	Organization []string
 
+	// These four match what the RFQ's solicitation document names and need a Small plan or above; below it the API returns 403 with code `tier_required`.
+	// ApprovedSourceCAGECode and ApprovedPartNumber match the `approved_sources` expand, ReferenceCAGECode the `reference_drawings` expand, and PriorAwardeeCAGECode the `procurement_history` expand.
+	ApprovedSourceCAGECode []string
+	ApprovedPartNumber     []string
+	ReferenceCAGECode      []string
+	PriorAwardeeCAGECode   []string
+
 	QuantityMin int
 	QuantityMax int
 
@@ -65,6 +72,10 @@ func (o *ListDibbsRfqsOptions) toQuery(r route) (url.Values, string, error) {
 	setPipe(q, "set_aside", o.SetAside)
 	setPipe(q, "status_code", o.StatusCode)
 	setPipe(q, "organization", o.Organization)
+	setPipe(q, "approved_source_cage_code", o.ApprovedSourceCAGECode)
+	setPipe(q, "approved_part_number", o.ApprovedPartNumber)
+	setPipe(q, "reference_cage_code", o.ReferenceCAGECode)
+	setPipe(q, "prior_awardee_cage_code", o.PriorAwardeeCAGECode)
 	setIfNonZeroInt(q, "quantity_min", o.QuantityMin)
 	setIfNonZeroInt(q, "quantity_max", o.QuantityMax)
 	setIfNotEmpty(q, "return_by_date_after", o.ReturnByDateAfter)
@@ -80,6 +91,7 @@ func (o *ListDibbsRfqsOptions) toQuery(r route) (url.Values, string, error) {
 }
 
 // ListDibbsRfqs queries /api/dibbs/rfqs/.
+// The `details`, `approved_sources`, `reference_drawings`, `procurement_history`, and `text` expands need a Small plan or above; `text` here omits `extracted_text`, which only GetDibbsRfq serves.
 func (c *Client) ListDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOptions) (*PaginatedResponse[DibbsRfqRecord], error) {
 	q, preset, err := opts.toQuery(pageRoute(ShapeDibbsRfqsMinimal))
 	if err != nil {
@@ -94,6 +106,7 @@ func (c *Client) IterateDibbsRfqs(ctx context.Context, opts *ListDibbsRfqsOption
 }
 
 // GetDibbsRfq fetches one RFQ by uuid (/api/dibbs/rfqs/{uuid}/).
+// Only this route serves `text(extracted_text)`, the full text of the RFQ's solicitation PDF; ListDibbsRfqs returns 400 for it.
 func (c *Client) GetDibbsRfq(ctx context.Context, uuid string, opts *GetEntityOptions) (*DibbsRfqRecord, error) {
 	if uuid == "" {
 		return nil, &ValidationError{&APIError{Message: "DIBBS RFQ uuid is required"}}
