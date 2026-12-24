@@ -1277,6 +1277,8 @@
     "fiscal_year": 2025,
     "last_date_to_order": "2025-03-14",
     "naics_code": "541512",
+    "name": "Department of the Army",
+    "program_acronym": "Engineering support services",
     "psc_code": "D302",
     "set_aside": {
      "code": "J",
@@ -1600,6 +1602,8 @@
     "fiscal_year": "2025",
     "last_date_to_order": "20250314",
     "naics_code": 541512,
+    "name": "Department of the Army",
+    "program_acronym": "Engineering support services",
     "psc_code": "D302",
     "set_aside": {
      "code": "J",
@@ -1757,6 +1761,38 @@
  },
  "DibbsRfqRecord": {
   "decoded": {
+   "approved_sources": [
+    {
+     "cage_code": "1ZWK7",
+     "company_name": "Department of the Army",
+     "part_number": "A21"
+    }
+   ],
+   "details": {
+    "acceptance_point": "Engineering support services",
+    "buyer_code": "A21",
+    "buyer_email": "contracting.officer@army.mil",
+    "buyer_name": "Department of the Army",
+    "buyer_phone": "410-555-0142",
+    "clause_codes": [
+     "A21",
+     "A21-2"
+    ],
+    "clin": "Engineering support services",
+    "delivery_days": 12,
+    "dpas_rating": "Engineering support services",
+    "excerpt": "Engineering support services",
+    "first_article_required": true,
+    "fob": "Engineering support services",
+    "form_type": "active",
+    "has_drawings": true,
+    "inspection_point": "Engineering support services",
+    "pack_code": "A21",
+    "packaging": "2025-03-14",
+    "packaging_standard": "Engineering support services",
+    "qup": "Engineering support services",
+    "special_marking_code": "A21"
+   },
    "document_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
    "is_open": true,
    "issue_date": "2025-03-14",
@@ -1772,17 +1808,73 @@
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
    "part_number": "A21",
+   "procurement_history": [
+    {
+     "award_date": "2025-03-14",
+     "cage_code": "1ZWK7",
+     "contract_number": "W91CRB25C0012",
+     "quantity": 1234567.89,
+     "surplus": true,
+     "unit_cost": 1234567.89
+    }
+   ],
    "purchase_request": "Engineering support services",
    "quantity": 12,
+   "reference_drawings": [
+    {
+     "cage_code": "1ZWK7",
+     "drawing_kind": "active",
+     "drawing_number": "A21"
+    }
+   ],
    "return_by_date": "2025-03-14",
    "set_aside": true,
    "solicitation": "Engineering support services",
    "solicitation_formatted": "Engineering support services",
    "status_code": "A21",
+   "text": {
+    "char_count": 37,
+    "extracted_at": "2025-03-14T15:04:05Z",
+    "extracted_text": "Base year of IT modernization support services for the program office.",
+    "extraction_status": "active",
+    "page_count": 37
+   },
    "unit_of_issue": "Engineering support services",
    "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
   },
   "sent": {
+   "approved_sources": [
+    {
+     "cage_code": "1ZWK7",
+     "company_name": "Department of the Army",
+     "part_number": "A21"
+    }
+   ],
+   "details": {
+    "acceptance_point": "Engineering support services",
+    "buyer_code": "A21",
+    "buyer_email": "contracting.officer@army.mil",
+    "buyer_name": "Department of the Army",
+    "buyer_phone": "410-555-0142",
+    "clause_codes": [
+     "A21",
+     "A21-2"
+    ],
+    "clin": "Engineering support services",
+    "delivery_days": "12",
+    "dpas_rating": "Engineering support services",
+    "excerpt": "Engineering support services",
+    "first_article_required": "Y",
+    "fob": "Engineering support services",
+    "form_type": "active",
+    "has_drawings": "Y",
+    "inspection_point": "Engineering support services",
+    "pack_code": "A21",
+    "packaging": "2025-03-14",
+    "packaging_standard": "Engineering support services",
+    "qup": "Engineering support services",
+    "special_marking_code": "A21"
+   },
    "document_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
    "is_open": "Y",
    "issue_date": "20250314",
@@ -1798,13 +1890,37 @@
     "organization_id": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
    },
    "part_number": "A21",
+   "procurement_history": [
+    {
+     "award_date": "20250314",
+     "cage_code": "1ZWK7",
+     "contract_number": "W91CRB25C0012",
+     "quantity": "1234567.89",
+     "surplus": "Y",
+     "unit_cost": "1234567.89"
+    }
+   ],
    "purchase_request": "Engineering support services",
    "quantity": "12",
+   "reference_drawings": [
+    {
+     "cage_code": "1ZWK7",
+     "drawing_kind": "active",
+     "drawing_number": "A21"
+    }
+   ],
    "return_by_date": "20250314",
    "set_aside": "Y",
    "solicitation": "Engineering support services",
    "solicitation_formatted": "Engineering support services",
    "status_code": "A21",
+   "text": {
+    "char_count": "37",
+    "extracted_at": "2025-03-14T15:04:05",
+    "extracted_text": "Base year of IT modernization support services for the program office.",
+    "extraction_status": "active",
+    "page_count": "37"
+   },
    "unit_of_issue": "Engineering support services",
    "uuid": "8597845d-2a4c-5acd-99ff-1f5fe348501e"
   }
@@ -1829,6 +1945,8 @@
    "attachment_count": 37,
    "attachments": [
     {
+     "cui_marking": "Engineering support services",
+     "cui_status": "active",
      "doc_name": "Department of the Army",
      "doc_path": "Engineering support services",
      "doc_seq_num": 12,
@@ -1847,6 +1965,7 @@
    "cancel_date": "2025-03-14T15:04:05Z",
    "close_date": "2025-03-14T15:04:05Z",
    "commercial_type": "active",
+   "contains_cui": true,
    "contract_type": "active",
    "description": "Base year of IT modernization support services for the program office.",
    "detail_fetched": true,
@@ -1913,6 +2032,8 @@
    "attachment_count": "37",
    "attachments": [
     {
+     "cui_marking": "Engineering support services",
+     "cui_status": "active",
      "doc_name": "Department of the Army",
      "doc_path": "Engineering support services",
      "doc_seq_num": "12",
@@ -1931,6 +2052,7 @@
    "cancel_date": "2025-03-14T15:04:05",
    "close_date": "2025-03-14T15:04:05",
    "commercial_type": "active",
+   "contains_cui": "Y",
    "contract_type": "active",
    "description": "Base year of IT modernization support services for the program office.",
    "detail_fetched": "Y",
@@ -4094,6 +4216,8 @@
    "award_number": "W91CRB25C0012",
    "awardee": "Department of the Army",
    "awardee_uei": "ZQGGHJH74DW7",
+   "deadline_suspect": true,
+   "deadline_suspect_reason": "2025-03-14",
    "description": "Base year of IT modernization support services for the program office.",
    "file_count": 37,
    "last_updated": "2025-03-14T15:04:05Z",
@@ -4108,6 +4232,7 @@
     "related_notice_id": "A21"
    },
    "naics_code": "541512",
+   "naics_source": "541512",
    "notice_id": "A21",
    "office": {
     "agency_code": "2100",
@@ -4140,6 +4265,7 @@
    },
    "psc_code": "D302",
    "response_deadline": "2025-03-14T15:04:05Z",
+   "response_timezone": "2025-03-14T15:04:05Z",
    "sam_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
    "secondary_contact": {
     "email": "contracting.officer@army.mil",
@@ -4189,6 +4315,8 @@
    "award_number": "W91CRB25C0012",
    "awardee": "Department of the Army",
    "awardee_uei": "ZQGGHJH74DW7",
+   "deadline_suspect": "Y",
+   "deadline_suspect_reason": "2025-03-14",
    "description": "Base year of IT modernization support services for the program office.",
    "file_count": "37",
    "last_updated": "2025-03-14T15:04:05",
@@ -4203,6 +4331,7 @@
     "related_notice_id": "A21"
    },
    "naics_code": 541512,
+   "naics_source": 541512,
    "notice_id": "A21",
    "office": {
     "agency_code": 2100,
@@ -4235,6 +4364,7 @@
    },
    "psc_code": "D302",
    "response_deadline": "2025-03-14T15:04:05",
+   "response_timezone": "2025-03-14T15:04:05Z",
    "sam_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
    "secondary_contact": {
     "email": "contracting.officer@army.mil",
@@ -4835,6 +4965,8 @@
      "opportunity_id": "A21"
     }
    ],
+   "deadline_suspect": true,
+   "deadline_suspect_reason": "2025-03-14",
    "department": {
     "abbreviation": "Engineering support services",
     "cgac": "Engineering support services",
@@ -4864,6 +4996,7 @@
     "notices_count": 37
    },
    "naics_code": "541512",
+   "naics_source": "541512",
    "notice_history": [
     {
      "deleted": false,
@@ -4905,6 +5038,7 @@
    },
    "psc_code": "D302",
    "response_deadline": "2025-03-14T15:04:05Z",
+   "response_timezone": "2025-03-14T15:04:05Z",
    "sam_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
    "secondary_contact": {
     "email": "contracting.officer@army.mil",
@@ -4965,6 +5099,8 @@
      "opportunity_id": "A21"
     }
    ],
+   "deadline_suspect": "Y",
+   "deadline_suspect_reason": "2025-03-14",
    "department": {
     "abbreviation": "Engineering support services",
     "cgac": "Engineering support services",
@@ -4994,6 +5130,7 @@
     "notices_count": "37"
    },
    "naics_code": 541512,
+   "naics_source": 541512,
    "notice_history": [
     {
      "deleted": "N",
@@ -5035,6 +5172,7 @@
    },
    "psc_code": "D302",
    "response_deadline": "2025-03-14T15:04:05",
+   "response_timezone": "2025-03-14T15:04:05Z",
    "sam_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
    "secondary_contact": {
     "email": "contracting.officer@army.mil",
@@ -6903,6 +7041,8 @@
       "fiscal_year": 2025,
       "last_date_to_order": "2025-03-14",
       "naics_code": "541512",
+      "name": "Department of the Army",
+      "program_acronym": "Engineering support services",
       "psc_code": "D302",
       "set_aside": {
        "code": "J",
@@ -7567,6 +7707,8 @@
       "fiscal_year": "2025",
       "last_date_to_order": "20250314",
       "naics_code": 541512,
+      "name": "Department of the Army",
+      "program_acronym": "Engineering support services",
       "psc_code": "D302",
       "set_aside": {
        "code": "J",
@@ -8258,6 +8400,8 @@
         "fiscal_year": 2025,
         "last_date_to_order": "2025-03-14",
         "naics_code": "541512",
+        "name": "Department of the Army",
+        "program_acronym": "Engineering support services",
         "psc_code": "D302",
         "set_aside": {
          "code": "J",
@@ -8517,6 +8661,8 @@
       "opportunity_id": "A21"
      }
     ],
+    "deadline_suspect": true,
+    "deadline_suspect_reason": "2025-03-14",
     "department": {
      "abbreviation": "Engineering support services",
      "cgac": "Engineering support services",
@@ -8546,6 +8692,7 @@
      "notices_count": 37
     },
     "naics_code": "541512",
+    "naics_source": "541512",
     "notice_history": [
      {
       "deleted": false,
@@ -8587,6 +8734,7 @@
     },
     "psc_code": "D302",
     "response_deadline": "2025-03-14T15:04:05Z",
+    "response_timezone": "2025-03-14T15:04:05Z",
     "sam_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
     "secondary_contact": {
      "email": "contracting.officer@army.mil",
@@ -9181,6 +9329,8 @@
         "fiscal_year": "2025",
         "last_date_to_order": "20250314",
         "naics_code": 541512,
+        "name": "Department of the Army",
+        "program_acronym": "Engineering support services",
         "psc_code": "D302",
         "set_aside": {
          "code": "J",
@@ -9440,6 +9590,8 @@
       "opportunity_id": "A21"
      }
     ],
+    "deadline_suspect": "Y",
+    "deadline_suspect_reason": "2025-03-14",
     "department": {
      "abbreviation": "Engineering support services",
      "cgac": "Engineering support services",
@@ -9469,6 +9621,7 @@
      "notices_count": "37"
     },
     "naics_code": 541512,
+    "naics_source": 541512,
     "notice_history": [
      {
       "deleted": "N",
@@ -9510,6 +9663,7 @@
     },
     "psc_code": "D302",
     "response_deadline": "2025-03-14T15:04:05",
+    "response_timezone": "2025-03-14T15:04:05Z",
     "sam_url": "https://sam.gov/opp/4f2a9c1e8b7d4e0f9a1b2c3d4e5f6a7b/view",
     "secondary_contact": {
      "email": "contracting.officer@army.mil",

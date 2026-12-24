@@ -20,6 +20,8 @@ type OpportunityRecord struct {
 	Awardee                   *string                        `json:"awardee,omitempty"`
 	AwardeeUEI                *string                        `json:"awardee_uei,omitempty"`
 	Awards                    []OpportunityAward             `json:"awards,omitempty"`
+	DeadlineSuspect           *bool                          `json:"deadline_suspect,omitempty"`
+	DeadlineSuspectReason     *string                        `json:"deadline_suspect_reason,omitempty"`
 	Department                *OpportunityDepartment         `json:"department,omitempty"`
 	DepartmentID              *string                        `json:"department_id,omitempty"`
 	Description               *string                        `json:"description,omitempty"`
@@ -29,6 +31,7 @@ type OpportunityRecord struct {
 	LatestNoticeID            *string                        `json:"latest_notice_id,omitempty"`
 	Meta                      *OpportunityMeta               `json:"meta,omitempty"`
 	NAICSCode                 *string                        `json:"naics_code,omitempty"`
+	NAICSSource               *string                        `json:"naics_source,omitempty"`
 	NoticeHistory             []OpportunityNoticeHistory     `json:"notice_history,omitempty"`
 	Office                    *AwardOffice                   `json:"office,omitempty"`
 	OfficeID                  *string                        `json:"office_id,omitempty"`
@@ -37,6 +40,7 @@ type OpportunityRecord struct {
 	PrimaryContact            *OpportunityContact            `json:"primary_contact,omitempty"`
 	PSCCode                   *string                        `json:"psc_code,omitempty"`
 	ResponseDeadline          *time.Time                     `json:"response_deadline,omitempty"`
+	ResponseTimezone          *string                        `json:"response_timezone,omitempty"`
 	SAMURL                    *string                        `json:"sam_url,omitempty"`
 	SecondaryContact          *OpportunityContact            `json:"secondary_contact,omitempty"`
 	SetAside                  *OpportunitySetAside           `json:"set_aside,omitempty"`
@@ -57,36 +61,40 @@ func (o OpportunityRecord) MarshalJSON() ([]byte, error) { return marshalShaped(
 // NoticeRecord is one SAM.gov notice, as ListNotices and GetNotice return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type NoticeRecord struct {
-	Active             *bool                          `json:"active,omitempty"`
-	Address            *NoticeAddress                 `json:"address,omitempty"`
-	Archive            *NoticeArchive                 `json:"archive,omitempty"`
-	AttachmentCount    *int                           `json:"attachment_count,omitempty"`
-	Attachments        []OpportunityAttachment        `json:"attachments,omitempty"`
-	AwardAmount        *float64                       `json:"award_amount,omitempty"`
-	AwardDate          *Date                          `json:"award_date,omitempty"`
-	AwardNumber        *string                        `json:"award_number,omitempty"`
-	Awardee            *string                        `json:"awardee,omitempty"`
-	AwardeeUEI         *string                        `json:"awardee_uei,omitempty"`
-	Description        *string                        `json:"description,omitempty"`
-	FileCount          *int                           `json:"file_count,omitempty"`
-	LastUpdated        *time.Time                     `json:"last_updated,omitempty"`
-	LinkCount          *int                           `json:"link_count,omitempty"`
-	Meta               *NoticeMeta                    `json:"meta,omitempty"`
-	NAICSCode          *string                        `json:"naics_code,omitempty"`
-	NoticeID           *string                        `json:"notice_id,omitempty"`
-	Office             *AwardOffice                   `json:"office,omitempty"`
-	Opportunity        *NoticeOpportunity             `json:"opportunity,omitempty"`
-	OpportunityID      *string                        `json:"opportunity_id,omitempty"`
-	PlaceOfPerformance *OpportunityPlaceOfPerformance `json:"place_of_performance,omitempty"`
-	PostedDate         *time.Time                     `json:"posted_date,omitempty"`
-	PrimaryContact     *OpportunityContact            `json:"primary_contact,omitempty"`
-	PSCCode            *string                        `json:"psc_code,omitempty"`
-	ResponseDeadline   *time.Time                     `json:"response_deadline,omitempty"`
-	SAMURL             *string                        `json:"sam_url,omitempty"`
-	SecondaryContact   *OpportunityContact            `json:"secondary_contact,omitempty"`
-	SetAside           *OpportunitySetAside           `json:"set_aside,omitempty"`
-	SolicitationNumber *string                        `json:"solicitation_number,omitempty"`
-	Title              *string                        `json:"title,omitempty"`
+	Active                *bool                          `json:"active,omitempty"`
+	Address               *NoticeAddress                 `json:"address,omitempty"`
+	Archive               *NoticeArchive                 `json:"archive,omitempty"`
+	AttachmentCount       *int                           `json:"attachment_count,omitempty"`
+	Attachments           []OpportunityAttachment        `json:"attachments,omitempty"`
+	AwardAmount           *float64                       `json:"award_amount,omitempty"`
+	AwardDate             *Date                          `json:"award_date,omitempty"`
+	AwardNumber           *string                        `json:"award_number,omitempty"`
+	Awardee               *string                        `json:"awardee,omitempty"`
+	AwardeeUEI            *string                        `json:"awardee_uei,omitempty"`
+	DeadlineSuspect       *bool                          `json:"deadline_suspect,omitempty"`
+	DeadlineSuspectReason *string                        `json:"deadline_suspect_reason,omitempty"`
+	Description           *string                        `json:"description,omitempty"`
+	FileCount             *int                           `json:"file_count,omitempty"`
+	LastUpdated           *time.Time                     `json:"last_updated,omitempty"`
+	LinkCount             *int                           `json:"link_count,omitempty"`
+	Meta                  *NoticeMeta                    `json:"meta,omitempty"`
+	NAICSCode             *string                        `json:"naics_code,omitempty"`
+	NAICSSource           *string                        `json:"naics_source,omitempty"`
+	NoticeID              *string                        `json:"notice_id,omitempty"`
+	Office                *AwardOffice                   `json:"office,omitempty"`
+	Opportunity           *NoticeOpportunity             `json:"opportunity,omitempty"`
+	OpportunityID         *string                        `json:"opportunity_id,omitempty"`
+	PlaceOfPerformance    *OpportunityPlaceOfPerformance `json:"place_of_performance,omitempty"`
+	PostedDate            *time.Time                     `json:"posted_date,omitempty"`
+	PrimaryContact        *OpportunityContact            `json:"primary_contact,omitempty"`
+	PSCCode               *string                        `json:"psc_code,omitempty"`
+	ResponseDeadline      *time.Time                     `json:"response_deadline,omitempty"`
+	ResponseTimezone      *string                        `json:"response_timezone,omitempty"`
+	SAMURL                *string                        `json:"sam_url,omitempty"`
+	SecondaryContact      *OpportunityContact            `json:"secondary_contact,omitempty"`
+	SetAside              *OpportunitySetAside           `json:"set_aside,omitempty"`
+	SolicitationNumber    *string                        `json:"solicitation_number,omitempty"`
+	Title                 *string                        `json:"title,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -269,6 +277,7 @@ type EbuyRequestRecord struct {
 	CancelDate      *time.Time              `json:"cancel_date,omitempty"`
 	CloseDate       *time.Time              `json:"close_date,omitempty"`
 	CommercialType  *string                 `json:"commercial_type,omitempty"`
+	ContainsCui     *bool                   `json:"contains_cui,omitempty"`
 	ContractType    *string                 `json:"contract_type,omitempty"`
 	Description     *string                 `json:"description,omitempty"`
 	DetailFetched   *bool                   `json:"detail_fetched,omitempty"`
@@ -383,22 +392,27 @@ func (s SbirSolicitationRecord) MarshalJSON() ([]byte, error) { return marshalSh
 // DibbsRfqRecord is one DLA DIBBS request for quotation, as ListDibbsRfqs and GetDibbsRfq return it.
 // A field stays nil when the shape leaves it out, and Extra keeps every key the struct doesn't name.
 type DibbsRfqRecord struct {
-	DocumentURL           *string      `json:"document_url,omitempty"`
-	IsOpen                *bool        `json:"is_open,omitempty"`
-	IssueDate             *Date        `json:"issue_date,omitempty"`
-	Nomenclature          *string      `json:"nomenclature,omitempty"`
-	NSN                   *string      `json:"nsn,omitempty"`
-	Organization          *AwardOffice `json:"organization,omitempty"`
-	PartNumber            *string      `json:"part_number,omitempty"`
-	PurchaseRequest       *string      `json:"purchase_request,omitempty"`
-	Quantity              *int         `json:"quantity,omitempty"`
-	ReturnByDate          *Date        `json:"return_by_date,omitempty"`
-	SetAside              *bool        `json:"set_aside,omitempty"`
-	Solicitation          *string      `json:"solicitation,omitempty"`
-	SolicitationFormatted *string      `json:"solicitation_formatted,omitempty"`
-	StatusCode            *string      `json:"status_code,omitempty"`
-	UnitOfIssue           *string      `json:"unit_of_issue,omitempty"`
-	UUID                  *string      `json:"uuid,omitempty"`
+	ApprovedSources       []DibbsRfqApprovedSource     `json:"approved_sources,omitempty"`
+	Details               *DibbsRfqDetails             `json:"details,omitempty"`
+	DocumentURL           *string                      `json:"document_url,omitempty"`
+	IsOpen                *bool                        `json:"is_open,omitempty"`
+	IssueDate             *Date                        `json:"issue_date,omitempty"`
+	Nomenclature          *string                      `json:"nomenclature,omitempty"`
+	NSN                   *string                      `json:"nsn,omitempty"`
+	Organization          *AwardOffice                 `json:"organization,omitempty"`
+	PartNumber            *string                      `json:"part_number,omitempty"`
+	ProcurementHistory    []DibbsRfqProcurementHistory `json:"procurement_history,omitempty"`
+	PurchaseRequest       *string                      `json:"purchase_request,omitempty"`
+	Quantity              *int                         `json:"quantity,omitempty"`
+	ReferenceDrawings     []DibbsRfqReferenceDrawing   `json:"reference_drawings,omitempty"`
+	ReturnByDate          *Date                        `json:"return_by_date,omitempty"`
+	SetAside              *bool                        `json:"set_aside,omitempty"`
+	Solicitation          *string                      `json:"solicitation,omitempty"`
+	SolicitationFormatted *string                      `json:"solicitation_formatted,omitempty"`
+	StatusCode            *string                      `json:"status_code,omitempty"`
+	Text                  *DibbsRfqText                `json:"text,omitempty"`
+	UnitOfIssue           *string                      `json:"unit_of_issue,omitempty"`
+	UUID                  *string                      `json:"uuid,omitempty"`
 
 	Extra map[string]any `json:"-"`
 }
@@ -479,6 +493,105 @@ func (c *Contact) UnmarshalJSON(data []byte) error { return unmarshalShaped(data
 // MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
 func (c Contact) MarshalJSON() ([]byte, error) { return marshalShaped(c) }
 
+// DibbsRfqApprovedSource is the `approved_sources` expand of DibbsRfqRecord.
+type DibbsRfqApprovedSource struct {
+	CAGECode    *string `json:"cage_code,omitempty"`
+	CompanyName *string `json:"company_name,omitempty"`
+	PartNumber  *string `json:"part_number,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (d *DibbsRfqApprovedSource) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsRfqApprovedSource) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
+
+// DibbsRfqDetails is the `details` expand of DibbsRfqRecord.
+type DibbsRfqDetails struct {
+	AcceptancePoint      *string  `json:"acceptance_point,omitempty"`
+	BuyerCode            *string  `json:"buyer_code,omitempty"`
+	BuyerEmail           *string  `json:"buyer_email,omitempty"`
+	BuyerName            *string  `json:"buyer_name,omitempty"`
+	BuyerPhone           *string  `json:"buyer_phone,omitempty"`
+	ClauseCodes          []string `json:"clause_codes,omitempty"`
+	Clin                 *string  `json:"clin,omitempty"`
+	DeliveryDays         *int     `json:"delivery_days,omitempty"`
+	DpasRating           *string  `json:"dpas_rating,omitempty"`
+	Excerpt              *string  `json:"excerpt,omitempty"`
+	FirstArticleRequired *bool    `json:"first_article_required,omitempty"`
+	Fob                  *string  `json:"fob,omitempty"`
+	FormType             *string  `json:"form_type,omitempty"`
+	HasDrawings          *bool    `json:"has_drawings,omitempty"`
+	InspectionPoint      *string  `json:"inspection_point,omitempty"`
+	PackCode             *string  `json:"pack_code,omitempty"`
+	Packaging            any      `json:"packaging,omitempty"`
+	PackagingStandard    *string  `json:"packaging_standard,omitempty"`
+	Qup                  *string  `json:"qup,omitempty"`
+	SpecialMarkingCode   *string  `json:"special_marking_code,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (d *DibbsRfqDetails) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsRfqDetails) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
+
+// DibbsRfqProcurementHistory is the `procurement_history` expand of DibbsRfqRecord.
+type DibbsRfqProcurementHistory struct {
+	AwardDate      *Date    `json:"award_date,omitempty"`
+	CAGECode       *string  `json:"cage_code,omitempty"`
+	ContractNumber *string  `json:"contract_number,omitempty"`
+	Quantity       *float64 `json:"quantity,omitempty"`
+	Surplus        *bool    `json:"surplus,omitempty"`
+	UnitCost       *float64 `json:"unit_cost,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (d *DibbsRfqProcurementHistory) UnmarshalJSON(data []byte) error {
+	return unmarshalShaped(data, d)
+}
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsRfqProcurementHistory) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
+
+// DibbsRfqReferenceDrawing is the `reference_drawings` expand of DibbsRfqRecord.
+type DibbsRfqReferenceDrawing struct {
+	CAGECode      *string `json:"cage_code,omitempty"`
+	DrawingKind   *string `json:"drawing_kind,omitempty"`
+	DrawingNumber *string `json:"drawing_number,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (d *DibbsRfqReferenceDrawing) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsRfqReferenceDrawing) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
+
+// DibbsRfqText is the `text` expand of DibbsRfqRecord.
+type DibbsRfqText struct {
+	CharCount        *int       `json:"char_count,omitempty"`
+	ExtractedAt      *time.Time `json:"extracted_at,omitempty"`
+	ExtractedText    *string    `json:"extracted_text,omitempty"`
+	ExtractionStatus *string    `json:"extraction_status,omitempty"`
+	PageCount        *int       `json:"page_count,omitempty"`
+
+	Extra map[string]any `json:"-"`
+}
+
+// UnmarshalJSON decodes field by field, keeping unknown and mistyped keys in Extra.
+func (d *DibbsRfqText) UnmarshalJSON(data []byte) error { return unmarshalShaped(data, d) }
+
+// MarshalJSON encodes the typed fields plus every Extra key, a typed field winning a clash.
+func (d DibbsRfqText) MarshalJSON() ([]byte, error) { return marshalShaped(d) }
+
 // EbuyRequestAmendment is one of an eBuy request's `amendments`.
 type EbuyRequestAmendment struct {
 	Identifier *string `json:"identifier,omitempty"`
@@ -497,6 +610,8 @@ func (e EbuyRequestAmendment) MarshalJSON() ([]byte, error) { return marshalShap
 
 // EbuyRequestAttachment is the `attachments` expand of EbuyRequestRecord.
 type EbuyRequestAttachment struct {
+	CuiMarking     *string    `json:"cui_marking,omitempty"`
+	CuiStatus      *string    `json:"cui_status,omitempty"`
 	DocName        *string    `json:"doc_name,omitempty"`
 	DocPath        *string    `json:"doc_path,omitempty"`
 	DocSeqNum      *int       `json:"doc_seq_num,omitempty"`

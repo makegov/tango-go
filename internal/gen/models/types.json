@@ -932,6 +932,8 @@
      "fiscal_year": "int",
      "last_date_to_order": "date",
      "naics_code": "string",
+     "name": "string",
+     "program_acronym": "string",
      "psc_code": "string",
      "set_aside": "codedesc",
      "solicitation_date": "date",
@@ -1051,6 +1053,41 @@
    "uuid": "string"
   },
   "expands": {
+   "approved_sources": {
+    "kind": "list",
+    "fields": {
+     "cage_code": "string",
+     "company_name": "string",
+     "part_number": "string"
+    },
+    "expands": {}
+   },
+   "details": {
+    "kind": "object",
+    "fields": {
+     "acceptance_point": "string",
+     "buyer_code": "string",
+     "buyer_email": "string",
+     "buyer_name": "string",
+     "buyer_phone": "string",
+     "clause_codes": "[]string",
+     "clin": "string",
+     "delivery_days": "int",
+     "dpas_rating": "string",
+     "excerpt": "string",
+     "first_article_required": "bool",
+     "fob": "string",
+     "form_type": "string",
+     "has_drawings": "bool",
+     "inspection_point": "string",
+     "pack_code": "string",
+     "packaging": "any",
+     "packaging_standard": "string",
+     "qup": "string",
+     "special_marking_code": "string"
+    },
+    "expands": {}
+   },
    "organization": {
     "kind": "object",
     "fields": {
@@ -1061,6 +1098,38 @@
      "office_code": "string",
      "office_name": "string",
      "organization_id": "string"
+    },
+    "expands": {}
+   },
+   "procurement_history": {
+    "kind": "list",
+    "fields": {
+     "award_date": "date",
+     "cage_code": "string",
+     "contract_number": "string",
+     "quantity": "float",
+     "surplus": "bool",
+     "unit_cost": "float"
+    },
+    "expands": {}
+   },
+   "reference_drawings": {
+    "kind": "list",
+    "fields": {
+     "cage_code": "string",
+     "drawing_kind": "string",
+     "drawing_number": "string"
+    },
+    "expands": {}
+   },
+   "text": {
+    "kind": "object",
+    "fields": {
+     "char_count": "int",
+     "extracted_at": "datetime",
+     "extracted_text": "string",
+     "extraction_status": "string",
+     "page_count": "int"
     },
     "expands": {}
    }
@@ -1081,6 +1150,7 @@
    "cancel_date": "datetime",
    "close_date": "datetime",
    "commercial_type": "string",
+   "contains_cui": "bool",
    "contract_type": "string",
    "description": "string",
    "detail_fetched": "bool",
@@ -1118,6 +1188,8 @@
    "attachments": {
     "kind": "list",
     "fields": {
+     "cui_marking": "string",
+     "cui_status": "string",
      "doc_name": "string",
      "doc_path": "string",
      "doc_seq_num": "int",
@@ -2271,12 +2343,15 @@
    "award_number": "string",
    "awardee": "string",
    "awardee_uei": "string",
+   "deadline_suspect": "bool",
+   "deadline_suspect_reason": "string",
    "description": "string",
    "file_count": "int",
    "last_updated": "datetime",
    "link_count": "int",
    "meta": "same",
    "naics_code": "string",
+   "naics_source": "string",
    "notice_id": "string",
    "office": "same",
    "opportunity": "same",
@@ -2285,6 +2360,7 @@
    "posted_date": "datetime",
    "psc_code": "string",
    "response_deadline": "datetime",
+   "response_timezone": "string",
    "sam_url": "string",
    "set_aside": "same",
    "solicitation_number": "string",
@@ -2453,6 +2529,8 @@
    "awarded": "bool",
    "awardee": "string",
    "awardee_uei": "string",
+   "deadline_suspect": "bool",
+   "deadline_suspect_reason": "string",
    "department": "same",
    "department_id": "string",
    "description": "string",
@@ -2462,6 +2540,7 @@
    "latest_notice_id": "string",
    "meta": "same",
    "naics_code": "string",
+   "naics_source": "string",
    "office": "same",
    "office_id": "string",
    "opportunity_id": "string",
@@ -2469,6 +2548,7 @@
    "primary_contact": "same",
    "psc_code": "string",
    "response_deadline": "datetime",
+   "response_timezone": "string",
    "sam_url": "string",
    "secondary_contact": "same",
    "set_aside": "same",
