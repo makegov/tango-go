@@ -4,7 +4,7 @@
 [![Go Version](https://img.shields.io/github/go-mod/go-version/makegov/tango-go.svg)](https://pkg.go.dev/github.com/makegov/tango-go/v3)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-> **Current version — v3.1.0.** Semantic versioning: a breaking change ships as a new major version under a new `/vN` module path.
+> **Current version — v3.2.0.** Semantic versioning: a breaking change ships as a new major version under a new `/vN` module path.
 
 Official Go SDK for the [Tango API](https://tango.makegov.com) — federal contracts, IDVs, entities, opportunities, grants, vehicles, and more, with dynamic response shaping so you fetch only the fields you need.
 
