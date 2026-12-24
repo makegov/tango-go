@@ -174,6 +174,33 @@ func TestShapedGetsSendDefaultShape(t *testing.T) {
 	}
 }
 
+func TestEbuyDefaultShapesNameTheCUIFields(t *testing.T) {
+	for name, shape := range map[string]string{"list": ShapeEbuyRequestsMinimal, "detail": ShapeEbuyRequestsComprehensive} {
+		if _, ok := parseShape(t, shape)["contains_cui"]; !ok {
+			t.Errorf("%s shape omits contains_cui", name)
+		}
+	}
+	attachments := parseShape(t, ShapeEbuyRequestsComprehensive)["attachments"]
+	for _, leaf := range []string{"cui_status", "cui_marking"} {
+		if _, ok := attachments[leaf]; !ok {
+			t.Errorf("detail shape's attachments omit %s", leaf)
+		}
+	}
+}
+
+func TestItDashboardDefaultShapesRequestOrganization(t *testing.T) {
+	for name, shape := range map[string]string{"list": ShapeItdashboardInvestmentsMinimal, "detail": ShapeItdashboardInvestmentsComprehensive} {
+		org, ok := parseShape(t, shape)["organization"]
+		if !ok {
+			t.Errorf("%s shape omits organization", name)
+			continue
+		}
+		if _, all := org["*"]; !all || len(org) != 1 {
+			t.Errorf("%s shape requests organization(%v), want organization(*)", name, org)
+		}
+	}
+}
+
 func TestPageOnlyListsSendTheirDefaultLimit(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {

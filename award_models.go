@@ -668,6 +668,8 @@ type ContractVehicle struct {
 	FiscalYear              *int             `json:"fiscal_year,omitempty"`
 	LastDateToOrder         *Date            `json:"last_date_to_order,omitempty"`
 	NAICSCode               *string          `json:"naics_code,omitempty"`
+	Name                    *string          `json:"name,omitempty"`
+	ProgramAcronym          *string          `json:"program_acronym,omitempty"`
 	PSCCode                 *string          `json:"psc_code,omitempty"`
 	SetAside                *CodeDescription `json:"set_aside,omitempty"`
 	SolicitationDate        *Date            `json:"solicitation_date,omitempty"`

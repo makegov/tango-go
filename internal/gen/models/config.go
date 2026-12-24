@@ -232,7 +232,7 @@ var initialisms = map[string]string{
 	"fain": "FAIN", "cfda": "CFDA", "cfr": "CFR", "naics": "NAICS", "psc": "PSC", "idv": "IDV", "ot": "OT", "it": "IT", "html": "HTML", "pdf": "PDF", "cio": "CIO", "sba": "SBA",
 	"gsa": "GSA", "sam": "SAM", "cage": "CAGE", "fpds": "FPDS", "cgac": "CGAC", "aac": "AAC", "fh": "FH", "fsrs": "FSRS", "hhi": "HHI", "epa": "EPA", "g2x": "G2X", "sai": "SAI",
 	"uii": "UII", "nsn": "NSN", "dba": "DBA", "s3": "S3", "bea": "BEA", "iija": "IIJA", "ai": "AI", "cagr": "CAGR", "sin": "SIN", "sins": "SINs", "api": "API", "json": "JSON",
-	"dod": "DoD", "yoy": "YoY", "qa": "QA", "toc": "TOC", "ip": "IP", "ui": "UI", "dodaac": "DoDAAC",
+	"dod": "DoD", "yoy": "YoY", "qa": "QA", "toc": "TOC", "ip": "IP", "ui": "UI", "dodaac": "DoDAAC", "cui": "CUI", "fob": "FOB", "clin": "CLIN", "dpas": "DPAS", "qup": "QUP",
 }
 
 // source is one observed-types.json resource that returns a record's payload, at prefix inside each row ("" for the row itself).

@@ -79,7 +79,7 @@ const (
 
 	// ShapeEbuyRequestsMinimal — default for ListEbuyRequests; equal to the API's default shape.
 	ShapeEbuyRequestsMinimal = "rfq_id,request_type,title,schedule,sin,status,buyer_name,buyer_agency," +
-		"buyer_agency_code,reference_number,issue_date,close_date,attachment_count,link_count,last_seen"
+		"buyer_agency_code,reference_number,issue_date,close_date,attachment_count,link_count,contains_cui,last_seen"
 
 	// ShapeEbuyRequestsComprehensive — default for GetEbuyRequest.
 	//
@@ -90,9 +90,9 @@ const (
 		"close_date,cancel_date,last_mod_date,pop_start_date,pop_end_date,oco_name," +
 		"oco_title,oco_agency,oco_phone,oco_aac,ocs_name,ocs_title,ocs_agency,ocs_phone," +
 		"ocs_aac,amendment_count,mod_version,qa_document_count,attachment_count," +
-		"link_count,amendments,line_items,addresses,detail_fetched,first_seen,last_seen," +
+		"link_count,contains_cui,amendments,line_items,addresses,detail_fetched,first_seen,last_seen," +
 		"organization(*)," +
-		"attachments(doc_seq_num,doc_name,doc_type,doc_path,is_link,doc_session_date)"
+		"attachments(doc_seq_num,doc_name,doc_type,doc_path,is_link,doc_session_date,cui_status,cui_marking)"
 
 	// ShapeAssistanceAwardsMinimal — default for the four assistance award lists and their Get methods.
 	ShapeAssistanceAwardsMinimal = "key,fain,uri,award_date,fiscal_year,assistance_type(code,description)," +
@@ -195,12 +195,12 @@ const (
 
 	// ShapeItdashboardInvestmentsMinimal — default for ListItDashboard; equal to the API's default list shape.
 	ShapeItdashboardInvestmentsMinimal = "uii,agency_name,bureau_name,investment_title," +
-		"type_of_investment,part_of_it_portfolio,updated_time,url"
+		"type_of_investment,part_of_it_portfolio,updated_time,url,organization(*)"
 
 	// ShapeItdashboardInvestmentsComprehensive — default for GetItDashboard; equal to the API's default detail shape.
 	ShapeItdashboardInvestmentsComprehensive = "uii,agency_code,agency_name,bureau_code,bureau_name," +
 		"investment_title,type_of_investment,part_of_it_portfolio," +
-		"updated_time,url"
+		"updated_time,url,organization(*)"
 
 	// ShapeSledOpportunitiesMinimal — default for ListSledOpportunities.
 	// It leaves out description, which is detail-only on the API because its longest values run past 120,000 characters.
