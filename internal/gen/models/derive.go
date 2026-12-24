@@ -374,10 +374,13 @@ var sentFamilies = map[string][]string{
 
 // fitsSent reports whether chosen, a field's or an array item's final type, holds every JSON type prod sent there.
 // The derivation's own type stands for the conventions (a code as a string, an amount as a float, a count as an integer): chosen fits when it matches the derivation, or when it is a float the derivation typed an integer.
-// A date or datetime the derivation typed a string fits only strings, since a Date can't hold the numbers a mixed string field also carries.
+// A date or datetime that differs from the derivation never fits: prod's strings weren't that kind, and a datetime can't parse a date-only value nor a Date free text.
 func fitsSent(chosen, derived string, derivedOK bool, sent map[string]bool) bool {
 	if chosen == "any" || derivedOK && (chosen == derived || chosen == "float" && derived == "int") {
 		return true
+	}
+	if derivedOK && (chosen == "date" || chosen == "datetime") {
+		return false
 	}
 	for t := range sent {
 		if !slices.Contains(sentFamilies[chosen], t) {
