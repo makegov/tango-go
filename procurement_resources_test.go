@@ -86,44 +86,116 @@ func TestListDibbsRfqsFilterMapping(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
 	_, _ = c.ListDibbsRfqs(context.Background(), &ListDibbsRfqsOptions{
-		Open:               boolPtr(false),
-		NSN:                []string{"5305-01-123-4567", "5305-01-765-4321"},
-		PartNumber:         []string{"MS24693"},
-		FSC:                []string{"5305", "5306"},
-		Solicitation:       []string{"SPE1C126Q0337"},
-		PurchaseRequest:    []string{"7012345678"},
-		SetAside:           []string{"Y"},
-		StatusCode:         []string{"O"},
-		Organization:       []string{"100000000"},
-		QuantityMin:        5,
-		QuantityMax:        500,
-		ReturnByDateAfter:  "2026-10-01",
-		ReturnByDateBefore: "2026-10-31",
-		IssueDateAfter:     "2026-09-01",
-		IssueDateBefore:    "2026-09-30",
-		Search:             []string{"screw"},
-		Ordering:           []string{"return_by_date"},
+		Open:                   boolPtr(false),
+		NSN:                    []string{"5305-01-123-4567", "5305-01-765-4321"},
+		PartNumber:             []string{"MS24693"},
+		FSC:                    []string{"5305", "5306"},
+		Solicitation:           []string{"SPE1C126Q0337"},
+		PurchaseRequest:        []string{"7012345678"},
+		SetAside:               []string{"Y"},
+		StatusCode:             []string{"O"},
+		Organization:           []string{"100000000"},
+		ApprovedSourceCAGECode: []string{"1ABC5", "0XYZ1"},
+		ApprovedPartNumber:     []string{"MS24693-C274"},
+		ReferenceCAGECode:      []string{"81349"},
+		PriorAwardeeCAGECode:   []string{"3DEF7", "4GHI8"},
+		QuantityMin:            5,
+		QuantityMax:            500,
+		ReturnByDateAfter:      "2026-10-01",
+		ReturnByDateBefore:     "2026-10-31",
+		IssueDateAfter:         "2026-09-01",
+		IssueDateBefore:        "2026-09-30",
+		Search:                 []string{"screw"},
+		Ordering:               []string{"return_by_date"},
 	})
 	assertPathContains(t, capturedURL, "/api/dibbs/rfqs/")
 	assertQueryContains(t, capturedURL, map[string]string{
-		"open":                  "false",
-		"nsn":                   "5305-01-123-4567|5305-01-765-4321",
-		"part_number":           "MS24693",
-		"fsc":                   "5305|5306",
-		"solicitation":          "SPE1C126Q0337",
-		"purchase_request":      "7012345678",
-		"set_aside":             "Y",
-		"status_code":           "O",
-		"organization":          "100000000",
-		"quantity_min":          "5",
-		"quantity_max":          "500",
-		"return_by_date_after":  "2026-10-01",
-		"return_by_date_before": "2026-10-31",
-		"issue_date_after":      "2026-09-01",
-		"issue_date_before":     "2026-09-30",
-		"search":                "screw",
-		"ordering":              "return_by_date",
+		"open":                      "false",
+		"nsn":                       "5305-01-123-4567|5305-01-765-4321",
+		"part_number":               "MS24693",
+		"fsc":                       "5305|5306",
+		"solicitation":              "SPE1C126Q0337",
+		"purchase_request":          "7012345678",
+		"set_aside":                 "Y",
+		"status_code":               "O",
+		"organization":              "100000000",
+		"approved_source_cage_code": "1ABC5|0XYZ1",
+		"approved_part_number":      "MS24693-C274",
+		"reference_cage_code":       "81349",
+		"prior_awardee_cage_code":   "3DEF7|4GHI8",
+		"quantity_min":              "5",
+		"quantity_max":              "500",
+		"return_by_date_after":      "2026-10-01",
+		"return_by_date_before":     "2026-10-31",
+		"issue_date_after":          "2026-09-01",
+		"issue_date_before":         "2026-09-30",
+		"search":                    "screw",
+		"ordering":                  "return_by_date",
 	}, nil)
+}
+
+func TestGetDibbsRfqDecodesParsedDocumentExpands(t *testing.T) {
+	const body = `{"uuid":"U","details":{"clin":"0001","buyer_code":"PMCB","delivery_days":"120","fob":"D","qup":"1","dpas_rating":"DO-A1","clause_codes":["52.211-17","52.246-2"],"first_article_required":false,"has_drawings":true,"packaging":{"PKG":"QUP-001"}},` +
+		`"approved_sources":[{"cage_code":"1ABC5","part_number":"MS24693-C274","company_name":"ACME FASTENERS"}],` +
+		`"reference_drawings":[{"cage_code":"81349","drawing_number":"MIL-DTL-1222","drawing_kind":"REFERENCE"}],` +
+		`"procurement_history":[{"cage_code":"3DEF7","contract_number":"SPE7M125P1234","quantity":"250.000","unit_cost":1.25,"award_date":"2025-06-30","surplus":null}],` +
+		`"text":{"char_count":68210,"page_count":4,"extraction_status":"completed","extracted_at":"2026-11-02T14:05:00Z","extracted_text":"SOLICITATION SPE1C126Q0337"}}`
+	var gotShape string
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		gotShape = r.URL.Query().Get("shape")
+		w.Header().Set("Content-Type", "application/json")
+		fmt.Fprint(w, body)
+	})
+	shape := "uuid,details(*),approved_sources(*),reference_drawings(*),procurement_history(*),text(*)"
+	rfq, err := c.GetDibbsRfq(context.Background(), "U", &GetEntityOptions{Shape: shape})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gotShape != shape {
+		t.Errorf("shape sent = %q, want %q", gotShape, shape)
+	}
+	d := rfq.Details
+	var pkg map[string]any
+	if d != nil {
+		pkg, _ = d.Packaging.(map[string]any)
+	}
+	if d == nil || val(d.CLIN) != "0001" || val(d.FOB) != "D" || val(d.QUP) != "1" || val(d.DPASRating) != "DO-A1" || d.DeliveryDays == nil || *d.DeliveryDays != 120 ||
+		len(d.ClauseCodes) != 2 || d.HasDrawings == nil || !*d.HasDrawings || pkg["PKG"] != "QUP-001" || len(d.Extra) != 0 {
+		t.Errorf("details = %+v", d)
+	}
+	if len(rfq.ApprovedSources) != 1 || val(rfq.ApprovedSources[0].CAGECode) != "1ABC5" || val(rfq.ApprovedSources[0].CompanyName) != "ACME FASTENERS" {
+		t.Errorf("approved_sources = %+v", rfq.ApprovedSources)
+	}
+	if len(rfq.ReferenceDrawings) != 1 || val(rfq.ReferenceDrawings[0].DrawingNumber) != "MIL-DTL-1222" || val(rfq.ReferenceDrawings[0].DrawingKind) != "REFERENCE" {
+		t.Errorf("reference_drawings = %+v", rfq.ReferenceDrawings)
+	}
+	if len(rfq.ProcurementHistory) != 1 {
+		t.Fatalf("procurement_history = %+v", rfq.ProcurementHistory)
+	}
+	h := rfq.ProcurementHistory[0]
+	if h.Quantity == nil || *h.Quantity != 250 || h.UnitCost == nil || *h.UnitCost != 1.25 || h.AwardDate == nil || h.AwardDate.String() != "2025-06-30" || h.Surplus != nil || len(h.Extra) != 0 {
+		t.Errorf("procurement_history[0] = %+v", h)
+	}
+	tx := rfq.Text
+	if tx == nil || tx.CharCount == nil || *tx.CharCount != 68210 || val(tx.ExtractionStatus) != "completed" || tx.ExtractedAt == nil || val(tx.ExtractedText) != "SOLICITATION SPE1C126Q0337" {
+		t.Errorf("text = %+v", tx)
+	}
+	if len(rfq.Extra) != 0 {
+		t.Errorf("Extra = %v, want every key typed", rfq.Extra)
+	}
+}
+
+func TestListDibbsRfqsParsedFilterBelowSmallIsATierError(t *testing.T) {
+	c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusForbidden)
+		fmt.Fprint(w, `{"detail":"This filter requires the Small plan or above.","code":"tier_required","required_tier":"Small"}`)
+	})
+	_, err := c.ListDibbsRfqs(context.Background(), &ListDibbsRfqsOptions{ApprovedSourceCAGECode: []string{"1ABC5"}})
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusForbidden || apiErr.Code != "tier_required" {
+		t.Fatalf("err = %#v, want a 403 APIError with code tier_required", err)
+	}
 }
 
 func TestListDibbsRfpsFilterMapping(t *testing.T) {

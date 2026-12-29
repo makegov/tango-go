@@ -928,7 +928,19 @@ Defense Logistics Agency solicitations and awards from the DLA Internet Bid Boar
 
 ### `ListDibbsRfqs(ctx, *ListDibbsRfqsOptions) (*PaginatedResponse[DibbsRfqRecord], error)`
 
-`GET /api/dibbs/rfqs/`. Filters: `Open *bool`, `NSN`, `PartNumber`, `FSC`, `Solicitation`, `PurchaseRequest`, `SetAside` (`"Y"` / `"N"`), `StatusCode`, `Organization`, `QuantityMin` / `QuantityMax`, `ReturnByDate[After/Before]`, `IssueDate[After/Before]`, `Search`, `Ordering`.
+`GET /api/dibbs/rfqs/`. Filters: `Open *bool`, `NSN`, `PartNumber`, `FSC`, `Solicitation`, `PurchaseRequest`, `SetAside` (`"Y"` / `"N"`), `StatusCode`, `Organization`, `QuantityMin` / `QuantityMax`, `ReturnByDate[After/Before]`, `IssueDate[After/Before]`, `Search`, `Ordering`, and, on a Small plan or above, `ApprovedSourceCAGECode`, `ApprovedPartNumber`, `ReferenceCAGECode` and `PriorAwardeeCAGECode` (below Small these four return a 403 `tier_required` `*APIError`).
+
+The solicitation document's parsed data comes as five expands, each on a Small plan or above (Tango API 5.25.0+; `text` 5.26.0+). Below Small a shape naming them is not refused: the API leaves them out and names them in `meta.upgrade_hints.fields`.
+
+| Expand | Field | What it holds |
+| --- | --- | --- |
+| `details` | `Details *DibbsRfqDetails` | The line's terms: buyer, CLIN, DPAS rating, delivery days, FOB, inspection and acceptance points, packaging, clause codes, first-article and drawing flags, and an excerpt. `nil` until the document is parsed. |
+| `approved_sources` | `ApprovedSources []DibbsRfqApprovedSource` | CAGE code, part number and company name of each approved source. |
+| `reference_drawings` | `ReferenceDrawings []DibbsRfqReferenceDrawing` | CAGE code, drawing number and kind (`BASIC` / `REFERENCE`). |
+| `procurement_history` | `ProcurementHistory []DibbsRfqProcurementHistory` | The NSN's prior awards, newest first: CAGE code, contract number, quantity, unit cost, award date, surplus. |
+| `text` | `Text *DibbsRfqText` | The solicitation PDF's text: `char_count`, `page_count`, `extraction_status`, `extracted_at`, and `extracted_text`. `nil` until the PDF is extracted. |
+
+> **`text(extracted_text)` is retrieve-only.** The body averages about 68K characters, so `ListDibbsRfqs` returns 400 `unknown_field` for it and `text(*)` there fills only the counts, status and extraction time; fetch the body with `GetDibbsRfq`.
 
 ### `ListDibbsRfps(ctx, *ListDibbsRfpsOptions) (*PaginatedResponse[DibbsRfpRecord], error)`
 
