@@ -121,8 +121,8 @@ func TestListAssistanceAwardsFilterMapping(t *testing.T) {
 
 func TestAssistanceAwardRoutes(t *testing.T) {
 	ctx := context.Background()
-	const key = "ASST NON/1"
-	const escaped = "ASST%20NON%2F1"
+	const key = "ASST NON#1"
+	const escaped = "ASST%20NON%231"
 	cases := []struct {
 		name     string
 		wantPath string
