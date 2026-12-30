@@ -369,3 +369,17 @@ func (c *Client) deleteEndpoint(ctx context.Context, path string) error {
 // "+" for spaces in path segments, so we use PathEscape (which uses %20)
 // rather than QueryEscape. Centralized so callers don't have to think.
 func pathEscape(s string) string { return url.PathEscape(s) }
+
+// checkPath refuses a path in which a caller's value could change the route: the API decodes "%2F" before routing, and dot segments resolve.
+func checkPath(path string) error {
+	for _, segment := range strings.Split(path, "/") {
+		if segment == "." || segment == ".." || strings.Contains(segment, "%2F") {
+			value, err := url.PathUnescape(segment)
+			if err != nil {
+				value = segment
+			}
+			return &ValidationError{&APIError{Message: "not a valid path value: " + strconv.Quote(value)}}
+		}
+	}
+	return nil
+}

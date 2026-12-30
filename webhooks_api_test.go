@@ -94,8 +94,8 @@ func TestGetWebhookEndpointPathEscape(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"id":"ep/1"}`))
 	})
-	_, _ = c.GetWebhookEndpoint(context.Background(), "ep/special")
-	assertPathContains(t, capturedURL, "ep%2Fspecial")
+	_, _ = c.GetWebhookEndpoint(context.Background(), "ep#special")
+	assertPathContains(t, capturedURL, "ep%23special")
 }
 
 // ---------------------------------------------------------------------------
@@ -509,9 +509,9 @@ func TestWebhookAlertPathEscape(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Write([]byte(`{"alert_id":"al/1"}`))
 	})
-	_, _ = c.GetWebhookAlert(context.Background(), "al/special")
-	if !strings.Contains(capturedURL, "al%2Fspecial") {
-		t.Errorf("expected path to contain al%%2Fspecial, got %q", capturedURL)
+	_, _ = c.GetWebhookAlert(context.Background(), "al#special")
+	if !strings.Contains(capturedURL, "al%23special") {
+		t.Errorf("expected path to contain al%%23special, got %q", capturedURL)
 	}
 }
 
@@ -566,11 +566,11 @@ func TestRotateWebhookEndpointSecretSendsOverlap(t *testing.T) {
 				w.Header().Set("Content-Type", "application/json")
 				w.Write([]byte(`{"id":"ep/1"}`))
 			})
-			if _, err := c.RotateWebhookEndpointSecret(context.Background(), "ep/1", tc.input); err != nil {
+			if _, err := c.RotateWebhookEndpointSecret(context.Background(), "ep#1", tc.input); err != nil {
 				t.Fatalf("unexpected: %v", err)
 			}
-			if method != http.MethodPost || uri != "/api/webhooks/endpoints/ep%2F1/rotate-secret/" || body != tc.want {
-				t.Errorf("sent %s %s %s, want POST .../ep%%2F1/rotate-secret/ %s", method, uri, body, tc.want)
+			if method != http.MethodPost || uri != "/api/webhooks/endpoints/ep%231/rotate-secret/" || body != tc.want {
+				t.Errorf("sent %s %s %s, want POST .../ep%%231/rotate-secret/ %s", method, uri, body, tc.want)
 			}
 		})
 	}

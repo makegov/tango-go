@@ -495,3 +495,22 @@ func TestServiceUnavailableHonorsRetryAfter(t *testing.T) {
 		t.Errorf("retried after %v, want about the 1s Retry-After", elapsed)
 	}
 }
+
+func TestPathValueThatCouldChangeTheRouteIsRefused(t *testing.T) {
+	for _, value := range []string{"KEY/transactions", ".", ".."} {
+		t.Run(value, func(t *testing.T) {
+			requests := 0
+			c, _ := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+				requests++
+				w.Write([]byte(`{}`))
+			})
+			_, err := c.GetContract(context.Background(), value, nil)
+			if !isValidationError(err) {
+				t.Errorf("expected *ValidationError, got %T: %v", err, err)
+			}
+			if requests != 0 {
+				t.Errorf("sent %d requests, want none", requests)
+			}
+		})
+	}
+}

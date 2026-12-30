@@ -406,14 +406,14 @@ func TestProcurementResourceGetters(t *testing.T) {
 
 			var capturedURL string
 			c, _ := newTestClient(t, captureURLRecordHandler(&capturedURL))
-			rec, err := tc.get(c, context.Background(), "a b/c", &GetEntityOptions{Shape: "*", Flat: true})
+			rec, err := tc.get(c, context.Background(), "a b#c", &GetEntityOptions{Shape: "*", Flat: true})
 			if err != nil {
 				t.Fatalf("unexpected error: %v", err)
 			}
 			if rec["id"] != "x" {
 				t.Errorf("decoded record: want id x, got %#v", rec)
 			}
-			assertPathContains(t, capturedURL, tc.path+"a%20b%2Fc/")
+			assertPathContains(t, capturedURL, tc.path+"a%20b%23c/")
 			assertQueryContains(t, capturedURL, map[string]string{"shape": "*", "flat": "true"}, []string{"page", "limit"})
 		})
 	}

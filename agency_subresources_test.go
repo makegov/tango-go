@@ -89,7 +89,7 @@ func TestListAgencyFundingContractsBuildsPath(t *testing.T) {
 func TestListAgencyContractsPathEscape(t *testing.T) {
 	var capturedURL string
 	c, _ := newTestClient(t, captureURLHandler(&capturedURL))
-	// Agency code with slash or special char should be path-escaped
-	_, _ = c.ListAgencyAwardingContracts(context.Background(), "97/00", nil)
-	assertPathContains(t, capturedURL, "97%2F00")
+	// Agency code with a special char should be path-escaped
+	_, _ = c.ListAgencyAwardingContracts(context.Background(), "97#00", nil)
+	assertPathContains(t, capturedURL, "97%2300")
 }
